@@ -178,7 +178,11 @@ export function nextBrief(prev: unknown, act: unknown, task: Doc, who: Who, cfg:
 }
 
 /** Kartu wajib brief tidak boleh keluar dari Terdata (ke Produksi dst.) sebelum brief pernah disetujui. null = boleh. */
+const BRIEF_GATE_OFF = true;
 export function briefBlocks(before: Doc | null, after: Doc): string | null {
+  // Gerbang brief dilepas (keputusan Zaki 29 Nov 2026): kartu boleh pindah tahap walau brief belum disetujui.
+  // Brief tetap wajib untuk mengajukan Creative Review (cpr.ts nextQa), jadi tetap wajib sebelum Tayang.
+  if (BRIEF_GATE_OFF) return null;
   if (!before || after.briefReq !== true || !needsBrief(after.type)) return null;
   if (!STAGE0.includes(s(before.status)) || STAGE0.includes(s(after.status))) return null;
   return briefApproved(after.brief) ? null : "Content Brief belum disetujui Creative Lead (tab Content Brief di Detail kartu)";

@@ -105,9 +105,10 @@ test("brief hanya untuk 4 jenis CPR", () => {
   assert.equal(typeof nextBrief(undefined, { act: "save", data: FULL }, { ...card, type: "ktl" }, aulia), "string");
 });
 
-test("kartu wajib brief tidak bisa ke Produksi sebelum brief disetujui", () => {
+test("gerbang brief dilepas: kartu boleh pindah tahap walau brief belum disetujui", () => {
   const before = { ...card };
-  assert.notEqual(briefBlocks(before, { ...card, status: "Diproduksi" }), null);
+  assert.equal(briefBlocks(before, { ...card, status: "Diproduksi" }), null); // gerbang brief dilepas 29 Nov 2026
+  assert.equal(briefBlocks(before, { ...card, status: "Ready", driveUrl: "x" }), null);
   assert.equal(briefBlocks(before, { ...card, note: "x" }), null);
   assert.equal(briefBlocks(before, { ...card, status: "Diproduksi", brief: { ok: { v: 1 } } }), null);
   assert.equal(briefBlocks({ ...card, briefReq: undefined }, { ...card, briefReq: undefined, status: "Diproduksi" }), null);
