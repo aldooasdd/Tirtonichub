@@ -113,3 +113,8 @@ test("kartu wajib brief tidak bisa ke Produksi sebelum brief disetujui", () => {
   assert.equal(briefBlocks({ ...card, briefReq: undefined }, { ...card, briefReq: undefined, status: "Diproduksi" }), null);
   assert.equal(briefBlocks({ ...card, status: "Diproduksi" }, { ...card, status: "Editing" }), null);
 });
+
+test("Creative Direction opsional (29 Nov 2026)", () => {
+  ok(nextBrief(undefined, { act: "submit", data: { pillar: "Convert", primary: "QIN", aud: { geo: ["GE-NAS"], interest: ["PI-SHO"] } } }, { ...card, type: "igf" }, zaki));
+  ok(nextBrief(undefined, { act: "submit", data: { ...FULL, direction: "" } }, card, zaki));
+});
