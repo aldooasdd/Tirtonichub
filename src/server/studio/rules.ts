@@ -37,8 +37,10 @@ function shareWhy(s: unknown): string | null {
   if (s === undefined || s === null) return null;
   if (typeof s !== "object" || Array.isArray(s)) return "pengaturan bagikan tidak valid";
   const o = s as Doc;
-  if (Object.keys(o).some((k) => !["all", "codes"].includes(k))) return "pengaturan bagikan tidak valid";
+  // link/tok: "Siapa saja yang punya link" (29 Nov 2026); tok selalu dibuat server (store.ts), kiriman klien diganti
+  if (Object.keys(o).some((k) => !["all", "codes", "link", "tok"].includes(k))) return "pengaturan bagikan tidak valid";
   if (o.all !== undefined && typeof o.all !== "boolean") return "pengaturan bagikan tidak valid";
+  if (o.link !== undefined && typeof o.link !== "boolean") return "pengaturan bagikan tidak valid";
   if (o.codes !== undefined && (!Array.isArray(o.codes) || o.codes.some((c) => !PEOPLE.includes(str(c))))) return "nama tidak dikenal";
   return null;
 }
