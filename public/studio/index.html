@@ -4696,7 +4696,8 @@ function qaChip(t){if(!isCpr(t)||t.status==='Tayang')return'';let h='';
   return h+'<span class="chip ichip '+qsl(s)[1]+'" title="Creative Review">'+bic('shield')+(s==='none'?'Perlu review':'Review: '+qsl(s)[0])+'</span>'}
 /* true = dihentikan (Creative Review belum Approved / brief belum disetujui) */
 function qaStop(t){if(!qaNeed(t))return false;toast('Creative Review belum Approved. Ajukan & review di tab Creative Review pada Detail kartu.');openCard(t.id,'qa');return true}
-function briefStop(t,s2){if(!(IDX[t.status]===0&&IDX[s2]>0&&briefNeed(t)))return false;toast('Content Brief belum disetujui Creative Lead. Lengkapi di tab Content Brief.');openCard(t.id,'brief');return true}
+/* gerbang brief dilepas (keputusan Zaki 29 Nov 2026): kartu boleh pindah tahap walau brief belum disetujui; brief tetap wajib untuk mengajukan Creative Review (sebelum Tayang) */
+function briefStop(t,s2){return false;if(!(IDX[t.status]===0&&IDX[s2]>0&&briefNeed(t)))return false;toast('Content Brief belum disetujui Creative Lead. Lengkapi di tab Content Brief.');openCard(t.id,'brief');return true}
 function qaTab(t){if(!isCpr(t))return'<p class="status">Kartu ini tidak memakai Creative Review.</p>';
   if(!t.cprId)return'<p class="status">Kartu tanpa Content ID: Creative Review tidak berlaku.</p>';
   const q=qaO(t),s=q.st,cfg=qaCfg(),rv=q.rev||null,live=['Editing','Ready'].includes(t.status)&&!isExpired(t);
