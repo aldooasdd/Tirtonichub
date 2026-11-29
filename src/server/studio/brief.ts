@@ -99,7 +99,8 @@ export function briefMissing(d: BriefData, type: string): string[] {
   for (const k of ["pillar", "primary"] as const) if (!d[k]) m.push(k); // Content Objective tidak ditampilkan lagi (permintaan Zaki 21 Nov 2026)
   if (!AUD_CATS.some((k) => d.aud[k]?.length)) m.push("aud");
   // Key Message / Hook / CTA hanya untuk Video review (permintaan Zaki 21 Nov 2026)
-  for (const k of (type === "vrv" ? ["km", "hk", "ct", "direction"] : ["direction"]) as (keyof BriefData)[]) if (!d[k]) m.push(k);
+  // Creative Direction opsional (keputusan Zaki 29 Nov 2026)
+  for (const k of (type === "vrv" ? ["km", "hk", "ct"] : []) as (keyof BriefData)[]) if (!d[k]) m.push(k);
   return m.map((k) => BRIEF_LBL[k]);
 }
 /** Pilihan yang tidak lagi cocok (mis. setelah Primary Objective diganti). Tidak dihapus diam-diam: harus diganti sebelum diajukan/disetujui. */

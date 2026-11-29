@@ -8,7 +8,7 @@ export const USE_PAGES: Record<string, string> = {
   "card:det": "Detail kartu",
   "card:brief": "Content Brief",
   "card:qa": "Creative Review",
-  queue: "Konten",
+  queue: "Penjadwalan",
   script: "Script Konten",
   kal: "Kalender",
   hasil: "File",
