@@ -15,6 +15,7 @@ import * as M from "./map";
 import { nextPlanLog } from "./plan-log";
 import { cprIdOf, cprYymm, isIdcc, needsBrief, needsCpr, nextQa, qaBlocks, qaAutoSubmit, qaCfgOf, qaReopen, stockAtPublish } from "./cpr";
 import { briefBlocks, nextBrief } from "./brief";
+import { nextShareTok } from "./share-link";
 import { briefCfgOf } from "./brief-master";
 import { withKey } from "./lock";
 import { taskEvents } from "@/server/automation/events";
@@ -137,6 +138,8 @@ async function writeDocInner(u: StudioUser, op: "set" | "update" | "delete", pat
   if (op === "update" && !before) throw new StudioError("not-found", "Data tidak ditemukan.");
   const after = op === "delete" ? null : op === "update" ? { ...before, ...(data ?? {}) } : { ...(data ?? {}) };
   if (after) delete after.id;
+  // Tautan publik folder (29 Nov 2026): kode tautan dibuat server, tidak bisa dipalsukan/ditebak; matikan = kode dibuang.
+  if (after && col === "folders" && !opts.trusted && after.share !== undefined) after.share = nextShareTok(before?.share, after.share);
   // Riwayat jadwal (planLog) milik server: kiriman klien (bisa basi) diganti yang tersimpan sebelum cek aturan.
   if (after && col === "tasks" && !opts.trusted) {
     if (before?.planLog !== undefined) after.planLog = before.planLog;
