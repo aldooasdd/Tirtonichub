@@ -30,6 +30,7 @@ import {
   Store,
   Tag,
   PackageSearch,
+  ArrowLeftRight,
   type LucideIcon,
 } from "lucide-react";
 import { HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, CHANNEL_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
@@ -176,6 +177,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       icon: PackageSearch,
       items: [
         { label: "Kartu Stok", href: "/wms/kartu-stok", icon: ScrollText },
+        { label: "Transfer Cabang", href: "/wms/transfer", icon: ArrowLeftRight },
         { label: "Stok Gudang", href: "/channel/produk-quantity", icon: Warehouse },
         { label: "Restok", href: "/channel/produk/restok", icon: Boxes },
         { label: "Pasangkan Tag", href: "/channel/produk/tag", icon: Tag },

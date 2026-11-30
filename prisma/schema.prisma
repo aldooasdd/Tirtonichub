@@ -1425,3 +1425,34 @@ model StokGerak {
   @@index([at])
   @@index([refType, refId])
 }
+
+/// Transfer barang antar cabang (WMS). Kirim → stok asal −qty (TRANSFER_KELUAR); terima → stok tujuan +qtyTerima (TRANSFER_MASUK).
+model Transfer {
+  id          String         @id @default(cuid())
+  no          String         @unique // TRF-YYMMDD-001
+  dariId      String
+  keId        String
+  status      String         @default("DRAFT") // DRAFT | DIKIRIM | DITERIMA | SELISIH | BATAL
+  catatan     String?
+  dibuatBy    String?
+  dikirimBy   String?
+  dikirimAt   DateTime?
+  diterimaBy  String?
+  diterimaAt  DateTime?
+  createdAt   DateTime       @default(now())
+  items       TransferItem[]
+
+  @@index([status, createdAt])
+}
+
+model TransferItem {
+  id         String   @id @default(cuid())
+  transferId String
+  transfer   Transfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  sku        String
+  nama       String
+  qtyKirim   Int
+  qtyTerima  Int?
+
+  @@index([transferId])
+}

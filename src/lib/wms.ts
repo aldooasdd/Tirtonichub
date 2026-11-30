@@ -1,0 +1,34 @@
+// Logika murni WMS (tanpa DB) — diuji di wms.test.ts.
+
+/** Kode dari reader RFID (EPC 24 hex). Barcode/SKU biasa bukan EPC. */
+export const isEpc = (code: string) => /^[0-9A-F]{24}$/i.test(code.trim());
+
+/** Nomor dokumen: PREFIX-YYMMDD-001 (tanggal WIB). */
+export function nomorDok(prefix: string, now: Date, urut: number): string {
+  const d = new Date(now.getTime() + 7 * 3600_000).toISOString().slice(2, 10).replace(/-/g, "");
+  return `${prefix}-${d}-${String(urut).padStart(3, "0")}`;
+}
+
+/** Hasil penerimaan transfer: DITERIMA kalau semua cocok, SELISIH kalau ada yang beda. */
+export function statusTerima(items: { qtyKirim: number; qtyTerima: number }[]): "DITERIMA" | "SELISIH" {
+  return items.every((i) => i.qtyKirim === i.qtyTerima) ? "DITERIMA" : "SELISIH";
+}
+
+/** Gabung baris dengan SKU sama (huruf besar/kecil diabaikan), qty dijumlah. */
+export function gabungSku<T extends { sku: string; qty: number }>(rows: T[]): T[] {
+  const m = new Map<string, T>();
+  for (const r of rows) {
+    const k = r.sku.trim().toLowerCase();
+    const a = m.get(k);
+    m.set(k, a ? { ...a, qty: a.qty + r.qty } : { ...r });
+  }
+  return [...m.values()];
+}
+
+export const STATUS_TRF: Record<string, { label: string; cls: string }> = {
+  DRAFT: { label: "Draft", cls: "bg-muted text-muted-foreground" },
+  DIKIRIM: { label: "Dalam perjalanan", cls: "bg-amber-500/15 text-amber-700" },
+  DITERIMA: { label: "Diterima", cls: "bg-emerald-500/15 text-emerald-700" },
+  SELISIH: { label: "Selisih", cls: "bg-destructive/15 text-destructive" },
+  BATAL: { label: "Batal", cls: "bg-muted text-muted-foreground line-through" },
+};

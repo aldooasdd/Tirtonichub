@@ -430,6 +430,16 @@ export type ChatAlert = $Result.DefaultSelection<Prisma.$ChatAlertPayload>
  * gerak delta = baca stok terkini + qty, OPNAME = set angka absolut. sinkron = hasil per listing [{platform, warehouse, before, after, error}].
  */
 export type StokGerak = $Result.DefaultSelection<Prisma.$StokGerakPayload>
+/**
+ * Model Transfer
+ * Transfer barang antar cabang (WMS). Kirim → stok asal −qty (TRANSFER_KELUAR); terima → stok tujuan +qtyTerima (TRANSFER_MASUK).
+ */
+export type Transfer = $Result.DefaultSelection<Prisma.$TransferPayload>
+/**
+ * Model TransferItem
+ * 
+ */
+export type TransferItem = $Result.DefaultSelection<Prisma.$TransferItemPayload>
 
 /**
  * Enums
@@ -1492,6 +1502,26 @@ export class PrismaClient<
     * ```
     */
   get stokGerak(): Prisma.StokGerakDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.transfer`: Exposes CRUD operations for the **Transfer** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Transfers
+    * const transfers = await prisma.transfer.findMany()
+    * ```
+    */
+  get transfer(): Prisma.TransferDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.transferItem`: Exposes CRUD operations for the **TransferItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TransferItems
+    * const transferItems = await prisma.transferItem.findMany()
+    * ```
+    */
+  get transferItem(): Prisma.TransferItemDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2014,7 +2044,9 @@ export namespace Prisma {
     IklanSaran: 'IklanSaran',
     InboxSelesai: 'InboxSelesai',
     ChatAlert: 'ChatAlert',
-    StokGerak: 'StokGerak'
+    StokGerak: 'StokGerak',
+    Transfer: 'Transfer',
+    TransferItem: 'TransferItem'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2033,7 +2065,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8105,6 +8137,154 @@ export namespace Prisma {
           }
         }
       }
+      Transfer: {
+        payload: Prisma.$TransferPayload<ExtArgs>
+        fields: Prisma.TransferFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TransferFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TransferFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>
+          }
+          findFirst: {
+            args: Prisma.TransferFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TransferFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>
+          }
+          findMany: {
+            args: Prisma.TransferFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>[]
+          }
+          create: {
+            args: Prisma.TransferCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>
+          }
+          createMany: {
+            args: Prisma.TransferCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TransferCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>[]
+          }
+          delete: {
+            args: Prisma.TransferDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>
+          }
+          update: {
+            args: Prisma.TransferUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>
+          }
+          deleteMany: {
+            args: Prisma.TransferDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TransferUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TransferUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>[]
+          }
+          upsert: {
+            args: Prisma.TransferUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferPayload>
+          }
+          aggregate: {
+            args: Prisma.TransferAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTransfer>
+          }
+          groupBy: {
+            args: Prisma.TransferGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TransferGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TransferCountArgs<ExtArgs>
+            result: $Utils.Optional<TransferCountAggregateOutputType> | number
+          }
+        }
+      }
+      TransferItem: {
+        payload: Prisma.$TransferItemPayload<ExtArgs>
+        fields: Prisma.TransferItemFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TransferItemFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TransferItemFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>
+          }
+          findFirst: {
+            args: Prisma.TransferItemFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TransferItemFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>
+          }
+          findMany: {
+            args: Prisma.TransferItemFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>[]
+          }
+          create: {
+            args: Prisma.TransferItemCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>
+          }
+          createMany: {
+            args: Prisma.TransferItemCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TransferItemCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>[]
+          }
+          delete: {
+            args: Prisma.TransferItemDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>
+          }
+          update: {
+            args: Prisma.TransferItemUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>
+          }
+          deleteMany: {
+            args: Prisma.TransferItemDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TransferItemUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TransferItemUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>[]
+          }
+          upsert: {
+            args: Prisma.TransferItemUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TransferItemPayload>
+          }
+          aggregate: {
+            args: Prisma.TransferItemAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTransferItem>
+          }
+          groupBy: {
+            args: Prisma.TransferItemGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TransferItemGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TransferItemCountArgs<ExtArgs>
+            result: $Utils.Optional<TransferItemCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8283,6 +8463,8 @@ export namespace Prisma {
     inboxSelesai?: InboxSelesaiOmit
     chatAlert?: ChatAlertOmit
     stokGerak?: StokGerakOmit
+    transfer?: TransferOmit
+    transferItem?: TransferItemOmit
   }
 
   /* Types for Logging */
@@ -8850,6 +9032,37 @@ export namespace Prisma {
    */
   export type InboxThreadCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: InboxMessageWhereInput
+  }
+
+
+  /**
+   * Count Type TransferCountOutputType
+   */
+
+  export type TransferCountOutputType = {
+    items: number
+  }
+
+  export type TransferCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    items?: boolean | TransferCountOutputTypeCountItemsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * TransferCountOutputType without action
+   */
+  export type TransferCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferCountOutputType
+     */
+    select?: TransferCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * TransferCountOutputType without action
+   */
+  export type TransferCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TransferItemWhereInput
   }
 
 
@@ -99279,6 +99492,2276 @@ export namespace Prisma {
 
 
   /**
+   * Model Transfer
+   */
+
+  export type AggregateTransfer = {
+    _count: TransferCountAggregateOutputType | null
+    _min: TransferMinAggregateOutputType | null
+    _max: TransferMaxAggregateOutputType | null
+  }
+
+  export type TransferMinAggregateOutputType = {
+    id: string | null
+    no: string | null
+    dariId: string | null
+    keId: string | null
+    status: string | null
+    catatan: string | null
+    dibuatBy: string | null
+    dikirimBy: string | null
+    dikirimAt: Date | null
+    diterimaBy: string | null
+    diterimaAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type TransferMaxAggregateOutputType = {
+    id: string | null
+    no: string | null
+    dariId: string | null
+    keId: string | null
+    status: string | null
+    catatan: string | null
+    dibuatBy: string | null
+    dikirimBy: string | null
+    dikirimAt: Date | null
+    diterimaBy: string | null
+    diterimaAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type TransferCountAggregateOutputType = {
+    id: number
+    no: number
+    dariId: number
+    keId: number
+    status: number
+    catatan: number
+    dibuatBy: number
+    dikirimBy: number
+    dikirimAt: number
+    diterimaBy: number
+    diterimaAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type TransferMinAggregateInputType = {
+    id?: true
+    no?: true
+    dariId?: true
+    keId?: true
+    status?: true
+    catatan?: true
+    dibuatBy?: true
+    dikirimBy?: true
+    dikirimAt?: true
+    diterimaBy?: true
+    diterimaAt?: true
+    createdAt?: true
+  }
+
+  export type TransferMaxAggregateInputType = {
+    id?: true
+    no?: true
+    dariId?: true
+    keId?: true
+    status?: true
+    catatan?: true
+    dibuatBy?: true
+    dikirimBy?: true
+    dikirimAt?: true
+    diterimaBy?: true
+    diterimaAt?: true
+    createdAt?: true
+  }
+
+  export type TransferCountAggregateInputType = {
+    id?: true
+    no?: true
+    dariId?: true
+    keId?: true
+    status?: true
+    catatan?: true
+    dibuatBy?: true
+    dikirimBy?: true
+    dikirimAt?: true
+    diterimaBy?: true
+    diterimaAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type TransferAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Transfer to aggregate.
+     */
+    where?: TransferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Transfers to fetch.
+     */
+    orderBy?: TransferOrderByWithRelationInput | TransferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TransferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Transfers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Transfers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Transfers
+    **/
+    _count?: true | TransferCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TransferMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TransferMaxAggregateInputType
+  }
+
+  export type GetTransferAggregateType<T extends TransferAggregateArgs> = {
+        [P in keyof T & keyof AggregateTransfer]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTransfer[P]>
+      : GetScalarType<T[P], AggregateTransfer[P]>
+  }
+
+
+
+
+  export type TransferGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TransferWhereInput
+    orderBy?: TransferOrderByWithAggregationInput | TransferOrderByWithAggregationInput[]
+    by: TransferScalarFieldEnum[] | TransferScalarFieldEnum
+    having?: TransferScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TransferCountAggregateInputType | true
+    _min?: TransferMinAggregateInputType
+    _max?: TransferMaxAggregateInputType
+  }
+
+  export type TransferGroupByOutputType = {
+    id: string
+    no: string
+    dariId: string
+    keId: string
+    status: string
+    catatan: string | null
+    dibuatBy: string | null
+    dikirimBy: string | null
+    dikirimAt: Date | null
+    diterimaBy: string | null
+    diterimaAt: Date | null
+    createdAt: Date
+    _count: TransferCountAggregateOutputType | null
+    _min: TransferMinAggregateOutputType | null
+    _max: TransferMaxAggregateOutputType | null
+  }
+
+  type GetTransferGroupByPayload<T extends TransferGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TransferGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TransferGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TransferGroupByOutputType[P]>
+            : GetScalarType<T[P], TransferGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TransferSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    dariId?: boolean
+    keId?: boolean
+    status?: boolean
+    catatan?: boolean
+    dibuatBy?: boolean
+    dikirimBy?: boolean
+    dikirimAt?: boolean
+    diterimaBy?: boolean
+    diterimaAt?: boolean
+    createdAt?: boolean
+    items?: boolean | Transfer$itemsArgs<ExtArgs>
+    _count?: boolean | TransferCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["transfer"]>
+
+  export type TransferSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    dariId?: boolean
+    keId?: boolean
+    status?: boolean
+    catatan?: boolean
+    dibuatBy?: boolean
+    dikirimBy?: boolean
+    dikirimAt?: boolean
+    diterimaBy?: boolean
+    diterimaAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["transfer"]>
+
+  export type TransferSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    dariId?: boolean
+    keId?: boolean
+    status?: boolean
+    catatan?: boolean
+    dibuatBy?: boolean
+    dikirimBy?: boolean
+    dikirimAt?: boolean
+    diterimaBy?: boolean
+    diterimaAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["transfer"]>
+
+  export type TransferSelectScalar = {
+    id?: boolean
+    no?: boolean
+    dariId?: boolean
+    keId?: boolean
+    status?: boolean
+    catatan?: boolean
+    dibuatBy?: boolean
+    dikirimBy?: boolean
+    dikirimAt?: boolean
+    diterimaBy?: boolean
+    diterimaAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type TransferOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "no" | "dariId" | "keId" | "status" | "catatan" | "dibuatBy" | "dikirimBy" | "dikirimAt" | "diterimaBy" | "diterimaAt" | "createdAt", ExtArgs["result"]["transfer"]>
+  export type TransferInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    items?: boolean | Transfer$itemsArgs<ExtArgs>
+    _count?: boolean | TransferCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type TransferIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type TransferIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $TransferPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Transfer"
+    objects: {
+      items: Prisma.$TransferItemPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      no: string
+      dariId: string
+      keId: string
+      status: string
+      catatan: string | null
+      dibuatBy: string | null
+      dikirimBy: string | null
+      dikirimAt: Date | null
+      diterimaBy: string | null
+      diterimaAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["transfer"]>
+    composites: {}
+  }
+
+  type TransferGetPayload<S extends boolean | null | undefined | TransferDefaultArgs> = $Result.GetResult<Prisma.$TransferPayload, S>
+
+  type TransferCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TransferFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TransferCountAggregateInputType | true
+    }
+
+  export interface TransferDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Transfer'], meta: { name: 'Transfer' } }
+    /**
+     * Find zero or one Transfer that matches the filter.
+     * @param {TransferFindUniqueArgs} args - Arguments to find a Transfer
+     * @example
+     * // Get one Transfer
+     * const transfer = await prisma.transfer.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TransferFindUniqueArgs>(args: SelectSubset<T, TransferFindUniqueArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Transfer that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TransferFindUniqueOrThrowArgs} args - Arguments to find a Transfer
+     * @example
+     * // Get one Transfer
+     * const transfer = await prisma.transfer.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TransferFindUniqueOrThrowArgs>(args: SelectSubset<T, TransferFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Transfer that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferFindFirstArgs} args - Arguments to find a Transfer
+     * @example
+     * // Get one Transfer
+     * const transfer = await prisma.transfer.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TransferFindFirstArgs>(args?: SelectSubset<T, TransferFindFirstArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Transfer that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferFindFirstOrThrowArgs} args - Arguments to find a Transfer
+     * @example
+     * // Get one Transfer
+     * const transfer = await prisma.transfer.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TransferFindFirstOrThrowArgs>(args?: SelectSubset<T, TransferFindFirstOrThrowArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Transfers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Transfers
+     * const transfers = await prisma.transfer.findMany()
+     * 
+     * // Get first 10 Transfers
+     * const transfers = await prisma.transfer.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const transferWithIdOnly = await prisma.transfer.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TransferFindManyArgs>(args?: SelectSubset<T, TransferFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Transfer.
+     * @param {TransferCreateArgs} args - Arguments to create a Transfer.
+     * @example
+     * // Create one Transfer
+     * const Transfer = await prisma.transfer.create({
+     *   data: {
+     *     // ... data to create a Transfer
+     *   }
+     * })
+     * 
+     */
+    create<T extends TransferCreateArgs>(args: SelectSubset<T, TransferCreateArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Transfers.
+     * @param {TransferCreateManyArgs} args - Arguments to create many Transfers.
+     * @example
+     * // Create many Transfers
+     * const transfer = await prisma.transfer.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TransferCreateManyArgs>(args?: SelectSubset<T, TransferCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Transfers and returns the data saved in the database.
+     * @param {TransferCreateManyAndReturnArgs} args - Arguments to create many Transfers.
+     * @example
+     * // Create many Transfers
+     * const transfer = await prisma.transfer.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Transfers and only return the `id`
+     * const transferWithIdOnly = await prisma.transfer.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TransferCreateManyAndReturnArgs>(args?: SelectSubset<T, TransferCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Transfer.
+     * @param {TransferDeleteArgs} args - Arguments to delete one Transfer.
+     * @example
+     * // Delete one Transfer
+     * const Transfer = await prisma.transfer.delete({
+     *   where: {
+     *     // ... filter to delete one Transfer
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TransferDeleteArgs>(args: SelectSubset<T, TransferDeleteArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Transfer.
+     * @param {TransferUpdateArgs} args - Arguments to update one Transfer.
+     * @example
+     * // Update one Transfer
+     * const transfer = await prisma.transfer.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TransferUpdateArgs>(args: SelectSubset<T, TransferUpdateArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Transfers.
+     * @param {TransferDeleteManyArgs} args - Arguments to filter Transfers to delete.
+     * @example
+     * // Delete a few Transfers
+     * const { count } = await prisma.transfer.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TransferDeleteManyArgs>(args?: SelectSubset<T, TransferDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Transfers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Transfers
+     * const transfer = await prisma.transfer.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TransferUpdateManyArgs>(args: SelectSubset<T, TransferUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Transfers and returns the data updated in the database.
+     * @param {TransferUpdateManyAndReturnArgs} args - Arguments to update many Transfers.
+     * @example
+     * // Update many Transfers
+     * const transfer = await prisma.transfer.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Transfers and only return the `id`
+     * const transferWithIdOnly = await prisma.transfer.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TransferUpdateManyAndReturnArgs>(args: SelectSubset<T, TransferUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Transfer.
+     * @param {TransferUpsertArgs} args - Arguments to update or create a Transfer.
+     * @example
+     * // Update or create a Transfer
+     * const transfer = await prisma.transfer.upsert({
+     *   create: {
+     *     // ... data to create a Transfer
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Transfer we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TransferUpsertArgs>(args: SelectSubset<T, TransferUpsertArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Transfers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferCountArgs} args - Arguments to filter Transfers to count.
+     * @example
+     * // Count the number of Transfers
+     * const count = await prisma.transfer.count({
+     *   where: {
+     *     // ... the filter for the Transfers we want to count
+     *   }
+     * })
+    **/
+    count<T extends TransferCountArgs>(
+      args?: Subset<T, TransferCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TransferCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Transfer.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TransferAggregateArgs>(args: Subset<T, TransferAggregateArgs>): Prisma.PrismaPromise<GetTransferAggregateType<T>>
+
+    /**
+     * Group by Transfer.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TransferGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TransferGroupByArgs['orderBy'] }
+        : { orderBy?: TransferGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TransferGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTransferGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Transfer model
+   */
+  readonly fields: TransferFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Transfer.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TransferClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    items<T extends Transfer$itemsArgs<ExtArgs> = {}>(args?: Subset<T, Transfer$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Transfer model
+   */
+  interface TransferFieldRefs {
+    readonly id: FieldRef<"Transfer", 'String'>
+    readonly no: FieldRef<"Transfer", 'String'>
+    readonly dariId: FieldRef<"Transfer", 'String'>
+    readonly keId: FieldRef<"Transfer", 'String'>
+    readonly status: FieldRef<"Transfer", 'String'>
+    readonly catatan: FieldRef<"Transfer", 'String'>
+    readonly dibuatBy: FieldRef<"Transfer", 'String'>
+    readonly dikirimBy: FieldRef<"Transfer", 'String'>
+    readonly dikirimAt: FieldRef<"Transfer", 'DateTime'>
+    readonly diterimaBy: FieldRef<"Transfer", 'String'>
+    readonly diterimaAt: FieldRef<"Transfer", 'DateTime'>
+    readonly createdAt: FieldRef<"Transfer", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Transfer findUnique
+   */
+  export type TransferFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * Filter, which Transfer to fetch.
+     */
+    where: TransferWhereUniqueInput
+  }
+
+  /**
+   * Transfer findUniqueOrThrow
+   */
+  export type TransferFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * Filter, which Transfer to fetch.
+     */
+    where: TransferWhereUniqueInput
+  }
+
+  /**
+   * Transfer findFirst
+   */
+  export type TransferFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * Filter, which Transfer to fetch.
+     */
+    where?: TransferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Transfers to fetch.
+     */
+    orderBy?: TransferOrderByWithRelationInput | TransferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Transfers.
+     */
+    cursor?: TransferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Transfers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Transfers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Transfers.
+     */
+    distinct?: TransferScalarFieldEnum | TransferScalarFieldEnum[]
+  }
+
+  /**
+   * Transfer findFirstOrThrow
+   */
+  export type TransferFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * Filter, which Transfer to fetch.
+     */
+    where?: TransferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Transfers to fetch.
+     */
+    orderBy?: TransferOrderByWithRelationInput | TransferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Transfers.
+     */
+    cursor?: TransferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Transfers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Transfers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Transfers.
+     */
+    distinct?: TransferScalarFieldEnum | TransferScalarFieldEnum[]
+  }
+
+  /**
+   * Transfer findMany
+   */
+  export type TransferFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * Filter, which Transfers to fetch.
+     */
+    where?: TransferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Transfers to fetch.
+     */
+    orderBy?: TransferOrderByWithRelationInput | TransferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Transfers.
+     */
+    cursor?: TransferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Transfers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Transfers.
+     */
+    skip?: number
+    distinct?: TransferScalarFieldEnum | TransferScalarFieldEnum[]
+  }
+
+  /**
+   * Transfer create
+   */
+  export type TransferCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Transfer.
+     */
+    data: XOR<TransferCreateInput, TransferUncheckedCreateInput>
+  }
+
+  /**
+   * Transfer createMany
+   */
+  export type TransferCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Transfers.
+     */
+    data: TransferCreateManyInput | TransferCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Transfer createManyAndReturn
+   */
+  export type TransferCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * The data used to create many Transfers.
+     */
+    data: TransferCreateManyInput | TransferCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Transfer update
+   */
+  export type TransferUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Transfer.
+     */
+    data: XOR<TransferUpdateInput, TransferUncheckedUpdateInput>
+    /**
+     * Choose, which Transfer to update.
+     */
+    where: TransferWhereUniqueInput
+  }
+
+  /**
+   * Transfer updateMany
+   */
+  export type TransferUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Transfers.
+     */
+    data: XOR<TransferUpdateManyMutationInput, TransferUncheckedUpdateManyInput>
+    /**
+     * Filter which Transfers to update
+     */
+    where?: TransferWhereInput
+    /**
+     * Limit how many Transfers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Transfer updateManyAndReturn
+   */
+  export type TransferUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * The data used to update Transfers.
+     */
+    data: XOR<TransferUpdateManyMutationInput, TransferUncheckedUpdateManyInput>
+    /**
+     * Filter which Transfers to update
+     */
+    where?: TransferWhereInput
+    /**
+     * Limit how many Transfers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Transfer upsert
+   */
+  export type TransferUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Transfer to update in case it exists.
+     */
+    where: TransferWhereUniqueInput
+    /**
+     * In case the Transfer found by the `where` argument doesn't exist, create a new Transfer with this data.
+     */
+    create: XOR<TransferCreateInput, TransferUncheckedCreateInput>
+    /**
+     * In case the Transfer was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TransferUpdateInput, TransferUncheckedUpdateInput>
+  }
+
+  /**
+   * Transfer delete
+   */
+  export type TransferDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+    /**
+     * Filter which Transfer to delete.
+     */
+    where: TransferWhereUniqueInput
+  }
+
+  /**
+   * Transfer deleteMany
+   */
+  export type TransferDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Transfers to delete
+     */
+    where?: TransferWhereInput
+    /**
+     * Limit how many Transfers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Transfer.items
+   */
+  export type Transfer$itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    where?: TransferItemWhereInput
+    orderBy?: TransferItemOrderByWithRelationInput | TransferItemOrderByWithRelationInput[]
+    cursor?: TransferItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TransferItemScalarFieldEnum | TransferItemScalarFieldEnum[]
+  }
+
+  /**
+   * Transfer without action
+   */
+  export type TransferDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Transfer
+     */
+    select?: TransferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Transfer
+     */
+    omit?: TransferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model TransferItem
+   */
+
+  export type AggregateTransferItem = {
+    _count: TransferItemCountAggregateOutputType | null
+    _avg: TransferItemAvgAggregateOutputType | null
+    _sum: TransferItemSumAggregateOutputType | null
+    _min: TransferItemMinAggregateOutputType | null
+    _max: TransferItemMaxAggregateOutputType | null
+  }
+
+  export type TransferItemAvgAggregateOutputType = {
+    qtyKirim: number | null
+    qtyTerima: number | null
+  }
+
+  export type TransferItemSumAggregateOutputType = {
+    qtyKirim: number | null
+    qtyTerima: number | null
+  }
+
+  export type TransferItemMinAggregateOutputType = {
+    id: string | null
+    transferId: string | null
+    sku: string | null
+    nama: string | null
+    qtyKirim: number | null
+    qtyTerima: number | null
+  }
+
+  export type TransferItemMaxAggregateOutputType = {
+    id: string | null
+    transferId: string | null
+    sku: string | null
+    nama: string | null
+    qtyKirim: number | null
+    qtyTerima: number | null
+  }
+
+  export type TransferItemCountAggregateOutputType = {
+    id: number
+    transferId: number
+    sku: number
+    nama: number
+    qtyKirim: number
+    qtyTerima: number
+    _all: number
+  }
+
+
+  export type TransferItemAvgAggregateInputType = {
+    qtyKirim?: true
+    qtyTerima?: true
+  }
+
+  export type TransferItemSumAggregateInputType = {
+    qtyKirim?: true
+    qtyTerima?: true
+  }
+
+  export type TransferItemMinAggregateInputType = {
+    id?: true
+    transferId?: true
+    sku?: true
+    nama?: true
+    qtyKirim?: true
+    qtyTerima?: true
+  }
+
+  export type TransferItemMaxAggregateInputType = {
+    id?: true
+    transferId?: true
+    sku?: true
+    nama?: true
+    qtyKirim?: true
+    qtyTerima?: true
+  }
+
+  export type TransferItemCountAggregateInputType = {
+    id?: true
+    transferId?: true
+    sku?: true
+    nama?: true
+    qtyKirim?: true
+    qtyTerima?: true
+    _all?: true
+  }
+
+  export type TransferItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TransferItem to aggregate.
+     */
+    where?: TransferItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TransferItems to fetch.
+     */
+    orderBy?: TransferItemOrderByWithRelationInput | TransferItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TransferItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TransferItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TransferItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned TransferItems
+    **/
+    _count?: true | TransferItemCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: TransferItemAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: TransferItemSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TransferItemMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TransferItemMaxAggregateInputType
+  }
+
+  export type GetTransferItemAggregateType<T extends TransferItemAggregateArgs> = {
+        [P in keyof T & keyof AggregateTransferItem]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTransferItem[P]>
+      : GetScalarType<T[P], AggregateTransferItem[P]>
+  }
+
+
+
+
+  export type TransferItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TransferItemWhereInput
+    orderBy?: TransferItemOrderByWithAggregationInput | TransferItemOrderByWithAggregationInput[]
+    by: TransferItemScalarFieldEnum[] | TransferItemScalarFieldEnum
+    having?: TransferItemScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TransferItemCountAggregateInputType | true
+    _avg?: TransferItemAvgAggregateInputType
+    _sum?: TransferItemSumAggregateInputType
+    _min?: TransferItemMinAggregateInputType
+    _max?: TransferItemMaxAggregateInputType
+  }
+
+  export type TransferItemGroupByOutputType = {
+    id: string
+    transferId: string
+    sku: string
+    nama: string
+    qtyKirim: number
+    qtyTerima: number | null
+    _count: TransferItemCountAggregateOutputType | null
+    _avg: TransferItemAvgAggregateOutputType | null
+    _sum: TransferItemSumAggregateOutputType | null
+    _min: TransferItemMinAggregateOutputType | null
+    _max: TransferItemMaxAggregateOutputType | null
+  }
+
+  type GetTransferItemGroupByPayload<T extends TransferItemGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TransferItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TransferItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TransferItemGroupByOutputType[P]>
+            : GetScalarType<T[P], TransferItemGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TransferItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    transferId?: boolean
+    sku?: boolean
+    nama?: boolean
+    qtyKirim?: boolean
+    qtyTerima?: boolean
+    transfer?: boolean | TransferDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["transferItem"]>
+
+  export type TransferItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    transferId?: boolean
+    sku?: boolean
+    nama?: boolean
+    qtyKirim?: boolean
+    qtyTerima?: boolean
+    transfer?: boolean | TransferDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["transferItem"]>
+
+  export type TransferItemSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    transferId?: boolean
+    sku?: boolean
+    nama?: boolean
+    qtyKirim?: boolean
+    qtyTerima?: boolean
+    transfer?: boolean | TransferDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["transferItem"]>
+
+  export type TransferItemSelectScalar = {
+    id?: boolean
+    transferId?: boolean
+    sku?: boolean
+    nama?: boolean
+    qtyKirim?: boolean
+    qtyTerima?: boolean
+  }
+
+  export type TransferItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "transferId" | "sku" | "nama" | "qtyKirim" | "qtyTerima", ExtArgs["result"]["transferItem"]>
+  export type TransferItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    transfer?: boolean | TransferDefaultArgs<ExtArgs>
+  }
+  export type TransferItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    transfer?: boolean | TransferDefaultArgs<ExtArgs>
+  }
+  export type TransferItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    transfer?: boolean | TransferDefaultArgs<ExtArgs>
+  }
+
+  export type $TransferItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TransferItem"
+    objects: {
+      transfer: Prisma.$TransferPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      transferId: string
+      sku: string
+      nama: string
+      qtyKirim: number
+      qtyTerima: number | null
+    }, ExtArgs["result"]["transferItem"]>
+    composites: {}
+  }
+
+  type TransferItemGetPayload<S extends boolean | null | undefined | TransferItemDefaultArgs> = $Result.GetResult<Prisma.$TransferItemPayload, S>
+
+  type TransferItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TransferItemFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TransferItemCountAggregateInputType | true
+    }
+
+  export interface TransferItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TransferItem'], meta: { name: 'TransferItem' } }
+    /**
+     * Find zero or one TransferItem that matches the filter.
+     * @param {TransferItemFindUniqueArgs} args - Arguments to find a TransferItem
+     * @example
+     * // Get one TransferItem
+     * const transferItem = await prisma.transferItem.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TransferItemFindUniqueArgs>(args: SelectSubset<T, TransferItemFindUniqueArgs<ExtArgs>>): Prisma__TransferItemClient<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TransferItem that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TransferItemFindUniqueOrThrowArgs} args - Arguments to find a TransferItem
+     * @example
+     * // Get one TransferItem
+     * const transferItem = await prisma.transferItem.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TransferItemFindUniqueOrThrowArgs>(args: SelectSubset<T, TransferItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TransferItemClient<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TransferItem that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferItemFindFirstArgs} args - Arguments to find a TransferItem
+     * @example
+     * // Get one TransferItem
+     * const transferItem = await prisma.transferItem.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TransferItemFindFirstArgs>(args?: SelectSubset<T, TransferItemFindFirstArgs<ExtArgs>>): Prisma__TransferItemClient<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TransferItem that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferItemFindFirstOrThrowArgs} args - Arguments to find a TransferItem
+     * @example
+     * // Get one TransferItem
+     * const transferItem = await prisma.transferItem.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TransferItemFindFirstOrThrowArgs>(args?: SelectSubset<T, TransferItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__TransferItemClient<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TransferItems that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferItemFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TransferItems
+     * const transferItems = await prisma.transferItem.findMany()
+     * 
+     * // Get first 10 TransferItems
+     * const transferItems = await prisma.transferItem.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const transferItemWithIdOnly = await prisma.transferItem.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TransferItemFindManyArgs>(args?: SelectSubset<T, TransferItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TransferItem.
+     * @param {TransferItemCreateArgs} args - Arguments to create a TransferItem.
+     * @example
+     * // Create one TransferItem
+     * const TransferItem = await prisma.transferItem.create({
+     *   data: {
+     *     // ... data to create a TransferItem
+     *   }
+     * })
+     * 
+     */
+    create<T extends TransferItemCreateArgs>(args: SelectSubset<T, TransferItemCreateArgs<ExtArgs>>): Prisma__TransferItemClient<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TransferItems.
+     * @param {TransferItemCreateManyArgs} args - Arguments to create many TransferItems.
+     * @example
+     * // Create many TransferItems
+     * const transferItem = await prisma.transferItem.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TransferItemCreateManyArgs>(args?: SelectSubset<T, TransferItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many TransferItems and returns the data saved in the database.
+     * @param {TransferItemCreateManyAndReturnArgs} args - Arguments to create many TransferItems.
+     * @example
+     * // Create many TransferItems
+     * const transferItem = await prisma.transferItem.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many TransferItems and only return the `id`
+     * const transferItemWithIdOnly = await prisma.transferItem.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TransferItemCreateManyAndReturnArgs>(args?: SelectSubset<T, TransferItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a TransferItem.
+     * @param {TransferItemDeleteArgs} args - Arguments to delete one TransferItem.
+     * @example
+     * // Delete one TransferItem
+     * const TransferItem = await prisma.transferItem.delete({
+     *   where: {
+     *     // ... filter to delete one TransferItem
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TransferItemDeleteArgs>(args: SelectSubset<T, TransferItemDeleteArgs<ExtArgs>>): Prisma__TransferItemClient<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TransferItem.
+     * @param {TransferItemUpdateArgs} args - Arguments to update one TransferItem.
+     * @example
+     * // Update one TransferItem
+     * const transferItem = await prisma.transferItem.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TransferItemUpdateArgs>(args: SelectSubset<T, TransferItemUpdateArgs<ExtArgs>>): Prisma__TransferItemClient<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TransferItems.
+     * @param {TransferItemDeleteManyArgs} args - Arguments to filter TransferItems to delete.
+     * @example
+     * // Delete a few TransferItems
+     * const { count } = await prisma.transferItem.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TransferItemDeleteManyArgs>(args?: SelectSubset<T, TransferItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TransferItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferItemUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TransferItems
+     * const transferItem = await prisma.transferItem.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TransferItemUpdateManyArgs>(args: SelectSubset<T, TransferItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TransferItems and returns the data updated in the database.
+     * @param {TransferItemUpdateManyAndReturnArgs} args - Arguments to update many TransferItems.
+     * @example
+     * // Update many TransferItems
+     * const transferItem = await prisma.transferItem.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more TransferItems and only return the `id`
+     * const transferItemWithIdOnly = await prisma.transferItem.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TransferItemUpdateManyAndReturnArgs>(args: SelectSubset<T, TransferItemUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one TransferItem.
+     * @param {TransferItemUpsertArgs} args - Arguments to update or create a TransferItem.
+     * @example
+     * // Update or create a TransferItem
+     * const transferItem = await prisma.transferItem.upsert({
+     *   create: {
+     *     // ... data to create a TransferItem
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TransferItem we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TransferItemUpsertArgs>(args: SelectSubset<T, TransferItemUpsertArgs<ExtArgs>>): Prisma__TransferItemClient<$Result.GetResult<Prisma.$TransferItemPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TransferItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferItemCountArgs} args - Arguments to filter TransferItems to count.
+     * @example
+     * // Count the number of TransferItems
+     * const count = await prisma.transferItem.count({
+     *   where: {
+     *     // ... the filter for the TransferItems we want to count
+     *   }
+     * })
+    **/
+    count<T extends TransferItemCountArgs>(
+      args?: Subset<T, TransferItemCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TransferItemCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TransferItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferItemAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TransferItemAggregateArgs>(args: Subset<T, TransferItemAggregateArgs>): Prisma.PrismaPromise<GetTransferItemAggregateType<T>>
+
+    /**
+     * Group by TransferItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TransferItemGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TransferItemGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TransferItemGroupByArgs['orderBy'] }
+        : { orderBy?: TransferItemGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TransferItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTransferItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TransferItem model
+   */
+  readonly fields: TransferItemFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TransferItem.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TransferItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    transfer<T extends TransferDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TransferDefaultArgs<ExtArgs>>): Prisma__TransferClient<$Result.GetResult<Prisma.$TransferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TransferItem model
+   */
+  interface TransferItemFieldRefs {
+    readonly id: FieldRef<"TransferItem", 'String'>
+    readonly transferId: FieldRef<"TransferItem", 'String'>
+    readonly sku: FieldRef<"TransferItem", 'String'>
+    readonly nama: FieldRef<"TransferItem", 'String'>
+    readonly qtyKirim: FieldRef<"TransferItem", 'Int'>
+    readonly qtyTerima: FieldRef<"TransferItem", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * TransferItem findUnique
+   */
+  export type TransferItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which TransferItem to fetch.
+     */
+    where: TransferItemWhereUniqueInput
+  }
+
+  /**
+   * TransferItem findUniqueOrThrow
+   */
+  export type TransferItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which TransferItem to fetch.
+     */
+    where: TransferItemWhereUniqueInput
+  }
+
+  /**
+   * TransferItem findFirst
+   */
+  export type TransferItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which TransferItem to fetch.
+     */
+    where?: TransferItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TransferItems to fetch.
+     */
+    orderBy?: TransferItemOrderByWithRelationInput | TransferItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TransferItems.
+     */
+    cursor?: TransferItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TransferItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TransferItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TransferItems.
+     */
+    distinct?: TransferItemScalarFieldEnum | TransferItemScalarFieldEnum[]
+  }
+
+  /**
+   * TransferItem findFirstOrThrow
+   */
+  export type TransferItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which TransferItem to fetch.
+     */
+    where?: TransferItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TransferItems to fetch.
+     */
+    orderBy?: TransferItemOrderByWithRelationInput | TransferItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TransferItems.
+     */
+    cursor?: TransferItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TransferItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TransferItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TransferItems.
+     */
+    distinct?: TransferItemScalarFieldEnum | TransferItemScalarFieldEnum[]
+  }
+
+  /**
+   * TransferItem findMany
+   */
+  export type TransferItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which TransferItems to fetch.
+     */
+    where?: TransferItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TransferItems to fetch.
+     */
+    orderBy?: TransferItemOrderByWithRelationInput | TransferItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing TransferItems.
+     */
+    cursor?: TransferItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TransferItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TransferItems.
+     */
+    skip?: number
+    distinct?: TransferItemScalarFieldEnum | TransferItemScalarFieldEnum[]
+  }
+
+  /**
+   * TransferItem create
+   */
+  export type TransferItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * The data needed to create a TransferItem.
+     */
+    data: XOR<TransferItemCreateInput, TransferItemUncheckedCreateInput>
+  }
+
+  /**
+   * TransferItem createMany
+   */
+  export type TransferItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TransferItems.
+     */
+    data: TransferItemCreateManyInput | TransferItemCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * TransferItem createManyAndReturn
+   */
+  export type TransferItemCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * The data used to create many TransferItems.
+     */
+    data: TransferItemCreateManyInput | TransferItemCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TransferItem update
+   */
+  export type TransferItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * The data needed to update a TransferItem.
+     */
+    data: XOR<TransferItemUpdateInput, TransferItemUncheckedUpdateInput>
+    /**
+     * Choose, which TransferItem to update.
+     */
+    where: TransferItemWhereUniqueInput
+  }
+
+  /**
+   * TransferItem updateMany
+   */
+  export type TransferItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TransferItems.
+     */
+    data: XOR<TransferItemUpdateManyMutationInput, TransferItemUncheckedUpdateManyInput>
+    /**
+     * Filter which TransferItems to update
+     */
+    where?: TransferItemWhereInput
+    /**
+     * Limit how many TransferItems to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TransferItem updateManyAndReturn
+   */
+  export type TransferItemUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * The data used to update TransferItems.
+     */
+    data: XOR<TransferItemUpdateManyMutationInput, TransferItemUncheckedUpdateManyInput>
+    /**
+     * Filter which TransferItems to update
+     */
+    where?: TransferItemWhereInput
+    /**
+     * Limit how many TransferItems to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TransferItem upsert
+   */
+  export type TransferItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * The filter to search for the TransferItem to update in case it exists.
+     */
+    where: TransferItemWhereUniqueInput
+    /**
+     * In case the TransferItem found by the `where` argument doesn't exist, create a new TransferItem with this data.
+     */
+    create: XOR<TransferItemCreateInput, TransferItemUncheckedCreateInput>
+    /**
+     * In case the TransferItem was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TransferItemUpdateInput, TransferItemUncheckedUpdateInput>
+  }
+
+  /**
+   * TransferItem delete
+   */
+  export type TransferItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+    /**
+     * Filter which TransferItem to delete.
+     */
+    where: TransferItemWhereUniqueInput
+  }
+
+  /**
+   * TransferItem deleteMany
+   */
+  export type TransferItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TransferItems to delete
+     */
+    where?: TransferItemWhereInput
+    /**
+     * Limit how many TransferItems to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TransferItem without action
+   */
+  export type TransferItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TransferItem
+     */
+    select?: TransferItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TransferItem
+     */
+    omit?: TransferItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TransferItemInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -100538,6 +103021,36 @@ export namespace Prisma {
   };
 
   export type StokGerakScalarFieldEnum = (typeof StokGerakScalarFieldEnum)[keyof typeof StokGerakScalarFieldEnum]
+
+
+  export const TransferScalarFieldEnum: {
+    id: 'id',
+    no: 'no',
+    dariId: 'dariId',
+    keId: 'keId',
+    status: 'status',
+    catatan: 'catatan',
+    dibuatBy: 'dibuatBy',
+    dikirimBy: 'dikirimBy',
+    dikirimAt: 'dikirimAt',
+    diterimaBy: 'diterimaBy',
+    diterimaAt: 'diterimaAt',
+    createdAt: 'createdAt'
+  };
+
+  export type TransferScalarFieldEnum = (typeof TransferScalarFieldEnum)[keyof typeof TransferScalarFieldEnum]
+
+
+  export const TransferItemScalarFieldEnum: {
+    id: 'id',
+    transferId: 'transferId',
+    sku: 'sku',
+    nama: 'nama',
+    qtyKirim: 'qtyKirim',
+    qtyTerima: 'qtyTerima'
+  };
+
+  export type TransferItemScalarFieldEnum = (typeof TransferItemScalarFieldEnum)[keyof typeof TransferItemScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -107073,6 +109586,158 @@ export namespace Prisma {
     userId?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
     catatan?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
     at?: DateTimeWithAggregatesFilter<"StokGerak"> | Date | string
+  }
+
+  export type TransferWhereInput = {
+    AND?: TransferWhereInput | TransferWhereInput[]
+    OR?: TransferWhereInput[]
+    NOT?: TransferWhereInput | TransferWhereInput[]
+    id?: StringFilter<"Transfer"> | string
+    no?: StringFilter<"Transfer"> | string
+    dariId?: StringFilter<"Transfer"> | string
+    keId?: StringFilter<"Transfer"> | string
+    status?: StringFilter<"Transfer"> | string
+    catatan?: StringNullableFilter<"Transfer"> | string | null
+    dibuatBy?: StringNullableFilter<"Transfer"> | string | null
+    dikirimBy?: StringNullableFilter<"Transfer"> | string | null
+    dikirimAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    diterimaBy?: StringNullableFilter<"Transfer"> | string | null
+    diterimaAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    createdAt?: DateTimeFilter<"Transfer"> | Date | string
+    items?: TransferItemListRelationFilter
+  }
+
+  export type TransferOrderByWithRelationInput = {
+    id?: SortOrder
+    no?: SortOrder
+    dariId?: SortOrder
+    keId?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrderInput | SortOrder
+    dibuatBy?: SortOrderInput | SortOrder
+    dikirimBy?: SortOrderInput | SortOrder
+    dikirimAt?: SortOrderInput | SortOrder
+    diterimaBy?: SortOrderInput | SortOrder
+    diterimaAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    items?: TransferItemOrderByRelationAggregateInput
+  }
+
+  export type TransferWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    no?: string
+    AND?: TransferWhereInput | TransferWhereInput[]
+    OR?: TransferWhereInput[]
+    NOT?: TransferWhereInput | TransferWhereInput[]
+    dariId?: StringFilter<"Transfer"> | string
+    keId?: StringFilter<"Transfer"> | string
+    status?: StringFilter<"Transfer"> | string
+    catatan?: StringNullableFilter<"Transfer"> | string | null
+    dibuatBy?: StringNullableFilter<"Transfer"> | string | null
+    dikirimBy?: StringNullableFilter<"Transfer"> | string | null
+    dikirimAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    diterimaBy?: StringNullableFilter<"Transfer"> | string | null
+    diterimaAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    createdAt?: DateTimeFilter<"Transfer"> | Date | string
+    items?: TransferItemListRelationFilter
+  }, "id" | "no">
+
+  export type TransferOrderByWithAggregationInput = {
+    id?: SortOrder
+    no?: SortOrder
+    dariId?: SortOrder
+    keId?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrderInput | SortOrder
+    dibuatBy?: SortOrderInput | SortOrder
+    dikirimBy?: SortOrderInput | SortOrder
+    dikirimAt?: SortOrderInput | SortOrder
+    diterimaBy?: SortOrderInput | SortOrder
+    diterimaAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: TransferCountOrderByAggregateInput
+    _max?: TransferMaxOrderByAggregateInput
+    _min?: TransferMinOrderByAggregateInput
+  }
+
+  export type TransferScalarWhereWithAggregatesInput = {
+    AND?: TransferScalarWhereWithAggregatesInput | TransferScalarWhereWithAggregatesInput[]
+    OR?: TransferScalarWhereWithAggregatesInput[]
+    NOT?: TransferScalarWhereWithAggregatesInput | TransferScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Transfer"> | string
+    no?: StringWithAggregatesFilter<"Transfer"> | string
+    dariId?: StringWithAggregatesFilter<"Transfer"> | string
+    keId?: StringWithAggregatesFilter<"Transfer"> | string
+    status?: StringWithAggregatesFilter<"Transfer"> | string
+    catatan?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    dibuatBy?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    dikirimBy?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    dikirimAt?: DateTimeNullableWithAggregatesFilter<"Transfer"> | Date | string | null
+    diterimaBy?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    diterimaAt?: DateTimeNullableWithAggregatesFilter<"Transfer"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Transfer"> | Date | string
+  }
+
+  export type TransferItemWhereInput = {
+    AND?: TransferItemWhereInput | TransferItemWhereInput[]
+    OR?: TransferItemWhereInput[]
+    NOT?: TransferItemWhereInput | TransferItemWhereInput[]
+    id?: StringFilter<"TransferItem"> | string
+    transferId?: StringFilter<"TransferItem"> | string
+    sku?: StringFilter<"TransferItem"> | string
+    nama?: StringFilter<"TransferItem"> | string
+    qtyKirim?: IntFilter<"TransferItem"> | number
+    qtyTerima?: IntNullableFilter<"TransferItem"> | number | null
+    transfer?: XOR<TransferScalarRelationFilter, TransferWhereInput>
+  }
+
+  export type TransferItemOrderByWithRelationInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qtyKirim?: SortOrder
+    qtyTerima?: SortOrderInput | SortOrder
+    transfer?: TransferOrderByWithRelationInput
+  }
+
+  export type TransferItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: TransferItemWhereInput | TransferItemWhereInput[]
+    OR?: TransferItemWhereInput[]
+    NOT?: TransferItemWhereInput | TransferItemWhereInput[]
+    transferId?: StringFilter<"TransferItem"> | string
+    sku?: StringFilter<"TransferItem"> | string
+    nama?: StringFilter<"TransferItem"> | string
+    qtyKirim?: IntFilter<"TransferItem"> | number
+    qtyTerima?: IntNullableFilter<"TransferItem"> | number | null
+    transfer?: XOR<TransferScalarRelationFilter, TransferWhereInput>
+  }, "id">
+
+  export type TransferItemOrderByWithAggregationInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qtyKirim?: SortOrder
+    qtyTerima?: SortOrderInput | SortOrder
+    _count?: TransferItemCountOrderByAggregateInput
+    _avg?: TransferItemAvgOrderByAggregateInput
+    _max?: TransferItemMaxOrderByAggregateInput
+    _min?: TransferItemMinOrderByAggregateInput
+    _sum?: TransferItemSumOrderByAggregateInput
+  }
+
+  export type TransferItemScalarWhereWithAggregatesInput = {
+    AND?: TransferItemScalarWhereWithAggregatesInput | TransferItemScalarWhereWithAggregatesInput[]
+    OR?: TransferItemScalarWhereWithAggregatesInput[]
+    NOT?: TransferItemScalarWhereWithAggregatesInput | TransferItemScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"TransferItem"> | string
+    transferId?: StringWithAggregatesFilter<"TransferItem"> | string
+    sku?: StringWithAggregatesFilter<"TransferItem"> | string
+    nama?: StringWithAggregatesFilter<"TransferItem"> | string
+    qtyKirim?: IntWithAggregatesFilter<"TransferItem"> | number
+    qtyTerima?: IntNullableWithAggregatesFilter<"TransferItem"> | number | null
   }
 
   export type UserCreateInput = {
@@ -114194,6 +116859,177 @@ export namespace Prisma {
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type TransferCreateInput = {
+    id?: string
+    no: string
+    dariId: string
+    keId: string
+    status?: string
+    catatan?: string | null
+    dibuatBy?: string | null
+    dikirimBy?: string | null
+    dikirimAt?: Date | string | null
+    diterimaBy?: string | null
+    diterimaAt?: Date | string | null
+    createdAt?: Date | string
+    items?: TransferItemCreateNestedManyWithoutTransferInput
+  }
+
+  export type TransferUncheckedCreateInput = {
+    id?: string
+    no: string
+    dariId: string
+    keId: string
+    status?: string
+    catatan?: string | null
+    dibuatBy?: string | null
+    dikirimBy?: string | null
+    dikirimAt?: Date | string | null
+    diterimaBy?: string | null
+    diterimaAt?: Date | string | null
+    createdAt?: Date | string
+    items?: TransferItemUncheckedCreateNestedManyWithoutTransferInput
+  }
+
+  export type TransferUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    dariId?: StringFieldUpdateOperationsInput | string
+    keId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: TransferItemUpdateManyWithoutTransferNestedInput
+  }
+
+  export type TransferUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    dariId?: StringFieldUpdateOperationsInput | string
+    keId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: TransferItemUncheckedUpdateManyWithoutTransferNestedInput
+  }
+
+  export type TransferCreateManyInput = {
+    id?: string
+    no: string
+    dariId: string
+    keId: string
+    status?: string
+    catatan?: string | null
+    dibuatBy?: string | null
+    dikirimBy?: string | null
+    dikirimAt?: Date | string | null
+    diterimaBy?: string | null
+    diterimaAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type TransferUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    dariId?: StringFieldUpdateOperationsInput | string
+    keId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TransferUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    dariId?: StringFieldUpdateOperationsInput | string
+    keId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TransferItemCreateInput = {
+    id?: string
+    sku: string
+    nama: string
+    qtyKirim: number
+    qtyTerima?: number | null
+    transfer: TransferCreateNestedOneWithoutItemsInput
+  }
+
+  export type TransferItemUncheckedCreateInput = {
+    id?: string
+    transferId: string
+    sku: string
+    nama: string
+    qtyKirim: number
+    qtyTerima?: number | null
+  }
+
+  export type TransferItemUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qtyKirim?: IntFieldUpdateOperationsInput | number
+    qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+    transfer?: TransferUpdateOneRequiredWithoutItemsNestedInput
+  }
+
+  export type TransferItemUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferId?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qtyKirim?: IntFieldUpdateOperationsInput | number
+    qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type TransferItemCreateManyInput = {
+    id?: string
+    transferId: string
+    sku: string
+    nama: string
+    qtyKirim: number
+    qtyTerima?: number | null
+  }
+
+  export type TransferItemUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qtyKirim?: IntFieldUpdateOperationsInput | number
+    qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type TransferItemUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferId?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qtyKirim?: IntFieldUpdateOperationsInput | number
+    qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -118391,6 +121227,103 @@ export namespace Prisma {
     sesudah?: SortOrder
   }
 
+  export type TransferItemListRelationFilter = {
+    every?: TransferItemWhereInput
+    some?: TransferItemWhereInput
+    none?: TransferItemWhereInput
+  }
+
+  export type TransferItemOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TransferCountOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    dariId?: SortOrder
+    keId?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    dibuatBy?: SortOrder
+    dikirimBy?: SortOrder
+    dikirimAt?: SortOrder
+    diterimaBy?: SortOrder
+    diterimaAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TransferMaxOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    dariId?: SortOrder
+    keId?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    dibuatBy?: SortOrder
+    dikirimBy?: SortOrder
+    dikirimAt?: SortOrder
+    diterimaBy?: SortOrder
+    diterimaAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TransferMinOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    dariId?: SortOrder
+    keId?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    dibuatBy?: SortOrder
+    dikirimBy?: SortOrder
+    dikirimAt?: SortOrder
+    diterimaBy?: SortOrder
+    diterimaAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TransferScalarRelationFilter = {
+    is?: TransferWhereInput
+    isNot?: TransferWhereInput
+  }
+
+  export type TransferItemCountOrderByAggregateInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qtyKirim?: SortOrder
+    qtyTerima?: SortOrder
+  }
+
+  export type TransferItemAvgOrderByAggregateInput = {
+    qtyKirim?: SortOrder
+    qtyTerima?: SortOrder
+  }
+
+  export type TransferItemMaxOrderByAggregateInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qtyKirim?: SortOrder
+    qtyTerima?: SortOrder
+  }
+
+  export type TransferItemMinOrderByAggregateInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qtyKirim?: SortOrder
+    qtyTerima?: SortOrder
+  }
+
+  export type TransferItemSumOrderByAggregateInput = {
+    qtyKirim?: SortOrder
+    qtyTerima?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -120489,6 +123422,62 @@ export namespace Prisma {
     upsert?: InboxThreadUpsertWithoutMessagesInput
     connect?: InboxThreadWhereUniqueInput
     update?: XOR<XOR<InboxThreadUpdateToOneWithWhereWithoutMessagesInput, InboxThreadUpdateWithoutMessagesInput>, InboxThreadUncheckedUpdateWithoutMessagesInput>
+  }
+
+  export type TransferItemCreateNestedManyWithoutTransferInput = {
+    create?: XOR<TransferItemCreateWithoutTransferInput, TransferItemUncheckedCreateWithoutTransferInput> | TransferItemCreateWithoutTransferInput[] | TransferItemUncheckedCreateWithoutTransferInput[]
+    connectOrCreate?: TransferItemCreateOrConnectWithoutTransferInput | TransferItemCreateOrConnectWithoutTransferInput[]
+    createMany?: TransferItemCreateManyTransferInputEnvelope
+    connect?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+  }
+
+  export type TransferItemUncheckedCreateNestedManyWithoutTransferInput = {
+    create?: XOR<TransferItemCreateWithoutTransferInput, TransferItemUncheckedCreateWithoutTransferInput> | TransferItemCreateWithoutTransferInput[] | TransferItemUncheckedCreateWithoutTransferInput[]
+    connectOrCreate?: TransferItemCreateOrConnectWithoutTransferInput | TransferItemCreateOrConnectWithoutTransferInput[]
+    createMany?: TransferItemCreateManyTransferInputEnvelope
+    connect?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+  }
+
+  export type TransferItemUpdateManyWithoutTransferNestedInput = {
+    create?: XOR<TransferItemCreateWithoutTransferInput, TransferItemUncheckedCreateWithoutTransferInput> | TransferItemCreateWithoutTransferInput[] | TransferItemUncheckedCreateWithoutTransferInput[]
+    connectOrCreate?: TransferItemCreateOrConnectWithoutTransferInput | TransferItemCreateOrConnectWithoutTransferInput[]
+    upsert?: TransferItemUpsertWithWhereUniqueWithoutTransferInput | TransferItemUpsertWithWhereUniqueWithoutTransferInput[]
+    createMany?: TransferItemCreateManyTransferInputEnvelope
+    set?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+    disconnect?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+    delete?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+    connect?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+    update?: TransferItemUpdateWithWhereUniqueWithoutTransferInput | TransferItemUpdateWithWhereUniqueWithoutTransferInput[]
+    updateMany?: TransferItemUpdateManyWithWhereWithoutTransferInput | TransferItemUpdateManyWithWhereWithoutTransferInput[]
+    deleteMany?: TransferItemScalarWhereInput | TransferItemScalarWhereInput[]
+  }
+
+  export type TransferItemUncheckedUpdateManyWithoutTransferNestedInput = {
+    create?: XOR<TransferItemCreateWithoutTransferInput, TransferItemUncheckedCreateWithoutTransferInput> | TransferItemCreateWithoutTransferInput[] | TransferItemUncheckedCreateWithoutTransferInput[]
+    connectOrCreate?: TransferItemCreateOrConnectWithoutTransferInput | TransferItemCreateOrConnectWithoutTransferInput[]
+    upsert?: TransferItemUpsertWithWhereUniqueWithoutTransferInput | TransferItemUpsertWithWhereUniqueWithoutTransferInput[]
+    createMany?: TransferItemCreateManyTransferInputEnvelope
+    set?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+    disconnect?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+    delete?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+    connect?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+    update?: TransferItemUpdateWithWhereUniqueWithoutTransferInput | TransferItemUpdateWithWhereUniqueWithoutTransferInput[]
+    updateMany?: TransferItemUpdateManyWithWhereWithoutTransferInput | TransferItemUpdateManyWithWhereWithoutTransferInput[]
+    deleteMany?: TransferItemScalarWhereInput | TransferItemScalarWhereInput[]
+  }
+
+  export type TransferCreateNestedOneWithoutItemsInput = {
+    create?: XOR<TransferCreateWithoutItemsInput, TransferUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: TransferCreateOrConnectWithoutItemsInput
+    connect?: TransferWhereUniqueInput
+  }
+
+  export type TransferUpdateOneRequiredWithoutItemsNestedInput = {
+    create?: XOR<TransferCreateWithoutItemsInput, TransferUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: TransferCreateOrConnectWithoutItemsInput
+    upsert?: TransferUpsertWithoutItemsInput
+    connect?: TransferWhereUniqueInput
+    update?: XOR<XOR<TransferUpdateToOneWithWhereWithoutItemsInput, TransferUpdateWithoutItemsInput>, TransferUncheckedUpdateWithoutItemsInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -128462,6 +131451,136 @@ export namespace Prisma {
     unread?: IntFieldUpdateOperationsInput | number
   }
 
+  export type TransferItemCreateWithoutTransferInput = {
+    id?: string
+    sku: string
+    nama: string
+    qtyKirim: number
+    qtyTerima?: number | null
+  }
+
+  export type TransferItemUncheckedCreateWithoutTransferInput = {
+    id?: string
+    sku: string
+    nama: string
+    qtyKirim: number
+    qtyTerima?: number | null
+  }
+
+  export type TransferItemCreateOrConnectWithoutTransferInput = {
+    where: TransferItemWhereUniqueInput
+    create: XOR<TransferItemCreateWithoutTransferInput, TransferItemUncheckedCreateWithoutTransferInput>
+  }
+
+  export type TransferItemCreateManyTransferInputEnvelope = {
+    data: TransferItemCreateManyTransferInput | TransferItemCreateManyTransferInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type TransferItemUpsertWithWhereUniqueWithoutTransferInput = {
+    where: TransferItemWhereUniqueInput
+    update: XOR<TransferItemUpdateWithoutTransferInput, TransferItemUncheckedUpdateWithoutTransferInput>
+    create: XOR<TransferItemCreateWithoutTransferInput, TransferItemUncheckedCreateWithoutTransferInput>
+  }
+
+  export type TransferItemUpdateWithWhereUniqueWithoutTransferInput = {
+    where: TransferItemWhereUniqueInput
+    data: XOR<TransferItemUpdateWithoutTransferInput, TransferItemUncheckedUpdateWithoutTransferInput>
+  }
+
+  export type TransferItemUpdateManyWithWhereWithoutTransferInput = {
+    where: TransferItemScalarWhereInput
+    data: XOR<TransferItemUpdateManyMutationInput, TransferItemUncheckedUpdateManyWithoutTransferInput>
+  }
+
+  export type TransferItemScalarWhereInput = {
+    AND?: TransferItemScalarWhereInput | TransferItemScalarWhereInput[]
+    OR?: TransferItemScalarWhereInput[]
+    NOT?: TransferItemScalarWhereInput | TransferItemScalarWhereInput[]
+    id?: StringFilter<"TransferItem"> | string
+    transferId?: StringFilter<"TransferItem"> | string
+    sku?: StringFilter<"TransferItem"> | string
+    nama?: StringFilter<"TransferItem"> | string
+    qtyKirim?: IntFilter<"TransferItem"> | number
+    qtyTerima?: IntNullableFilter<"TransferItem"> | number | null
+  }
+
+  export type TransferCreateWithoutItemsInput = {
+    id?: string
+    no: string
+    dariId: string
+    keId: string
+    status?: string
+    catatan?: string | null
+    dibuatBy?: string | null
+    dikirimBy?: string | null
+    dikirimAt?: Date | string | null
+    diterimaBy?: string | null
+    diterimaAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type TransferUncheckedCreateWithoutItemsInput = {
+    id?: string
+    no: string
+    dariId: string
+    keId: string
+    status?: string
+    catatan?: string | null
+    dibuatBy?: string | null
+    dikirimBy?: string | null
+    dikirimAt?: Date | string | null
+    diterimaBy?: string | null
+    diterimaAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type TransferCreateOrConnectWithoutItemsInput = {
+    where: TransferWhereUniqueInput
+    create: XOR<TransferCreateWithoutItemsInput, TransferUncheckedCreateWithoutItemsInput>
+  }
+
+  export type TransferUpsertWithoutItemsInput = {
+    update: XOR<TransferUpdateWithoutItemsInput, TransferUncheckedUpdateWithoutItemsInput>
+    create: XOR<TransferCreateWithoutItemsInput, TransferUncheckedCreateWithoutItemsInput>
+    where?: TransferWhereInput
+  }
+
+  export type TransferUpdateToOneWithWhereWithoutItemsInput = {
+    where?: TransferWhereInput
+    data: XOR<TransferUpdateWithoutItemsInput, TransferUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type TransferUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    dariId?: StringFieldUpdateOperationsInput | string
+    keId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TransferUncheckedUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    dariId?: StringFieldUpdateOperationsInput | string
+    keId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserRoleCreateManyUserInput = {
     roleId: string
     assignedById?: string | null
@@ -130318,6 +133437,38 @@ export namespace Prisma {
     error?: NullableStringFieldUpdateOperationsInput | string | null
     mediaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TransferItemCreateManyTransferInput = {
+    id?: string
+    sku: string
+    nama: string
+    qtyKirim: number
+    qtyTerima?: number | null
+  }
+
+  export type TransferItemUpdateWithoutTransferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qtyKirim?: IntFieldUpdateOperationsInput | number
+    qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type TransferItemUncheckedUpdateWithoutTransferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qtyKirim?: IntFieldUpdateOperationsInput | number
+    qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type TransferItemUncheckedUpdateManyWithoutTransferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qtyKirim?: IntFieldUpdateOperationsInput | number
+    qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
 
