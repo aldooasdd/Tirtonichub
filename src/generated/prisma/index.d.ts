@@ -456,6 +456,11 @@ export type OpnameItem = $Result.DefaultSelection<Prisma.$OpnameItemPayload>
  * Cek packing (WMS): pesanan marketplace yang isinya sudah dicocokkan dengan scan sebelum dikemas.
  */
 export type PackingCek = $Result.DefaultSelection<Prisma.$PackingCekPayload>
+/**
+ * Model WmsDok
+ * Dokumen barang masuk/retur (WMS): TERIMA (dari supplier, QC lolos/rusak), RETUR_JUAL (dari pembeli), RETUR_BELI (ke supplier).
+ */
+export type WmsDok = $Result.DefaultSelection<Prisma.$WmsDokPayload>
 
 /**
  * Enums
@@ -1568,6 +1573,16 @@ export class PrismaClient<
     * ```
     */
   get packingCek(): Prisma.PackingCekDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.wmsDok`: Exposes CRUD operations for the **WmsDok** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WmsDoks
+    * const wmsDoks = await prisma.wmsDok.findMany()
+    * ```
+    */
+  get wmsDok(): Prisma.WmsDokDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2095,7 +2110,8 @@ export namespace Prisma {
     TransferItem: 'TransferItem',
     Opname: 'Opname',
     OpnameItem: 'OpnameItem',
-    PackingCek: 'PackingCek'
+    PackingCek: 'PackingCek',
+    WmsDok: 'WmsDok'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2114,7 +2130,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8556,6 +8572,80 @@ export namespace Prisma {
           }
         }
       }
+      WmsDok: {
+        payload: Prisma.$WmsDokPayload<ExtArgs>
+        fields: Prisma.WmsDokFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WmsDokFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WmsDokFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>
+          }
+          findFirst: {
+            args: Prisma.WmsDokFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WmsDokFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>
+          }
+          findMany: {
+            args: Prisma.WmsDokFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>[]
+          }
+          create: {
+            args: Prisma.WmsDokCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>
+          }
+          createMany: {
+            args: Prisma.WmsDokCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WmsDokCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>[]
+          }
+          delete: {
+            args: Prisma.WmsDokDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>
+          }
+          update: {
+            args: Prisma.WmsDokUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>
+          }
+          deleteMany: {
+            args: Prisma.WmsDokDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WmsDokUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WmsDokUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>[]
+          }
+          upsert: {
+            args: Prisma.WmsDokUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WmsDokPayload>
+          }
+          aggregate: {
+            args: Prisma.WmsDokAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWmsDok>
+          }
+          groupBy: {
+            args: Prisma.WmsDokGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WmsDokGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WmsDokCountArgs<ExtArgs>
+            result: $Utils.Optional<WmsDokCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8739,6 +8829,7 @@ export namespace Prisma {
     opname?: OpnameOmit
     opnameItem?: OpnameItemOmit
     packingCek?: PackingCekOmit
+    wmsDok?: WmsDokOmit
   }
 
   /* Types for Logging */
@@ -105376,6 +105467,1062 @@ export namespace Prisma {
 
 
   /**
+   * Model WmsDok
+   */
+
+  export type AggregateWmsDok = {
+    _count: WmsDokCountAggregateOutputType | null
+    _min: WmsDokMinAggregateOutputType | null
+    _max: WmsDokMaxAggregateOutputType | null
+  }
+
+  export type WmsDokMinAggregateOutputType = {
+    id: string | null
+    no: string | null
+    jenis: string | null
+    branchId: string | null
+    pihak: string | null
+    ref: string | null
+    catatan: string | null
+    userId: string | null
+    at: Date | null
+  }
+
+  export type WmsDokMaxAggregateOutputType = {
+    id: string | null
+    no: string | null
+    jenis: string | null
+    branchId: string | null
+    pihak: string | null
+    ref: string | null
+    catatan: string | null
+    userId: string | null
+    at: Date | null
+  }
+
+  export type WmsDokCountAggregateOutputType = {
+    id: number
+    no: number
+    jenis: number
+    branchId: number
+    pihak: number
+    ref: number
+    catatan: number
+    items: number
+    userId: number
+    at: number
+    _all: number
+  }
+
+
+  export type WmsDokMinAggregateInputType = {
+    id?: true
+    no?: true
+    jenis?: true
+    branchId?: true
+    pihak?: true
+    ref?: true
+    catatan?: true
+    userId?: true
+    at?: true
+  }
+
+  export type WmsDokMaxAggregateInputType = {
+    id?: true
+    no?: true
+    jenis?: true
+    branchId?: true
+    pihak?: true
+    ref?: true
+    catatan?: true
+    userId?: true
+    at?: true
+  }
+
+  export type WmsDokCountAggregateInputType = {
+    id?: true
+    no?: true
+    jenis?: true
+    branchId?: true
+    pihak?: true
+    ref?: true
+    catatan?: true
+    items?: true
+    userId?: true
+    at?: true
+    _all?: true
+  }
+
+  export type WmsDokAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WmsDok to aggregate.
+     */
+    where?: WmsDokWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WmsDoks to fetch.
+     */
+    orderBy?: WmsDokOrderByWithRelationInput | WmsDokOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WmsDokWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WmsDoks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WmsDoks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WmsDoks
+    **/
+    _count?: true | WmsDokCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WmsDokMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WmsDokMaxAggregateInputType
+  }
+
+  export type GetWmsDokAggregateType<T extends WmsDokAggregateArgs> = {
+        [P in keyof T & keyof AggregateWmsDok]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWmsDok[P]>
+      : GetScalarType<T[P], AggregateWmsDok[P]>
+  }
+
+
+
+
+  export type WmsDokGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WmsDokWhereInput
+    orderBy?: WmsDokOrderByWithAggregationInput | WmsDokOrderByWithAggregationInput[]
+    by: WmsDokScalarFieldEnum[] | WmsDokScalarFieldEnum
+    having?: WmsDokScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WmsDokCountAggregateInputType | true
+    _min?: WmsDokMinAggregateInputType
+    _max?: WmsDokMaxAggregateInputType
+  }
+
+  export type WmsDokGroupByOutputType = {
+    id: string
+    no: string
+    jenis: string
+    branchId: string
+    pihak: string | null
+    ref: string | null
+    catatan: string | null
+    items: JsonValue
+    userId: string | null
+    at: Date
+    _count: WmsDokCountAggregateOutputType | null
+    _min: WmsDokMinAggregateOutputType | null
+    _max: WmsDokMaxAggregateOutputType | null
+  }
+
+  type GetWmsDokGroupByPayload<T extends WmsDokGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WmsDokGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WmsDokGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WmsDokGroupByOutputType[P]>
+            : GetScalarType<T[P], WmsDokGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WmsDokSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    jenis?: boolean
+    branchId?: boolean
+    pihak?: boolean
+    ref?: boolean
+    catatan?: boolean
+    items?: boolean
+    userId?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["wmsDok"]>
+
+  export type WmsDokSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    jenis?: boolean
+    branchId?: boolean
+    pihak?: boolean
+    ref?: boolean
+    catatan?: boolean
+    items?: boolean
+    userId?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["wmsDok"]>
+
+  export type WmsDokSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    jenis?: boolean
+    branchId?: boolean
+    pihak?: boolean
+    ref?: boolean
+    catatan?: boolean
+    items?: boolean
+    userId?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["wmsDok"]>
+
+  export type WmsDokSelectScalar = {
+    id?: boolean
+    no?: boolean
+    jenis?: boolean
+    branchId?: boolean
+    pihak?: boolean
+    ref?: boolean
+    catatan?: boolean
+    items?: boolean
+    userId?: boolean
+    at?: boolean
+  }
+
+  export type WmsDokOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "no" | "jenis" | "branchId" | "pihak" | "ref" | "catatan" | "items" | "userId" | "at", ExtArgs["result"]["wmsDok"]>
+
+  export type $WmsDokPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WmsDok"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      no: string
+      jenis: string
+      branchId: string
+      pihak: string | null
+      ref: string | null
+      catatan: string | null
+      items: Prisma.JsonValue
+      userId: string | null
+      at: Date
+    }, ExtArgs["result"]["wmsDok"]>
+    composites: {}
+  }
+
+  type WmsDokGetPayload<S extends boolean | null | undefined | WmsDokDefaultArgs> = $Result.GetResult<Prisma.$WmsDokPayload, S>
+
+  type WmsDokCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WmsDokFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WmsDokCountAggregateInputType | true
+    }
+
+  export interface WmsDokDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WmsDok'], meta: { name: 'WmsDok' } }
+    /**
+     * Find zero or one WmsDok that matches the filter.
+     * @param {WmsDokFindUniqueArgs} args - Arguments to find a WmsDok
+     * @example
+     * // Get one WmsDok
+     * const wmsDok = await prisma.wmsDok.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WmsDokFindUniqueArgs>(args: SelectSubset<T, WmsDokFindUniqueArgs<ExtArgs>>): Prisma__WmsDokClient<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WmsDok that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WmsDokFindUniqueOrThrowArgs} args - Arguments to find a WmsDok
+     * @example
+     * // Get one WmsDok
+     * const wmsDok = await prisma.wmsDok.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WmsDokFindUniqueOrThrowArgs>(args: SelectSubset<T, WmsDokFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WmsDokClient<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WmsDok that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WmsDokFindFirstArgs} args - Arguments to find a WmsDok
+     * @example
+     * // Get one WmsDok
+     * const wmsDok = await prisma.wmsDok.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WmsDokFindFirstArgs>(args?: SelectSubset<T, WmsDokFindFirstArgs<ExtArgs>>): Prisma__WmsDokClient<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WmsDok that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WmsDokFindFirstOrThrowArgs} args - Arguments to find a WmsDok
+     * @example
+     * // Get one WmsDok
+     * const wmsDok = await prisma.wmsDok.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WmsDokFindFirstOrThrowArgs>(args?: SelectSubset<T, WmsDokFindFirstOrThrowArgs<ExtArgs>>): Prisma__WmsDokClient<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WmsDoks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WmsDokFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WmsDoks
+     * const wmsDoks = await prisma.wmsDok.findMany()
+     * 
+     * // Get first 10 WmsDoks
+     * const wmsDoks = await prisma.wmsDok.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const wmsDokWithIdOnly = await prisma.wmsDok.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WmsDokFindManyArgs>(args?: SelectSubset<T, WmsDokFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WmsDok.
+     * @param {WmsDokCreateArgs} args - Arguments to create a WmsDok.
+     * @example
+     * // Create one WmsDok
+     * const WmsDok = await prisma.wmsDok.create({
+     *   data: {
+     *     // ... data to create a WmsDok
+     *   }
+     * })
+     * 
+     */
+    create<T extends WmsDokCreateArgs>(args: SelectSubset<T, WmsDokCreateArgs<ExtArgs>>): Prisma__WmsDokClient<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WmsDoks.
+     * @param {WmsDokCreateManyArgs} args - Arguments to create many WmsDoks.
+     * @example
+     * // Create many WmsDoks
+     * const wmsDok = await prisma.wmsDok.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WmsDokCreateManyArgs>(args?: SelectSubset<T, WmsDokCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WmsDoks and returns the data saved in the database.
+     * @param {WmsDokCreateManyAndReturnArgs} args - Arguments to create many WmsDoks.
+     * @example
+     * // Create many WmsDoks
+     * const wmsDok = await prisma.wmsDok.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WmsDoks and only return the `id`
+     * const wmsDokWithIdOnly = await prisma.wmsDok.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WmsDokCreateManyAndReturnArgs>(args?: SelectSubset<T, WmsDokCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WmsDok.
+     * @param {WmsDokDeleteArgs} args - Arguments to delete one WmsDok.
+     * @example
+     * // Delete one WmsDok
+     * const WmsDok = await prisma.wmsDok.delete({
+     *   where: {
+     *     // ... filter to delete one WmsDok
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WmsDokDeleteArgs>(args: SelectSubset<T, WmsDokDeleteArgs<ExtArgs>>): Prisma__WmsDokClient<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WmsDok.
+     * @param {WmsDokUpdateArgs} args - Arguments to update one WmsDok.
+     * @example
+     * // Update one WmsDok
+     * const wmsDok = await prisma.wmsDok.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WmsDokUpdateArgs>(args: SelectSubset<T, WmsDokUpdateArgs<ExtArgs>>): Prisma__WmsDokClient<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WmsDoks.
+     * @param {WmsDokDeleteManyArgs} args - Arguments to filter WmsDoks to delete.
+     * @example
+     * // Delete a few WmsDoks
+     * const { count } = await prisma.wmsDok.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WmsDokDeleteManyArgs>(args?: SelectSubset<T, WmsDokDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WmsDoks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WmsDokUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WmsDoks
+     * const wmsDok = await prisma.wmsDok.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WmsDokUpdateManyArgs>(args: SelectSubset<T, WmsDokUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WmsDoks and returns the data updated in the database.
+     * @param {WmsDokUpdateManyAndReturnArgs} args - Arguments to update many WmsDoks.
+     * @example
+     * // Update many WmsDoks
+     * const wmsDok = await prisma.wmsDok.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WmsDoks and only return the `id`
+     * const wmsDokWithIdOnly = await prisma.wmsDok.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WmsDokUpdateManyAndReturnArgs>(args: SelectSubset<T, WmsDokUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WmsDok.
+     * @param {WmsDokUpsertArgs} args - Arguments to update or create a WmsDok.
+     * @example
+     * // Update or create a WmsDok
+     * const wmsDok = await prisma.wmsDok.upsert({
+     *   create: {
+     *     // ... data to create a WmsDok
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WmsDok we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WmsDokUpsertArgs>(args: SelectSubset<T, WmsDokUpsertArgs<ExtArgs>>): Prisma__WmsDokClient<$Result.GetResult<Prisma.$WmsDokPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WmsDoks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WmsDokCountArgs} args - Arguments to filter WmsDoks to count.
+     * @example
+     * // Count the number of WmsDoks
+     * const count = await prisma.wmsDok.count({
+     *   where: {
+     *     // ... the filter for the WmsDoks we want to count
+     *   }
+     * })
+    **/
+    count<T extends WmsDokCountArgs>(
+      args?: Subset<T, WmsDokCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WmsDokCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WmsDok.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WmsDokAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WmsDokAggregateArgs>(args: Subset<T, WmsDokAggregateArgs>): Prisma.PrismaPromise<GetWmsDokAggregateType<T>>
+
+    /**
+     * Group by WmsDok.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WmsDokGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WmsDokGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WmsDokGroupByArgs['orderBy'] }
+        : { orderBy?: WmsDokGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WmsDokGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWmsDokGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WmsDok model
+   */
+  readonly fields: WmsDokFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WmsDok.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WmsDokClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WmsDok model
+   */
+  interface WmsDokFieldRefs {
+    readonly id: FieldRef<"WmsDok", 'String'>
+    readonly no: FieldRef<"WmsDok", 'String'>
+    readonly jenis: FieldRef<"WmsDok", 'String'>
+    readonly branchId: FieldRef<"WmsDok", 'String'>
+    readonly pihak: FieldRef<"WmsDok", 'String'>
+    readonly ref: FieldRef<"WmsDok", 'String'>
+    readonly catatan: FieldRef<"WmsDok", 'String'>
+    readonly items: FieldRef<"WmsDok", 'Json'>
+    readonly userId: FieldRef<"WmsDok", 'String'>
+    readonly at: FieldRef<"WmsDok", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WmsDok findUnique
+   */
+  export type WmsDokFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * Filter, which WmsDok to fetch.
+     */
+    where: WmsDokWhereUniqueInput
+  }
+
+  /**
+   * WmsDok findUniqueOrThrow
+   */
+  export type WmsDokFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * Filter, which WmsDok to fetch.
+     */
+    where: WmsDokWhereUniqueInput
+  }
+
+  /**
+   * WmsDok findFirst
+   */
+  export type WmsDokFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * Filter, which WmsDok to fetch.
+     */
+    where?: WmsDokWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WmsDoks to fetch.
+     */
+    orderBy?: WmsDokOrderByWithRelationInput | WmsDokOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WmsDoks.
+     */
+    cursor?: WmsDokWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WmsDoks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WmsDoks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WmsDoks.
+     */
+    distinct?: WmsDokScalarFieldEnum | WmsDokScalarFieldEnum[]
+  }
+
+  /**
+   * WmsDok findFirstOrThrow
+   */
+  export type WmsDokFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * Filter, which WmsDok to fetch.
+     */
+    where?: WmsDokWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WmsDoks to fetch.
+     */
+    orderBy?: WmsDokOrderByWithRelationInput | WmsDokOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WmsDoks.
+     */
+    cursor?: WmsDokWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WmsDoks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WmsDoks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WmsDoks.
+     */
+    distinct?: WmsDokScalarFieldEnum | WmsDokScalarFieldEnum[]
+  }
+
+  /**
+   * WmsDok findMany
+   */
+  export type WmsDokFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * Filter, which WmsDoks to fetch.
+     */
+    where?: WmsDokWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WmsDoks to fetch.
+     */
+    orderBy?: WmsDokOrderByWithRelationInput | WmsDokOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WmsDoks.
+     */
+    cursor?: WmsDokWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WmsDoks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WmsDoks.
+     */
+    skip?: number
+    distinct?: WmsDokScalarFieldEnum | WmsDokScalarFieldEnum[]
+  }
+
+  /**
+   * WmsDok create
+   */
+  export type WmsDokCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * The data needed to create a WmsDok.
+     */
+    data: XOR<WmsDokCreateInput, WmsDokUncheckedCreateInput>
+  }
+
+  /**
+   * WmsDok createMany
+   */
+  export type WmsDokCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WmsDoks.
+     */
+    data: WmsDokCreateManyInput | WmsDokCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WmsDok createManyAndReturn
+   */
+  export type WmsDokCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * The data used to create many WmsDoks.
+     */
+    data: WmsDokCreateManyInput | WmsDokCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WmsDok update
+   */
+  export type WmsDokUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * The data needed to update a WmsDok.
+     */
+    data: XOR<WmsDokUpdateInput, WmsDokUncheckedUpdateInput>
+    /**
+     * Choose, which WmsDok to update.
+     */
+    where: WmsDokWhereUniqueInput
+  }
+
+  /**
+   * WmsDok updateMany
+   */
+  export type WmsDokUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WmsDoks.
+     */
+    data: XOR<WmsDokUpdateManyMutationInput, WmsDokUncheckedUpdateManyInput>
+    /**
+     * Filter which WmsDoks to update
+     */
+    where?: WmsDokWhereInput
+    /**
+     * Limit how many WmsDoks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WmsDok updateManyAndReturn
+   */
+  export type WmsDokUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * The data used to update WmsDoks.
+     */
+    data: XOR<WmsDokUpdateManyMutationInput, WmsDokUncheckedUpdateManyInput>
+    /**
+     * Filter which WmsDoks to update
+     */
+    where?: WmsDokWhereInput
+    /**
+     * Limit how many WmsDoks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WmsDok upsert
+   */
+  export type WmsDokUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * The filter to search for the WmsDok to update in case it exists.
+     */
+    where: WmsDokWhereUniqueInput
+    /**
+     * In case the WmsDok found by the `where` argument doesn't exist, create a new WmsDok with this data.
+     */
+    create: XOR<WmsDokCreateInput, WmsDokUncheckedCreateInput>
+    /**
+     * In case the WmsDok was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WmsDokUpdateInput, WmsDokUncheckedUpdateInput>
+  }
+
+  /**
+   * WmsDok delete
+   */
+  export type WmsDokDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+    /**
+     * Filter which WmsDok to delete.
+     */
+    where: WmsDokWhereUniqueInput
+  }
+
+  /**
+   * WmsDok deleteMany
+   */
+  export type WmsDokDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WmsDoks to delete
+     */
+    where?: WmsDokWhereInput
+    /**
+     * Limit how many WmsDoks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WmsDok without action
+   */
+  export type WmsDokDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WmsDok
+     */
+    select?: WmsDokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WmsDok
+     */
+    omit?: WmsDokOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -106710,6 +107857,22 @@ export namespace Prisma {
   };
 
   export type PackingCekScalarFieldEnum = (typeof PackingCekScalarFieldEnum)[keyof typeof PackingCekScalarFieldEnum]
+
+
+  export const WmsDokScalarFieldEnum: {
+    id: 'id',
+    no: 'no',
+    jenis: 'jenis',
+    branchId: 'branchId',
+    pihak: 'pihak',
+    ref: 'ref',
+    catatan: 'catatan',
+    items: 'items',
+    userId: 'userId',
+    at: 'at'
+  };
+
+  export type WmsDokScalarFieldEnum = (typeof WmsDokScalarFieldEnum)[keyof typeof WmsDokScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -113623,6 +114786,83 @@ export namespace Prisma {
     userId?: StringNullableWithAggregatesFilter<"PackingCek"> | string | null
     items?: JsonWithAggregatesFilter<"PackingCek">
     at?: DateTimeWithAggregatesFilter<"PackingCek"> | Date | string
+  }
+
+  export type WmsDokWhereInput = {
+    AND?: WmsDokWhereInput | WmsDokWhereInput[]
+    OR?: WmsDokWhereInput[]
+    NOT?: WmsDokWhereInput | WmsDokWhereInput[]
+    id?: StringFilter<"WmsDok"> | string
+    no?: StringFilter<"WmsDok"> | string
+    jenis?: StringFilter<"WmsDok"> | string
+    branchId?: StringFilter<"WmsDok"> | string
+    pihak?: StringNullableFilter<"WmsDok"> | string | null
+    ref?: StringNullableFilter<"WmsDok"> | string | null
+    catatan?: StringNullableFilter<"WmsDok"> | string | null
+    items?: JsonFilter<"WmsDok">
+    userId?: StringNullableFilter<"WmsDok"> | string | null
+    at?: DateTimeFilter<"WmsDok"> | Date | string
+  }
+
+  export type WmsDokOrderByWithRelationInput = {
+    id?: SortOrder
+    no?: SortOrder
+    jenis?: SortOrder
+    branchId?: SortOrder
+    pihak?: SortOrderInput | SortOrder
+    ref?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    items?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    at?: SortOrder
+  }
+
+  export type WmsDokWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    no?: string
+    AND?: WmsDokWhereInput | WmsDokWhereInput[]
+    OR?: WmsDokWhereInput[]
+    NOT?: WmsDokWhereInput | WmsDokWhereInput[]
+    jenis?: StringFilter<"WmsDok"> | string
+    branchId?: StringFilter<"WmsDok"> | string
+    pihak?: StringNullableFilter<"WmsDok"> | string | null
+    ref?: StringNullableFilter<"WmsDok"> | string | null
+    catatan?: StringNullableFilter<"WmsDok"> | string | null
+    items?: JsonFilter<"WmsDok">
+    userId?: StringNullableFilter<"WmsDok"> | string | null
+    at?: DateTimeFilter<"WmsDok"> | Date | string
+  }, "id" | "no">
+
+  export type WmsDokOrderByWithAggregationInput = {
+    id?: SortOrder
+    no?: SortOrder
+    jenis?: SortOrder
+    branchId?: SortOrder
+    pihak?: SortOrderInput | SortOrder
+    ref?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    items?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    at?: SortOrder
+    _count?: WmsDokCountOrderByAggregateInput
+    _max?: WmsDokMaxOrderByAggregateInput
+    _min?: WmsDokMinOrderByAggregateInput
+  }
+
+  export type WmsDokScalarWhereWithAggregatesInput = {
+    AND?: WmsDokScalarWhereWithAggregatesInput | WmsDokScalarWhereWithAggregatesInput[]
+    OR?: WmsDokScalarWhereWithAggregatesInput[]
+    NOT?: WmsDokScalarWhereWithAggregatesInput | WmsDokScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WmsDok"> | string
+    no?: StringWithAggregatesFilter<"WmsDok"> | string
+    jenis?: StringWithAggregatesFilter<"WmsDok"> | string
+    branchId?: StringWithAggregatesFilter<"WmsDok"> | string
+    pihak?: StringNullableWithAggregatesFilter<"WmsDok"> | string | null
+    ref?: StringNullableWithAggregatesFilter<"WmsDok"> | string | null
+    catatan?: StringNullableWithAggregatesFilter<"WmsDok"> | string | null
+    items?: JsonWithAggregatesFilter<"WmsDok">
+    userId?: StringNullableWithAggregatesFilter<"WmsDok"> | string | null
+    at?: DateTimeWithAggregatesFilter<"WmsDok"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -121170,6 +122410,97 @@ export namespace Prisma {
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WmsDokCreateInput = {
+    id?: string
+    no: string
+    jenis: string
+    branchId: string
+    pihak?: string | null
+    ref?: string | null
+    catatan?: string | null
+    items: JsonNullValueInput | InputJsonValue
+    userId?: string | null
+    at?: Date | string
+  }
+
+  export type WmsDokUncheckedCreateInput = {
+    id?: string
+    no: string
+    jenis: string
+    branchId: string
+    pihak?: string | null
+    ref?: string | null
+    catatan?: string | null
+    items: JsonNullValueInput | InputJsonValue
+    userId?: string | null
+    at?: Date | string
+  }
+
+  export type WmsDokUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    pihak?: NullableStringFieldUpdateOperationsInput | string | null
+    ref?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: JsonNullValueInput | InputJsonValue
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WmsDokUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    pihak?: NullableStringFieldUpdateOperationsInput | string | null
+    ref?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: JsonNullValueInput | InputJsonValue
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WmsDokCreateManyInput = {
+    id?: string
+    no: string
+    jenis: string
+    branchId: string
+    pihak?: string | null
+    ref?: string | null
+    catatan?: string | null
+    items: JsonNullValueInput | InputJsonValue
+    userId?: string | null
+    at?: Date | string
+  }
+
+  export type WmsDokUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    pihak?: NullableStringFieldUpdateOperationsInput | string | null
+    ref?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: JsonNullValueInput | InputJsonValue
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WmsDokUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    pihak?: NullableStringFieldUpdateOperationsInput | string | null
+    ref?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: JsonNullValueInput | InputJsonValue
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -125599,6 +126930,43 @@ export namespace Prisma {
     id?: SortOrder
     platform?: SortOrder
     orderSn?: SortOrder
+    userId?: SortOrder
+    at?: SortOrder
+  }
+
+  export type WmsDokCountOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    jenis?: SortOrder
+    branchId?: SortOrder
+    pihak?: SortOrder
+    ref?: SortOrder
+    catatan?: SortOrder
+    items?: SortOrder
+    userId?: SortOrder
+    at?: SortOrder
+  }
+
+  export type WmsDokMaxOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    jenis?: SortOrder
+    branchId?: SortOrder
+    pihak?: SortOrder
+    ref?: SortOrder
+    catatan?: SortOrder
+    userId?: SortOrder
+    at?: SortOrder
+  }
+
+  export type WmsDokMinOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    jenis?: SortOrder
+    branchId?: SortOrder
+    pihak?: SortOrder
+    ref?: SortOrder
+    catatan?: SortOrder
     userId?: SortOrder
     at?: SortOrder
   }

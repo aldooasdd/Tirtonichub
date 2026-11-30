@@ -5,7 +5,7 @@ import { requireWms } from "@/server/auth/rbac";
 import { catatGerak, ulangGerak } from "@/server/stok-gerak";
 import { prisma } from "@/server/db";
 import { bacaKode, katalogWms, lupakanKatalog, type HasilScan } from "@/server/wms";
-import { gabungSku, nomorDok, statusTerima } from "@/lib/wms";
+import { DOK, deltaDok, gabungSku, nomorDok, statusTerima } from "@/lib/wms";
 import { notifyAdmins, notifyBosses, notifyRole } from "@/server/notify";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
@@ -265,4 +265,42 @@ export async function simpanPacking(platform: string, orderSn: string, items: { 
   await prisma.packingCek.upsert({ where: { platform_orderSn: { platform, orderSn } }, create: { platform, orderSn, items, userId: ctx.userId }, update: { items, userId: ctx.userId, at: new Date() } });
   revalidatePath("/wms/packing");
   return { ok: true, message: `Pesanan ${orderSn} cocok & tercatat.` };
+}
+
+// --- Barang masuk & retur ---
+export async function simpanDok(input: { jenis: string; branchId: string; pihak: string; ref: string; catatan: string; items: { sku: string; nama: string; qty: number; rusak: number }[] }): Promise<{ ok: boolean; message: string }> {
+  const ctx = await requireWms();
+  const d = DOK[input.jenis];
+  if (!d) return { ok: false, message: "Jenis dokumen tidak dikenal." };
+  const items = input.items.filter((i) => i.sku.trim());
+  if (!items.length) return { ok: false, message: "Belum ada barang." };
+  if (items.some((i) => !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 9999 || !Number.isInteger(i.rusak) || i.rusak < 0 || i.rusak > i.qty))
+    return { ok: false, message: "Jumlah harus 1–9999 dan rusak tidak boleh lebih dari jumlah." };
+  const { toko } = await katalogWms();
+  if (!toko.some((t) => t.id === input.branchId && t.keys.length)) return { ok: false, message: "Cabang ini belum punya gudang marketplace." };
+  let no = "";
+  for (let coba = 0; coba < 3 && !no; coba++) {
+    const n = await nomorBaru(d.prefix, (awal) => prisma.wmsDok.count({ where: { no: { startsWith: awal } } }));
+    try {
+      await prisma.wmsDok.create({ data: { no: n, jenis: input.jenis, branchId: input.branchId, pihak: input.pihak.trim() || null, ref: input.ref.trim() || null, catatan: input.catatan.trim() || null, items, userId: ctx.userId } });
+      no = n;
+    } catch {
+      /* nomor bentrok → ulang */
+    }
+  }
+  if (!no) return { ok: false, message: "Gagal menyimpan, coba lagi." };
+  const gagal: string[] = [];
+  for (const i of items) {
+    const qty = deltaDok(input.jenis, i.qty, i.rusak);
+    if (!qty) continue;
+    const r = await catatGerak({ sku: i.sku, nama: i.nama, branchId: input.branchId, jenis: input.jenis, qty, refType: input.jenis, refId: no, userId: ctx.userId, catatan: [input.pihak, input.ref, i.rusak ? `rusak ${i.rusak}` : ""].filter(Boolean).join(" · ") || null });
+    if (!r.ok) gagal.push(i.nama);
+  }
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "wms_dok", entity: "WmsDok", entityId: no, after: input });
+  lupakanKatalog();
+  revalidatePath("/wms/kartu-stok");
+  revalidatePath("/wms/terima");
+  revalidatePath("/wms/retur");
+  return { ok: !gagal.length, message: `${no} tersimpan.${gagal.length ? ` Stok ${gagal.length} barang gagal disinkron (${gagal.join(", ")}), ulangi dari Kartu Stok.` : " Stok marketplace cabang sudah disesuaikan."}` };
 }

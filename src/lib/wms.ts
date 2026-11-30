@@ -46,3 +46,18 @@ export function cekPacking(harus: { sku: string; qty: number }[], scan: Record<s
   const lebih = harus.filter((h) => (scan[h.sku.toLowerCase()] ?? 0) > h.qty);
   return { kurang, lebih, beres: !kurang.length && !lebih.length };
 }
+
+export const DOK: Record<string, { prefix: string; judul: string; pihak: string; ref: string }> = {
+  TERIMA: { prefix: "TRM", judul: "Barang Masuk", pihak: "Supplier", ref: "No. faktur / surat jalan" },
+  RETUR_JUAL: { prefix: "RTJ", judul: "Retur dari Pembeli", pihak: "Pembeli", ref: "No. pesanan / nota" },
+  RETUR_BELI: { prefix: "RTB", judul: "Retur ke Supplier", pihak: "Supplier", ref: "No. faktur" },
+};
+
+/** Gerak stok dari 1 baris dokumen: TERIMA/RETUR_JUAL hanya yang baik masuk stok, RETUR_BELI keluar semua. */
+export function deltaDok(jenis: string, qty: number, rusak: number): number {
+  if (jenis === "RETUR_BELI") return -qty;
+  return Math.max(0, qty - rusak);
+}
+
+/** Tanggal n hari lalu, YYYY-MM-DD (WIB). */
+export const hariLalu = (n: number) => new Date(Date.now() + 7 * 3600_000 - n * 86400_000).toISOString().slice(0, 10);

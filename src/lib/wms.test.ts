@@ -28,3 +28,10 @@ test("cekPacking", async () => {
   assert.equal(cekPacking(h, { a: 1, b: 1 }).kurang.length, 1);
   assert.equal(cekPacking(h, { a: 3, b: 1 }).lebih.length, 1);
 });
+
+test("deltaDok", async () => {
+  const { deltaDok } = await import("./wms");
+  assert.equal(deltaDok("TERIMA", 10, 2), 8);
+  assert.equal(deltaDok("RETUR_JUAL", 1, 1), 0);
+  assert.equal(deltaDok("RETUR_BELI", 3, 0), -3);
+});
