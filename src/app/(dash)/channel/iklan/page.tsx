@@ -1,3 +1,4 @@
+import { GoogleAdsView } from "@/components/channel/google-ads-view";
 import { MetaAdsView } from "@/components/channel/meta-ads-view";
 import Link from "next/link";
 import { requireChannel } from "@/server/auth/rbac";
@@ -16,7 +17,7 @@ const wibDate = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().
 const toShopee = (iso: string) => iso.split("-").reverse().join("-");
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-type SP = { from?: string; to?: string; p?: string; v?: string; d?: string; item?: string };
+type SP = { gok?: string; gerr?: string; from?: string; to?: string; p?: string; v?: string; d?: string; item?: string };
 
 const SUB = [
   { key: "ringkasan", label: "Ringkasan" },
@@ -30,6 +31,7 @@ const TABS = [
   { key: "SHOPEE", label: "Shopee", on: "bg-orange-500/15 text-orange-600" },
   { key: "TOKOPEDIA", label: "Tokopedia", on: "bg-emerald-500/15 text-emerald-600" },
   { key: "META", label: "Meta (FB & IG)", on: "bg-blue-500/15 text-blue-600" },
+  { key: "GOOGLE", label: "Google Ads", on: "bg-yellow-500/15 text-yellow-700" },
 ];
 
 /** Rentang tanggal dari URL; default 7 hari terakhir. */
@@ -49,7 +51,7 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
   await requireChannel();
   const sp = await searchParams;
   const { today, from, to } = range(sp);
-  const tab = sp.p === "TOKOPEDIA" || sp.p === "META" ? sp.p : "SHOPEE";
+  const tab = sp.p === "TOKOPEDIA" || sp.p === "META" || sp.p === "GOOGLE" ? sp.p : "SHOPEE";
   const v = SUB.some((x) => x.key === sp.v) ? sp.v! : "ringkasan";
 
   const head = (
@@ -76,6 +78,13 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
       )}
     </div>
   );
+  if (tab === "GOOGLE")
+    return (
+      <div className="space-y-5">
+        {head}
+        <GoogleAdsView from={from} to={to} ok={sp.gok === "1"} err={sp.gerr} />
+      </div>
+    );
   if (tab === "META")
     return (
       <div className="space-y-5">
