@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Package, Send, X } from "lucide-react";
+import { ImagePlus, Package, Send, Smile, X } from "lucide-react";
 import { balasChat, cariProdukInbox, kirimProduk, simpanCatatan, tandaiDibaca } from "@/server/actions/inbox";
 import { sendChat, sendChatImage } from "@/server/actions/marketplace-chat";
 import type { ProdukChat } from "@/server/inbox-satu";
+
+// ponytail: daftar emoji tetap (teks biasa, aman untuk WA/IG/Shopee/Tokopedia); pakai library picker kalau butuh pencarian.
+const EMOJI = "😊 😀 😁 😄 🤗 🙏 👍 👌 👏 🙌 💪 ✨ 🎾 🏆 🔥 ❤️ 💯 ✅ 📦 🚚 🛍️ 🎁 💰 🤔 😅 😂 🥰 😍 😉 🙂 😔 😢 😮 👋 🤝 ⏰ 📍 ☺️ 🙏🏻 😁🙌".split(" ");
 
 export type Pesan = { id: string; dir: "in" | "out" | "sys"; text: string; img: string | null; at: number; by: string | null; error: string | null };
 const rupiah = (n: number) => "Rp" + new Intl.NumberFormat("id-ID").format(n);
@@ -33,6 +36,16 @@ export function KeBawah({ k }: { k: string }) {
 export function Composer({ target, toId, kanal, templates, info }: { target: string; toId: string; kanal: "SHOPEE" | "TOKOPEDIA" | "WEB"; templates: { judul: string; teks: string }[]; info: string }) {
   const router = useRouter();
   const [text, setText] = useState("");
+  const [emo, setEmo] = useState(false);
+  const ta = useRef<HTMLTextAreaElement>(null);
+  /** Sisipkan emoji di posisi kursor. */
+  const sisip = (e: string) => {
+    const el = ta.current;
+    const a = el?.selectionStart ?? text.length;
+    const b = el?.selectionEnd ?? text.length;
+    setText(text.slice(0, a) + e + text.slice(b));
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(a + e.length, a + e.length); });
+  };
   const [foto, setFoto] = useState<File | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [cari, setCari] = useState<string | null>(null); // null = pemilih produk tertutup
@@ -125,13 +138,24 @@ export function Composer({ target, toId, kanal, templates, info }: { target: str
         ))}
       </div>
       {foto && <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-12">{foto.name}<button type="button" aria-label="Batal foto" onClick={() => setFoto(null)}><X className="size-3" /></button></span>}
+      {emo && (
+        <div className="flex max-h-32 flex-wrap gap-0.5 overflow-y-auto rounded-md border bg-background p-1">
+          {EMOJI.map((e) => (
+            <button key={e} type="button" onClick={() => sisip(e)} className="size-9 rounded-md text-20 hover:bg-muted">{e}</button>
+          ))}
+        </div>
+      )}
       <div className="flex items-end gap-2">
+        <button type="button" onClick={() => setEmo((v) => !v)} aria-label="Emoji" aria-pressed={emo} className={`flex size-10 shrink-0 items-center justify-center rounded-md border hover:bg-muted ${emo ? "bg-muted" : ""}`}>
+          <Smile className="size-4" />
+        </button>
         <label title={fotoOk ? "Kirim foto" : "Kirim foto ke Shopee belum didukung API"} className={`flex size-10 shrink-0 items-center justify-center rounded-md border ${fotoOk ? "cursor-pointer hover:bg-muted" : "opacity-40"}`}>
           <ImagePlus className="size-4" />
           <span className="sr-only">Foto</span>
           <input type="file" disabled={!fotoOk} accept={mp ? "image/jpeg,image/png,image/webp,image/gif" : "image/jpeg,image/png"} className="sr-only" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />
         </label>
         <textarea
+          ref={ta}
           value={text}
           onChange={(e) => { const v = e.target.value; if (v.startsWith("/")) { setCari(v.slice(1)); setText(""); } else setText(v); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); kirim(); } }}
