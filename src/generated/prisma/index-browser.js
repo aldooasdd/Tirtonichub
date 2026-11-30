@@ -1183,6 +1183,19 @@ exports.Prisma.PackingCekScalarFieldEnum = {
   at: 'at'
 };
 
+exports.Prisma.WmsDokScalarFieldEnum = {
+  id: 'id',
+  no: 'no',
+  jenis: 'jenis',
+  branchId: 'branchId',
+  pihak: 'pihak',
+  ref: 'ref',
+  catatan: 'catatan',
+  items: 'items',
+  userId: 'userId',
+  at: 'at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1362,7 +1375,8 @@ exports.Prisma.ModelName = {
   TransferItem: 'TransferItem',
   Opname: 'Opname',
   OpnameItem: 'OpnameItem',
-  PackingCek: 'PackingCek'
+  PackingCek: 'PackingCek',
+  WmsDok: 'WmsDok'
 };
 
 /**

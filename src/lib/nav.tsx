@@ -32,6 +32,7 @@ import {
   PackageSearch,
   ArrowLeftRight,
   PackageCheck,
+  PackagePlus,
   type LucideIcon,
 } from "lucide-react";
 import { HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, CHANNEL_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
@@ -181,6 +182,9 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Transfer Cabang", href: "/wms/transfer", icon: ArrowLeftRight },
         { label: "Stock Opname", href: "/wms/opname", icon: ClipboardList },
         { label: "Packing", href: "/wms/packing", icon: PackageCheck },
+        { label: "Barang Masuk", href: "/wms/terima", icon: PackagePlus },
+        { label: "Retur", href: "/wms/retur", icon: Undo2 },
+        { label: "Laporan WMS", href: "/wms/laporan", icon: FileText },
         { label: "Stok Gudang", href: "/channel/produk-quantity", icon: Warehouse },
         { label: "Restok", href: "/channel/produk/restok", icon: Boxes },
         { label: "Pasangkan Tag", href: "/channel/produk/tag", icon: Tag },

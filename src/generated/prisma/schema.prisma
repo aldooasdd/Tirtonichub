@@ -1503,3 +1503,19 @@ model PackingCek {
 
   @@unique([platform, orderSn])
 }
+
+/// Dokumen barang masuk/retur (WMS): TERIMA (dari supplier, QC lolos/rusak), RETUR_JUAL (dari pembeli), RETUR_BELI (ke supplier).
+model WmsDok {
+  id       String   @id @default(cuid())
+  no       String   @unique // TRM- / RTJ- / RTB-YYMMDD-001
+  jenis    String
+  branchId String
+  pihak    String? // supplier / pembeli
+  ref      String? // no. faktur / surat jalan / no. pesanan
+  catatan  String?
+  items    Json // [{sku, nama, qty, rusak}]
+  userId   String?
+  at       DateTime @default(now())
+
+  @@index([jenis, at])
+}
