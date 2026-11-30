@@ -8,7 +8,7 @@ import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, hitung, k
 import { DISPLAY_CHANNEL, type DisplayMsg } from "@/components/pos/customer-display";
 import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
-  posQris, posQrisCek, posSave, posTags, posTutupShift,
+  posAmbilCari, posAmbilSerah, posQris, posQrisCek, posSave, posTags, posTutupShift,
   type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
 } from "@/server/actions/pos";
 
@@ -63,7 +63,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [member, setMember] = useState<Member>(null);
-  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | null>(null);
+  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | null>(null);
   const [menu, setMenu] = useState(false);
   const [reprint, setReprint] = useState<StrukData | null>(null);
   const [pending, start] = useTransition();
@@ -277,7 +277,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
         <button onClick={() => setMenu((m) => !m)} className="flex items-center gap-1.5 rounded-md border px-3 py-1.5"><Menu className="h-4 w-4" /> Menu</button>
         {menu && (
           <div className="absolute right-32 top-10 z-30 w-56 rounded-lg border bg-background p-1 shadow-lg">
-            {([["retur", "Retur / tukar ukuran"], ["cetak", "Cetak ulang struk"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
+            {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order"], ["senar", "Ambil raket stringing"], ["cetak", "Cetak ulang struk"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
           </div>
@@ -307,6 +307,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
         />
       )}
       {modal === "retur" && <ReturModal userId={user.id} onClose={() => setModal(null)} />}
+      {(modal === "po" || modal === "senar") && <AmbilModal jenis={modal} userId={user.id} phone={phone} onClose={() => setModal(null)} />}
       {modal === "cetak" && <CetakModal onClose={() => setModal(null)} onPick={(s) => { setModal(null); setReprint(s); }} />}
       {modal === "shift" && <ShiftModal userId={user.id} onClose={() => setModal(null)} onDone={() => { setModal(null); setOrder(kosong()); setHeld([]); setUser(null); }} />}
       {reprint && <Struk s={reprint} />}
@@ -624,6 +625,65 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
           <button disabled={pending || !refund || !alasan.trim()} onClick={kirim} className="h-12 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Kirim ke Stockroom (WA)</button>
         </div>
       )}
+    </Modal>
+  );
+}
+
+/** Ambil pre-order / raket stringing: data dari tirtonic.com, ditandai diambil di sana. */
+function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; userId: string; phone: string; onClose: () => void }) {
+  const [no, setNo] = useState(phone);
+  const [data, setData] = useState<NonNullable<Awaited<ReturnType<typeof posAmbilCari>>["data"]> | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const cari = () =>
+    start(async () => {
+      const r = await posAmbilCari(no);
+      setMsg(r.ok ? null : { ok: false, text: r.message ?? "Gagal." });
+      setData(r.data ?? null);
+    });
+  const serah = (kind: "preorder" | "stringing", ref: string) =>
+    start(async () => {
+      const r = await posAmbilSerah({ cashierId: userId, kind, ref });
+      setMsg({ ok: r.ok, text: r.message ?? "" });
+      if (r.ok) {
+        const d = await posAmbilCari(no);
+        setData(d.data ?? null);
+      }
+    });
+  const PO_LABEL: Record<string, string> = { DP_PAID: "DP dibayar · menunggu barang", WAITING_LUNAS: "Menunggu pelunasan", LUNAS: "Lunas" };
+  const SF_LABEL: Record<string, string> = { antri: "Antre", dikerjakan: "Sedang dikerjakan", selesai: "Selesai · siap diambil" };
+  const list = jenis === "po" ? data?.preorders : data?.stringing;
+  return (
+    <Modal title={jenis === "po" ? "Ambil pre-order" : "Ambil raket stringing"} onClose={onClose}>
+      <div className="mb-3 flex gap-2">
+        <input autoFocus value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && cari()} inputMode="tel" placeholder="No. WA pelanggan" className="h-11 min-w-0 flex-1 rounded-md bg-muted px-3 text-14 outline-none" />
+        <button disabled={pending || !no.trim()} onClick={cari} className="h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-40">Cari</button>
+      </div>
+      {msg && <p className={`mb-2 text-12 ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
+      {data && !list?.length && <p className="text-14 text-muted-foreground">Tidak ada {jenis === "po" ? "pre-order aktif" : "raket stringing yang belum diambil"} untuk nomor ini.</p>}
+      <div className="space-y-2">
+        {jenis === "po"
+          ? data?.preorders.map((o) => {
+              const siap = o.status === "LUNAS" && o.tiba;
+              return (
+                <div key={o.sn} className="rounded-md border p-3 text-14">
+                  <p className="font-semibold">{o.qty}× {o.produk}</p>
+                  <p className="text-12 text-muted-foreground">{o.sn} · {o.nama} · total {rp(o.total)} · DP {rp(o.dp)}</p>
+                  <p className="text-12">{PO_LABEL[o.status] ?? o.status}{o.status !== "LUNAS" && o.kekurangan ? ` · kekurangan ${rp(o.kekurangan)}` : ""}{!o.tiba ? ` · barang belum tiba${o.estimasi ? ` (${o.estimasi})` : ""}` : ""}</p>
+                  {o.status === "WAITING_LUNAS" && <p className="text-12 text-warning">Pelanggan lunasi dulu lewat link pelunasan dari tirtonic.com (WA), baru bisa diserahkan.</p>}
+                  {siap && <button disabled={pending} onClick={() => serah("preorder", o.sn)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Serahkan ke pelanggan</button>}
+                </div>
+              );
+            })
+          : data?.stringing.map((o) => (
+              <div key={o.id} className="rounded-md border p-3 text-14">
+                <p className="font-semibold">{o.raket ?? "Raket"} · {o.senar ?? "senar"}{o.tension ? ` · ${o.tension}` : ""}</p>
+                <p className="text-12 text-muted-foreground">Kode {o.kode} · {o.nama ?? "—"} · {o.cabang}{o.stringer ? ` · ${o.stringer}` : ""}{o.harga ? ` · ${rp(o.harga)}` : ""}</p>
+                <p className="text-12">{SF_LABEL[o.status] ?? o.status}</p>
+                {o.status === "selesai" && <button disabled={pending} onClick={() => serah("stringing", o.id)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Raket sudah diambil</button>}
+              </div>
+            ))}
+      </div>
     </Modal>
   );
 }
