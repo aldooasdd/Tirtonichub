@@ -1053,6 +1053,13 @@ exports.Prisma.IgPostScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.GoogleAdsAuthScalarFieldEnum = {
+  id: 'id',
+  refreshToken: 'refreshToken',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.InboxNoteScalarFieldEnum = {
   key: 'key',
   teks: 'teks',
@@ -1227,6 +1234,7 @@ exports.Prisma.ModelName = {
   InboxTemplate: 'InboxTemplate',
   InboxAuto: 'InboxAuto',
   IgPost: 'IgPost',
+  GoogleAdsAuth: 'GoogleAdsAuth',
   InboxNote: 'InboxNote'
 };
 

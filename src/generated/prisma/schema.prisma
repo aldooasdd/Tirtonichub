@@ -1341,6 +1341,14 @@ model IgPost {
   @@index([status, jadwal])
 }
 
+/// Sambungan Google Ads (1 baris, id "main"): refresh token OAuth dari tombol "Sambungkan Google" di Iklan → Google.
+model GoogleAdsAuth {
+  id           String   @id @default("main")
+  refreshToken String
+  updatedBy    String?
+  updatedAt    DateTime @updatedAt
+}
+
 /// Catatan admin per chat di Inbox. key = "t:<InboxThread.id>" (WA/IG/FB) atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>".
 model InboxNote {
   key       String   @id

@@ -395,6 +395,11 @@ export type InboxAuto = $Result.DefaultSelection<Prisma.$InboxAutoPayload>
  */
 export type IgPost = $Result.DefaultSelection<Prisma.$IgPostPayload>
 /**
+ * Model GoogleAdsAuth
+ * Sambungan Google Ads (1 baris, id "main"): refresh token OAuth dari tombol "Sambungkan Google" di Iklan → Google.
+ */
+export type GoogleAdsAuth = $Result.DefaultSelection<Prisma.$GoogleAdsAuthPayload>
+/**
  * Model InboxNote
  * Catatan admin per chat di Inbox. key = "t:<InboxThread.id>" (WA/IG/FB) atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>".
  */
@@ -1392,6 +1397,16 @@ export class PrismaClient<
   get igPost(): Prisma.IgPostDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.googleAdsAuth`: Exposes CRUD operations for the **GoogleAdsAuth** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GoogleAdsAuths
+    * const googleAdsAuths = await prisma.googleAdsAuth.findMany()
+    * ```
+    */
+  get googleAdsAuth(): Prisma.GoogleAdsAuthDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.inboxNote`: Exposes CRUD operations for the **InboxNote** model.
     * Example usage:
     * ```ts
@@ -1916,6 +1931,7 @@ export namespace Prisma {
     InboxTemplate: 'InboxTemplate',
     InboxAuto: 'InboxAuto',
     IgPost: 'IgPost',
+    GoogleAdsAuth: 'GoogleAdsAuth',
     InboxNote: 'InboxNote'
   };
 
@@ -1935,7 +1951,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "inboxNote"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7489,6 +7505,80 @@ export namespace Prisma {
           }
         }
       }
+      GoogleAdsAuth: {
+        payload: Prisma.$GoogleAdsAuthPayload<ExtArgs>
+        fields: Prisma.GoogleAdsAuthFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GoogleAdsAuthFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GoogleAdsAuthFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>
+          }
+          findFirst: {
+            args: Prisma.GoogleAdsAuthFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GoogleAdsAuthFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>
+          }
+          findMany: {
+            args: Prisma.GoogleAdsAuthFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>[]
+          }
+          create: {
+            args: Prisma.GoogleAdsAuthCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>
+          }
+          createMany: {
+            args: Prisma.GoogleAdsAuthCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GoogleAdsAuthCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>[]
+          }
+          delete: {
+            args: Prisma.GoogleAdsAuthDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>
+          }
+          update: {
+            args: Prisma.GoogleAdsAuthUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>
+          }
+          deleteMany: {
+            args: Prisma.GoogleAdsAuthDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GoogleAdsAuthUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GoogleAdsAuthUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>[]
+          }
+          upsert: {
+            args: Prisma.GoogleAdsAuthUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GoogleAdsAuthPayload>
+          }
+          aggregate: {
+            args: Prisma.GoogleAdsAuthAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGoogleAdsAuth>
+          }
+          groupBy: {
+            args: Prisma.GoogleAdsAuthGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GoogleAdsAuthGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GoogleAdsAuthCountArgs<ExtArgs>
+            result: $Utils.Optional<GoogleAdsAuthCountAggregateOutputType> | number
+          }
+        }
+      }
       InboxNote: {
         payload: Prisma.$InboxNotePayload<ExtArgs>
         fields: Prisma.InboxNoteFieldRefs
@@ -7734,6 +7824,7 @@ export namespace Prisma {
     inboxTemplate?: InboxTemplateOmit
     inboxAuto?: InboxAutoOmit
     igPost?: IgPostOmit
+    googleAdsAuth?: GoogleAdsAuthOmit
     inboxNote?: InboxNoteOmit
   }
 
@@ -91554,6 +91645,988 @@ export namespace Prisma {
 
 
   /**
+   * Model GoogleAdsAuth
+   */
+
+  export type AggregateGoogleAdsAuth = {
+    _count: GoogleAdsAuthCountAggregateOutputType | null
+    _min: GoogleAdsAuthMinAggregateOutputType | null
+    _max: GoogleAdsAuthMaxAggregateOutputType | null
+  }
+
+  export type GoogleAdsAuthMinAggregateOutputType = {
+    id: string | null
+    refreshToken: string | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type GoogleAdsAuthMaxAggregateOutputType = {
+    id: string | null
+    refreshToken: string | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type GoogleAdsAuthCountAggregateOutputType = {
+    id: number
+    refreshToken: number
+    updatedBy: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type GoogleAdsAuthMinAggregateInputType = {
+    id?: true
+    refreshToken?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type GoogleAdsAuthMaxAggregateInputType = {
+    id?: true
+    refreshToken?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type GoogleAdsAuthCountAggregateInputType = {
+    id?: true
+    refreshToken?: true
+    updatedBy?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type GoogleAdsAuthAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GoogleAdsAuth to aggregate.
+     */
+    where?: GoogleAdsAuthWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleAdsAuths to fetch.
+     */
+    orderBy?: GoogleAdsAuthOrderByWithRelationInput | GoogleAdsAuthOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GoogleAdsAuthWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleAdsAuths from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleAdsAuths.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GoogleAdsAuths
+    **/
+    _count?: true | GoogleAdsAuthCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GoogleAdsAuthMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GoogleAdsAuthMaxAggregateInputType
+  }
+
+  export type GetGoogleAdsAuthAggregateType<T extends GoogleAdsAuthAggregateArgs> = {
+        [P in keyof T & keyof AggregateGoogleAdsAuth]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGoogleAdsAuth[P]>
+      : GetScalarType<T[P], AggregateGoogleAdsAuth[P]>
+  }
+
+
+
+
+  export type GoogleAdsAuthGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GoogleAdsAuthWhereInput
+    orderBy?: GoogleAdsAuthOrderByWithAggregationInput | GoogleAdsAuthOrderByWithAggregationInput[]
+    by: GoogleAdsAuthScalarFieldEnum[] | GoogleAdsAuthScalarFieldEnum
+    having?: GoogleAdsAuthScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GoogleAdsAuthCountAggregateInputType | true
+    _min?: GoogleAdsAuthMinAggregateInputType
+    _max?: GoogleAdsAuthMaxAggregateInputType
+  }
+
+  export type GoogleAdsAuthGroupByOutputType = {
+    id: string
+    refreshToken: string
+    updatedBy: string | null
+    updatedAt: Date
+    _count: GoogleAdsAuthCountAggregateOutputType | null
+    _min: GoogleAdsAuthMinAggregateOutputType | null
+    _max: GoogleAdsAuthMaxAggregateOutputType | null
+  }
+
+  type GetGoogleAdsAuthGroupByPayload<T extends GoogleAdsAuthGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GoogleAdsAuthGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GoogleAdsAuthGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GoogleAdsAuthGroupByOutputType[P]>
+            : GetScalarType<T[P], GoogleAdsAuthGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GoogleAdsAuthSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    refreshToken?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["googleAdsAuth"]>
+
+  export type GoogleAdsAuthSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    refreshToken?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["googleAdsAuth"]>
+
+  export type GoogleAdsAuthSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    refreshToken?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["googleAdsAuth"]>
+
+  export type GoogleAdsAuthSelectScalar = {
+    id?: boolean
+    refreshToken?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }
+
+  export type GoogleAdsAuthOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "refreshToken" | "updatedBy" | "updatedAt", ExtArgs["result"]["googleAdsAuth"]>
+
+  export type $GoogleAdsAuthPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GoogleAdsAuth"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      refreshToken: string
+      updatedBy: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["googleAdsAuth"]>
+    composites: {}
+  }
+
+  type GoogleAdsAuthGetPayload<S extends boolean | null | undefined | GoogleAdsAuthDefaultArgs> = $Result.GetResult<Prisma.$GoogleAdsAuthPayload, S>
+
+  type GoogleAdsAuthCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GoogleAdsAuthFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GoogleAdsAuthCountAggregateInputType | true
+    }
+
+  export interface GoogleAdsAuthDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GoogleAdsAuth'], meta: { name: 'GoogleAdsAuth' } }
+    /**
+     * Find zero or one GoogleAdsAuth that matches the filter.
+     * @param {GoogleAdsAuthFindUniqueArgs} args - Arguments to find a GoogleAdsAuth
+     * @example
+     * // Get one GoogleAdsAuth
+     * const googleAdsAuth = await prisma.googleAdsAuth.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GoogleAdsAuthFindUniqueArgs>(args: SelectSubset<T, GoogleAdsAuthFindUniqueArgs<ExtArgs>>): Prisma__GoogleAdsAuthClient<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GoogleAdsAuth that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GoogleAdsAuthFindUniqueOrThrowArgs} args - Arguments to find a GoogleAdsAuth
+     * @example
+     * // Get one GoogleAdsAuth
+     * const googleAdsAuth = await prisma.googleAdsAuth.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GoogleAdsAuthFindUniqueOrThrowArgs>(args: SelectSubset<T, GoogleAdsAuthFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GoogleAdsAuthClient<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GoogleAdsAuth that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleAdsAuthFindFirstArgs} args - Arguments to find a GoogleAdsAuth
+     * @example
+     * // Get one GoogleAdsAuth
+     * const googleAdsAuth = await prisma.googleAdsAuth.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GoogleAdsAuthFindFirstArgs>(args?: SelectSubset<T, GoogleAdsAuthFindFirstArgs<ExtArgs>>): Prisma__GoogleAdsAuthClient<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GoogleAdsAuth that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleAdsAuthFindFirstOrThrowArgs} args - Arguments to find a GoogleAdsAuth
+     * @example
+     * // Get one GoogleAdsAuth
+     * const googleAdsAuth = await prisma.googleAdsAuth.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GoogleAdsAuthFindFirstOrThrowArgs>(args?: SelectSubset<T, GoogleAdsAuthFindFirstOrThrowArgs<ExtArgs>>): Prisma__GoogleAdsAuthClient<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GoogleAdsAuths that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleAdsAuthFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GoogleAdsAuths
+     * const googleAdsAuths = await prisma.googleAdsAuth.findMany()
+     * 
+     * // Get first 10 GoogleAdsAuths
+     * const googleAdsAuths = await prisma.googleAdsAuth.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const googleAdsAuthWithIdOnly = await prisma.googleAdsAuth.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GoogleAdsAuthFindManyArgs>(args?: SelectSubset<T, GoogleAdsAuthFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GoogleAdsAuth.
+     * @param {GoogleAdsAuthCreateArgs} args - Arguments to create a GoogleAdsAuth.
+     * @example
+     * // Create one GoogleAdsAuth
+     * const GoogleAdsAuth = await prisma.googleAdsAuth.create({
+     *   data: {
+     *     // ... data to create a GoogleAdsAuth
+     *   }
+     * })
+     * 
+     */
+    create<T extends GoogleAdsAuthCreateArgs>(args: SelectSubset<T, GoogleAdsAuthCreateArgs<ExtArgs>>): Prisma__GoogleAdsAuthClient<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GoogleAdsAuths.
+     * @param {GoogleAdsAuthCreateManyArgs} args - Arguments to create many GoogleAdsAuths.
+     * @example
+     * // Create many GoogleAdsAuths
+     * const googleAdsAuth = await prisma.googleAdsAuth.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GoogleAdsAuthCreateManyArgs>(args?: SelectSubset<T, GoogleAdsAuthCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GoogleAdsAuths and returns the data saved in the database.
+     * @param {GoogleAdsAuthCreateManyAndReturnArgs} args - Arguments to create many GoogleAdsAuths.
+     * @example
+     * // Create many GoogleAdsAuths
+     * const googleAdsAuth = await prisma.googleAdsAuth.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GoogleAdsAuths and only return the `id`
+     * const googleAdsAuthWithIdOnly = await prisma.googleAdsAuth.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GoogleAdsAuthCreateManyAndReturnArgs>(args?: SelectSubset<T, GoogleAdsAuthCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GoogleAdsAuth.
+     * @param {GoogleAdsAuthDeleteArgs} args - Arguments to delete one GoogleAdsAuth.
+     * @example
+     * // Delete one GoogleAdsAuth
+     * const GoogleAdsAuth = await prisma.googleAdsAuth.delete({
+     *   where: {
+     *     // ... filter to delete one GoogleAdsAuth
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GoogleAdsAuthDeleteArgs>(args: SelectSubset<T, GoogleAdsAuthDeleteArgs<ExtArgs>>): Prisma__GoogleAdsAuthClient<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GoogleAdsAuth.
+     * @param {GoogleAdsAuthUpdateArgs} args - Arguments to update one GoogleAdsAuth.
+     * @example
+     * // Update one GoogleAdsAuth
+     * const googleAdsAuth = await prisma.googleAdsAuth.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GoogleAdsAuthUpdateArgs>(args: SelectSubset<T, GoogleAdsAuthUpdateArgs<ExtArgs>>): Prisma__GoogleAdsAuthClient<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GoogleAdsAuths.
+     * @param {GoogleAdsAuthDeleteManyArgs} args - Arguments to filter GoogleAdsAuths to delete.
+     * @example
+     * // Delete a few GoogleAdsAuths
+     * const { count } = await prisma.googleAdsAuth.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GoogleAdsAuthDeleteManyArgs>(args?: SelectSubset<T, GoogleAdsAuthDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GoogleAdsAuths.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleAdsAuthUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GoogleAdsAuths
+     * const googleAdsAuth = await prisma.googleAdsAuth.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GoogleAdsAuthUpdateManyArgs>(args: SelectSubset<T, GoogleAdsAuthUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GoogleAdsAuths and returns the data updated in the database.
+     * @param {GoogleAdsAuthUpdateManyAndReturnArgs} args - Arguments to update many GoogleAdsAuths.
+     * @example
+     * // Update many GoogleAdsAuths
+     * const googleAdsAuth = await prisma.googleAdsAuth.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GoogleAdsAuths and only return the `id`
+     * const googleAdsAuthWithIdOnly = await prisma.googleAdsAuth.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GoogleAdsAuthUpdateManyAndReturnArgs>(args: SelectSubset<T, GoogleAdsAuthUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GoogleAdsAuth.
+     * @param {GoogleAdsAuthUpsertArgs} args - Arguments to update or create a GoogleAdsAuth.
+     * @example
+     * // Update or create a GoogleAdsAuth
+     * const googleAdsAuth = await prisma.googleAdsAuth.upsert({
+     *   create: {
+     *     // ... data to create a GoogleAdsAuth
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GoogleAdsAuth we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GoogleAdsAuthUpsertArgs>(args: SelectSubset<T, GoogleAdsAuthUpsertArgs<ExtArgs>>): Prisma__GoogleAdsAuthClient<$Result.GetResult<Prisma.$GoogleAdsAuthPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GoogleAdsAuths.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleAdsAuthCountArgs} args - Arguments to filter GoogleAdsAuths to count.
+     * @example
+     * // Count the number of GoogleAdsAuths
+     * const count = await prisma.googleAdsAuth.count({
+     *   where: {
+     *     // ... the filter for the GoogleAdsAuths we want to count
+     *   }
+     * })
+    **/
+    count<T extends GoogleAdsAuthCountArgs>(
+      args?: Subset<T, GoogleAdsAuthCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GoogleAdsAuthCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GoogleAdsAuth.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleAdsAuthAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GoogleAdsAuthAggregateArgs>(args: Subset<T, GoogleAdsAuthAggregateArgs>): Prisma.PrismaPromise<GetGoogleAdsAuthAggregateType<T>>
+
+    /**
+     * Group by GoogleAdsAuth.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GoogleAdsAuthGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GoogleAdsAuthGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GoogleAdsAuthGroupByArgs['orderBy'] }
+        : { orderBy?: GoogleAdsAuthGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GoogleAdsAuthGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGoogleAdsAuthGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GoogleAdsAuth model
+   */
+  readonly fields: GoogleAdsAuthFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GoogleAdsAuth.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GoogleAdsAuthClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GoogleAdsAuth model
+   */
+  interface GoogleAdsAuthFieldRefs {
+    readonly id: FieldRef<"GoogleAdsAuth", 'String'>
+    readonly refreshToken: FieldRef<"GoogleAdsAuth", 'String'>
+    readonly updatedBy: FieldRef<"GoogleAdsAuth", 'String'>
+    readonly updatedAt: FieldRef<"GoogleAdsAuth", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GoogleAdsAuth findUnique
+   */
+  export type GoogleAdsAuthFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * Filter, which GoogleAdsAuth to fetch.
+     */
+    where: GoogleAdsAuthWhereUniqueInput
+  }
+
+  /**
+   * GoogleAdsAuth findUniqueOrThrow
+   */
+  export type GoogleAdsAuthFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * Filter, which GoogleAdsAuth to fetch.
+     */
+    where: GoogleAdsAuthWhereUniqueInput
+  }
+
+  /**
+   * GoogleAdsAuth findFirst
+   */
+  export type GoogleAdsAuthFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * Filter, which GoogleAdsAuth to fetch.
+     */
+    where?: GoogleAdsAuthWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleAdsAuths to fetch.
+     */
+    orderBy?: GoogleAdsAuthOrderByWithRelationInput | GoogleAdsAuthOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GoogleAdsAuths.
+     */
+    cursor?: GoogleAdsAuthWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleAdsAuths from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleAdsAuths.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GoogleAdsAuths.
+     */
+    distinct?: GoogleAdsAuthScalarFieldEnum | GoogleAdsAuthScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleAdsAuth findFirstOrThrow
+   */
+  export type GoogleAdsAuthFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * Filter, which GoogleAdsAuth to fetch.
+     */
+    where?: GoogleAdsAuthWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleAdsAuths to fetch.
+     */
+    orderBy?: GoogleAdsAuthOrderByWithRelationInput | GoogleAdsAuthOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GoogleAdsAuths.
+     */
+    cursor?: GoogleAdsAuthWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleAdsAuths from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleAdsAuths.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GoogleAdsAuths.
+     */
+    distinct?: GoogleAdsAuthScalarFieldEnum | GoogleAdsAuthScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleAdsAuth findMany
+   */
+  export type GoogleAdsAuthFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * Filter, which GoogleAdsAuths to fetch.
+     */
+    where?: GoogleAdsAuthWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GoogleAdsAuths to fetch.
+     */
+    orderBy?: GoogleAdsAuthOrderByWithRelationInput | GoogleAdsAuthOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GoogleAdsAuths.
+     */
+    cursor?: GoogleAdsAuthWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GoogleAdsAuths from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GoogleAdsAuths.
+     */
+    skip?: number
+    distinct?: GoogleAdsAuthScalarFieldEnum | GoogleAdsAuthScalarFieldEnum[]
+  }
+
+  /**
+   * GoogleAdsAuth create
+   */
+  export type GoogleAdsAuthCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * The data needed to create a GoogleAdsAuth.
+     */
+    data: XOR<GoogleAdsAuthCreateInput, GoogleAdsAuthUncheckedCreateInput>
+  }
+
+  /**
+   * GoogleAdsAuth createMany
+   */
+  export type GoogleAdsAuthCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GoogleAdsAuths.
+     */
+    data: GoogleAdsAuthCreateManyInput | GoogleAdsAuthCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GoogleAdsAuth createManyAndReturn
+   */
+  export type GoogleAdsAuthCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * The data used to create many GoogleAdsAuths.
+     */
+    data: GoogleAdsAuthCreateManyInput | GoogleAdsAuthCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GoogleAdsAuth update
+   */
+  export type GoogleAdsAuthUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * The data needed to update a GoogleAdsAuth.
+     */
+    data: XOR<GoogleAdsAuthUpdateInput, GoogleAdsAuthUncheckedUpdateInput>
+    /**
+     * Choose, which GoogleAdsAuth to update.
+     */
+    where: GoogleAdsAuthWhereUniqueInput
+  }
+
+  /**
+   * GoogleAdsAuth updateMany
+   */
+  export type GoogleAdsAuthUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GoogleAdsAuths.
+     */
+    data: XOR<GoogleAdsAuthUpdateManyMutationInput, GoogleAdsAuthUncheckedUpdateManyInput>
+    /**
+     * Filter which GoogleAdsAuths to update
+     */
+    where?: GoogleAdsAuthWhereInput
+    /**
+     * Limit how many GoogleAdsAuths to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GoogleAdsAuth updateManyAndReturn
+   */
+  export type GoogleAdsAuthUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * The data used to update GoogleAdsAuths.
+     */
+    data: XOR<GoogleAdsAuthUpdateManyMutationInput, GoogleAdsAuthUncheckedUpdateManyInput>
+    /**
+     * Filter which GoogleAdsAuths to update
+     */
+    where?: GoogleAdsAuthWhereInput
+    /**
+     * Limit how many GoogleAdsAuths to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GoogleAdsAuth upsert
+   */
+  export type GoogleAdsAuthUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * The filter to search for the GoogleAdsAuth to update in case it exists.
+     */
+    where: GoogleAdsAuthWhereUniqueInput
+    /**
+     * In case the GoogleAdsAuth found by the `where` argument doesn't exist, create a new GoogleAdsAuth with this data.
+     */
+    create: XOR<GoogleAdsAuthCreateInput, GoogleAdsAuthUncheckedCreateInput>
+    /**
+     * In case the GoogleAdsAuth was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GoogleAdsAuthUpdateInput, GoogleAdsAuthUncheckedUpdateInput>
+  }
+
+  /**
+   * GoogleAdsAuth delete
+   */
+  export type GoogleAdsAuthDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+    /**
+     * Filter which GoogleAdsAuth to delete.
+     */
+    where: GoogleAdsAuthWhereUniqueInput
+  }
+
+  /**
+   * GoogleAdsAuth deleteMany
+   */
+  export type GoogleAdsAuthDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GoogleAdsAuths to delete
+     */
+    where?: GoogleAdsAuthWhereInput
+    /**
+     * Limit how many GoogleAdsAuths to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GoogleAdsAuth without action
+   */
+  export type GoogleAdsAuthDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GoogleAdsAuth
+     */
+    select?: GoogleAdsAuthSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GoogleAdsAuth
+     */
+    omit?: GoogleAdsAuthOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model InboxNote
    */
 
@@ -93704,6 +94777,16 @@ export namespace Prisma {
   };
 
   export type IgPostScalarFieldEnum = (typeof IgPostScalarFieldEnum)[keyof typeof IgPostScalarFieldEnum]
+
+
+  export const GoogleAdsAuthScalarFieldEnum: {
+    id: 'id',
+    refreshToken: 'refreshToken',
+    updatedBy: 'updatedBy',
+    updatedAt: 'updatedAt'
+  };
+
+  export type GoogleAdsAuthScalarFieldEnum = (typeof GoogleAdsAuthScalarFieldEnum)[keyof typeof GoogleAdsAuthScalarFieldEnum]
 
 
   export const InboxNoteScalarFieldEnum: {
@@ -99813,6 +100896,53 @@ export namespace Prisma {
     createdBy?: StringNullableWithAggregatesFilter<"IgPost"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"IgPost"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"IgPost"> | Date | string
+  }
+
+  export type GoogleAdsAuthWhereInput = {
+    AND?: GoogleAdsAuthWhereInput | GoogleAdsAuthWhereInput[]
+    OR?: GoogleAdsAuthWhereInput[]
+    NOT?: GoogleAdsAuthWhereInput | GoogleAdsAuthWhereInput[]
+    id?: StringFilter<"GoogleAdsAuth"> | string
+    refreshToken?: StringFilter<"GoogleAdsAuth"> | string
+    updatedBy?: StringNullableFilter<"GoogleAdsAuth"> | string | null
+    updatedAt?: DateTimeFilter<"GoogleAdsAuth"> | Date | string
+  }
+
+  export type GoogleAdsAuthOrderByWithRelationInput = {
+    id?: SortOrder
+    refreshToken?: SortOrder
+    updatedBy?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GoogleAdsAuthWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: GoogleAdsAuthWhereInput | GoogleAdsAuthWhereInput[]
+    OR?: GoogleAdsAuthWhereInput[]
+    NOT?: GoogleAdsAuthWhereInput | GoogleAdsAuthWhereInput[]
+    refreshToken?: StringFilter<"GoogleAdsAuth"> | string
+    updatedBy?: StringNullableFilter<"GoogleAdsAuth"> | string | null
+    updatedAt?: DateTimeFilter<"GoogleAdsAuth"> | Date | string
+  }, "id">
+
+  export type GoogleAdsAuthOrderByWithAggregationInput = {
+    id?: SortOrder
+    refreshToken?: SortOrder
+    updatedBy?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+    _count?: GoogleAdsAuthCountOrderByAggregateInput
+    _max?: GoogleAdsAuthMaxOrderByAggregateInput
+    _min?: GoogleAdsAuthMinOrderByAggregateInput
+  }
+
+  export type GoogleAdsAuthScalarWhereWithAggregatesInput = {
+    AND?: GoogleAdsAuthScalarWhereWithAggregatesInput | GoogleAdsAuthScalarWhereWithAggregatesInput[]
+    OR?: GoogleAdsAuthScalarWhereWithAggregatesInput[]
+    NOT?: GoogleAdsAuthScalarWhereWithAggregatesInput | GoogleAdsAuthScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GoogleAdsAuth"> | string
+    refreshToken?: StringWithAggregatesFilter<"GoogleAdsAuth"> | string
+    updatedBy?: StringNullableWithAggregatesFilter<"GoogleAdsAuth"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"GoogleAdsAuth"> | Date | string
   }
 
   export type InboxNoteWhereInput = {
@@ -106491,6 +107621,55 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type GoogleAdsAuthCreateInput = {
+    id?: string
+    refreshToken: string
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type GoogleAdsAuthUncheckedCreateInput = {
+    id?: string
+    refreshToken: string
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type GoogleAdsAuthUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshToken?: StringFieldUpdateOperationsInput | string
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleAdsAuthUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshToken?: StringFieldUpdateOperationsInput | string
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleAdsAuthCreateManyInput = {
+    id?: string
+    refreshToken: string
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type GoogleAdsAuthUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshToken?: StringFieldUpdateOperationsInput | string
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GoogleAdsAuthUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    refreshToken?: StringFieldUpdateOperationsInput | string
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type InboxNoteCreateInput = {
     key: string
     teks: string
@@ -110518,6 +111697,27 @@ export namespace Prisma {
     error?: SortOrder
     createdBy?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GoogleAdsAuthCountOrderByAggregateInput = {
+    id?: SortOrder
+    refreshToken?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GoogleAdsAuthMaxOrderByAggregateInput = {
+    id?: SortOrder
+    refreshToken?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GoogleAdsAuthMinOrderByAggregateInput = {
+    id?: SortOrder
+    refreshToken?: SortOrder
+    updatedBy?: SortOrder
     updatedAt?: SortOrder
   }
 
