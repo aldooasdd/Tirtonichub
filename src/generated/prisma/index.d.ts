@@ -399,6 +399,11 @@ export type IgPost = $Result.DefaultSelection<Prisma.$IgPostPayload>
  * Sambungan Google Ads (1 baris, id "main"): refresh token OAuth dari tombol "Sambungkan Google" di Iklan → Google.
  */
 export type GoogleAdsAuth = $Result.DefaultSelection<Prisma.$GoogleAdsAuthPayload>
+/**
+ * Model InboxNote
+ * Catatan admin per chat di Inbox. key = "t:<InboxThread.id>" (WA/IG/FB) atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>".
+ */
+export type InboxNote = $Result.DefaultSelection<Prisma.$InboxNotePayload>
 
 /**
  * Enums
@@ -1400,6 +1405,16 @@ export class PrismaClient<
     * ```
     */
   get googleAdsAuth(): Prisma.GoogleAdsAuthDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.inboxNote`: Exposes CRUD operations for the **InboxNote** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more InboxNotes
+    * const inboxNotes = await prisma.inboxNote.findMany()
+    * ```
+    */
+  get inboxNote(): Prisma.InboxNoteDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1916,7 +1931,8 @@ export namespace Prisma {
     InboxTemplate: 'InboxTemplate',
     InboxAuto: 'InboxAuto',
     IgPost: 'IgPost',
-    GoogleAdsAuth: 'GoogleAdsAuth'
+    GoogleAdsAuth: 'GoogleAdsAuth',
+    InboxNote: 'InboxNote'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1935,7 +1951,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7563,6 +7579,80 @@ export namespace Prisma {
           }
         }
       }
+      InboxNote: {
+        payload: Prisma.$InboxNotePayload<ExtArgs>
+        fields: Prisma.InboxNoteFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.InboxNoteFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.InboxNoteFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>
+          }
+          findFirst: {
+            args: Prisma.InboxNoteFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.InboxNoteFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>
+          }
+          findMany: {
+            args: Prisma.InboxNoteFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>[]
+          }
+          create: {
+            args: Prisma.InboxNoteCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>
+          }
+          createMany: {
+            args: Prisma.InboxNoteCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.InboxNoteCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>[]
+          }
+          delete: {
+            args: Prisma.InboxNoteDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>
+          }
+          update: {
+            args: Prisma.InboxNoteUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>
+          }
+          deleteMany: {
+            args: Prisma.InboxNoteDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.InboxNoteUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.InboxNoteUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>[]
+          }
+          upsert: {
+            args: Prisma.InboxNoteUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxNotePayload>
+          }
+          aggregate: {
+            args: Prisma.InboxNoteAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateInboxNote>
+          }
+          groupBy: {
+            args: Prisma.InboxNoteGroupByArgs<ExtArgs>
+            result: $Utils.Optional<InboxNoteGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.InboxNoteCountArgs<ExtArgs>
+            result: $Utils.Optional<InboxNoteCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -7735,6 +7825,7 @@ export namespace Prisma {
     inboxAuto?: InboxAutoOmit
     igPost?: IgPostOmit
     googleAdsAuth?: GoogleAdsAuthOmit
+    inboxNote?: InboxNoteOmit
   }
 
   /* Types for Logging */
@@ -92536,6 +92627,988 @@ export namespace Prisma {
 
 
   /**
+   * Model InboxNote
+   */
+
+  export type AggregateInboxNote = {
+    _count: InboxNoteCountAggregateOutputType | null
+    _min: InboxNoteMinAggregateOutputType | null
+    _max: InboxNoteMaxAggregateOutputType | null
+  }
+
+  export type InboxNoteMinAggregateOutputType = {
+    key: string | null
+    teks: string | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type InboxNoteMaxAggregateOutputType = {
+    key: string | null
+    teks: string | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type InboxNoteCountAggregateOutputType = {
+    key: number
+    teks: number
+    updatedBy: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type InboxNoteMinAggregateInputType = {
+    key?: true
+    teks?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type InboxNoteMaxAggregateInputType = {
+    key?: true
+    teks?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type InboxNoteCountAggregateInputType = {
+    key?: true
+    teks?: true
+    updatedBy?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type InboxNoteAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InboxNote to aggregate.
+     */
+    where?: InboxNoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxNotes to fetch.
+     */
+    orderBy?: InboxNoteOrderByWithRelationInput | InboxNoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: InboxNoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxNotes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxNotes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned InboxNotes
+    **/
+    _count?: true | InboxNoteCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: InboxNoteMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: InboxNoteMaxAggregateInputType
+  }
+
+  export type GetInboxNoteAggregateType<T extends InboxNoteAggregateArgs> = {
+        [P in keyof T & keyof AggregateInboxNote]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateInboxNote[P]>
+      : GetScalarType<T[P], AggregateInboxNote[P]>
+  }
+
+
+
+
+  export type InboxNoteGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InboxNoteWhereInput
+    orderBy?: InboxNoteOrderByWithAggregationInput | InboxNoteOrderByWithAggregationInput[]
+    by: InboxNoteScalarFieldEnum[] | InboxNoteScalarFieldEnum
+    having?: InboxNoteScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: InboxNoteCountAggregateInputType | true
+    _min?: InboxNoteMinAggregateInputType
+    _max?: InboxNoteMaxAggregateInputType
+  }
+
+  export type InboxNoteGroupByOutputType = {
+    key: string
+    teks: string
+    updatedBy: string | null
+    updatedAt: Date
+    _count: InboxNoteCountAggregateOutputType | null
+    _min: InboxNoteMinAggregateOutputType | null
+    _max: InboxNoteMaxAggregateOutputType | null
+  }
+
+  type GetInboxNoteGroupByPayload<T extends InboxNoteGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<InboxNoteGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof InboxNoteGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], InboxNoteGroupByOutputType[P]>
+            : GetScalarType<T[P], InboxNoteGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type InboxNoteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    teks?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["inboxNote"]>
+
+  export type InboxNoteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    teks?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["inboxNote"]>
+
+  export type InboxNoteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    teks?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["inboxNote"]>
+
+  export type InboxNoteSelectScalar = {
+    key?: boolean
+    teks?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }
+
+  export type InboxNoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"key" | "teks" | "updatedBy" | "updatedAt", ExtArgs["result"]["inboxNote"]>
+
+  export type $InboxNotePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "InboxNote"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      key: string
+      teks: string
+      updatedBy: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["inboxNote"]>
+    composites: {}
+  }
+
+  type InboxNoteGetPayload<S extends boolean | null | undefined | InboxNoteDefaultArgs> = $Result.GetResult<Prisma.$InboxNotePayload, S>
+
+  type InboxNoteCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<InboxNoteFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: InboxNoteCountAggregateInputType | true
+    }
+
+  export interface InboxNoteDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['InboxNote'], meta: { name: 'InboxNote' } }
+    /**
+     * Find zero or one InboxNote that matches the filter.
+     * @param {InboxNoteFindUniqueArgs} args - Arguments to find a InboxNote
+     * @example
+     * // Get one InboxNote
+     * const inboxNote = await prisma.inboxNote.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends InboxNoteFindUniqueArgs>(args: SelectSubset<T, InboxNoteFindUniqueArgs<ExtArgs>>): Prisma__InboxNoteClient<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one InboxNote that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {InboxNoteFindUniqueOrThrowArgs} args - Arguments to find a InboxNote
+     * @example
+     * // Get one InboxNote
+     * const inboxNote = await prisma.inboxNote.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends InboxNoteFindUniqueOrThrowArgs>(args: SelectSubset<T, InboxNoteFindUniqueOrThrowArgs<ExtArgs>>): Prisma__InboxNoteClient<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InboxNote that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxNoteFindFirstArgs} args - Arguments to find a InboxNote
+     * @example
+     * // Get one InboxNote
+     * const inboxNote = await prisma.inboxNote.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends InboxNoteFindFirstArgs>(args?: SelectSubset<T, InboxNoteFindFirstArgs<ExtArgs>>): Prisma__InboxNoteClient<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InboxNote that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxNoteFindFirstOrThrowArgs} args - Arguments to find a InboxNote
+     * @example
+     * // Get one InboxNote
+     * const inboxNote = await prisma.inboxNote.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends InboxNoteFindFirstOrThrowArgs>(args?: SelectSubset<T, InboxNoteFindFirstOrThrowArgs<ExtArgs>>): Prisma__InboxNoteClient<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more InboxNotes that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxNoteFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all InboxNotes
+     * const inboxNotes = await prisma.inboxNote.findMany()
+     * 
+     * // Get first 10 InboxNotes
+     * const inboxNotes = await prisma.inboxNote.findMany({ take: 10 })
+     * 
+     * // Only select the `key`
+     * const inboxNoteWithKeyOnly = await prisma.inboxNote.findMany({ select: { key: true } })
+     * 
+     */
+    findMany<T extends InboxNoteFindManyArgs>(args?: SelectSubset<T, InboxNoteFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a InboxNote.
+     * @param {InboxNoteCreateArgs} args - Arguments to create a InboxNote.
+     * @example
+     * // Create one InboxNote
+     * const InboxNote = await prisma.inboxNote.create({
+     *   data: {
+     *     // ... data to create a InboxNote
+     *   }
+     * })
+     * 
+     */
+    create<T extends InboxNoteCreateArgs>(args: SelectSubset<T, InboxNoteCreateArgs<ExtArgs>>): Prisma__InboxNoteClient<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many InboxNotes.
+     * @param {InboxNoteCreateManyArgs} args - Arguments to create many InboxNotes.
+     * @example
+     * // Create many InboxNotes
+     * const inboxNote = await prisma.inboxNote.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends InboxNoteCreateManyArgs>(args?: SelectSubset<T, InboxNoteCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many InboxNotes and returns the data saved in the database.
+     * @param {InboxNoteCreateManyAndReturnArgs} args - Arguments to create many InboxNotes.
+     * @example
+     * // Create many InboxNotes
+     * const inboxNote = await prisma.inboxNote.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many InboxNotes and only return the `key`
+     * const inboxNoteWithKeyOnly = await prisma.inboxNote.createManyAndReturn({
+     *   select: { key: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends InboxNoteCreateManyAndReturnArgs>(args?: SelectSubset<T, InboxNoteCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a InboxNote.
+     * @param {InboxNoteDeleteArgs} args - Arguments to delete one InboxNote.
+     * @example
+     * // Delete one InboxNote
+     * const InboxNote = await prisma.inboxNote.delete({
+     *   where: {
+     *     // ... filter to delete one InboxNote
+     *   }
+     * })
+     * 
+     */
+    delete<T extends InboxNoteDeleteArgs>(args: SelectSubset<T, InboxNoteDeleteArgs<ExtArgs>>): Prisma__InboxNoteClient<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one InboxNote.
+     * @param {InboxNoteUpdateArgs} args - Arguments to update one InboxNote.
+     * @example
+     * // Update one InboxNote
+     * const inboxNote = await prisma.inboxNote.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends InboxNoteUpdateArgs>(args: SelectSubset<T, InboxNoteUpdateArgs<ExtArgs>>): Prisma__InboxNoteClient<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more InboxNotes.
+     * @param {InboxNoteDeleteManyArgs} args - Arguments to filter InboxNotes to delete.
+     * @example
+     * // Delete a few InboxNotes
+     * const { count } = await prisma.inboxNote.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends InboxNoteDeleteManyArgs>(args?: SelectSubset<T, InboxNoteDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InboxNotes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxNoteUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many InboxNotes
+     * const inboxNote = await prisma.inboxNote.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends InboxNoteUpdateManyArgs>(args: SelectSubset<T, InboxNoteUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InboxNotes and returns the data updated in the database.
+     * @param {InboxNoteUpdateManyAndReturnArgs} args - Arguments to update many InboxNotes.
+     * @example
+     * // Update many InboxNotes
+     * const inboxNote = await prisma.inboxNote.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more InboxNotes and only return the `key`
+     * const inboxNoteWithKeyOnly = await prisma.inboxNote.updateManyAndReturn({
+     *   select: { key: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends InboxNoteUpdateManyAndReturnArgs>(args: SelectSubset<T, InboxNoteUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one InboxNote.
+     * @param {InboxNoteUpsertArgs} args - Arguments to update or create a InboxNote.
+     * @example
+     * // Update or create a InboxNote
+     * const inboxNote = await prisma.inboxNote.upsert({
+     *   create: {
+     *     // ... data to create a InboxNote
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the InboxNote we want to update
+     *   }
+     * })
+     */
+    upsert<T extends InboxNoteUpsertArgs>(args: SelectSubset<T, InboxNoteUpsertArgs<ExtArgs>>): Prisma__InboxNoteClient<$Result.GetResult<Prisma.$InboxNotePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of InboxNotes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxNoteCountArgs} args - Arguments to filter InboxNotes to count.
+     * @example
+     * // Count the number of InboxNotes
+     * const count = await prisma.inboxNote.count({
+     *   where: {
+     *     // ... the filter for the InboxNotes we want to count
+     *   }
+     * })
+    **/
+    count<T extends InboxNoteCountArgs>(
+      args?: Subset<T, InboxNoteCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], InboxNoteCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a InboxNote.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxNoteAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends InboxNoteAggregateArgs>(args: Subset<T, InboxNoteAggregateArgs>): Prisma.PrismaPromise<GetInboxNoteAggregateType<T>>
+
+    /**
+     * Group by InboxNote.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxNoteGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends InboxNoteGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: InboxNoteGroupByArgs['orderBy'] }
+        : { orderBy?: InboxNoteGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, InboxNoteGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetInboxNoteGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the InboxNote model
+   */
+  readonly fields: InboxNoteFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for InboxNote.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__InboxNoteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the InboxNote model
+   */
+  interface InboxNoteFieldRefs {
+    readonly key: FieldRef<"InboxNote", 'String'>
+    readonly teks: FieldRef<"InboxNote", 'String'>
+    readonly updatedBy: FieldRef<"InboxNote", 'String'>
+    readonly updatedAt: FieldRef<"InboxNote", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * InboxNote findUnique
+   */
+  export type InboxNoteFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxNote to fetch.
+     */
+    where: InboxNoteWhereUniqueInput
+  }
+
+  /**
+   * InboxNote findUniqueOrThrow
+   */
+  export type InboxNoteFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxNote to fetch.
+     */
+    where: InboxNoteWhereUniqueInput
+  }
+
+  /**
+   * InboxNote findFirst
+   */
+  export type InboxNoteFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxNote to fetch.
+     */
+    where?: InboxNoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxNotes to fetch.
+     */
+    orderBy?: InboxNoteOrderByWithRelationInput | InboxNoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InboxNotes.
+     */
+    cursor?: InboxNoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxNotes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxNotes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboxNotes.
+     */
+    distinct?: InboxNoteScalarFieldEnum | InboxNoteScalarFieldEnum[]
+  }
+
+  /**
+   * InboxNote findFirstOrThrow
+   */
+  export type InboxNoteFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxNote to fetch.
+     */
+    where?: InboxNoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxNotes to fetch.
+     */
+    orderBy?: InboxNoteOrderByWithRelationInput | InboxNoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InboxNotes.
+     */
+    cursor?: InboxNoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxNotes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxNotes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboxNotes.
+     */
+    distinct?: InboxNoteScalarFieldEnum | InboxNoteScalarFieldEnum[]
+  }
+
+  /**
+   * InboxNote findMany
+   */
+  export type InboxNoteFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxNotes to fetch.
+     */
+    where?: InboxNoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxNotes to fetch.
+     */
+    orderBy?: InboxNoteOrderByWithRelationInput | InboxNoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing InboxNotes.
+     */
+    cursor?: InboxNoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxNotes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxNotes.
+     */
+    skip?: number
+    distinct?: InboxNoteScalarFieldEnum | InboxNoteScalarFieldEnum[]
+  }
+
+  /**
+   * InboxNote create
+   */
+  export type InboxNoteCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * The data needed to create a InboxNote.
+     */
+    data: XOR<InboxNoteCreateInput, InboxNoteUncheckedCreateInput>
+  }
+
+  /**
+   * InboxNote createMany
+   */
+  export type InboxNoteCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many InboxNotes.
+     */
+    data: InboxNoteCreateManyInput | InboxNoteCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InboxNote createManyAndReturn
+   */
+  export type InboxNoteCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * The data used to create many InboxNotes.
+     */
+    data: InboxNoteCreateManyInput | InboxNoteCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InboxNote update
+   */
+  export type InboxNoteUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * The data needed to update a InboxNote.
+     */
+    data: XOR<InboxNoteUpdateInput, InboxNoteUncheckedUpdateInput>
+    /**
+     * Choose, which InboxNote to update.
+     */
+    where: InboxNoteWhereUniqueInput
+  }
+
+  /**
+   * InboxNote updateMany
+   */
+  export type InboxNoteUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update InboxNotes.
+     */
+    data: XOR<InboxNoteUpdateManyMutationInput, InboxNoteUncheckedUpdateManyInput>
+    /**
+     * Filter which InboxNotes to update
+     */
+    where?: InboxNoteWhereInput
+    /**
+     * Limit how many InboxNotes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxNote updateManyAndReturn
+   */
+  export type InboxNoteUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * The data used to update InboxNotes.
+     */
+    data: XOR<InboxNoteUpdateManyMutationInput, InboxNoteUncheckedUpdateManyInput>
+    /**
+     * Filter which InboxNotes to update
+     */
+    where?: InboxNoteWhereInput
+    /**
+     * Limit how many InboxNotes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxNote upsert
+   */
+  export type InboxNoteUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * The filter to search for the InboxNote to update in case it exists.
+     */
+    where: InboxNoteWhereUniqueInput
+    /**
+     * In case the InboxNote found by the `where` argument doesn't exist, create a new InboxNote with this data.
+     */
+    create: XOR<InboxNoteCreateInput, InboxNoteUncheckedCreateInput>
+    /**
+     * In case the InboxNote was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<InboxNoteUpdateInput, InboxNoteUncheckedUpdateInput>
+  }
+
+  /**
+   * InboxNote delete
+   */
+  export type InboxNoteDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+    /**
+     * Filter which InboxNote to delete.
+     */
+    where: InboxNoteWhereUniqueInput
+  }
+
+  /**
+   * InboxNote deleteMany
+   */
+  export type InboxNoteDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InboxNotes to delete
+     */
+    where?: InboxNoteWhereInput
+    /**
+     * Limit how many InboxNotes to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxNote without action
+   */
+  export type InboxNoteDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxNote
+     */
+    select?: InboxNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxNote
+     */
+    omit?: InboxNoteOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -93714,6 +94787,16 @@ export namespace Prisma {
   };
 
   export type GoogleAdsAuthScalarFieldEnum = (typeof GoogleAdsAuthScalarFieldEnum)[keyof typeof GoogleAdsAuthScalarFieldEnum]
+
+
+  export const InboxNoteScalarFieldEnum: {
+    key: 'key',
+    teks: 'teks',
+    updatedBy: 'updatedBy',
+    updatedAt: 'updatedAt'
+  };
+
+  export type InboxNoteScalarFieldEnum = (typeof InboxNoteScalarFieldEnum)[keyof typeof InboxNoteScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -99860,6 +100943,53 @@ export namespace Prisma {
     refreshToken?: StringWithAggregatesFilter<"GoogleAdsAuth"> | string
     updatedBy?: StringNullableWithAggregatesFilter<"GoogleAdsAuth"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"GoogleAdsAuth"> | Date | string
+  }
+
+  export type InboxNoteWhereInput = {
+    AND?: InboxNoteWhereInput | InboxNoteWhereInput[]
+    OR?: InboxNoteWhereInput[]
+    NOT?: InboxNoteWhereInput | InboxNoteWhereInput[]
+    key?: StringFilter<"InboxNote"> | string
+    teks?: StringFilter<"InboxNote"> | string
+    updatedBy?: StringNullableFilter<"InboxNote"> | string | null
+    updatedAt?: DateTimeFilter<"InboxNote"> | Date | string
+  }
+
+  export type InboxNoteOrderByWithRelationInput = {
+    key?: SortOrder
+    teks?: SortOrder
+    updatedBy?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InboxNoteWhereUniqueInput = Prisma.AtLeast<{
+    key?: string
+    AND?: InboxNoteWhereInput | InboxNoteWhereInput[]
+    OR?: InboxNoteWhereInput[]
+    NOT?: InboxNoteWhereInput | InboxNoteWhereInput[]
+    teks?: StringFilter<"InboxNote"> | string
+    updatedBy?: StringNullableFilter<"InboxNote"> | string | null
+    updatedAt?: DateTimeFilter<"InboxNote"> | Date | string
+  }, "key">
+
+  export type InboxNoteOrderByWithAggregationInput = {
+    key?: SortOrder
+    teks?: SortOrder
+    updatedBy?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+    _count?: InboxNoteCountOrderByAggregateInput
+    _max?: InboxNoteMaxOrderByAggregateInput
+    _min?: InboxNoteMinOrderByAggregateInput
+  }
+
+  export type InboxNoteScalarWhereWithAggregatesInput = {
+    AND?: InboxNoteScalarWhereWithAggregatesInput | InboxNoteScalarWhereWithAggregatesInput[]
+    OR?: InboxNoteScalarWhereWithAggregatesInput[]
+    NOT?: InboxNoteScalarWhereWithAggregatesInput | InboxNoteScalarWhereWithAggregatesInput[]
+    key?: StringWithAggregatesFilter<"InboxNote"> | string
+    teks?: StringWithAggregatesFilter<"InboxNote"> | string
+    updatedBy?: StringNullableWithAggregatesFilter<"InboxNote"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"InboxNote"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -106540,6 +107670,55 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type InboxNoteCreateInput = {
+    key: string
+    teks: string
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type InboxNoteUncheckedCreateInput = {
+    key: string
+    teks: string
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type InboxNoteUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    teks?: StringFieldUpdateOperationsInput | string
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InboxNoteUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    teks?: StringFieldUpdateOperationsInput | string
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InboxNoteCreateManyInput = {
+    key: string
+    teks: string
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type InboxNoteUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    teks?: StringFieldUpdateOperationsInput | string
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InboxNoteUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    teks?: StringFieldUpdateOperationsInput | string
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -110538,6 +111717,27 @@ export namespace Prisma {
   export type GoogleAdsAuthMinOrderByAggregateInput = {
     id?: SortOrder
     refreshToken?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InboxNoteCountOrderByAggregateInput = {
+    key?: SortOrder
+    teks?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InboxNoteMaxOrderByAggregateInput = {
+    key?: SortOrder
+    teks?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InboxNoteMinOrderByAggregateInput = {
+    key?: SortOrder
+    teks?: SortOrder
     updatedBy?: SortOrder
     updatedAt?: SortOrder
   }

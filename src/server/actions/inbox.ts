@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireChannel, requireInbox } from "@/server/auth/rbac";
+import { cariProduk, produk, type ProdukChat } from "@/server/inbox-satu";
+import { sendChat, sendChatCard } from "@/server/actions/marketplace-chat";
 import { kirimMeta } from "@/server/meta-inbox";
 import { kirimGowa } from "@/server/gowa-inbox";
 import { makeKey, putObject } from "@/server/storage";
@@ -10,9 +12,35 @@ import { makeKey, putObject } from "@/server/storage";
 const FOTO = ["image/jpeg", "image/png"];
 const base = () => (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
 
-/** Balas chat dari Inbox (FormData: threadId, text, dm=1, foto). Pesan tersimpan dengan id Meta/GOWA, jadi echo webhook tidak dobel. */
+type Thread = { id: string; channel: string; accountId: string; contactId: string };
+type Media = { url: string; file?: { buf: Buffer; name: string; type: string } };
+
+/** Kirim ke 1 chat WA/IG/FB + simpan di riwayat. Pesan tersimpan dengan id Meta/GOWA, jadi echo webhook tidak dobel. */
+async function kirimKeThread(userId: string, t: Thread, text: string, media: Media | null, dm = false): Promise<{ ok: boolean; message?: string }> {
+  // komentar IG: balas komentar terakhir pelanggan di chat ini
+  const commentId = t.channel === "IGK" ? (await prisma.inboxMessage.findFirst({ where: { threadId: t.id, dir: "in", metaId: { startsWith: "c:" } }, orderBy: { at: "desc" }, select: { metaId: true } }))?.metaId?.slice(2) : undefined;
+  let file = media?.file;
+  if (media && !file && t.accountId.startsWith("gowa:")) {
+    // foto produk (URL CDN dari database) → GOWA butuh file
+    const r = await fetch(media.url, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+    if (!r?.ok) return { ok: false, message: "Foto produk tidak bisa diunduh." };
+    file = { buf: Buffer.from(await r.arrayBuffer()), name: "produk.jpg", type: r.headers.get("content-type") || "image/jpeg" };
+  }
+  const r = t.accountId.startsWith("gowa:")
+    ? await kirimGowa(t.accountId.slice(5), t.contactId, text, file)
+    : media && text && t.channel !== "IGK"
+      ? // IG/FB: foto & teks dikirim sebagai 2 pesan
+        await kirimMeta(t.channel, t.accountId, t.contactId, "", { foto: media.url }).then(async (a) => (a.ok ? kirimMeta(t.channel, t.accountId, t.contactId, text) : a))
+      : await kirimMeta(t.channel, t.accountId, t.contactId, text, { foto: media?.url, commentId, dm });
+  const label = `${t.channel === "IGK" ? (dm ? "[DM] " : "[Balasan komentar] ") : ""}${text || "[Foto]"}`;
+  await prisma.inboxMessage.create({ data: { threadId: t.id, dir: "out", text: label, mediaUrl: media?.url ?? null, userId, metaId: r.ok ? r.id : null, error: r.ok ? null : r.error } });
+  if (r.ok) await prisma.inboxThread.update({ where: { id: t.id }, data: { lastText: label, lastAt: new Date(), unread: 0 } });
+  return r.ok ? { ok: true } : { ok: false, message: `Gagal terkirim: ${r.error}` };
+}
+
+/** Balas chat dari Inbox (FormData: threadId, text, dm=1, foto). */
 export async function balasChat(fd: FormData): Promise<{ ok: boolean; message?: string }> {
-  const ctx = await requireChannel();
+  const ctx = await requireInbox();
   const threadId = String(fd.get("threadId") ?? "");
   const text = String(fd.get("text") ?? "").trim();
   const dm = fd.get("dm") === "1";
@@ -24,31 +52,69 @@ export async function balasChat(fd: FormData): Promise<{ ok: boolean; message?: 
   const t = await prisma.inboxThread.findUnique({ where: { id: threadId } });
   if (!t) return { ok: false, message: "Chat tidak ditemukan." };
 
-  let mediaUrl: string | null = null;
-  const buf = foto ? Buffer.from(await foto.arrayBuffer()) : null;
-  if (foto && buf) {
+  let media: Media | null = null;
+  if (foto) {
+    const buf = Buffer.from(await foto.arrayBuffer());
     const key = makeKey("inbox", foto.type === "image/png" ? "png" : "jpg");
     await putObject(key, buf, foto.type);
-    mediaUrl = `${base()}/api/file?key=${encodeURIComponent(key)}`;
+    media = { url: `${base()}/api/file?key=${encodeURIComponent(key)}`, file: { buf, name: foto.name || "foto.jpg", type: foto.type } };
   }
-  // komentar IG: balas komentar terakhir pelanggan di chat ini
-  const commentId = t.channel === "IGK" ? (await prisma.inboxMessage.findFirst({ where: { threadId, dir: "in", metaId: { startsWith: "c:" } }, orderBy: { at: "desc" }, select: { metaId: true } }))?.metaId?.slice(2) : undefined;
-
-  const r = t.accountId.startsWith("gowa:")
-    ? await kirimGowa(t.accountId.slice(5), t.contactId, text, foto && buf ? { buf, name: foto.name || "foto.jpg", type: foto.type } : undefined)
-    : mediaUrl && text && t.channel !== "IGK"
-      ? // IG/FB: foto & teks dikirim sebagai 2 pesan
-        await kirimMeta(t.channel, t.accountId, t.contactId, "", { foto: mediaUrl }).then(async (a) => (a.ok ? kirimMeta(t.channel, t.accountId, t.contactId, text) : a))
-      : await kirimMeta(t.channel, t.accountId, t.contactId, text, { foto: mediaUrl ?? undefined, commentId, dm });
-  const label = `${t.channel === "IGK" ? (dm ? "[DM] " : "[Balasan komentar] ") : ""}${text || "[Foto]"}`;
-  await prisma.inboxMessage.create({ data: { threadId, dir: "out", text: label, mediaUrl, userId: ctx.userId, metaId: r.ok ? r.id : null, error: r.ok ? null : r.error } });
-  if (r.ok) await prisma.inboxThread.update({ where: { id: threadId }, data: { lastText: label, lastAt: new Date(), unread: 0 } });
+  const r = await kirimKeThread(ctx.userId, t, text, media, dm);
   revalidatePath("/channel/inbox");
-  return r.ok ? { ok: true } : { ok: false, message: `Gagal terkirim: ${r.error}` };
+  return r;
+}
+
+const rupiah = (n: number) => "Rp" + new Intl.NumberFormat("id-ID").format(n);
+
+/** Cari produk untuk dikirim di chat (harga sesuai kanal). */
+export async function cariProdukInbox(q: string, kanal: string): Promise<ProdukChat[]> {
+  await requireInbox();
+  return cariProduk(q.slice(0, 80), kanal);
+}
+
+/** Kirim produk ke chat. target = "t:<threadId>" atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>". aksi: foto | harga | link. */
+export async function kirimProduk(target: string, toId: string, key: string, aksi: "foto" | "harga" | "link"): Promise<{ ok: boolean; message?: string }> {
+  const ctx = await requireInbox();
+  const [kanalRaw, id] = [target.slice(0, target.indexOf(":")), target.slice(target.indexOf(":") + 1)];
+  const mp = kanalRaw === "SHOPEE" || kanalRaw === "TOKOPEDIA" ? kanalRaw : null;
+  const p = await produk(key, mp ?? "WEB");
+  if (!p) return { ok: false, message: "Produk tidak ditemukan." };
+  const harga = `${p.name}\nHarga: ${rupiah(p.price)}${mp ? ` (harga ${mp === "SHOPEE" ? "Shopee" : "Tokopedia"})` : ""}\nStok: ${p.stok}`;
+
+  if (mp) {
+    if (mp === "TOKOPEDIA" && aksi !== "harga" && p.tokpedId) return sendChatCard(mp, id, "PRODUCT_CARD", p.tokpedId);
+    const text = aksi === "link" && mp === "SHOPEE" && p.shopeeUrl ? `${p.name}\n${p.shopeeUrl}` : harga;
+    return sendChat(mp, id, toId, text);
+  }
+  const t = await prisma.inboxThread.findUnique({ where: { id } });
+  if (!t) return { ok: false, message: "Chat tidak ditemukan." };
+  let r: { ok: boolean; message?: string } = { ok: true };
+  if (aksi === "foto") {
+    if (!p.fotos.length) return { ok: false, message: "Produk ini belum punya foto." };
+    for (const url of p.fotos) {
+      r = await kirimKeThread(ctx.userId, t, "", { url });
+      if (!r.ok) break;
+    }
+    if (r.ok) r = await kirimKeThread(ctx.userId, t, harga, null);
+  } else if (aksi === "harga") r = await kirimKeThread(ctx.userId, t, harga, null);
+  else if (p.shopeeUrl) r = await kirimKeThread(ctx.userId, t, `Ini link ${p.name} kak:\n${p.shopeeUrl}`, null);
+  else return { ok: false, message: "Link produk belum ada (produk belum tayang di Shopee)." };
+  revalidatePath("/channel/inbox");
+  return r;
+}
+
+/** Catatan admin per chat (key = "t:<threadId>" / "SHOPEE:<convId>" / "TOKOPEDIA:<convId>"). */
+export async function simpanCatatan(key: string, teks: string): Promise<void> {
+  const ctx = await requireInbox();
+  if (!/^(t|SHOPEE|TOKOPEDIA):.+/.test(key)) return;
+  const isi = teks.trim().slice(0, 2000);
+  if (isi) await prisma.inboxNote.upsert({ where: { key }, create: { key, teks: isi, updatedBy: ctx.userId }, update: { teks: isi, updatedBy: ctx.userId } });
+  else await prisma.inboxNote.deleteMany({ where: { key } });
+  revalidatePath("/channel/inbox");
 }
 
 export async function tandaiDibaca(threadId: string): Promise<void> {
-  await requireChannel();
+  await requireInbox();
   await prisma.inboxThread.updateMany({ where: { id: threadId, unread: { gt: 0 } }, data: { unread: 0 } });
 }
 

@@ -1,54 +1,307 @@
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireInbox } from "@/server/auth/rbac";
+import { can } from "@/server/auth/permissions";
 import { prisma } from "@/server/db";
 import { userNames } from "@/server/user-names";
-import { Inbox, type Chat } from "@/components/channel/inbox";
-import { gowaAkun } from "@/server/gowa-inbox";
 import { isiNamaIg } from "@/server/meta-inbox";
+import { cached, muatInbox, type Baris, type Sumber, type Warna } from "@/server/inbox-satu";
+import { chatMessages } from "@/server/actions/marketplace-chat";
+import { statusLabel } from "@/lib/channel-status";
+import { sisa24, sla } from "@/lib/inbox-satu";
+import { Catatan, Composer, InboxLive, KeBawah, type Pesan } from "@/components/channel/inbox";
 
-const dalam24Jam = (d: Date) => Date.now() - d.getTime() < 24 * 3600_000; // jendela balas Meta
+type SP = { s?: string; f?: string; q?: string; c?: string };
+const sekarang = () => Date.now();
+const TZ = "Asia/Jakarta";
+const jam = (ms: number) => {
+  const d = new Date(ms);
+  const hariIni = d.toLocaleDateString("en-CA", { timeZone: TZ }) === new Date(sekarang()).toLocaleDateString("en-CA", { timeZone: TZ });
+  return d.toLocaleString("id-ID", { timeZone: TZ, ...(hariIni ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "short" }) });
+};
+const rupiah = (n: number) => "Rp" + new Intl.NumberFormat("id-ID").format(n);
+const W: Record<Warna, { dot: string; chip: string }> = {
+  emerald: { dot: "bg-emerald-500", chip: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" },
+  violet: { dot: "bg-violet-500", chip: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
+  orange: { dot: "bg-orange-500", chip: "bg-orange-500/15 text-orange-700 dark:text-orange-400" },
+  green: { dot: "bg-green-600", chip: "bg-green-600/15 text-green-700 dark:text-green-400" },
+  pink: { dot: "bg-pink-500", chip: "bg-pink-500/15 text-pink-700 dark:text-pink-300" },
+  blue: { dot: "bg-blue-500", chip: "bg-blue-500/15 text-blue-700 dark:text-blue-300" },
+};
+const TONE = { bad: "bg-destructive/15 text-destructive", warn: "bg-amber-500/15 text-amber-700 dark:text-amber-400", ok: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" };
+const TABS = [
+  ["", "Semua"],
+  ["new", "Belum dibalas"],
+  ["mine", "Milik saya"],
+  ["order", "Ada order"],
+] as const;
+const GRUP = ["WHATSAPP", "MARKETPLACE", "SOSIAL"] as const;
+const inisial = (n: string) => (n.replace(/[^A-Za-z0-9]/g, "").slice(0, 2) || "?").toUpperCase();
 
-/** Inbox WA + IG: chat pelanggan dari Meta, dibalas dari Tirtonichub. Nama nomor admin: env META_LABELS="phone_number_id=Admin 1,…". */
-export default async function InboxPage({ searchParams }: { searchParams: Promise<{ t?: string; q?: string }> }) {
-  await requireChannel();
-  const { t, q } = await searchParams;
-  const labels = new Map([
-    ...(process.env.META_LABELS ?? "").split(",").map((x) => x.split("=").map((s) => s.trim()) as [string, string]).filter((x) => x[0] && x[1]),
-    ...(await prisma.waNumber.findMany({ select: { phoneNumberId: true, label: true } })).map((n) => [n.phoneNumberId, n.label] as [string, string]),
-    ...gowaAkun().map((a) => [`gowa:${a.n}`, a.label] as [string, string]),
-  ]);
+/** Inbox gabungan: WA (GOWA/Meta), DM IG, Messenger, Shopee, Tokopedia dalam satu daftar. Komentar IG di menu Komentar IG. */
+export default async function InboxPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const ctx = await requireInbox();
+  const sp = await searchParams;
   await isiNamaIg(); // chat IG lama yang belum punya nama
-  const s = (q ?? "").trim();
-  const threads = await prisma.inboxThread.findMany({
-    where: s ? { channel: { not: "IGK" }, OR: [{ name: { contains: s, mode: "insensitive" } }, { contactId: { contains: s } }, { lastText: { contains: s, mode: "insensitive" } }] } : { channel: { not: "IGK" } }, // komentar IG punya menu sendiri (Komentar IG)
-    orderBy: { lastAt: "desc" },
-    take: 200,
-  });
-  const aktif = t ? await prisma.inboxThread.findUnique({ where: { id: t } }) : null;
-  const msgs = aktif ? (await prisma.inboxMessage.findMany({ where: { threadId: aktif.id }, orderBy: { at: "desc" }, take: 300 })).reverse() : [];
-  const lastIn = aktif ? await prisma.inboxMessage.findFirst({ where: { threadId: aktif.id, dir: "in" }, orderBy: { at: "desc" }, select: { at: true } }) : null;
-  const [names, templates] = await Promise.all([userNames(msgs.map((m) => m.userId)), prisma.inboxTemplate.findMany({ orderBy: { judul: "asc" }, select: { id: true, judul: true, teks: true } })]);
-  const VIA: Record<string, string> = { IG: "Instagram", IGK: "Komentar IG", FB: "Messenger" };
-  const label = (x: { channel: string; accountId: string }) => VIA[x.channel] ?? `WA ${labels.get(x.accountId) ?? ""}`.trim();
-  const chat = (x: (typeof threads)[number]): Chat => ({ id: x.id, name: x.name || (x.channel === "WA" ? `+${x.contactId}` : `IG ${x.contactId.slice(-6)}`), via: label(x), channel: x.channel, lastText: x.lastText ?? "", lastAt: x.lastAt.toISOString(), unread: x.unread });
+  const { sumber, baris, errors } = await muatInbox(ctx.userId);
+  const now = sekarang();
+  const src = new Map(sumber.map((s) => [s.id, s]));
+  const warna = (b: { src: string }) => W[src.get(b.src)?.warna ?? "emerald"];
+  const q = (sp.q ?? "").trim().toLowerCase();
+  const list = baris.filter(
+    (b) =>
+      (!sp.s || b.src === sp.s) &&
+      (sp.f !== "new" || b.perluBalas) &&
+      (sp.f !== "mine" || b.mine) &&
+      (sp.f !== "order" || !!b.order) &&
+      (!q || `${b.name} ${b.contact} ${b.lastText}`.toLowerCase().includes(q)),
+  );
+  const href = (o: Partial<SP>) => {
+    const p = new URLSearchParams(Object.entries({ s: sp.s, f: sp.f, q: sp.q, c: sp.c, ...o }).filter((e): e is [string, string] => !!e[1]));
+    return `/channel/inbox${p.size ? `?${p}` : ""}`;
+  };
+  const belum = (id?: string) => baris.filter((b) => b.perluBalas && (!id || b.src === id)).length;
+  const aktif = sp.c ? baris.find((b) => b.key === sp.c) ?? null : null;
+
+  // --- Chat terbuka ---
+  let pesan: Pesan[] = [];
+  let info = "";
+  let gagal = "";
+  let catatan = "";
+  let order: { n: number; total: number; last: { sn: string; status: string; total: number; at: number }[] } | null = null;
+  const [tpls, oldTpls] = await Promise.all([
+    prisma.inboxTemplate.findMany({ orderBy: { judul: "asc" }, select: { judul: true, teks: true } }),
+    prisma.chatTemplate.findMany({ orderBy: { shortcut: "asc" }, select: { shortcut: true, text: true } }),
+  ]);
+  const templates = [...tpls, ...oldTpls.map((t) => ({ judul: `/${t.shortcut}`, teks: t.text }))];
+  if (aktif) {
+    const mp = aktif.src === "SHOPEE" || aktif.src === "TOKOPEDIA" ? aktif.src : null;
+    if (mp) {
+      const convId = aktif.key.slice(mp.length + 1);
+      const r = await cached(`mp:msg:${aktif.key}`, 10_000, () => chatMessages(mp, convId));
+      if (!r.ok) gagal = r.message ?? "Pesan gagal dimuat.";
+      pesan = (r.messages ?? []).map((m) => ({
+        id: m.id,
+        dir: m.system || m.bot ? "sys" : m.mine ? "out" : "in",
+        text: m.card ? `${m.card.title}\n${m.card.body}` : m.text,
+        img: m.image,
+        at: m.at,
+        by: m.bot ? "Bot" : null,
+        error: null,
+      }));
+      info = `${mp === "SHOPEE" ? "Shopee" : "Tokopedia"} · jangan kirim nomor WA / link luar (aturan marketplace)`;
+      const w = { platform: mp, buyer: { equals: aktif.name, mode: "insensitive" as const } };
+      const [agg, last] = await Promise.all([
+        prisma.marketplaceOrder.aggregate({ where: w, _count: true, _sum: { total: true } }),
+        prisma.marketplaceOrder.findMany({ where: w, orderBy: { orderedAt: "desc" }, take: 3, select: { orderSn: true, status: true, total: true, orderedAt: true } }),
+      ]);
+      order = { n: agg._count, total: agg._sum.total ?? 0, last: last.map((o) => ({ sn: o.orderSn, status: o.status, total: o.total, at: o.orderedAt.getTime() })) };
+    } else {
+      const id = aktif.key.slice(2);
+      const t = await prisma.inboxThread.findUnique({ where: { id } });
+      const msgs = (await prisma.inboxMessage.findMany({ where: { threadId: id }, orderBy: { at: "desc" }, take: 300 })).reverse();
+      const names = await userNames(msgs.map((m) => m.userId));
+      pesan = msgs.map((m) => ({
+        id: m.id,
+        dir: m.dir === "out" ? "out" : "in",
+        text: m.text === "[Foto]" && m.mediaUrl ? "" : m.text,
+        img: m.mediaUrl,
+        at: m.at.getTime(),
+        by: m.userId ? names(m.userId) : m.dir === "out" ? (m.text.startsWith("[Auto DM]") ? "Otomatis" : "HP") : null,
+        error: m.error,
+      }));
+      const lastIn = [...msgs].reverse().find((m) => m.dir === "in")?.at.getTime() ?? null;
+      const sisa = sisa24(lastIn, now);
+      info = t?.accountId.startsWith("gowa:")
+        ? "WhatsApp (GOWA) · tanpa batas jendela balas"
+        : `${t?.channel === "WA" ? "WhatsApp" : t?.channel === "IG" ? "Instagram" : "Messenger"} · balas ≤24 jam sejak pesan terakhir pelanggan · ${sisa ? `sisa ${sisa}` : "sudah lewat, Meta bisa menolak balasan"}`;
+      const digit = t?.channel === "WA" ? t.contactId.replace(/\D/g, "").slice(-9) : "";
+      if (digit.length >= 8) {
+        const w = { phone: { endsWith: digit } };
+        const [agg, last] = await Promise.all([
+          prisma.marketplaceOrder.aggregate({ where: w, _count: true, _sum: { total: true } }),
+          prisma.marketplaceOrder.findMany({ where: w, orderBy: { orderedAt: "desc" }, take: 3, select: { orderSn: true, status: true, total: true, orderedAt: true } }),
+        ]);
+        order = { n: agg._count, total: agg._sum.total ?? 0, last: last.map((o) => ({ sn: o.orderSn, status: o.status, total: o.total, at: o.orderedAt.getTime() })) };
+      }
+    }
+    catatan = (await prisma.inboxNote.findUnique({ where: { key: aktif.key }, select: { teks: true } }))?.teks ?? "";
+  }
+
+  const railBtn = (s: Pick<Sumber, "id" | "label"> & { warna?: Warna }, n: number) => (
+    <Link key={s.id || "all"} href={href({ s: s.id || undefined, c: undefined })} className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-14 ${(sp.s ?? "") === s.id ? "bg-card font-semibold shadow-sm ring-1 ring-border" : "hover:bg-card"}`}>
+      <span className={`size-2 shrink-0 rounded-full ${s.warna ? W[s.warna].dot : "bg-primary"}`} />
+      <span className="min-w-0 flex-1 truncate">{s.label}</span>
+      <span className={`text-12 tabular-nums ${n ? "rounded-full bg-primary px-1.5 font-semibold text-primary-foreground" : "text-muted-foreground"}`}>{n}</span>
+    </Link>
+  );
+  const canTpl = ctx.allRoles.some(can.manageChannel);
 
   return (
     <div className="space-y-3">
-      <div>
-        <h1 className="flex flex-wrap items-center justify-between gap-2 text-24 font-semibold">
-          Inbox
-          <Link href="/channel/inbox/otomatis" className="rounded-md border px-3 py-1.5 text-14 font-medium">Template & Auto DM</Link>
-        </h1>
-        <p className="text-14 text-muted-foreground">Chat WhatsApp & Instagram pelanggan. Balasan dari HP juga ikut muncul di sini. Instagram: balas maksimal 24 jam sejak pesan terakhir pelanggan.</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-24 font-semibold">Inbox</h1>
+          <p className="text-14 text-muted-foreground">WhatsApp, Instagram, Messenger, Shopee & Tokopedia dalam satu tempat. Ketik / di kolom balas untuk kirim foto & harga produk.</p>
+        </div>
+        {canTpl && <Link href="/channel/inbox/otomatis" className="rounded-md border px-3 py-1.5 text-14 font-medium">Template & Auto DM</Link>}
       </div>
-      <Inbox
-        threads={threads.map(chat)}
-        aktif={aktif ? chat(aktif) : null}
-        q={s}
-        buka={!!aktif?.accountId.startsWith("gowa:") || aktif?.channel === "IGK" || (!!lastIn && dalam24Jam(lastIn.at))}
-        msgs={msgs.map((m) => ({ id: m.id, dir: m.dir, text: m.text, at: m.at.toISOString(), by: m.userId ? names(m.userId) : m.dir === "out" ? (m.text.startsWith("[Auto DM]") ? "Otomatis" : "HP") : null, error: m.error, mediaUrl: m.mediaUrl }))}
-        templates={templates}
-      />
+      {errors.length > 0 && <p className="rounded-md bg-amber-500/10 px-3 py-2 text-12 text-amber-700 dark:text-amber-400">Chat marketplace: {errors.join(" · ")}</p>}
+      <InboxLive markRead={aktif?.key.startsWith("t:") && aktif.unread ? aktif.key.slice(2) : null} pollMs={aktif && !aktif.key.startsWith("t:") ? 15_000 : 5000} />
+
+      <div className="grid h-[calc(100dvh-13rem)] min-h-[460px] grid-cols-1 overflow-hidden rounded-lg border bg-card md:grid-cols-[180px_280px_minmax(0,1fr)] min-[1181px]:grid-cols-[190px_300px_minmax(0,1fr)_260px]">
+        {/* Sumber */}
+        <nav aria-label="Sumber pesan" className="hidden min-h-0 space-y-0.5 overflow-y-auto border-r bg-muted/40 p-2 md:block">
+          <p className="px-2 pt-1 pb-1 text-12 text-muted-foreground">SEMUA</p>
+          {railBtn({ id: "", label: "Semua pesan" }, belum())}
+          {GRUP.map((g) => {
+            const xs = sumber.filter((s) => s.grup === g);
+            return xs.length ? (
+              <div key={g} className="space-y-0.5">
+                <p className="px-2 pt-3 pb-1 text-12 text-muted-foreground">{g === "SOSIAL" ? "SOSIAL MEDIA" : g}</p>
+                {xs.map((s) => railBtn(s, belum(s.id)))}
+              </div>
+            ) : null;
+          })}
+        </nav>
+
+        {/* Daftar chat */}
+        <div className={`min-h-0 flex-col border-r ${aktif ? "hidden md:flex" : "flex"}`}>
+          <form className="space-y-2 border-b p-2">
+            {sp.s && <input type="hidden" name="s" value={sp.s} />}
+            {sp.f && <input type="hidden" name="f" value={sp.f} />}
+            <input name="q" defaultValue={sp.q} placeholder="Cari nama, nomor HP, atau isi chat" className="h-9 w-full rounded-md border bg-background px-3 text-14" />
+          </form>
+          <div className="flex gap-1 overflow-x-auto border-b p-2 md:hidden">
+            {[{ id: "", label: "Semua" }, ...sumber].map((s) => (
+              <Link key={s.id || "all"} href={href({ s: s.id || undefined })} className={`shrink-0 rounded-md px-2 py-1 text-12 font-medium ${(sp.s ?? "") === s.id ? "bg-primary text-primary-foreground" : "border"}`}>
+                {s.label}
+              </Link>
+            ))}
+          </div>
+          <div className="flex gap-1 overflow-x-auto border-b p-2">
+            {TABS.map(([k, l]) => (
+              <Link key={k} href={href({ f: k || undefined })} className={`shrink-0 rounded-md px-2 py-1 text-12 font-semibold ${(sp.f ?? "") === k ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"}`}>
+                {l}
+              </Link>
+            ))}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {list.length === 0 && <p className="p-4 text-14 text-muted-foreground">Tidak ada percakapan di filter ini.</p>}
+            {list.map((b) => <Row key={b.key} b={b} on={b.key === aktif?.key} href={href({ c: b.key })} w={warna(b)} label={src.get(b.src)?.label ?? b.contact} now={now} />)}
+          </div>
+        </div>
+
+        {/* Percakapan */}
+        {aktif ? (
+          <div className="flex min-h-0 min-w-0 flex-col">
+            <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
+              <Link href={href({ c: undefined })} className="text-14 text-muted-foreground md:hidden">← Kembali</Link>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{aktif.name}</p>
+                <p className="truncate text-12 text-muted-foreground">{src.get(aktif.src)?.label ?? aktif.contact} · {aktif.contact}</p>
+              </div>
+              <span className={`rounded-full px-2 py-0.5 text-12 font-semibold ${warna(aktif).chip}`}>{src.get(aktif.src)?.label ?? aktif.contact}</span>
+            </div>
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-muted/30 p-3">
+              {gagal && <p className="text-center text-12 text-destructive">{gagal}</p>}
+              {pesan.map((m) =>
+                m.dir === "sys" ? (
+                  <p key={m.id} className="mx-auto max-w-[90%] text-center text-12 whitespace-pre-wrap text-muted-foreground">{m.by ? `${m.by}: ` : ""}{m.text}</p>
+                ) : (
+                  <div key={m.id} className={`flex ${m.dir === "out" ? "justify-end" : "justify-start"}`}>
+                    <div className={`max-w-[78%] rounded-xl px-3 py-2 text-14 whitespace-pre-wrap ${m.dir === "out" ? (m.error ? "bg-destructive/10" : "bg-primary text-primary-foreground") : "border bg-background"}`}>
+                      {m.img && (
+                        <a href={m.img} target="_blank" rel="noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- foto chat (CDN Meta / marketplace / storage) */}
+                          <img src={m.img} alt="" className="mb-1 max-h-60 rounded-md" />
+                        </a>
+                      )}
+                      {m.text}
+                      <span className={`mt-0.5 block text-right text-[11px] ${m.dir === "out" && !m.error ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                        {m.by ? `${m.by} · ` : ""}{jam(m.at)}
+                      </span>
+                      {m.error && <span className="block text-12 text-destructive">Gagal: {m.error}</span>}
+                    </div>
+                  </div>
+                ),
+              )}
+              {pesan.length > 0 && <KeBawah k={`${aktif.key}:${pesan.length}`} />}
+            </div>
+            <Composer
+              key={aktif.key}
+              target={aktif.key}
+              toId={aktif.toId ?? ""}
+              kanal={aktif.src === "SHOPEE" || aktif.src === "TOKOPEDIA" ? aktif.src : "WEB"}
+              templates={templates}
+              info={info}
+            />
+          </div>
+        ) : (
+          <div className="hidden items-center justify-center text-14 text-muted-foreground md:flex">Pilih percakapan di kiri.</div>
+        )}
+
+        {/* Pelanggan */}
+        <aside aria-label="Profil pelanggan" className="hidden min-h-0 space-y-4 overflow-y-auto border-l p-3 text-14 min-[1181px]:block">
+          {aktif ? (
+            <>
+              <div>
+                <p className="font-semibold">{aktif.name}</p>
+                <p className="text-12 text-muted-foreground">{aktif.contact}</p>
+              </div>
+              <section className="space-y-1.5">
+                <h2 className="text-12 font-medium text-muted-foreground">PESANAN MARKETPLACE</h2>
+                {order && order.n > 0 ? (
+                  <>
+                    <p className="flex justify-between border-b border-dashed pb-1"><span className="text-muted-foreground">Jumlah order</span><b className="tabular-nums">{order.n}</b></p>
+                    <p className="flex justify-between border-b border-dashed pb-1"><span className="text-muted-foreground">Total belanja</span><b className="tabular-nums">{rupiah(order.total)}</b></p>
+                    {order.last.map((o) => (
+                      <div key={o.sn} className="rounded-md border p-2 text-12">
+                        <p className="font-semibold">{o.sn}</p>
+                        <p className="text-muted-foreground">{statusLabel(o.status)} · {rupiah(o.total)} · {jam(o.at)}</p>
+                      </div>
+                    ))}
+                  </>
+                ) : (
+                  <p className="text-12 text-muted-foreground">{aktif.src === "IG" || aktif.src === "FB" ? "Belum bisa dicocokkan ke pesanan." : "Belum ada pesanan yang cocok."}</p>
+                )}
+              </section>
+              <section className="space-y-1.5">
+                <h2 className="text-12 font-medium text-muted-foreground">CATATAN ADMIN</h2>
+                <Catatan key={aktif.key} k={aktif.key} teks={catatan} />
+              </section>
+            </>
+          ) : (
+            <p className="text-12 text-muted-foreground">Pilih percakapan untuk melihat profil pelanggan.</p>
+          )}
+        </aside>
+      </div>
     </div>
+  );
+}
+
+function Row({ b, on, href, w, label, now }: { b: Baris; on: boolean; href: string; w: { dot: string; chip: string }; label: string; now: number }) {
+  const s = sla(b.perluBalas, now - b.lastAt);
+  return (
+    <Link href={href} className={`grid grid-cols-[36px_1fr] gap-2 border-b px-3 py-2 hover:bg-muted ${on ? "bg-primary/10" : ""}`}>
+      {b.avatar ? (
+        // eslint-disable-next-line @next/next/no-img-element -- avatar CDN marketplace
+        <img src={b.avatar} alt="" className="size-9 rounded-full object-cover" />
+      ) : (
+        <span className={`flex size-9 items-center justify-center rounded-full text-12 font-bold ${w.chip}`}>{inisial(b.name)}</span>
+      )}
+      <span className="min-w-0">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className={`truncate text-14 ${b.unread ? "font-semibold" : "font-medium"}`}>{b.name}</span>
+          <span className="shrink-0 text-12 text-muted-foreground">{jam(b.lastAt)}</span>
+        </span>
+        <span className="block truncate text-12 text-muted-foreground">{b.lastText}</span>
+        <span className="mt-1 flex flex-wrap gap-1">
+          <span className={`rounded-full px-1.5 text-[11px] font-semibold ${w.chip}`}>{label}</span>
+          <span className={`rounded-full px-1.5 text-[11px] font-semibold ${TONE[s.tone]}`}>{s.label}</span>
+          {b.order && <span className="rounded-full bg-muted px-1.5 text-[11px] font-semibold text-muted-foreground">#{b.order}</span>}
+          {b.unread > 0 && <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{b.unread}</span>}
+        </span>
+      </span>
+    </Link>
   );
 }

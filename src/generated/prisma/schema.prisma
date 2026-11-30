@@ -1348,3 +1348,11 @@ model GoogleAdsAuth {
   updatedBy    String?
   updatedAt    DateTime @updatedAt
 }
+
+/// Catatan admin per chat di Inbox. key = "t:<InboxThread.id>" (WA/IG/FB) atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>".
+model InboxNote {
+  key       String   @id
+  teks      String
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
