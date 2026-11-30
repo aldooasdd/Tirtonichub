@@ -335,7 +335,7 @@ export async function shopeeConversations(token: string, shopId: string): Promis
     response?: {
       conversations?: { conversation_id: string | number; to_id: number; to_name: string; to_avatar?: string; unread_count?: number; latest_message_content?: { text?: string }; latest_message_type?: string; last_message_timestamp?: number }[];
     };
-  }>("/api/v2/sellerchat/get_conversation_list", { token, shopId, query: { direction: "latest", type: "all", page_size: 30 } });
+  }>("/api/v2/sellerchat/get_conversation_list", { token, shopId, query: { direction: "older", type: "all", page_size: 30, next_timestamp_nano: `${Date.now()}000000` } }); // "latest" tanpa timestamp = mulai dari chat TERLAMA; "older" dari sekarang = terbaru dulu
   return (j.response?.conversations ?? []).map((c) => ({
     id: String(c.conversation_id),
     name: c.to_name,
