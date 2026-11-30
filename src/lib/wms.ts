@@ -32,3 +32,10 @@ export const STATUS_TRF: Record<string, { label: string; cls: string }> = {
   SELISIH: { label: "Selisih", cls: "bg-destructive/15 text-destructive" },
   BATAL: { label: "Batal", cls: "bg-muted text-muted-foreground line-through" },
 };
+
+export const STATUS_OPN: Record<string, { label: string; cls: string }> = {
+  DRAFT: { label: "Sedang dihitung", cls: "bg-amber-500/15 text-amber-700" },
+  MENUNGGU: { label: "Menunggu persetujuan", cls: "bg-sky-500/15 text-sky-700" },
+  DISETUJUI: { label: "Disetujui", cls: "bg-emerald-500/15 text-emerald-700" },
+  BATAL: { label: "Batal", cls: "bg-muted text-muted-foreground line-through" },
+};

@@ -1,5 +1,5 @@
 // Kartu stok WMS. Masa transisi: angka stok yang tayang tetap di gudang marketplace cabang (Shopee & Tokopedia, stok cerminan).
-// Gerak delta (transfer, terima, retur) = baca stok terkini + qty; OPNAME = set angka fisik. Saldo internal TIDAK pernah menimpa marketplace.
+// Gerak delta (transfer, terima, retur, opname) = baca stok terkini + qty; edit stok manual (PENYESUAIAN) = set angka. Saldo internal TIDAK pernah menimpa marketplace.
 import { prisma } from "@/server/db";
 import { tokoGudang } from "@/server/pos-catalog";
 import { aturStokCabang, type Result } from "@/server/pos-stock";
@@ -30,7 +30,7 @@ export async function tulisGerak(g: Dasar & { qty: number; results: Result[]; se
   });
 }
 
-/** Catat gerak + terapkan ke gudang marketplace cabang. qty = delta; set = angka absolut (opname). */
+/** Catat gerak + terapkan ke gudang marketplace cabang. qty = delta; set = angka absolut (hanya PENYESUAIAN). */
 export async function catatGerak(g: Dasar & ({ qty: number; set?: undefined } | { set: number; qty?: undefined })) {
   const t = (await tokoGudang()).find((x) => x.id === g.branchId);
   const results = t?.keys.length ? await aturStokCabang(g.sku, t.keys, g.set != null ? () => g.set! : (b) => b + g.qty!) : [];
@@ -50,7 +50,8 @@ export async function ulangGerak(id: string) {
   if (!t?.keys.length) return { ok: false, message: "Cabang ini belum punya gudang marketplace." };
   const lama = (g.sinkron as Sinkron | null) ?? [];
   const gagalPlat = [...new Set(lama.filter((r) => r.error).map((r) => r.platform))];
-  const target = g.jenis === "OPNAME" ? g.sesudah : null;
+  // Hanya PENYESUAIAN (edit stok manual) yang berupa angka absolut; gerak lain (termasuk OPNAME = fisik − snapshot) delta.
+  const target = g.jenis === "PENYESUAIAN" ? g.sesudah : null;
   const res = await aturStokCabang(g.sku, t.keys, target != null ? () => target : (b) => b + g.qty, gagalPlat.length ? gagalPlat : undefined);
   const baru: Sinkron = [
     ...lama.filter((r) => !r.error),
