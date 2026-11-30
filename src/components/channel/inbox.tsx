@@ -87,7 +87,7 @@ export function Composer({ target, toId, kanal, templates, info }: { target: str
   return (
     <div className="relative space-y-2 border-t p-2">
       {cari !== null && (
-        <div className="absolute inset-x-2 bottom-full z-10 mb-1 flex max-h-[420px] flex-col overflow-hidden rounded-lg border bg-card shadow-lg">
+        <div className="mb-2 flex max-h-[min(420px,45dvh)] flex-col overflow-hidden rounded-lg border bg-card shadow-lg">
           <div className="flex items-center gap-2 border-b p-2">
             <input autoFocus value={cari} onChange={(e) => setCari(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setCari(null); }} placeholder="Ketik nama produk / SKU" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-14" />
             <button type="button" onClick={() => setCari(null)} className="h-9 rounded-md border px-3 text-12">Tutup</button>
