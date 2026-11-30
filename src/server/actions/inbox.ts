@@ -8,6 +8,7 @@ import { sendChat, sendChatCard } from "@/server/actions/marketplace-chat";
 import { kirimMeta } from "@/server/meta-inbox";
 import { kirimGowa } from "@/server/gowa-inbox";
 import { makeKey, putObject } from "@/server/storage";
+import { cekKeamanan } from "@/server/keamanan-chat";
 
 const FOTO = ["image/jpeg", "image/png"];
 const base = () => (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
@@ -60,6 +61,7 @@ export async function balasChat(fd: FormData): Promise<{ ok: boolean; message?: 
     media = { url: `${base()}/api/file?key=${encodeURIComponent(key)}`, file: { buf, name: foto.name || "foto.jpg", type: foto.type } };
   }
   const r = await kirimKeThread(ctx.userId, t, text, media, dm);
+  await cekKeamanan({ channel: t.channel, threadKey: `t:${t.id}`, dir: "out", accountId: t.accountId, kontak: t.contactId, nama: t.name, text, userId: ctx.userId });
   revalidatePath("/channel/inbox");
   return r;
 }

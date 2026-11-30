@@ -1,6 +1,7 @@
 "use server";
 
 import { requireInbox } from "@/server/auth/rbac";
+import { cekKeamanan } from "@/server/keamanan-chat";
 import { lupa } from "@/server/inbox-satu";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
@@ -55,6 +56,7 @@ export async function sendChat(platform: string, convId: string, toId: string, t
     else await tiktok.tiktokSendText(shop.accessToken, shop.cipher ?? "", convId, body);
     const { ip } = await clientMeta();
     await logActivity({ ...ctx, ip }, { action: "marketplace_chat_send", entity: "MarketplaceChat", entityId: `${platform}:${convId}` });
+    await cekKeamanan({ channel: platform, threadKey: `${platform}:${convId}`, dir: "out", kontak: toId || convId, text: body, userId: ctx.userId });
     lupa("mp:");
     return { ok: true };
   } catch (e) {

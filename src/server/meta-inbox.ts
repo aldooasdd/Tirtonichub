@@ -3,6 +3,7 @@
 // META_WA_TOKEN (token pengguna sistem, WhatsApp), META_IG_TOKEN (token Instagram, boleh sama dengan META_WA_TOKEN).
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/server/db";
+import { cekKeamanan } from "@/server/keamanan-chat";
 
 /** channel: WA | IG (DM) | IGK (komentar IG) | FB (Messenger Page). metaId komentar = "c:<comment id>". */
 export type MetaEvent = { channel: "WA" | "IG" | "IGK" | "FB"; accountId: string; contactId: string; name?: string; dir: "in" | "out"; text: string; metaId: string; at: Date; riwayat?: boolean; mediaUrl?: string }; // riwayat = sinkron chat lama (coexistence), tidak menambah belum dibaca
@@ -112,7 +113,10 @@ export async function simpanPesan(ev: MetaEvent[]): Promise<MetaEvent[]> {
       data: { ...(m.at > t.lastAt ? { lastText: m.text, lastAt: m.at } : {}), ...(m.riwayat ? {} : m.dir === "in" ? { unread: { increment: 1 } } : { unread: 0 }) },
     });
     const ok = await prisma.inboxMessage.create({ data: { threadId: t.id, dir: m.dir, text: m.text, metaId: m.metaId, at: m.at, mediaUrl: m.mediaUrl ?? null } }).catch(() => null); // dobel bersamaan → abaikan
-    if (ok) baru.push(m);
+    if (ok) {
+      baru.push(m);
+      if (!m.riwayat) await cekKeamanan({ channel: m.channel, threadKey: `t:${t.id}`, dir: m.dir, accountId: m.accountId, kontak: m.contactId, nama: m.name ?? t.name, text: m.text, metaId: m.metaId });
+    }
   }
   return baru;
 }

@@ -1,4 +1,5 @@
 import {
+  ShieldAlert,
   MessageCircle,
   Camera,
   Home,
@@ -78,7 +79,10 @@ export function navForRole(role: RoleCode): NavGroup[] {
     groups.push({
       title: "Admin",
       icon: Inbox,
-      items: [{ label: "Laporan Masuk", href: "/admin/laporan", icon: Inbox }],
+      items: [
+        { label: "Laporan Masuk", href: "/admin/laporan", icon: Inbox },
+        ...(role === "BOSS" ? [{ label: "Keamanan Chat", href: "/admin/keamanan-chat", icon: ShieldAlert }] : []),
+      ],
     });
   }
 
