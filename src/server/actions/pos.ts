@@ -11,6 +11,13 @@ import { makeKey, putObject } from "@/server/storage";
 import { deductPosStock } from "@/server/pos-stock";
 import { best, buildCatalog, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
+import { notifyBosses } from "@/server/notify";
+import { dateKeyWIB } from "@/server/attendance/logic";
+import { sendGowa } from "@/server/wa";
+import { acePoints } from "@/server/ace-points";
+import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
+import { mintaSetuju, type ReturData } from "@/server/pos-approval";
+import { DISKON_BEBAS, DISKON_PILIHAN, hitung, normPhone } from "@/lib/pos-rules";
 
 type Res = { ok: boolean; message?: string };
 
@@ -104,63 +111,133 @@ export async function setBranchWarehouses(branchId: string, keys: string[]): Pro
 }
 
 // ---------- Simpan transaksi ----------
+// Harga, promo, diskon & total dihitung ulang di server dari Produk Master — angka dari layar kasir tidak dipercaya.
 
-export type PosSaleInput = {
+export type PosCartInput = {
   cashierId: string;
+  items: { sku: string; qty: number; fromBranchId?: string | null; epcs?: string[] }[]; // fromBranchId = stok diambil dari cabang ini; epcs = stiker RFID yang di-scan
+  discountPct: number;
+  discountReason: string;
+  approvalId?: string | null; // wajib bila diskon > DISKON_BEBAS
+};
+export type PosSaleInput = PosCartInput & {
   salesId: string;
   customer: string;
   phone: string;
-  items: { sku: string; name: string; qty: number; price: number; fromBranchId?: string | null; epcs?: string[] }[]; // fromBranchId = stok diambil dari cabang ini; epcs = stiker RFID yang di-scan
-  discount: number;
-  method: string; // "Tunai" | "Debit BCA" | "Debit BRI" | "Debit Mandiri" | "Transfer"
-  paid: number; // uang diterima (tunai); metode lain = total
+  method: string; // Tunai | Debit BCA | Debit BRI | Debit Mandiri | Transfer | QRIS | Split
+  paid: number; // uang tunai diterima (Tunai / bagian tunai Split)
+  splitCash?: number; // Split: bagian tunai
+  splitMethod?: string; // Split: sisa lewat metode ini (debit/transfer)
+  qrisId?: string | null;
 };
-export type PosSaleResult = Res & { notaNo?: string; soldAt?: string; total?: number; change?: number };
+export type PosSaleResult = Res & { notaNo?: string; soldAt?: string; total?: number; change?: number; points?: number; lines?: { sku: string; name: string; qty: number; price: number }[]; sub?: number; promo?: number; discount?: number };
 
-const METHODS = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer"];
+const MANUAL = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer"];
 const int = (v: number) => Math.max(0, Math.round(Number(v)) || 0);
-const normPhone = (v: string) => {
-  const d = v.replace(/\D/g, "");
-  const n = d.startsWith("62") ? d : d.startsWith("0") ? "62" + d.slice(1) : d.startsWith("8") ? "62" + d : d;
-  return n.length >= 9 && n.length <= 15 ? n : null;
-};
+const rpx = (n: number) => "Rp" + n.toLocaleString("id-ID");
+const awalHariWib = () => new Date(`${new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)}T00:00:00+07:00`);
+
+async function pengguna(branchId: string, id: string) {
+  return prisma.user.findFirst({ where: { id, branchId, isActive: true }, select: { id: true, fullName: true, nickname: true, roles: { select: { role: { select: { code: true } } } } } });
+}
+
+/** Harga resmi per SKU (Produk Master; urutan Tirtonic.com → Tokopedia → Shopee). */
+async function hargaResmi(skus: string[]) {
+  const list = [...new Set(skus.map((s) => s.trim()).filter(Boolean))];
+  if (!list.length) return new Map<string, PosProduct>();
+  const items = await prisma.marketplaceItem.findMany({
+    where: { deletedAt: null, OR: list.flatMap((c) => [{ localSku: { equals: c, mode: "insensitive" as const } }, { localSku: null, sku: { equals: c, mode: "insensitive" as const } }]) },
+  });
+  const g = new Map<string, typeof items>();
+  for (const it of items) {
+    const k = (it.localSku ?? it.sku ?? "").toLowerCase();
+    (g.get(k) ?? g.set(k, []).get(k)!).push(it);
+  }
+  return new Map([...g].map(([k, v]) => [k, toProduct(best(v))]));
+}
+
+/** Keranjang → baris berharga resmi + total. Dipakai simpan nota & buat QRIS (nominal QRIS = total server). */
+async function hitungKeranjang(branchId: string, input: PosCartInput) {
+  const raw = input.items.filter((i) => i.sku?.trim());
+  if (!raw.length) return { error: "Keranjang kosong." };
+  const harga = await hargaResmi(raw.map((i) => i.sku));
+  const lines = [];
+  for (const i of raw) {
+    const p = harga.get(i.sku.trim().toLowerCase());
+    if (!p) return { error: `SKU ${i.sku} tidak ada di Produk Master.` };
+    lines.push({ ...i, sku: p.sku, name: p.name, price: int(p.price), qty: Math.min(999, Math.max(1, Math.round(i.qty) || 1)) });
+  }
+  const pct = int(input.discountPct);
+  if (pct && !DISKON_PILIHAN.includes(pct)) return { error: "Pilihan diskon tidak valid." };
+  if (pct && !input.discountReason?.trim()) return { error: "Isi alasan diskon." };
+  if (pct > DISKON_BEBAS) {
+    const a = input.approvalId ? await prisma.posApproval.findUnique({ where: { id: input.approvalId } }) : null;
+    const d = a?.data as { pct?: number } | undefined;
+    if (!a || a.kind !== "DISKON" || a.branchId !== branchId || a.status !== "SETUJU" || (d?.pct ?? 0) < pct) return { error: `Diskon ${pct}% belum disetujui Owner.` };
+  }
+  const promos = await prisma.posPromo.findMany({ where: { aktif: true } });
+  return { lines, pct, ...hitung(lines, promos, pct) };
+}
 
 /** Simpan penjualan kasir → masuk alur penjualan offline biasa (ACC Kepala Cabang → Finance). */
 export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const branch = await requireBranch();
-  const people = await prisma.user.findMany({
-    where: { id: { in: [input.cashierId, input.salesId] }, branchId: branch.id, isActive: true },
-    include: { roles: { include: { role: true } } },
-  });
-  const cashier = people.find((p) => p.id === input.cashierId);
-  const sales = people.find((p) => p.id === input.salesId);
+  const cashier = await pengguna(branch.id, input.cashierId);
+  const sales = input.salesId === input.cashierId ? cashier : await pengguna(branch.id, input.salesId);
   if (!cashier) return { ok: false, message: "Pengguna kasir tidak valid — pilih ulang pengguna." };
   if (!sales) return { ok: false, message: "Pilih sales yang melayani." };
-
-  const branchNames = new Map((await prisma.branch.findMany({ select: { id: true, name: true } })).map((b) => [b.id, b.name]));
-  const valid = input.items.filter((i) => i.name?.trim());
-  const items = valid.map((i) => {
-    const qty = Math.max(1, Math.round(i.qty) || 1);
-    const price = int(i.price);
-    const from = i.fromBranchId && branchNames.get(i.fromBranchId);
-    return { name: `${i.name.trim()}${i.sku ? ` (${i.sku})` : ""}`.slice(0, 200), qty, price, total: price * qty, note: from ? `Stok dari ${from}` : null };
-  });
-  if (items.length === 0) return { ok: false, message: "Keranjang kosong." };
   const phone = normPhone(input.phone ?? "");
   if (!phone) return { ok: false, message: "Nomor WA pelanggan wajib — untuk poin member." };
-  if (!METHODS.includes(input.method)) return { ok: false, message: "Metode bayar tidak valid." };
 
-  const subtotal = items.reduce((n, i) => n + i.total, 0);
-  const discount = Math.min(int(input.discount), subtotal);
-  const total = subtotal - discount;
-  const paid = input.method === "Tunai" ? int(input.paid) : total;
-  if (paid < total) return { ok: false, message: "Uang diterima kurang dari total." };
+  const k = await hitungKeranjang(branch.id, input);
+  if ("error" in k) return { ok: false, message: k.error };
+  const { total } = k;
+
+  // Pembayaran: payments menyimpan nominal BERSIH (tanpa kembalian).
+  let payments: { method: string; amount: number; ref?: string }[];
+  let change = 0;
+  if (input.method === "Tunai") {
+    const paid = int(input.paid);
+    if (paid < total) return { ok: false, message: "Uang diterima kurang dari total." };
+    payments = [{ method: "Tunai", amount: total }];
+    change = paid - total;
+  } else if (input.method === "Split") {
+    const cash = int(input.splitCash ?? 0);
+    if (!cash || cash >= total) return { ok: false, message: "Bagian tunai harus lebih kecil dari total." };
+    if (!MANUAL.includes(input.splitMethod ?? "") || input.splitMethod === "Tunai") return { ok: false, message: "Pilih metode sisa bayar." };
+    if (int(input.paid) < cash) return { ok: false, message: "Uang tunai diterima kurang." };
+    payments = [{ method: "Tunai", amount: cash }, { method: input.splitMethod!, amount: total - cash }];
+    change = int(input.paid) - cash;
+  } else if (input.method === "QRIS") {
+    const q = input.qrisId ? await prisma.posQris.findUnique({ where: { id: input.qrisId } }) : null;
+    if (!q || q.branchId !== branch.id || q.notaNo) return { ok: false, message: "Tagihan QRIS tidak valid." };
+    if (q.status !== "PAID") return { ok: false, message: "QRIS belum lunas." };
+    if (q.amount !== total) return { ok: false, message: "Nominal QRIS beda dengan total — buat QRIS ulang." };
+    payments = [{ method: "QRIS", amount: total, ref: q.id }];
+  } else if (MANUAL.includes(input.method)) {
+    payments = [{ method: input.method, amount: total }];
+  } else return { ok: false, message: "Metode bayar tidak valid." };
 
   // ponytail: nomor nota = hitung nota POS cabang + 1; dua mesin simpan di detik yang sama bisa
   // dapat nomor kembar. Pakai sequence DB bila cabang punya >1 mesin aktif.
   const count = await prisma.salesReport.count({ where: { branchId: branch.id, photoKey: "" } });
   const notaNo = `${notaPrefix(branch.name)}-${String(count + 1).padStart(4, "0")}`;
   const soldAt = new Date();
+
+  // Persetujuan diskon & QRIS hanya boleh dipakai 1 nota.
+  if (k.pct > DISKON_BEBAS && !(await prisma.posApproval.updateMany({ where: { id: input.approvalId!, status: "SETUJU" }, data: { status: "DIPAKAI" } })).count)
+    return { ok: false, message: "Persetujuan diskon sudah terpakai." };
+  if (input.method === "QRIS" && !(await prisma.posQris.updateMany({ where: { id: input.qrisId!, notaNo: null }, data: { notaNo } })).count)
+    return { ok: false, message: "QRIS ini sudah dipakai nota lain." };
+
+  const branchNames = new Map((await prisma.branch.findMany({ select: { id: true, name: true } })).map((b) => [b.id, b.name]));
+  const items = k.lines.map((i) => {
+    const from = i.fromBranchId && branchNames.get(i.fromBranchId);
+    const epcs = (i.epcs ?? []).map((e) => String(e).trim().toUpperCase()).filter(Boolean).slice(0, 200);
+    return { name: `${i.name.trim()} (${i.sku})`.slice(0, 200), sku: i.sku, qty: i.qty, price: i.price, total: i.price * i.qty, note: from ? `Stok dari ${from}` : null, ...(epcs.length ? { epcs } : {}) };
+  });
+  const potong = k.promo + k.diskon;
+  const discountNote = [k.promo ? `Promo ${k.promoLabel.join(", ")} −${rpx(k.promo)}` : "", k.pct ? `Diskon ${k.pct}% · ${input.discountReason.trim().slice(0, 80)}${k.pct > DISKON_BEBAS ? " · disetujui Owner" : ""}` : ""].filter(Boolean).join(" · ") || null;
 
   const rep = await prisma.salesReport.create({
     data: {
@@ -172,10 +249,11 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
       salesUserId: sales.id,
       employee: cashier.fullName,
       items,
-      subtotal,
+      subtotal: k.sub,
       total,
       grandTotal: total,
-      payments: [{ method: input.method, amount: paid }],
+      payments,
+      discountNote,
       channel: "offline",
       branchId: branch.id,
       branchName: branch.name,
@@ -187,23 +265,222 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const { ip } = await clientMeta();
   const role = cashier.roles[0]?.role.code;
   // Potong stok gudang marketplace di belakang (kasir tak menunggu API Tokopedia/Shopee).
-  const stockLines = valid
-    .filter((i) => i.sku && i.fromBranchId && branchNames.has(i.fromBranchId))
-    .map((i) => ({ sku: i.sku, qty: Math.max(1, Math.round(i.qty) || 1), fromBranchId: i.fromBranchId! }));
+  const stockLines = k.lines
+    .filter((i) => i.fromBranchId && branchNames.has(i.fromBranchId))
+    .map((i) => ({ sku: i.sku, qty: i.qty, fromBranchId: i.fromBranchId! }));
   if (stockLines.length) void deductPosStock(stockLines, { notaNo, userId: cashier.id, role }).catch(() => {});
-  // Stiker RFID barang yang terjual dilepas, supaya tidak terhitung stok lagi.
+  // Stiker RFID barang yang terjual dilepas, supaya tidak terhitung stok lagi (ditulis lagi saat retur disetujui).
   let tagLepas = 0;
-  for (const i of valid) {
-    const epcs = (i.epcs ?? []).map((e) => String(e).trim().toUpperCase()).slice(0, 200);
-    if (i.sku && epcs.length) tagLepas += (await prisma.rfidTag.deleteMany({ where: { epc: { in: epcs }, sku: { equals: i.sku, mode: "insensitive" } } })).count;
-  }
-  if (role) await logActivity({ userId: cashier.id, activeRole: role, ip }, { action: "pos_sale", entity: "SalesReport", entityId: rep.id, after: tagLepas ? { notaNo, tagLepas, tags: valid.flatMap((i) => i.epcs ?? []) } : undefined });
+  for (const i of items) if (i.epcs?.length) tagLepas += (await prisma.rfidTag.deleteMany({ where: { epc: { in: i.epcs }, sku: { equals: i.sku, mode: "insensitive" } } })).count;
+  if (role) await logActivity({ userId: cashier.id, activeRole: role, ip }, { action: "pos_sale", entity: "SalesReport", entityId: rep.id, after: { notaNo, total, potong, discountNote, payments, ...(tagLepas ? { tagLepas } : {}) } });
   await notifyBranchHeads(branch.id, {
     type: "sales_pending",
     title: `Penjualan kasir perlu ACC: Rp ${new Intl.NumberFormat("id-ID").format(total)} · ${sales.fullName}`,
     link: "/cabang/approval-penjualan",
   });
-  return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change: paid - total };
+  const member = await acePoints(phone).catch(() => null);
+  const rate = member && "tierLabel" in member ? member.rpPerAce : 0;
+  const points = rate ? Math.floor(total / rate) : 0;
+  // Struk ke WA pelanggan (nomor berita/OTP).
+  void sendGowa(
+    phone,
+    [`*TIRTONIC ${branch.name}*`, `Nota ${notaNo}`, ...items.map((i) => `${i.qty} × ${i.name} ${rpx(i.total)}`), potong ? `Potongan −${rpx(potong)}` : "", `*Total ${rpx(total)}* (${payments.map((p) => p.method).join(" + ")})`, points ? `+${points} Ace Points (cair setelah nota diverifikasi)` : "", "Terima kasih!"].filter(Boolean).join("\n"),
+  ).catch(() => false);
+  return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change, points, lines: k.lines.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price })), sub: k.sub, promo: k.promo, discount: k.diskon };
+}
+
+// ---------- Info kasir ----------
+
+/** Header kasir (penjualan saya hari ini) + terlaris cabang hari ini + promo aktif. */
+export async function posInfo(userId: string) {
+  const branch = await requireBranch();
+  const today = await prisma.salesReport.findMany({ where: { branchId: branch.id, photoKey: "", soldAt: { gte: awalHariWib() } }, select: { salesUserId: true, total: true, items: true } });
+  const mine = today.filter((r) => r.salesUserId === userId);
+  const qty = new Map<string, number>();
+  for (const r of today) for (const i of r.items as { sku?: string; name: string; qty: number }[]) {
+    const sku = i.sku ?? i.name.match(/\(([^()]+)\)$/)?.[1];
+    if (sku) qty.set(sku, (qty.get(sku) ?? 0) + i.qty);
+  }
+  const promos = await prisma.posPromo.findMany({ where: { aktif: true }, select: { sku: true, nama: true, beli: true, pct: true } });
+  return { saya: { total: mine.reduce((n, r) => n + r.total, 0), trx: mine.length }, terlaris: [...qty].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([s]) => s), promos, qris: midtransSiap() };
+}
+
+/** Member dari nomor WA: nama terakhir, tier & Ace Points (nota offline yang sudah final). */
+export async function posMember(phoneRaw: string) {
+  await requireBranch();
+  const phone = normPhone(phoneRaw);
+  if (!phone) return null;
+  const [p, last] = await Promise.all([
+    acePoints(phone),
+    prisma.salesReport.findFirst({ where: { phone, customer: { not: null } }, orderBy: { soldAt: "desc" }, select: { customer: true } }),
+  ]);
+  if (!("tierLabel" in p)) return null;
+  return { name: last?.customer ?? null, tier: String(p.tierLabel), balance: Number(p.balance ?? 0), rpPerAce: Number(p.rpPerAce ?? 0), count: Number(p.count ?? 0) };
+}
+
+// ---------- Persetujuan (diskon > 5% ke Owner, retur ke Stockroom) ----------
+
+export async function posMintaDiskon(input: PosCartInput): Promise<Res & { id?: string }> {
+  const branch = await requireBranch();
+  const u = await pengguna(branch.id, input.cashierId);
+  if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  const pct = int(input.discountPct);
+  if (pct <= DISKON_BEBAS || !DISKON_PILIHAN.includes(pct)) return { ok: false, message: "Diskon ini tidak perlu persetujuan." };
+  const k = await hitungKeranjang(branch.id, { ...input, discountPct: 0 });
+  if ("error" in k) return { ok: false, message: k.error };
+  const r = await mintaSetuju("DISKON", branch.id, u.id, { pct, reason: input.discountReason, subtotal: k.total }, [
+    `🔒 Diskon ${pct}% kasir ${branch.name}`,
+    `Kasir: ${u.nickname || u.fullName}`,
+    `Belanja: ${rpx(k.total)} → potong ${rpx(Math.round((k.total * pct) / 100))}`,
+    `Alasan: ${input.discountReason}`,
+    ...k.lines.map((l) => `• ${l.qty} × ${l.name}`),
+  ].join("\n"));
+  if ("error" in r) return { ok: false, message: r.error };
+  return { ok: true, id: r.id, message: r.terkirim ? "WA terkirim ke Owner. Menunggu balasan…" : "WA gagal terkirim — minta Owner setujui dari Tirtonichub (menu Kontrol Kasir)." };
+}
+
+export async function posCekSetuju(id: string): Promise<string> {
+  const branch = await requireBranch();
+  const a = await prisma.posApproval.findUnique({ where: { id }, select: { branchId: true, status: true, createdAt: true } });
+  if (!a || a.branchId !== branch.id) return "TIDAK_ADA";
+  if (a.status === "MENUNGGU" && a.createdAt < new Date(Date.now() - 30 * 60_000)) return "KEDALUWARSA";
+  return a.status;
+}
+
+type NotaItem = { name: string; sku?: string; qty: number; price: number; epcs?: string[] };
+const skuDari = (i: NotaItem) => i.sku ?? i.name.match(/\(([^()]+)\)$/)?.[1] ?? "";
+
+/** Nota cabang ini (cetak ulang / retur). */
+export async function posNota(notaNo: string) {
+  const branch = await requireBranch();
+  const r = await prisma.salesReport.findFirst({ where: { branchId: branch.id, notaNo: notaNo.trim().toUpperCase() } });
+  if (!r) return null;
+  return {
+    notaNo: r.notaNo!, soldAt: r.soldAt.toISOString(), customer: r.customer, phone: r.phone, salesman: r.salesman, employee: r.employee,
+    sub: r.subtotal, total: r.total, discountNote: r.discountNote, payments: r.payments as { method: string; amount: number }[],
+    lines: (r.items as NotaItem[]).map((i) => ({ sku: skuDari(i), name: i.name.replace(/\s*\([^()]+\)$/, ""), qty: i.qty, price: i.price, epcs: i.epcs ?? [] })),
+  };
+}
+
+/** 15 nota POS terakhir cabang ini (cetak ulang struk). */
+export async function posNotaTerakhir() {
+  const branch = await requireBranch();
+  return prisma.salesReport.findMany({ where: { branchId: branch.id, photoKey: "" }, orderBy: { createdAt: "desc" }, take: 15, select: { notaNo: true, total: true, soldAt: true, customer: true } });
+}
+
+/** Retur: kasir scan barang (RFID/barcode) dari nota → WA ke Stockroom. Disetujui → stok & stiker kembali. */
+export async function posMintaRetur(input: { cashierId: string; notaNo: string; lines: { sku: string; qty: number; epcs: string[] }[]; alasan: string; method: string }): Promise<Res & { id?: string }> {
+  const branch = await requireBranch();
+  const u = await pengguna(branch.id, input.cashierId);
+  if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  if (!input.alasan.trim()) return { ok: false, message: "Isi alasan retur." };
+  if (!MANUAL.includes(input.method)) return { ok: false, message: "Pilih cara refund." };
+  const nota = await posNota(input.notaNo);
+  if (!nota) return { ok: false, message: "Nota tidak ditemukan di cabang ini." };
+  // Qty yang sudah pernah diretur dari nota ini (disetujui / menunggu) ikut dihitung.
+  const lalu = await prisma.posApproval.findMany({ where: { kind: "RETUR", branchId: branch.id, status: { in: ["MENUNGGU", "SETUJU"] }, data: { path: ["notaNo"], equals: nota.notaNo } } });
+  const sudah = new Map<string, number>();
+  for (const a of lalu) for (const l of (a.data as ReturData).lines) sudah.set(l.sku.toLowerCase(), (sudah.get(l.sku.toLowerCase()) ?? 0) + l.qty);
+  const faktor = nota.sub ? nota.total / nota.sub : 1; // refund ikut potongan nota
+  const lines: ReturData["lines"] = [];
+  for (const l of input.lines.filter((x) => x.qty > 0)) {
+    const n = nota.lines.find((x) => x.sku.toLowerCase() === l.sku.toLowerCase());
+    if (!n) return { ok: false, message: `${l.sku} tidak ada di nota ${nota.notaNo}.` };
+    const qty = Math.round(l.qty);
+    if (qty + (sudah.get(n.sku.toLowerCase()) ?? 0) > n.qty) return { ok: false, message: `${n.name}: retur melebihi jumlah di nota.` };
+    lines.push({ sku: n.sku, name: n.name, price: Math.round(n.price * faktor), qty, epcs: [...new Set(l.epcs.map((e) => e.trim().toUpperCase()).filter(Boolean))].slice(0, qty) });
+  }
+  if (!lines.length) return { ok: false, message: "Belum ada barang retur." };
+  const refund = lines.reduce((n, l) => n + l.price * l.qty, 0);
+  const r = await mintaSetuju("RETUR", branch.id, u.id, { notaNo: nota.notaNo, lines, alasan: input.alasan.trim().slice(0, 200), refund, method: input.method }, [
+    `↩️ Retur kasir ${branch.name}`,
+    `Nota ${nota.notaNo} · kasir ${u.nickname || u.fullName}`,
+    ...lines.map((l) => `• ${l.qty} × ${l.name}${l.epcs.length ? ` (RFID ${l.epcs.length})` : ""}`),
+    `Alasan: ${input.alasan.trim()}`,
+    `Refund ${input.method}: ${rpx(refund)}`,
+  ].join("\n"));
+  if ("error" in r) return { ok: false, message: r.error };
+  return { ok: true, id: r.id, message: r.terkirim ? "WA terkirim ke Stockroom. Menunggu balasan…" : "WA gagal terkirim — minta Stockroom setujui dari Tirtonichub (menu Kontrol Kasir)." };
+}
+
+// ---------- QRIS dinamis (Midtrans) ----------
+
+export async function posQris(input: PosCartInput): Promise<Res & { id?: string; qrUrl?: string; amount?: number }> {
+  const branch = await requireBranch();
+  if (!midtransSiap()) return { ok: false, message: "Midtrans belum diatur di server (MIDTRANS_SERVER_KEY)." };
+  const k = await hitungKeranjang(branch.id, input);
+  if ("error" in k) return { ok: false, message: k.error };
+  const id = `POS-${notaPrefix(branch.name)}-${Date.now().toString(36).toUpperCase()}`;
+  const c = await qrisCharge(id, k.total);
+  if ("error" in c) return { ok: false, message: `QRIS gagal: ${c.error}` };
+  await prisma.posQris.create({ data: { id, branchId: branch.id, amount: k.total, qrUrl: c.qrUrl } });
+  return { ok: true, id, qrUrl: c.qrUrl, amount: k.total };
+}
+
+export async function posQrisCek(id: string): Promise<string> {
+  const branch = await requireBranch();
+  const q = await prisma.posQris.findUnique({ where: { id } });
+  if (!q || q.branchId !== branch.id) return "TIDAK_ADA";
+  if (q.status !== "PENDING") return q.status;
+  const s = await qrisStatus(id);
+  if (s !== "PENDING") await prisma.posQris.update({ where: { id }, data: { status: s, paidAt: s === "PAID" ? new Date() : null } });
+  return s;
+}
+
+// ---------- Tutup shift (hitung kas buta) ----------
+
+/** Kasir isi uang tunai fisik di laci TANPA melihat angka sistem. Selisih hanya dikirim ke Kepala Toko & Owner. */
+export async function posTutupShift(input: { userId: string; hitung: number; catatan: string }): Promise<Res> {
+  const branch = await requireBranch();
+  const u = await pengguna(branch.id, input.userId);
+  if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  const hari = awalHariWib();
+  const [lalu, sesi] = await Promise.all([
+    prisma.posShift.findFirst({ where: { branchId: branch.id, createdAt: { gte: hari } }, orderBy: { createdAt: "desc" } }),
+    prisma.cashSession.findUnique({ where: { branchId_date: { branchId: branch.id, date: dateKeyWIB(new Date()) } } }),
+  ]);
+  const sejak = lalu?.createdAt ?? hari;
+  const modal = lalu ? lalu.hitung : (sesi?.openCash ?? 0);
+  const [nota, retur] = await Promise.all([
+    prisma.salesReport.findMany({ where: { branchId: branch.id, photoKey: "", createdAt: { gte: sejak } }, select: { payments: true } }),
+    prisma.posApproval.findMany({ where: { kind: "RETUR", branchId: branch.id, status: "SETUJU", decidedAt: { gte: sejak } }, select: { data: true } }),
+  ]);
+  const masuk = nota.reduce((n, r) => n + (r.payments as { method: string; amount: number }[]).filter((p) => p.method === "Tunai").reduce((m, p) => m + p.amount, 0), 0);
+  const keluar = retur.map((r) => r.data as ReturData).filter((d) => d.method === "Tunai").reduce((n, d) => n + d.refund, 0);
+  const sistem = modal + masuk - keluar;
+  const hitungan = int(input.hitung);
+  const selisih = hitungan - sistem;
+  const s = await prisma.posShift.create({ data: { branchId: branch.id, userId: u.id, sejak, hitung: hitungan, sistem, selisih, catatan: input.catatan.trim().slice(0, 200) || null } });
+  const judul = `Tutup shift ${branch.name} · ${u.nickname || u.fullName}: ${selisih === 0 ? "kas cocok" : `selisih ${selisih > 0 ? "+" : "−"}${rpx(Math.abs(selisih))}`}`;
+  const n = { type: "pos_shift", title: judul, body: `Hitung ${rpx(hitungan)} · sistem ${rpx(sistem)} (modal ${rpx(modal)} + tunai ${rpx(masuk)} − refund ${rpx(keluar)})`, link: "/cabang/kontrol-kasir" };
+  await notifyBranchHeads(branch.id, n);
+  await notifyBosses(n);
+  if (selisih !== 0) for (const p of (process.env.KEAMANAN_WA ?? "").split(",").map((x) => x.trim()).filter(Boolean)) await sendGowa(p, `⚠️ ${judul}\n${n.body}${s.catatan ? `\nCatatan kasir: ${s.catatan}` : ""}`).catch(() => false);
+  const role = u.roles[0]?.role.code;
+  const { ip } = await clientMeta();
+  if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_tutup_shift", entity: "PosShift", entityId: s.id, after: { hitung: hitungan, sistem, selisih } });
+  return { ok: true, message: "Shift ditutup. Hasil hitung dikirim ke Kepala Toko." };
+}
+
+// ---------- Promo otomatis (Tirtonic Channel) ----------
+
+export async function simpanPromo(input: { sku: string; nama: string; beli: number; pct: number }): Promise<Res> {
+  const ctx = await requireChannel();
+  const beli = int(input.beli), pct = int(input.pct);
+  if (!input.sku.trim() || !input.nama.trim() || beli < 1 || pct < 1 || pct > 100) return { ok: false, message: "Isi SKU, nama, beli ≥ 1 dan diskon 1–100%." };
+  if (!(await hargaResmi([input.sku])).size) return { ok: false, message: "SKU tidak ada di Produk Master." };
+  const p = await prisma.posPromo.create({ data: { sku: input.sku.trim(), nama: input.nama.trim().slice(0, 80), beli, pct } });
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "pos_promo", entity: "PosPromo", entityId: p.id, after: p });
+  return { ok: true };
+}
+
+export async function hapusPromo(id: string): Promise<Res> {
+  const ctx = await requireChannel();
+  await prisma.posPromo.delete({ where: { id } });
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "pos_promo_hapus", entity: "PosPromo", entityId: id });
+  return { ok: true };
 }
 
 // ---------- Campaign layar depan ----------

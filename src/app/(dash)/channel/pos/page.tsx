@@ -6,6 +6,7 @@ import { PosPassword } from "@/components/pos/pos-password";
 import { CabangClient } from "@/components/pos/cabang-client";
 import { PosCampaigns } from "@/components/pos/pos-campaigns";
 import { PosWarehouses } from "@/components/pos/pos-warehouses";
+import { PosPromos } from "@/components/pos/pos-promos";
 import { loadWarehouses } from "@/server/pos-warehouses";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
@@ -61,11 +62,12 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
   const period = PERIODS.find((x) => x.key === p) ?? PERIODS[0];
   const from = startOf(period.days);
 
-  const [sales, branches, campaigns, warehouses] = await Promise.all([
+  const [sales, branches, campaigns, warehouses, promos] = await Promise.all([
     prisma.salesReport.findMany({ where: { photoKey: "", soldAt: { gte: from } }, orderBy: { soldAt: "desc" } }),
     prisma.branch.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { users: true } } } }),
     prisma.posCampaign.findMany({ orderBy: { createdAt: "desc" } }),
     loadWarehouses(),
+    prisma.posPromo.findMany({ orderBy: { createdAt: "desc" } }),
   ]);
   const branchName = new Map(branches.map((b) => [b.id, b.name]));
   // ponytail: cabang Office (kantor) bukan toko → tak ikut kasir. Tetap ada di Kelola cabang (absen).
@@ -172,6 +174,8 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
           rupiah(s.grandTotal),
         ])}
       />
+
+      <PosPromos promos={promos} />
 
       <PosCampaigns
         branches={stores.map((b) => ({ id: b.id, name: b.name }))}

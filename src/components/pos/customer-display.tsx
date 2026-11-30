@@ -6,6 +6,7 @@ import { CircleCheck } from "lucide-react";
 export type DisplayMsg =
   | { type: "cart"; lines: { name: string; qty: number; total: number }[]; subtotal: number; discount: number; total: number; sales: string }
   | { type: "done"; total: number; change: number }
+  | { type: "qris"; url: string; total: number }
   | { type: "idle" };
 
 export const DISPLAY_CHANNEL = "tirtonic-pos-layar";
@@ -67,6 +68,17 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
             <p className="text-[52px] font-bold tracking-tight">{rp(msg.total)}</p>
           </div>
         </div>
+      </div>
+    );
+
+  if (msg.type === "qris")
+    return (
+      <div className="flex h-screen flex-col items-center justify-center gap-5 bg-white text-[#1a1a1a]">
+        <p className="text-[32px] font-bold">Scan QRIS untuk bayar</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans */}
+        <img src={msg.url} alt="QRIS" className="h-[360px] w-[360px]" />
+        <p className="text-[44px] font-bold">{rp(msg.total)}</p>
+        <p className="text-16 text-[#8a8a8e]">Bisa dibayar dari semua e-wallet & m-banking</p>
       </div>
     );
 

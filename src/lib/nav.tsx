@@ -203,6 +203,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Approval Penjualan", href: "/cabang/approval-penjualan", icon: ClipboardCheck },
         { label: "Rekap Penjualan", href: "/sales", icon: Receipt },
         { label: "Setor Tunai", href: "/cabang/setor-tunai", icon: Wallet },
+        { label: "Kontrol Kasir", href: "/cabang/kontrol-kasir", icon: ShieldAlert },
       ],
     });
   }
@@ -216,6 +217,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Report Penjualan", href: "/stok/report-penjualan", icon: AlertCircle },
         { label: "Stok", href: "/stok", icon: Boxes },
         ...(CHANNEL_ROLES.includes(role) ? [] : [{ label: "Produk Master", href: "/channel/produk", icon: Boxes }]),
+        ...(role === "STOCK_ROOM" ? [{ label: "Retur Kasir", href: "/cabang/kontrol-kasir", icon: Undo2 }] : []),
       ],
     });
   }

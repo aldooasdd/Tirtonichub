@@ -461,6 +461,26 @@ export type PackingCek = $Result.DefaultSelection<Prisma.$PackingCekPayload>
  * Dokumen barang masuk/retur (WMS): TERIMA (dari supplier, QC lolos/rusak), RETUR_JUAL (dari pembeli), RETUR_BELI (ke supplier).
  */
 export type WmsDok = $Result.DefaultSelection<Prisma.$WmsDokPayload>
+/**
+ * Model PosApproval
+ * 
+ */
+export type PosApproval = $Result.DefaultSelection<Prisma.$PosApprovalPayload>
+/**
+ * Model PosQris
+ * 
+ */
+export type PosQris = $Result.DefaultSelection<Prisma.$PosQrisPayload>
+/**
+ * Model PosPromo
+ * 
+ */
+export type PosPromo = $Result.DefaultSelection<Prisma.$PosPromoPayload>
+/**
+ * Model PosShift
+ * 
+ */
+export type PosShift = $Result.DefaultSelection<Prisma.$PosShiftPayload>
 
 /**
  * Enums
@@ -1583,6 +1603,46 @@ export class PrismaClient<
     * ```
     */
   get wmsDok(): Prisma.WmsDokDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.posApproval`: Exposes CRUD operations for the **PosApproval** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PosApprovals
+    * const posApprovals = await prisma.posApproval.findMany()
+    * ```
+    */
+  get posApproval(): Prisma.PosApprovalDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.posQris`: Exposes CRUD operations for the **PosQris** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PosQrises
+    * const posQrises = await prisma.posQris.findMany()
+    * ```
+    */
+  get posQris(): Prisma.PosQrisDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.posPromo`: Exposes CRUD operations for the **PosPromo** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PosPromos
+    * const posPromos = await prisma.posPromo.findMany()
+    * ```
+    */
+  get posPromo(): Prisma.PosPromoDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.posShift`: Exposes CRUD operations for the **PosShift** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PosShifts
+    * const posShifts = await prisma.posShift.findMany()
+    * ```
+    */
+  get posShift(): Prisma.PosShiftDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2111,7 +2171,11 @@ export namespace Prisma {
     Opname: 'Opname',
     OpnameItem: 'OpnameItem',
     PackingCek: 'PackingCek',
-    WmsDok: 'WmsDok'
+    WmsDok: 'WmsDok',
+    PosApproval: 'PosApproval',
+    PosQris: 'PosQris',
+    PosPromo: 'PosPromo',
+    PosShift: 'PosShift'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2130,7 +2194,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8646,6 +8710,302 @@ export namespace Prisma {
           }
         }
       }
+      PosApproval: {
+        payload: Prisma.$PosApprovalPayload<ExtArgs>
+        fields: Prisma.PosApprovalFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PosApprovalFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PosApprovalFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>
+          }
+          findFirst: {
+            args: Prisma.PosApprovalFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PosApprovalFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>
+          }
+          findMany: {
+            args: Prisma.PosApprovalFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>[]
+          }
+          create: {
+            args: Prisma.PosApprovalCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>
+          }
+          createMany: {
+            args: Prisma.PosApprovalCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PosApprovalCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>[]
+          }
+          delete: {
+            args: Prisma.PosApprovalDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>
+          }
+          update: {
+            args: Prisma.PosApprovalUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>
+          }
+          deleteMany: {
+            args: Prisma.PosApprovalDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PosApprovalUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PosApprovalUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>[]
+          }
+          upsert: {
+            args: Prisma.PosApprovalUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosApprovalPayload>
+          }
+          aggregate: {
+            args: Prisma.PosApprovalAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePosApproval>
+          }
+          groupBy: {
+            args: Prisma.PosApprovalGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PosApprovalGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PosApprovalCountArgs<ExtArgs>
+            result: $Utils.Optional<PosApprovalCountAggregateOutputType> | number
+          }
+        }
+      }
+      PosQris: {
+        payload: Prisma.$PosQrisPayload<ExtArgs>
+        fields: Prisma.PosQrisFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PosQrisFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PosQrisFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>
+          }
+          findFirst: {
+            args: Prisma.PosQrisFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PosQrisFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>
+          }
+          findMany: {
+            args: Prisma.PosQrisFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>[]
+          }
+          create: {
+            args: Prisma.PosQrisCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>
+          }
+          createMany: {
+            args: Prisma.PosQrisCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PosQrisCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>[]
+          }
+          delete: {
+            args: Prisma.PosQrisDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>
+          }
+          update: {
+            args: Prisma.PosQrisUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>
+          }
+          deleteMany: {
+            args: Prisma.PosQrisDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PosQrisUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PosQrisUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>[]
+          }
+          upsert: {
+            args: Prisma.PosQrisUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosQrisPayload>
+          }
+          aggregate: {
+            args: Prisma.PosQrisAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePosQris>
+          }
+          groupBy: {
+            args: Prisma.PosQrisGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PosQrisGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PosQrisCountArgs<ExtArgs>
+            result: $Utils.Optional<PosQrisCountAggregateOutputType> | number
+          }
+        }
+      }
+      PosPromo: {
+        payload: Prisma.$PosPromoPayload<ExtArgs>
+        fields: Prisma.PosPromoFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PosPromoFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PosPromoFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>
+          }
+          findFirst: {
+            args: Prisma.PosPromoFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PosPromoFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>
+          }
+          findMany: {
+            args: Prisma.PosPromoFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>[]
+          }
+          create: {
+            args: Prisma.PosPromoCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>
+          }
+          createMany: {
+            args: Prisma.PosPromoCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PosPromoCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>[]
+          }
+          delete: {
+            args: Prisma.PosPromoDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>
+          }
+          update: {
+            args: Prisma.PosPromoUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>
+          }
+          deleteMany: {
+            args: Prisma.PosPromoDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PosPromoUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PosPromoUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>[]
+          }
+          upsert: {
+            args: Prisma.PosPromoUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosPromoPayload>
+          }
+          aggregate: {
+            args: Prisma.PosPromoAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePosPromo>
+          }
+          groupBy: {
+            args: Prisma.PosPromoGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PosPromoGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PosPromoCountArgs<ExtArgs>
+            result: $Utils.Optional<PosPromoCountAggregateOutputType> | number
+          }
+        }
+      }
+      PosShift: {
+        payload: Prisma.$PosShiftPayload<ExtArgs>
+        fields: Prisma.PosShiftFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PosShiftFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PosShiftFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>
+          }
+          findFirst: {
+            args: Prisma.PosShiftFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PosShiftFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>
+          }
+          findMany: {
+            args: Prisma.PosShiftFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>[]
+          }
+          create: {
+            args: Prisma.PosShiftCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>
+          }
+          createMany: {
+            args: Prisma.PosShiftCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PosShiftCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>[]
+          }
+          delete: {
+            args: Prisma.PosShiftDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>
+          }
+          update: {
+            args: Prisma.PosShiftUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>
+          }
+          deleteMany: {
+            args: Prisma.PosShiftDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PosShiftUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PosShiftUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>[]
+          }
+          upsert: {
+            args: Prisma.PosShiftUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PosShiftPayload>
+          }
+          aggregate: {
+            args: Prisma.PosShiftAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePosShift>
+          }
+          groupBy: {
+            args: Prisma.PosShiftGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PosShiftGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PosShiftCountArgs<ExtArgs>
+            result: $Utils.Optional<PosShiftCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8830,6 +9190,10 @@ export namespace Prisma {
     opnameItem?: OpnameItemOmit
     packingCek?: PackingCekOmit
     wmsDok?: WmsDokOmit
+    posApproval?: PosApprovalOmit
+    posQris?: PosQrisOmit
+    posPromo?: PosPromoOmit
+    posShift?: PosShiftOmit
   }
 
   /* Types for Logging */
@@ -14772,6 +15136,7 @@ export namespace Prisma {
     channel: string | null
     branchName: string | null
     branchId: string | null
+    discountNote: string | null
     photoKey: string | null
     createdById: string | null
     createdAt: Date | null
@@ -14803,6 +15168,7 @@ export namespace Prisma {
     channel: string | null
     branchName: string | null
     branchId: string | null
+    discountNote: string | null
     photoKey: string | null
     createdById: string | null
     createdAt: Date | null
@@ -14836,6 +15202,7 @@ export namespace Prisma {
     channel: number
     branchName: number
     branchId: number
+    discountNote: number
     photoKey: number
     productPhotoKeys: number
     createdById: number
@@ -14882,6 +15249,7 @@ export namespace Prisma {
     channel?: true
     branchName?: true
     branchId?: true
+    discountNote?: true
     photoKey?: true
     createdById?: true
     createdAt?: true
@@ -14913,6 +15281,7 @@ export namespace Prisma {
     channel?: true
     branchName?: true
     branchId?: true
+    discountNote?: true
     photoKey?: true
     createdById?: true
     createdAt?: true
@@ -14946,6 +15315,7 @@ export namespace Prisma {
     channel?: true
     branchName?: true
     branchId?: true
+    discountNote?: true
     photoKey?: true
     productPhotoKeys?: true
     createdById?: true
@@ -15067,6 +15437,7 @@ export namespace Prisma {
     channel: string
     branchName: string | null
     branchId: string | null
+    discountNote: string | null
     photoKey: string
     productPhotoKeys: string[]
     createdById: string
@@ -15120,6 +15491,7 @@ export namespace Prisma {
     channel?: boolean
     branchName?: boolean
     branchId?: boolean
+    discountNote?: boolean
     photoKey?: boolean
     productPhotoKeys?: boolean
     createdById?: boolean
@@ -15155,6 +15527,7 @@ export namespace Prisma {
     channel?: boolean
     branchName?: boolean
     branchId?: boolean
+    discountNote?: boolean
     photoKey?: boolean
     productPhotoKeys?: boolean
     createdById?: boolean
@@ -15190,6 +15563,7 @@ export namespace Prisma {
     channel?: boolean
     branchName?: boolean
     branchId?: boolean
+    discountNote?: boolean
     photoKey?: boolean
     productPhotoKeys?: boolean
     createdById?: boolean
@@ -15225,6 +15599,7 @@ export namespace Prisma {
     channel?: boolean
     branchName?: boolean
     branchId?: boolean
+    discountNote?: boolean
     photoKey?: boolean
     productPhotoKeys?: boolean
     createdById?: boolean
@@ -15242,7 +15617,7 @@ export namespace Prisma {
     accurateRef?: boolean
   }
 
-  export type SalesReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "notaNo" | "soldAt" | "customer" | "phone" | "salesman" | "salesUserId" | "employee" | "items" | "subtotal" | "total" | "grandTotal" | "payments" | "channel" | "branchName" | "branchId" | "photoKey" | "productPhotoKeys" | "createdById" | "createdAt" | "branchApprovedAt" | "branchApprovedById" | "approvedAt" | "approvedById" | "reportCategory" | "reportNote" | "reportById" | "reportAt" | "reportResolvedAt" | "accurateSyncedAt" | "accurateRef", ExtArgs["result"]["salesReport"]>
+  export type SalesReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "notaNo" | "soldAt" | "customer" | "phone" | "salesman" | "salesUserId" | "employee" | "items" | "subtotal" | "total" | "grandTotal" | "payments" | "channel" | "branchName" | "branchId" | "discountNote" | "photoKey" | "productPhotoKeys" | "createdById" | "createdAt" | "branchApprovedAt" | "branchApprovedById" | "approvedAt" | "approvedById" | "reportCategory" | "reportNote" | "reportById" | "reportAt" | "reportResolvedAt" | "accurateSyncedAt" | "accurateRef", ExtArgs["result"]["salesReport"]>
   export type SalesReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -15275,6 +15650,7 @@ export namespace Prisma {
       channel: string
       branchName: string | null
       branchId: string | null
+      discountNote: string | null
       photoKey: string
       productPhotoKeys: string[]
       createdById: string
@@ -15730,6 +16106,7 @@ export namespace Prisma {
     readonly channel: FieldRef<"SalesReport", 'String'>
     readonly branchName: FieldRef<"SalesReport", 'String'>
     readonly branchId: FieldRef<"SalesReport", 'String'>
+    readonly discountNote: FieldRef<"SalesReport", 'String'>
     readonly photoKey: FieldRef<"SalesReport", 'String'>
     readonly productPhotoKeys: FieldRef<"SalesReport", 'String[]'>
     readonly createdById: FieldRef<"SalesReport", 'String'>
@@ -106523,6 +106900,4287 @@ export namespace Prisma {
 
 
   /**
+   * Model PosApproval
+   */
+
+  export type AggregatePosApproval = {
+    _count: PosApprovalCountAggregateOutputType | null
+    _min: PosApprovalMinAggregateOutputType | null
+    _max: PosApprovalMaxAggregateOutputType | null
+  }
+
+  export type PosApprovalMinAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    branchId: string | null
+    cashierId: string | null
+    status: string | null
+    byPhone: string | null
+    byUserId: string | null
+    createdAt: Date | null
+    decidedAt: Date | null
+  }
+
+  export type PosApprovalMaxAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    branchId: string | null
+    cashierId: string | null
+    status: string | null
+    byPhone: string | null
+    byUserId: string | null
+    createdAt: Date | null
+    decidedAt: Date | null
+  }
+
+  export type PosApprovalCountAggregateOutputType = {
+    id: number
+    kind: number
+    branchId: number
+    cashierId: number
+    phones: number
+    data: number
+    status: number
+    byPhone: number
+    byUserId: number
+    createdAt: number
+    decidedAt: number
+    _all: number
+  }
+
+
+  export type PosApprovalMinAggregateInputType = {
+    id?: true
+    kind?: true
+    branchId?: true
+    cashierId?: true
+    status?: true
+    byPhone?: true
+    byUserId?: true
+    createdAt?: true
+    decidedAt?: true
+  }
+
+  export type PosApprovalMaxAggregateInputType = {
+    id?: true
+    kind?: true
+    branchId?: true
+    cashierId?: true
+    status?: true
+    byPhone?: true
+    byUserId?: true
+    createdAt?: true
+    decidedAt?: true
+  }
+
+  export type PosApprovalCountAggregateInputType = {
+    id?: true
+    kind?: true
+    branchId?: true
+    cashierId?: true
+    phones?: true
+    data?: true
+    status?: true
+    byPhone?: true
+    byUserId?: true
+    createdAt?: true
+    decidedAt?: true
+    _all?: true
+  }
+
+  export type PosApprovalAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PosApproval to aggregate.
+     */
+    where?: PosApprovalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosApprovals to fetch.
+     */
+    orderBy?: PosApprovalOrderByWithRelationInput | PosApprovalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PosApprovalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosApprovals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosApprovals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PosApprovals
+    **/
+    _count?: true | PosApprovalCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PosApprovalMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PosApprovalMaxAggregateInputType
+  }
+
+  export type GetPosApprovalAggregateType<T extends PosApprovalAggregateArgs> = {
+        [P in keyof T & keyof AggregatePosApproval]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePosApproval[P]>
+      : GetScalarType<T[P], AggregatePosApproval[P]>
+  }
+
+
+
+
+  export type PosApprovalGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PosApprovalWhereInput
+    orderBy?: PosApprovalOrderByWithAggregationInput | PosApprovalOrderByWithAggregationInput[]
+    by: PosApprovalScalarFieldEnum[] | PosApprovalScalarFieldEnum
+    having?: PosApprovalScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PosApprovalCountAggregateInputType | true
+    _min?: PosApprovalMinAggregateInputType
+    _max?: PosApprovalMaxAggregateInputType
+  }
+
+  export type PosApprovalGroupByOutputType = {
+    id: string
+    kind: string
+    branchId: string
+    cashierId: string
+    phones: string[]
+    data: JsonValue
+    status: string
+    byPhone: string | null
+    byUserId: string | null
+    createdAt: Date
+    decidedAt: Date | null
+    _count: PosApprovalCountAggregateOutputType | null
+    _min: PosApprovalMinAggregateOutputType | null
+    _max: PosApprovalMaxAggregateOutputType | null
+  }
+
+  type GetPosApprovalGroupByPayload<T extends PosApprovalGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PosApprovalGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PosApprovalGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PosApprovalGroupByOutputType[P]>
+            : GetScalarType<T[P], PosApprovalGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PosApprovalSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    branchId?: boolean
+    cashierId?: boolean
+    phones?: boolean
+    data?: boolean
+    status?: boolean
+    byPhone?: boolean
+    byUserId?: boolean
+    createdAt?: boolean
+    decidedAt?: boolean
+  }, ExtArgs["result"]["posApproval"]>
+
+  export type PosApprovalSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    branchId?: boolean
+    cashierId?: boolean
+    phones?: boolean
+    data?: boolean
+    status?: boolean
+    byPhone?: boolean
+    byUserId?: boolean
+    createdAt?: boolean
+    decidedAt?: boolean
+  }, ExtArgs["result"]["posApproval"]>
+
+  export type PosApprovalSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    branchId?: boolean
+    cashierId?: boolean
+    phones?: boolean
+    data?: boolean
+    status?: boolean
+    byPhone?: boolean
+    byUserId?: boolean
+    createdAt?: boolean
+    decidedAt?: boolean
+  }, ExtArgs["result"]["posApproval"]>
+
+  export type PosApprovalSelectScalar = {
+    id?: boolean
+    kind?: boolean
+    branchId?: boolean
+    cashierId?: boolean
+    phones?: boolean
+    data?: boolean
+    status?: boolean
+    byPhone?: boolean
+    byUserId?: boolean
+    createdAt?: boolean
+    decidedAt?: boolean
+  }
+
+  export type PosApprovalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "branchId" | "cashierId" | "phones" | "data" | "status" | "byPhone" | "byUserId" | "createdAt" | "decidedAt", ExtArgs["result"]["posApproval"]>
+
+  export type $PosApprovalPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PosApproval"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      kind: string
+      branchId: string
+      cashierId: string
+      phones: string[]
+      data: Prisma.JsonValue
+      status: string
+      byPhone: string | null
+      byUserId: string | null
+      createdAt: Date
+      decidedAt: Date | null
+    }, ExtArgs["result"]["posApproval"]>
+    composites: {}
+  }
+
+  type PosApprovalGetPayload<S extends boolean | null | undefined | PosApprovalDefaultArgs> = $Result.GetResult<Prisma.$PosApprovalPayload, S>
+
+  type PosApprovalCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PosApprovalFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PosApprovalCountAggregateInputType | true
+    }
+
+  export interface PosApprovalDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PosApproval'], meta: { name: 'PosApproval' } }
+    /**
+     * Find zero or one PosApproval that matches the filter.
+     * @param {PosApprovalFindUniqueArgs} args - Arguments to find a PosApproval
+     * @example
+     * // Get one PosApproval
+     * const posApproval = await prisma.posApproval.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PosApprovalFindUniqueArgs>(args: SelectSubset<T, PosApprovalFindUniqueArgs<ExtArgs>>): Prisma__PosApprovalClient<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PosApproval that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PosApprovalFindUniqueOrThrowArgs} args - Arguments to find a PosApproval
+     * @example
+     * // Get one PosApproval
+     * const posApproval = await prisma.posApproval.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PosApprovalFindUniqueOrThrowArgs>(args: SelectSubset<T, PosApprovalFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PosApprovalClient<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PosApproval that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosApprovalFindFirstArgs} args - Arguments to find a PosApproval
+     * @example
+     * // Get one PosApproval
+     * const posApproval = await prisma.posApproval.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PosApprovalFindFirstArgs>(args?: SelectSubset<T, PosApprovalFindFirstArgs<ExtArgs>>): Prisma__PosApprovalClient<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PosApproval that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosApprovalFindFirstOrThrowArgs} args - Arguments to find a PosApproval
+     * @example
+     * // Get one PosApproval
+     * const posApproval = await prisma.posApproval.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PosApprovalFindFirstOrThrowArgs>(args?: SelectSubset<T, PosApprovalFindFirstOrThrowArgs<ExtArgs>>): Prisma__PosApprovalClient<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PosApprovals that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosApprovalFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PosApprovals
+     * const posApprovals = await prisma.posApproval.findMany()
+     * 
+     * // Get first 10 PosApprovals
+     * const posApprovals = await prisma.posApproval.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const posApprovalWithIdOnly = await prisma.posApproval.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PosApprovalFindManyArgs>(args?: SelectSubset<T, PosApprovalFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PosApproval.
+     * @param {PosApprovalCreateArgs} args - Arguments to create a PosApproval.
+     * @example
+     * // Create one PosApproval
+     * const PosApproval = await prisma.posApproval.create({
+     *   data: {
+     *     // ... data to create a PosApproval
+     *   }
+     * })
+     * 
+     */
+    create<T extends PosApprovalCreateArgs>(args: SelectSubset<T, PosApprovalCreateArgs<ExtArgs>>): Prisma__PosApprovalClient<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PosApprovals.
+     * @param {PosApprovalCreateManyArgs} args - Arguments to create many PosApprovals.
+     * @example
+     * // Create many PosApprovals
+     * const posApproval = await prisma.posApproval.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PosApprovalCreateManyArgs>(args?: SelectSubset<T, PosApprovalCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PosApprovals and returns the data saved in the database.
+     * @param {PosApprovalCreateManyAndReturnArgs} args - Arguments to create many PosApprovals.
+     * @example
+     * // Create many PosApprovals
+     * const posApproval = await prisma.posApproval.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PosApprovals and only return the `id`
+     * const posApprovalWithIdOnly = await prisma.posApproval.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PosApprovalCreateManyAndReturnArgs>(args?: SelectSubset<T, PosApprovalCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PosApproval.
+     * @param {PosApprovalDeleteArgs} args - Arguments to delete one PosApproval.
+     * @example
+     * // Delete one PosApproval
+     * const PosApproval = await prisma.posApproval.delete({
+     *   where: {
+     *     // ... filter to delete one PosApproval
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PosApprovalDeleteArgs>(args: SelectSubset<T, PosApprovalDeleteArgs<ExtArgs>>): Prisma__PosApprovalClient<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PosApproval.
+     * @param {PosApprovalUpdateArgs} args - Arguments to update one PosApproval.
+     * @example
+     * // Update one PosApproval
+     * const posApproval = await prisma.posApproval.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PosApprovalUpdateArgs>(args: SelectSubset<T, PosApprovalUpdateArgs<ExtArgs>>): Prisma__PosApprovalClient<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PosApprovals.
+     * @param {PosApprovalDeleteManyArgs} args - Arguments to filter PosApprovals to delete.
+     * @example
+     * // Delete a few PosApprovals
+     * const { count } = await prisma.posApproval.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PosApprovalDeleteManyArgs>(args?: SelectSubset<T, PosApprovalDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PosApprovals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosApprovalUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PosApprovals
+     * const posApproval = await prisma.posApproval.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PosApprovalUpdateManyArgs>(args: SelectSubset<T, PosApprovalUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PosApprovals and returns the data updated in the database.
+     * @param {PosApprovalUpdateManyAndReturnArgs} args - Arguments to update many PosApprovals.
+     * @example
+     * // Update many PosApprovals
+     * const posApproval = await prisma.posApproval.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PosApprovals and only return the `id`
+     * const posApprovalWithIdOnly = await prisma.posApproval.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PosApprovalUpdateManyAndReturnArgs>(args: SelectSubset<T, PosApprovalUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PosApproval.
+     * @param {PosApprovalUpsertArgs} args - Arguments to update or create a PosApproval.
+     * @example
+     * // Update or create a PosApproval
+     * const posApproval = await prisma.posApproval.upsert({
+     *   create: {
+     *     // ... data to create a PosApproval
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PosApproval we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PosApprovalUpsertArgs>(args: SelectSubset<T, PosApprovalUpsertArgs<ExtArgs>>): Prisma__PosApprovalClient<$Result.GetResult<Prisma.$PosApprovalPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PosApprovals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosApprovalCountArgs} args - Arguments to filter PosApprovals to count.
+     * @example
+     * // Count the number of PosApprovals
+     * const count = await prisma.posApproval.count({
+     *   where: {
+     *     // ... the filter for the PosApprovals we want to count
+     *   }
+     * })
+    **/
+    count<T extends PosApprovalCountArgs>(
+      args?: Subset<T, PosApprovalCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PosApprovalCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PosApproval.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosApprovalAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PosApprovalAggregateArgs>(args: Subset<T, PosApprovalAggregateArgs>): Prisma.PrismaPromise<GetPosApprovalAggregateType<T>>
+
+    /**
+     * Group by PosApproval.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosApprovalGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PosApprovalGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PosApprovalGroupByArgs['orderBy'] }
+        : { orderBy?: PosApprovalGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PosApprovalGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPosApprovalGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PosApproval model
+   */
+  readonly fields: PosApprovalFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PosApproval.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PosApprovalClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PosApproval model
+   */
+  interface PosApprovalFieldRefs {
+    readonly id: FieldRef<"PosApproval", 'String'>
+    readonly kind: FieldRef<"PosApproval", 'String'>
+    readonly branchId: FieldRef<"PosApproval", 'String'>
+    readonly cashierId: FieldRef<"PosApproval", 'String'>
+    readonly phones: FieldRef<"PosApproval", 'String[]'>
+    readonly data: FieldRef<"PosApproval", 'Json'>
+    readonly status: FieldRef<"PosApproval", 'String'>
+    readonly byPhone: FieldRef<"PosApproval", 'String'>
+    readonly byUserId: FieldRef<"PosApproval", 'String'>
+    readonly createdAt: FieldRef<"PosApproval", 'DateTime'>
+    readonly decidedAt: FieldRef<"PosApproval", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PosApproval findUnique
+   */
+  export type PosApprovalFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * Filter, which PosApproval to fetch.
+     */
+    where: PosApprovalWhereUniqueInput
+  }
+
+  /**
+   * PosApproval findUniqueOrThrow
+   */
+  export type PosApprovalFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * Filter, which PosApproval to fetch.
+     */
+    where: PosApprovalWhereUniqueInput
+  }
+
+  /**
+   * PosApproval findFirst
+   */
+  export type PosApprovalFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * Filter, which PosApproval to fetch.
+     */
+    where?: PosApprovalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosApprovals to fetch.
+     */
+    orderBy?: PosApprovalOrderByWithRelationInput | PosApprovalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PosApprovals.
+     */
+    cursor?: PosApprovalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosApprovals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosApprovals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PosApprovals.
+     */
+    distinct?: PosApprovalScalarFieldEnum | PosApprovalScalarFieldEnum[]
+  }
+
+  /**
+   * PosApproval findFirstOrThrow
+   */
+  export type PosApprovalFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * Filter, which PosApproval to fetch.
+     */
+    where?: PosApprovalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosApprovals to fetch.
+     */
+    orderBy?: PosApprovalOrderByWithRelationInput | PosApprovalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PosApprovals.
+     */
+    cursor?: PosApprovalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosApprovals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosApprovals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PosApprovals.
+     */
+    distinct?: PosApprovalScalarFieldEnum | PosApprovalScalarFieldEnum[]
+  }
+
+  /**
+   * PosApproval findMany
+   */
+  export type PosApprovalFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * Filter, which PosApprovals to fetch.
+     */
+    where?: PosApprovalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosApprovals to fetch.
+     */
+    orderBy?: PosApprovalOrderByWithRelationInput | PosApprovalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PosApprovals.
+     */
+    cursor?: PosApprovalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosApprovals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosApprovals.
+     */
+    skip?: number
+    distinct?: PosApprovalScalarFieldEnum | PosApprovalScalarFieldEnum[]
+  }
+
+  /**
+   * PosApproval create
+   */
+  export type PosApprovalCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PosApproval.
+     */
+    data: XOR<PosApprovalCreateInput, PosApprovalUncheckedCreateInput>
+  }
+
+  /**
+   * PosApproval createMany
+   */
+  export type PosApprovalCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PosApprovals.
+     */
+    data: PosApprovalCreateManyInput | PosApprovalCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PosApproval createManyAndReturn
+   */
+  export type PosApprovalCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * The data used to create many PosApprovals.
+     */
+    data: PosApprovalCreateManyInput | PosApprovalCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PosApproval update
+   */
+  export type PosApprovalUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PosApproval.
+     */
+    data: XOR<PosApprovalUpdateInput, PosApprovalUncheckedUpdateInput>
+    /**
+     * Choose, which PosApproval to update.
+     */
+    where: PosApprovalWhereUniqueInput
+  }
+
+  /**
+   * PosApproval updateMany
+   */
+  export type PosApprovalUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PosApprovals.
+     */
+    data: XOR<PosApprovalUpdateManyMutationInput, PosApprovalUncheckedUpdateManyInput>
+    /**
+     * Filter which PosApprovals to update
+     */
+    where?: PosApprovalWhereInput
+    /**
+     * Limit how many PosApprovals to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosApproval updateManyAndReturn
+   */
+  export type PosApprovalUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * The data used to update PosApprovals.
+     */
+    data: XOR<PosApprovalUpdateManyMutationInput, PosApprovalUncheckedUpdateManyInput>
+    /**
+     * Filter which PosApprovals to update
+     */
+    where?: PosApprovalWhereInput
+    /**
+     * Limit how many PosApprovals to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosApproval upsert
+   */
+  export type PosApprovalUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PosApproval to update in case it exists.
+     */
+    where: PosApprovalWhereUniqueInput
+    /**
+     * In case the PosApproval found by the `where` argument doesn't exist, create a new PosApproval with this data.
+     */
+    create: XOR<PosApprovalCreateInput, PosApprovalUncheckedCreateInput>
+    /**
+     * In case the PosApproval was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PosApprovalUpdateInput, PosApprovalUncheckedUpdateInput>
+  }
+
+  /**
+   * PosApproval delete
+   */
+  export type PosApprovalDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+    /**
+     * Filter which PosApproval to delete.
+     */
+    where: PosApprovalWhereUniqueInput
+  }
+
+  /**
+   * PosApproval deleteMany
+   */
+  export type PosApprovalDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PosApprovals to delete
+     */
+    where?: PosApprovalWhereInput
+    /**
+     * Limit how many PosApprovals to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosApproval without action
+   */
+  export type PosApprovalDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosApproval
+     */
+    select?: PosApprovalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosApproval
+     */
+    omit?: PosApprovalOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PosQris
+   */
+
+  export type AggregatePosQris = {
+    _count: PosQrisCountAggregateOutputType | null
+    _avg: PosQrisAvgAggregateOutputType | null
+    _sum: PosQrisSumAggregateOutputType | null
+    _min: PosQrisMinAggregateOutputType | null
+    _max: PosQrisMaxAggregateOutputType | null
+  }
+
+  export type PosQrisAvgAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type PosQrisSumAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type PosQrisMinAggregateOutputType = {
+    id: string | null
+    branchId: string | null
+    amount: number | null
+    qrUrl: string | null
+    status: string | null
+    notaNo: string | null
+    createdAt: Date | null
+    paidAt: Date | null
+  }
+
+  export type PosQrisMaxAggregateOutputType = {
+    id: string | null
+    branchId: string | null
+    amount: number | null
+    qrUrl: string | null
+    status: string | null
+    notaNo: string | null
+    createdAt: Date | null
+    paidAt: Date | null
+  }
+
+  export type PosQrisCountAggregateOutputType = {
+    id: number
+    branchId: number
+    amount: number
+    qrUrl: number
+    status: number
+    notaNo: number
+    createdAt: number
+    paidAt: number
+    _all: number
+  }
+
+
+  export type PosQrisAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type PosQrisSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type PosQrisMinAggregateInputType = {
+    id?: true
+    branchId?: true
+    amount?: true
+    qrUrl?: true
+    status?: true
+    notaNo?: true
+    createdAt?: true
+    paidAt?: true
+  }
+
+  export type PosQrisMaxAggregateInputType = {
+    id?: true
+    branchId?: true
+    amount?: true
+    qrUrl?: true
+    status?: true
+    notaNo?: true
+    createdAt?: true
+    paidAt?: true
+  }
+
+  export type PosQrisCountAggregateInputType = {
+    id?: true
+    branchId?: true
+    amount?: true
+    qrUrl?: true
+    status?: true
+    notaNo?: true
+    createdAt?: true
+    paidAt?: true
+    _all?: true
+  }
+
+  export type PosQrisAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PosQris to aggregate.
+     */
+    where?: PosQrisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosQrises to fetch.
+     */
+    orderBy?: PosQrisOrderByWithRelationInput | PosQrisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PosQrisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosQrises from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosQrises.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PosQrises
+    **/
+    _count?: true | PosQrisCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PosQrisAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PosQrisSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PosQrisMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PosQrisMaxAggregateInputType
+  }
+
+  export type GetPosQrisAggregateType<T extends PosQrisAggregateArgs> = {
+        [P in keyof T & keyof AggregatePosQris]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePosQris[P]>
+      : GetScalarType<T[P], AggregatePosQris[P]>
+  }
+
+
+
+
+  export type PosQrisGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PosQrisWhereInput
+    orderBy?: PosQrisOrderByWithAggregationInput | PosQrisOrderByWithAggregationInput[]
+    by: PosQrisScalarFieldEnum[] | PosQrisScalarFieldEnum
+    having?: PosQrisScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PosQrisCountAggregateInputType | true
+    _avg?: PosQrisAvgAggregateInputType
+    _sum?: PosQrisSumAggregateInputType
+    _min?: PosQrisMinAggregateInputType
+    _max?: PosQrisMaxAggregateInputType
+  }
+
+  export type PosQrisGroupByOutputType = {
+    id: string
+    branchId: string
+    amount: number
+    qrUrl: string
+    status: string
+    notaNo: string | null
+    createdAt: Date
+    paidAt: Date | null
+    _count: PosQrisCountAggregateOutputType | null
+    _avg: PosQrisAvgAggregateOutputType | null
+    _sum: PosQrisSumAggregateOutputType | null
+    _min: PosQrisMinAggregateOutputType | null
+    _max: PosQrisMaxAggregateOutputType | null
+  }
+
+  type GetPosQrisGroupByPayload<T extends PosQrisGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PosQrisGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PosQrisGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PosQrisGroupByOutputType[P]>
+            : GetScalarType<T[P], PosQrisGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PosQrisSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    amount?: boolean
+    qrUrl?: boolean
+    status?: boolean
+    notaNo?: boolean
+    createdAt?: boolean
+    paidAt?: boolean
+  }, ExtArgs["result"]["posQris"]>
+
+  export type PosQrisSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    amount?: boolean
+    qrUrl?: boolean
+    status?: boolean
+    notaNo?: boolean
+    createdAt?: boolean
+    paidAt?: boolean
+  }, ExtArgs["result"]["posQris"]>
+
+  export type PosQrisSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    amount?: boolean
+    qrUrl?: boolean
+    status?: boolean
+    notaNo?: boolean
+    createdAt?: boolean
+    paidAt?: boolean
+  }, ExtArgs["result"]["posQris"]>
+
+  export type PosQrisSelectScalar = {
+    id?: boolean
+    branchId?: boolean
+    amount?: boolean
+    qrUrl?: boolean
+    status?: boolean
+    notaNo?: boolean
+    createdAt?: boolean
+    paidAt?: boolean
+  }
+
+  export type PosQrisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "branchId" | "amount" | "qrUrl" | "status" | "notaNo" | "createdAt" | "paidAt", ExtArgs["result"]["posQris"]>
+
+  export type $PosQrisPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PosQris"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      branchId: string
+      amount: number
+      qrUrl: string
+      status: string
+      notaNo: string | null
+      createdAt: Date
+      paidAt: Date | null
+    }, ExtArgs["result"]["posQris"]>
+    composites: {}
+  }
+
+  type PosQrisGetPayload<S extends boolean | null | undefined | PosQrisDefaultArgs> = $Result.GetResult<Prisma.$PosQrisPayload, S>
+
+  type PosQrisCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PosQrisFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PosQrisCountAggregateInputType | true
+    }
+
+  export interface PosQrisDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PosQris'], meta: { name: 'PosQris' } }
+    /**
+     * Find zero or one PosQris that matches the filter.
+     * @param {PosQrisFindUniqueArgs} args - Arguments to find a PosQris
+     * @example
+     * // Get one PosQris
+     * const posQris = await prisma.posQris.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PosQrisFindUniqueArgs>(args: SelectSubset<T, PosQrisFindUniqueArgs<ExtArgs>>): Prisma__PosQrisClient<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PosQris that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PosQrisFindUniqueOrThrowArgs} args - Arguments to find a PosQris
+     * @example
+     * // Get one PosQris
+     * const posQris = await prisma.posQris.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PosQrisFindUniqueOrThrowArgs>(args: SelectSubset<T, PosQrisFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PosQrisClient<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PosQris that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosQrisFindFirstArgs} args - Arguments to find a PosQris
+     * @example
+     * // Get one PosQris
+     * const posQris = await prisma.posQris.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PosQrisFindFirstArgs>(args?: SelectSubset<T, PosQrisFindFirstArgs<ExtArgs>>): Prisma__PosQrisClient<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PosQris that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosQrisFindFirstOrThrowArgs} args - Arguments to find a PosQris
+     * @example
+     * // Get one PosQris
+     * const posQris = await prisma.posQris.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PosQrisFindFirstOrThrowArgs>(args?: SelectSubset<T, PosQrisFindFirstOrThrowArgs<ExtArgs>>): Prisma__PosQrisClient<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PosQrises that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosQrisFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PosQrises
+     * const posQrises = await prisma.posQris.findMany()
+     * 
+     * // Get first 10 PosQrises
+     * const posQrises = await prisma.posQris.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const posQrisWithIdOnly = await prisma.posQris.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PosQrisFindManyArgs>(args?: SelectSubset<T, PosQrisFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PosQris.
+     * @param {PosQrisCreateArgs} args - Arguments to create a PosQris.
+     * @example
+     * // Create one PosQris
+     * const PosQris = await prisma.posQris.create({
+     *   data: {
+     *     // ... data to create a PosQris
+     *   }
+     * })
+     * 
+     */
+    create<T extends PosQrisCreateArgs>(args: SelectSubset<T, PosQrisCreateArgs<ExtArgs>>): Prisma__PosQrisClient<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PosQrises.
+     * @param {PosQrisCreateManyArgs} args - Arguments to create many PosQrises.
+     * @example
+     * // Create many PosQrises
+     * const posQris = await prisma.posQris.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PosQrisCreateManyArgs>(args?: SelectSubset<T, PosQrisCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PosQrises and returns the data saved in the database.
+     * @param {PosQrisCreateManyAndReturnArgs} args - Arguments to create many PosQrises.
+     * @example
+     * // Create many PosQrises
+     * const posQris = await prisma.posQris.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PosQrises and only return the `id`
+     * const posQrisWithIdOnly = await prisma.posQris.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PosQrisCreateManyAndReturnArgs>(args?: SelectSubset<T, PosQrisCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PosQris.
+     * @param {PosQrisDeleteArgs} args - Arguments to delete one PosQris.
+     * @example
+     * // Delete one PosQris
+     * const PosQris = await prisma.posQris.delete({
+     *   where: {
+     *     // ... filter to delete one PosQris
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PosQrisDeleteArgs>(args: SelectSubset<T, PosQrisDeleteArgs<ExtArgs>>): Prisma__PosQrisClient<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PosQris.
+     * @param {PosQrisUpdateArgs} args - Arguments to update one PosQris.
+     * @example
+     * // Update one PosQris
+     * const posQris = await prisma.posQris.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PosQrisUpdateArgs>(args: SelectSubset<T, PosQrisUpdateArgs<ExtArgs>>): Prisma__PosQrisClient<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PosQrises.
+     * @param {PosQrisDeleteManyArgs} args - Arguments to filter PosQrises to delete.
+     * @example
+     * // Delete a few PosQrises
+     * const { count } = await prisma.posQris.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PosQrisDeleteManyArgs>(args?: SelectSubset<T, PosQrisDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PosQrises.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosQrisUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PosQrises
+     * const posQris = await prisma.posQris.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PosQrisUpdateManyArgs>(args: SelectSubset<T, PosQrisUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PosQrises and returns the data updated in the database.
+     * @param {PosQrisUpdateManyAndReturnArgs} args - Arguments to update many PosQrises.
+     * @example
+     * // Update many PosQrises
+     * const posQris = await prisma.posQris.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PosQrises and only return the `id`
+     * const posQrisWithIdOnly = await prisma.posQris.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PosQrisUpdateManyAndReturnArgs>(args: SelectSubset<T, PosQrisUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PosQris.
+     * @param {PosQrisUpsertArgs} args - Arguments to update or create a PosQris.
+     * @example
+     * // Update or create a PosQris
+     * const posQris = await prisma.posQris.upsert({
+     *   create: {
+     *     // ... data to create a PosQris
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PosQris we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PosQrisUpsertArgs>(args: SelectSubset<T, PosQrisUpsertArgs<ExtArgs>>): Prisma__PosQrisClient<$Result.GetResult<Prisma.$PosQrisPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PosQrises.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosQrisCountArgs} args - Arguments to filter PosQrises to count.
+     * @example
+     * // Count the number of PosQrises
+     * const count = await prisma.posQris.count({
+     *   where: {
+     *     // ... the filter for the PosQrises we want to count
+     *   }
+     * })
+    **/
+    count<T extends PosQrisCountArgs>(
+      args?: Subset<T, PosQrisCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PosQrisCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PosQris.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosQrisAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PosQrisAggregateArgs>(args: Subset<T, PosQrisAggregateArgs>): Prisma.PrismaPromise<GetPosQrisAggregateType<T>>
+
+    /**
+     * Group by PosQris.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosQrisGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PosQrisGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PosQrisGroupByArgs['orderBy'] }
+        : { orderBy?: PosQrisGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PosQrisGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPosQrisGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PosQris model
+   */
+  readonly fields: PosQrisFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PosQris.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PosQrisClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PosQris model
+   */
+  interface PosQrisFieldRefs {
+    readonly id: FieldRef<"PosQris", 'String'>
+    readonly branchId: FieldRef<"PosQris", 'String'>
+    readonly amount: FieldRef<"PosQris", 'Int'>
+    readonly qrUrl: FieldRef<"PosQris", 'String'>
+    readonly status: FieldRef<"PosQris", 'String'>
+    readonly notaNo: FieldRef<"PosQris", 'String'>
+    readonly createdAt: FieldRef<"PosQris", 'DateTime'>
+    readonly paidAt: FieldRef<"PosQris", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PosQris findUnique
+   */
+  export type PosQrisFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * Filter, which PosQris to fetch.
+     */
+    where: PosQrisWhereUniqueInput
+  }
+
+  /**
+   * PosQris findUniqueOrThrow
+   */
+  export type PosQrisFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * Filter, which PosQris to fetch.
+     */
+    where: PosQrisWhereUniqueInput
+  }
+
+  /**
+   * PosQris findFirst
+   */
+  export type PosQrisFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * Filter, which PosQris to fetch.
+     */
+    where?: PosQrisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosQrises to fetch.
+     */
+    orderBy?: PosQrisOrderByWithRelationInput | PosQrisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PosQrises.
+     */
+    cursor?: PosQrisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosQrises from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosQrises.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PosQrises.
+     */
+    distinct?: PosQrisScalarFieldEnum | PosQrisScalarFieldEnum[]
+  }
+
+  /**
+   * PosQris findFirstOrThrow
+   */
+  export type PosQrisFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * Filter, which PosQris to fetch.
+     */
+    where?: PosQrisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosQrises to fetch.
+     */
+    orderBy?: PosQrisOrderByWithRelationInput | PosQrisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PosQrises.
+     */
+    cursor?: PosQrisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosQrises from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosQrises.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PosQrises.
+     */
+    distinct?: PosQrisScalarFieldEnum | PosQrisScalarFieldEnum[]
+  }
+
+  /**
+   * PosQris findMany
+   */
+  export type PosQrisFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * Filter, which PosQrises to fetch.
+     */
+    where?: PosQrisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosQrises to fetch.
+     */
+    orderBy?: PosQrisOrderByWithRelationInput | PosQrisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PosQrises.
+     */
+    cursor?: PosQrisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosQrises from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosQrises.
+     */
+    skip?: number
+    distinct?: PosQrisScalarFieldEnum | PosQrisScalarFieldEnum[]
+  }
+
+  /**
+   * PosQris create
+   */
+  export type PosQrisCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PosQris.
+     */
+    data: XOR<PosQrisCreateInput, PosQrisUncheckedCreateInput>
+  }
+
+  /**
+   * PosQris createMany
+   */
+  export type PosQrisCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PosQrises.
+     */
+    data: PosQrisCreateManyInput | PosQrisCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PosQris createManyAndReturn
+   */
+  export type PosQrisCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * The data used to create many PosQrises.
+     */
+    data: PosQrisCreateManyInput | PosQrisCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PosQris update
+   */
+  export type PosQrisUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PosQris.
+     */
+    data: XOR<PosQrisUpdateInput, PosQrisUncheckedUpdateInput>
+    /**
+     * Choose, which PosQris to update.
+     */
+    where: PosQrisWhereUniqueInput
+  }
+
+  /**
+   * PosQris updateMany
+   */
+  export type PosQrisUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PosQrises.
+     */
+    data: XOR<PosQrisUpdateManyMutationInput, PosQrisUncheckedUpdateManyInput>
+    /**
+     * Filter which PosQrises to update
+     */
+    where?: PosQrisWhereInput
+    /**
+     * Limit how many PosQrises to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosQris updateManyAndReturn
+   */
+  export type PosQrisUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * The data used to update PosQrises.
+     */
+    data: XOR<PosQrisUpdateManyMutationInput, PosQrisUncheckedUpdateManyInput>
+    /**
+     * Filter which PosQrises to update
+     */
+    where?: PosQrisWhereInput
+    /**
+     * Limit how many PosQrises to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosQris upsert
+   */
+  export type PosQrisUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PosQris to update in case it exists.
+     */
+    where: PosQrisWhereUniqueInput
+    /**
+     * In case the PosQris found by the `where` argument doesn't exist, create a new PosQris with this data.
+     */
+    create: XOR<PosQrisCreateInput, PosQrisUncheckedCreateInput>
+    /**
+     * In case the PosQris was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PosQrisUpdateInput, PosQrisUncheckedUpdateInput>
+  }
+
+  /**
+   * PosQris delete
+   */
+  export type PosQrisDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+    /**
+     * Filter which PosQris to delete.
+     */
+    where: PosQrisWhereUniqueInput
+  }
+
+  /**
+   * PosQris deleteMany
+   */
+  export type PosQrisDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PosQrises to delete
+     */
+    where?: PosQrisWhereInput
+    /**
+     * Limit how many PosQrises to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosQris without action
+   */
+  export type PosQrisDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosQris
+     */
+    select?: PosQrisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosQris
+     */
+    omit?: PosQrisOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PosPromo
+   */
+
+  export type AggregatePosPromo = {
+    _count: PosPromoCountAggregateOutputType | null
+    _avg: PosPromoAvgAggregateOutputType | null
+    _sum: PosPromoSumAggregateOutputType | null
+    _min: PosPromoMinAggregateOutputType | null
+    _max: PosPromoMaxAggregateOutputType | null
+  }
+
+  export type PosPromoAvgAggregateOutputType = {
+    beli: number | null
+    pct: number | null
+  }
+
+  export type PosPromoSumAggregateOutputType = {
+    beli: number | null
+    pct: number | null
+  }
+
+  export type PosPromoMinAggregateOutputType = {
+    id: string | null
+    sku: string | null
+    nama: string | null
+    beli: number | null
+    pct: number | null
+    aktif: boolean | null
+    createdAt: Date | null
+  }
+
+  export type PosPromoMaxAggregateOutputType = {
+    id: string | null
+    sku: string | null
+    nama: string | null
+    beli: number | null
+    pct: number | null
+    aktif: boolean | null
+    createdAt: Date | null
+  }
+
+  export type PosPromoCountAggregateOutputType = {
+    id: number
+    sku: number
+    nama: number
+    beli: number
+    pct: number
+    aktif: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PosPromoAvgAggregateInputType = {
+    beli?: true
+    pct?: true
+  }
+
+  export type PosPromoSumAggregateInputType = {
+    beli?: true
+    pct?: true
+  }
+
+  export type PosPromoMinAggregateInputType = {
+    id?: true
+    sku?: true
+    nama?: true
+    beli?: true
+    pct?: true
+    aktif?: true
+    createdAt?: true
+  }
+
+  export type PosPromoMaxAggregateInputType = {
+    id?: true
+    sku?: true
+    nama?: true
+    beli?: true
+    pct?: true
+    aktif?: true
+    createdAt?: true
+  }
+
+  export type PosPromoCountAggregateInputType = {
+    id?: true
+    sku?: true
+    nama?: true
+    beli?: true
+    pct?: true
+    aktif?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PosPromoAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PosPromo to aggregate.
+     */
+    where?: PosPromoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosPromos to fetch.
+     */
+    orderBy?: PosPromoOrderByWithRelationInput | PosPromoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PosPromoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosPromos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosPromos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PosPromos
+    **/
+    _count?: true | PosPromoCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PosPromoAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PosPromoSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PosPromoMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PosPromoMaxAggregateInputType
+  }
+
+  export type GetPosPromoAggregateType<T extends PosPromoAggregateArgs> = {
+        [P in keyof T & keyof AggregatePosPromo]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePosPromo[P]>
+      : GetScalarType<T[P], AggregatePosPromo[P]>
+  }
+
+
+
+
+  export type PosPromoGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PosPromoWhereInput
+    orderBy?: PosPromoOrderByWithAggregationInput | PosPromoOrderByWithAggregationInput[]
+    by: PosPromoScalarFieldEnum[] | PosPromoScalarFieldEnum
+    having?: PosPromoScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PosPromoCountAggregateInputType | true
+    _avg?: PosPromoAvgAggregateInputType
+    _sum?: PosPromoSumAggregateInputType
+    _min?: PosPromoMinAggregateInputType
+    _max?: PosPromoMaxAggregateInputType
+  }
+
+  export type PosPromoGroupByOutputType = {
+    id: string
+    sku: string
+    nama: string
+    beli: number
+    pct: number
+    aktif: boolean
+    createdAt: Date
+    _count: PosPromoCountAggregateOutputType | null
+    _avg: PosPromoAvgAggregateOutputType | null
+    _sum: PosPromoSumAggregateOutputType | null
+    _min: PosPromoMinAggregateOutputType | null
+    _max: PosPromoMaxAggregateOutputType | null
+  }
+
+  type GetPosPromoGroupByPayload<T extends PosPromoGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PosPromoGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PosPromoGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PosPromoGroupByOutputType[P]>
+            : GetScalarType<T[P], PosPromoGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PosPromoSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sku?: boolean
+    nama?: boolean
+    beli?: boolean
+    pct?: boolean
+    aktif?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["posPromo"]>
+
+  export type PosPromoSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sku?: boolean
+    nama?: boolean
+    beli?: boolean
+    pct?: boolean
+    aktif?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["posPromo"]>
+
+  export type PosPromoSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sku?: boolean
+    nama?: boolean
+    beli?: boolean
+    pct?: boolean
+    aktif?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["posPromo"]>
+
+  export type PosPromoSelectScalar = {
+    id?: boolean
+    sku?: boolean
+    nama?: boolean
+    beli?: boolean
+    pct?: boolean
+    aktif?: boolean
+    createdAt?: boolean
+  }
+
+  export type PosPromoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sku" | "nama" | "beli" | "pct" | "aktif" | "createdAt", ExtArgs["result"]["posPromo"]>
+
+  export type $PosPromoPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PosPromo"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      sku: string
+      nama: string
+      beli: number
+      pct: number
+      aktif: boolean
+      createdAt: Date
+    }, ExtArgs["result"]["posPromo"]>
+    composites: {}
+  }
+
+  type PosPromoGetPayload<S extends boolean | null | undefined | PosPromoDefaultArgs> = $Result.GetResult<Prisma.$PosPromoPayload, S>
+
+  type PosPromoCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PosPromoFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PosPromoCountAggregateInputType | true
+    }
+
+  export interface PosPromoDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PosPromo'], meta: { name: 'PosPromo' } }
+    /**
+     * Find zero or one PosPromo that matches the filter.
+     * @param {PosPromoFindUniqueArgs} args - Arguments to find a PosPromo
+     * @example
+     * // Get one PosPromo
+     * const posPromo = await prisma.posPromo.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PosPromoFindUniqueArgs>(args: SelectSubset<T, PosPromoFindUniqueArgs<ExtArgs>>): Prisma__PosPromoClient<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PosPromo that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PosPromoFindUniqueOrThrowArgs} args - Arguments to find a PosPromo
+     * @example
+     * // Get one PosPromo
+     * const posPromo = await prisma.posPromo.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PosPromoFindUniqueOrThrowArgs>(args: SelectSubset<T, PosPromoFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PosPromoClient<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PosPromo that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosPromoFindFirstArgs} args - Arguments to find a PosPromo
+     * @example
+     * // Get one PosPromo
+     * const posPromo = await prisma.posPromo.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PosPromoFindFirstArgs>(args?: SelectSubset<T, PosPromoFindFirstArgs<ExtArgs>>): Prisma__PosPromoClient<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PosPromo that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosPromoFindFirstOrThrowArgs} args - Arguments to find a PosPromo
+     * @example
+     * // Get one PosPromo
+     * const posPromo = await prisma.posPromo.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PosPromoFindFirstOrThrowArgs>(args?: SelectSubset<T, PosPromoFindFirstOrThrowArgs<ExtArgs>>): Prisma__PosPromoClient<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PosPromos that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosPromoFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PosPromos
+     * const posPromos = await prisma.posPromo.findMany()
+     * 
+     * // Get first 10 PosPromos
+     * const posPromos = await prisma.posPromo.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const posPromoWithIdOnly = await prisma.posPromo.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PosPromoFindManyArgs>(args?: SelectSubset<T, PosPromoFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PosPromo.
+     * @param {PosPromoCreateArgs} args - Arguments to create a PosPromo.
+     * @example
+     * // Create one PosPromo
+     * const PosPromo = await prisma.posPromo.create({
+     *   data: {
+     *     // ... data to create a PosPromo
+     *   }
+     * })
+     * 
+     */
+    create<T extends PosPromoCreateArgs>(args: SelectSubset<T, PosPromoCreateArgs<ExtArgs>>): Prisma__PosPromoClient<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PosPromos.
+     * @param {PosPromoCreateManyArgs} args - Arguments to create many PosPromos.
+     * @example
+     * // Create many PosPromos
+     * const posPromo = await prisma.posPromo.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PosPromoCreateManyArgs>(args?: SelectSubset<T, PosPromoCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PosPromos and returns the data saved in the database.
+     * @param {PosPromoCreateManyAndReturnArgs} args - Arguments to create many PosPromos.
+     * @example
+     * // Create many PosPromos
+     * const posPromo = await prisma.posPromo.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PosPromos and only return the `id`
+     * const posPromoWithIdOnly = await prisma.posPromo.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PosPromoCreateManyAndReturnArgs>(args?: SelectSubset<T, PosPromoCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PosPromo.
+     * @param {PosPromoDeleteArgs} args - Arguments to delete one PosPromo.
+     * @example
+     * // Delete one PosPromo
+     * const PosPromo = await prisma.posPromo.delete({
+     *   where: {
+     *     // ... filter to delete one PosPromo
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PosPromoDeleteArgs>(args: SelectSubset<T, PosPromoDeleteArgs<ExtArgs>>): Prisma__PosPromoClient<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PosPromo.
+     * @param {PosPromoUpdateArgs} args - Arguments to update one PosPromo.
+     * @example
+     * // Update one PosPromo
+     * const posPromo = await prisma.posPromo.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PosPromoUpdateArgs>(args: SelectSubset<T, PosPromoUpdateArgs<ExtArgs>>): Prisma__PosPromoClient<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PosPromos.
+     * @param {PosPromoDeleteManyArgs} args - Arguments to filter PosPromos to delete.
+     * @example
+     * // Delete a few PosPromos
+     * const { count } = await prisma.posPromo.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PosPromoDeleteManyArgs>(args?: SelectSubset<T, PosPromoDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PosPromos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosPromoUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PosPromos
+     * const posPromo = await prisma.posPromo.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PosPromoUpdateManyArgs>(args: SelectSubset<T, PosPromoUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PosPromos and returns the data updated in the database.
+     * @param {PosPromoUpdateManyAndReturnArgs} args - Arguments to update many PosPromos.
+     * @example
+     * // Update many PosPromos
+     * const posPromo = await prisma.posPromo.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PosPromos and only return the `id`
+     * const posPromoWithIdOnly = await prisma.posPromo.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PosPromoUpdateManyAndReturnArgs>(args: SelectSubset<T, PosPromoUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PosPromo.
+     * @param {PosPromoUpsertArgs} args - Arguments to update or create a PosPromo.
+     * @example
+     * // Update or create a PosPromo
+     * const posPromo = await prisma.posPromo.upsert({
+     *   create: {
+     *     // ... data to create a PosPromo
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PosPromo we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PosPromoUpsertArgs>(args: SelectSubset<T, PosPromoUpsertArgs<ExtArgs>>): Prisma__PosPromoClient<$Result.GetResult<Prisma.$PosPromoPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PosPromos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosPromoCountArgs} args - Arguments to filter PosPromos to count.
+     * @example
+     * // Count the number of PosPromos
+     * const count = await prisma.posPromo.count({
+     *   where: {
+     *     // ... the filter for the PosPromos we want to count
+     *   }
+     * })
+    **/
+    count<T extends PosPromoCountArgs>(
+      args?: Subset<T, PosPromoCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PosPromoCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PosPromo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosPromoAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PosPromoAggregateArgs>(args: Subset<T, PosPromoAggregateArgs>): Prisma.PrismaPromise<GetPosPromoAggregateType<T>>
+
+    /**
+     * Group by PosPromo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosPromoGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PosPromoGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PosPromoGroupByArgs['orderBy'] }
+        : { orderBy?: PosPromoGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PosPromoGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPosPromoGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PosPromo model
+   */
+  readonly fields: PosPromoFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PosPromo.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PosPromoClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PosPromo model
+   */
+  interface PosPromoFieldRefs {
+    readonly id: FieldRef<"PosPromo", 'String'>
+    readonly sku: FieldRef<"PosPromo", 'String'>
+    readonly nama: FieldRef<"PosPromo", 'String'>
+    readonly beli: FieldRef<"PosPromo", 'Int'>
+    readonly pct: FieldRef<"PosPromo", 'Int'>
+    readonly aktif: FieldRef<"PosPromo", 'Boolean'>
+    readonly createdAt: FieldRef<"PosPromo", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PosPromo findUnique
+   */
+  export type PosPromoFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * Filter, which PosPromo to fetch.
+     */
+    where: PosPromoWhereUniqueInput
+  }
+
+  /**
+   * PosPromo findUniqueOrThrow
+   */
+  export type PosPromoFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * Filter, which PosPromo to fetch.
+     */
+    where: PosPromoWhereUniqueInput
+  }
+
+  /**
+   * PosPromo findFirst
+   */
+  export type PosPromoFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * Filter, which PosPromo to fetch.
+     */
+    where?: PosPromoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosPromos to fetch.
+     */
+    orderBy?: PosPromoOrderByWithRelationInput | PosPromoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PosPromos.
+     */
+    cursor?: PosPromoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosPromos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosPromos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PosPromos.
+     */
+    distinct?: PosPromoScalarFieldEnum | PosPromoScalarFieldEnum[]
+  }
+
+  /**
+   * PosPromo findFirstOrThrow
+   */
+  export type PosPromoFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * Filter, which PosPromo to fetch.
+     */
+    where?: PosPromoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosPromos to fetch.
+     */
+    orderBy?: PosPromoOrderByWithRelationInput | PosPromoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PosPromos.
+     */
+    cursor?: PosPromoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosPromos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosPromos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PosPromos.
+     */
+    distinct?: PosPromoScalarFieldEnum | PosPromoScalarFieldEnum[]
+  }
+
+  /**
+   * PosPromo findMany
+   */
+  export type PosPromoFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * Filter, which PosPromos to fetch.
+     */
+    where?: PosPromoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosPromos to fetch.
+     */
+    orderBy?: PosPromoOrderByWithRelationInput | PosPromoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PosPromos.
+     */
+    cursor?: PosPromoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosPromos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosPromos.
+     */
+    skip?: number
+    distinct?: PosPromoScalarFieldEnum | PosPromoScalarFieldEnum[]
+  }
+
+  /**
+   * PosPromo create
+   */
+  export type PosPromoCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PosPromo.
+     */
+    data: XOR<PosPromoCreateInput, PosPromoUncheckedCreateInput>
+  }
+
+  /**
+   * PosPromo createMany
+   */
+  export type PosPromoCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PosPromos.
+     */
+    data: PosPromoCreateManyInput | PosPromoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PosPromo createManyAndReturn
+   */
+  export type PosPromoCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * The data used to create many PosPromos.
+     */
+    data: PosPromoCreateManyInput | PosPromoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PosPromo update
+   */
+  export type PosPromoUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PosPromo.
+     */
+    data: XOR<PosPromoUpdateInput, PosPromoUncheckedUpdateInput>
+    /**
+     * Choose, which PosPromo to update.
+     */
+    where: PosPromoWhereUniqueInput
+  }
+
+  /**
+   * PosPromo updateMany
+   */
+  export type PosPromoUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PosPromos.
+     */
+    data: XOR<PosPromoUpdateManyMutationInput, PosPromoUncheckedUpdateManyInput>
+    /**
+     * Filter which PosPromos to update
+     */
+    where?: PosPromoWhereInput
+    /**
+     * Limit how many PosPromos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosPromo updateManyAndReturn
+   */
+  export type PosPromoUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * The data used to update PosPromos.
+     */
+    data: XOR<PosPromoUpdateManyMutationInput, PosPromoUncheckedUpdateManyInput>
+    /**
+     * Filter which PosPromos to update
+     */
+    where?: PosPromoWhereInput
+    /**
+     * Limit how many PosPromos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosPromo upsert
+   */
+  export type PosPromoUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PosPromo to update in case it exists.
+     */
+    where: PosPromoWhereUniqueInput
+    /**
+     * In case the PosPromo found by the `where` argument doesn't exist, create a new PosPromo with this data.
+     */
+    create: XOR<PosPromoCreateInput, PosPromoUncheckedCreateInput>
+    /**
+     * In case the PosPromo was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PosPromoUpdateInput, PosPromoUncheckedUpdateInput>
+  }
+
+  /**
+   * PosPromo delete
+   */
+  export type PosPromoDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+    /**
+     * Filter which PosPromo to delete.
+     */
+    where: PosPromoWhereUniqueInput
+  }
+
+  /**
+   * PosPromo deleteMany
+   */
+  export type PosPromoDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PosPromos to delete
+     */
+    where?: PosPromoWhereInput
+    /**
+     * Limit how many PosPromos to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosPromo without action
+   */
+  export type PosPromoDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosPromo
+     */
+    select?: PosPromoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosPromo
+     */
+    omit?: PosPromoOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PosShift
+   */
+
+  export type AggregatePosShift = {
+    _count: PosShiftCountAggregateOutputType | null
+    _avg: PosShiftAvgAggregateOutputType | null
+    _sum: PosShiftSumAggregateOutputType | null
+    _min: PosShiftMinAggregateOutputType | null
+    _max: PosShiftMaxAggregateOutputType | null
+  }
+
+  export type PosShiftAvgAggregateOutputType = {
+    hitung: number | null
+    sistem: number | null
+    selisih: number | null
+  }
+
+  export type PosShiftSumAggregateOutputType = {
+    hitung: number | null
+    sistem: number | null
+    selisih: number | null
+  }
+
+  export type PosShiftMinAggregateOutputType = {
+    id: string | null
+    branchId: string | null
+    userId: string | null
+    sejak: Date | null
+    hitung: number | null
+    sistem: number | null
+    selisih: number | null
+    catatan: string | null
+    createdAt: Date | null
+  }
+
+  export type PosShiftMaxAggregateOutputType = {
+    id: string | null
+    branchId: string | null
+    userId: string | null
+    sejak: Date | null
+    hitung: number | null
+    sistem: number | null
+    selisih: number | null
+    catatan: string | null
+    createdAt: Date | null
+  }
+
+  export type PosShiftCountAggregateOutputType = {
+    id: number
+    branchId: number
+    userId: number
+    sejak: number
+    hitung: number
+    sistem: number
+    selisih: number
+    catatan: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PosShiftAvgAggregateInputType = {
+    hitung?: true
+    sistem?: true
+    selisih?: true
+  }
+
+  export type PosShiftSumAggregateInputType = {
+    hitung?: true
+    sistem?: true
+    selisih?: true
+  }
+
+  export type PosShiftMinAggregateInputType = {
+    id?: true
+    branchId?: true
+    userId?: true
+    sejak?: true
+    hitung?: true
+    sistem?: true
+    selisih?: true
+    catatan?: true
+    createdAt?: true
+  }
+
+  export type PosShiftMaxAggregateInputType = {
+    id?: true
+    branchId?: true
+    userId?: true
+    sejak?: true
+    hitung?: true
+    sistem?: true
+    selisih?: true
+    catatan?: true
+    createdAt?: true
+  }
+
+  export type PosShiftCountAggregateInputType = {
+    id?: true
+    branchId?: true
+    userId?: true
+    sejak?: true
+    hitung?: true
+    sistem?: true
+    selisih?: true
+    catatan?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PosShiftAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PosShift to aggregate.
+     */
+    where?: PosShiftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosShifts to fetch.
+     */
+    orderBy?: PosShiftOrderByWithRelationInput | PosShiftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PosShiftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosShifts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosShifts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PosShifts
+    **/
+    _count?: true | PosShiftCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PosShiftAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PosShiftSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PosShiftMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PosShiftMaxAggregateInputType
+  }
+
+  export type GetPosShiftAggregateType<T extends PosShiftAggregateArgs> = {
+        [P in keyof T & keyof AggregatePosShift]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePosShift[P]>
+      : GetScalarType<T[P], AggregatePosShift[P]>
+  }
+
+
+
+
+  export type PosShiftGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PosShiftWhereInput
+    orderBy?: PosShiftOrderByWithAggregationInput | PosShiftOrderByWithAggregationInput[]
+    by: PosShiftScalarFieldEnum[] | PosShiftScalarFieldEnum
+    having?: PosShiftScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PosShiftCountAggregateInputType | true
+    _avg?: PosShiftAvgAggregateInputType
+    _sum?: PosShiftSumAggregateInputType
+    _min?: PosShiftMinAggregateInputType
+    _max?: PosShiftMaxAggregateInputType
+  }
+
+  export type PosShiftGroupByOutputType = {
+    id: string
+    branchId: string
+    userId: string
+    sejak: Date
+    hitung: number
+    sistem: number
+    selisih: number
+    catatan: string | null
+    createdAt: Date
+    _count: PosShiftCountAggregateOutputType | null
+    _avg: PosShiftAvgAggregateOutputType | null
+    _sum: PosShiftSumAggregateOutputType | null
+    _min: PosShiftMinAggregateOutputType | null
+    _max: PosShiftMaxAggregateOutputType | null
+  }
+
+  type GetPosShiftGroupByPayload<T extends PosShiftGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PosShiftGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PosShiftGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PosShiftGroupByOutputType[P]>
+            : GetScalarType<T[P], PosShiftGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PosShiftSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    userId?: boolean
+    sejak?: boolean
+    hitung?: boolean
+    sistem?: boolean
+    selisih?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["posShift"]>
+
+  export type PosShiftSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    userId?: boolean
+    sejak?: boolean
+    hitung?: boolean
+    sistem?: boolean
+    selisih?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["posShift"]>
+
+  export type PosShiftSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    userId?: boolean
+    sejak?: boolean
+    hitung?: boolean
+    sistem?: boolean
+    selisih?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["posShift"]>
+
+  export type PosShiftSelectScalar = {
+    id?: boolean
+    branchId?: boolean
+    userId?: boolean
+    sejak?: boolean
+    hitung?: boolean
+    sistem?: boolean
+    selisih?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }
+
+  export type PosShiftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "branchId" | "userId" | "sejak" | "hitung" | "sistem" | "selisih" | "catatan" | "createdAt", ExtArgs["result"]["posShift"]>
+
+  export type $PosShiftPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PosShift"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      branchId: string
+      userId: string
+      sejak: Date
+      hitung: number
+      sistem: number
+      selisih: number
+      catatan: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["posShift"]>
+    composites: {}
+  }
+
+  type PosShiftGetPayload<S extends boolean | null | undefined | PosShiftDefaultArgs> = $Result.GetResult<Prisma.$PosShiftPayload, S>
+
+  type PosShiftCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PosShiftFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PosShiftCountAggregateInputType | true
+    }
+
+  export interface PosShiftDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PosShift'], meta: { name: 'PosShift' } }
+    /**
+     * Find zero or one PosShift that matches the filter.
+     * @param {PosShiftFindUniqueArgs} args - Arguments to find a PosShift
+     * @example
+     * // Get one PosShift
+     * const posShift = await prisma.posShift.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PosShiftFindUniqueArgs>(args: SelectSubset<T, PosShiftFindUniqueArgs<ExtArgs>>): Prisma__PosShiftClient<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PosShift that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PosShiftFindUniqueOrThrowArgs} args - Arguments to find a PosShift
+     * @example
+     * // Get one PosShift
+     * const posShift = await prisma.posShift.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PosShiftFindUniqueOrThrowArgs>(args: SelectSubset<T, PosShiftFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PosShiftClient<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PosShift that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosShiftFindFirstArgs} args - Arguments to find a PosShift
+     * @example
+     * // Get one PosShift
+     * const posShift = await prisma.posShift.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PosShiftFindFirstArgs>(args?: SelectSubset<T, PosShiftFindFirstArgs<ExtArgs>>): Prisma__PosShiftClient<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PosShift that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosShiftFindFirstOrThrowArgs} args - Arguments to find a PosShift
+     * @example
+     * // Get one PosShift
+     * const posShift = await prisma.posShift.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PosShiftFindFirstOrThrowArgs>(args?: SelectSubset<T, PosShiftFindFirstOrThrowArgs<ExtArgs>>): Prisma__PosShiftClient<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PosShifts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosShiftFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PosShifts
+     * const posShifts = await prisma.posShift.findMany()
+     * 
+     * // Get first 10 PosShifts
+     * const posShifts = await prisma.posShift.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const posShiftWithIdOnly = await prisma.posShift.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PosShiftFindManyArgs>(args?: SelectSubset<T, PosShiftFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PosShift.
+     * @param {PosShiftCreateArgs} args - Arguments to create a PosShift.
+     * @example
+     * // Create one PosShift
+     * const PosShift = await prisma.posShift.create({
+     *   data: {
+     *     // ... data to create a PosShift
+     *   }
+     * })
+     * 
+     */
+    create<T extends PosShiftCreateArgs>(args: SelectSubset<T, PosShiftCreateArgs<ExtArgs>>): Prisma__PosShiftClient<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PosShifts.
+     * @param {PosShiftCreateManyArgs} args - Arguments to create many PosShifts.
+     * @example
+     * // Create many PosShifts
+     * const posShift = await prisma.posShift.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PosShiftCreateManyArgs>(args?: SelectSubset<T, PosShiftCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PosShifts and returns the data saved in the database.
+     * @param {PosShiftCreateManyAndReturnArgs} args - Arguments to create many PosShifts.
+     * @example
+     * // Create many PosShifts
+     * const posShift = await prisma.posShift.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PosShifts and only return the `id`
+     * const posShiftWithIdOnly = await prisma.posShift.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PosShiftCreateManyAndReturnArgs>(args?: SelectSubset<T, PosShiftCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PosShift.
+     * @param {PosShiftDeleteArgs} args - Arguments to delete one PosShift.
+     * @example
+     * // Delete one PosShift
+     * const PosShift = await prisma.posShift.delete({
+     *   where: {
+     *     // ... filter to delete one PosShift
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PosShiftDeleteArgs>(args: SelectSubset<T, PosShiftDeleteArgs<ExtArgs>>): Prisma__PosShiftClient<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PosShift.
+     * @param {PosShiftUpdateArgs} args - Arguments to update one PosShift.
+     * @example
+     * // Update one PosShift
+     * const posShift = await prisma.posShift.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PosShiftUpdateArgs>(args: SelectSubset<T, PosShiftUpdateArgs<ExtArgs>>): Prisma__PosShiftClient<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PosShifts.
+     * @param {PosShiftDeleteManyArgs} args - Arguments to filter PosShifts to delete.
+     * @example
+     * // Delete a few PosShifts
+     * const { count } = await prisma.posShift.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PosShiftDeleteManyArgs>(args?: SelectSubset<T, PosShiftDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PosShifts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosShiftUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PosShifts
+     * const posShift = await prisma.posShift.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PosShiftUpdateManyArgs>(args: SelectSubset<T, PosShiftUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PosShifts and returns the data updated in the database.
+     * @param {PosShiftUpdateManyAndReturnArgs} args - Arguments to update many PosShifts.
+     * @example
+     * // Update many PosShifts
+     * const posShift = await prisma.posShift.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PosShifts and only return the `id`
+     * const posShiftWithIdOnly = await prisma.posShift.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PosShiftUpdateManyAndReturnArgs>(args: SelectSubset<T, PosShiftUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PosShift.
+     * @param {PosShiftUpsertArgs} args - Arguments to update or create a PosShift.
+     * @example
+     * // Update or create a PosShift
+     * const posShift = await prisma.posShift.upsert({
+     *   create: {
+     *     // ... data to create a PosShift
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PosShift we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PosShiftUpsertArgs>(args: SelectSubset<T, PosShiftUpsertArgs<ExtArgs>>): Prisma__PosShiftClient<$Result.GetResult<Prisma.$PosShiftPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PosShifts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosShiftCountArgs} args - Arguments to filter PosShifts to count.
+     * @example
+     * // Count the number of PosShifts
+     * const count = await prisma.posShift.count({
+     *   where: {
+     *     // ... the filter for the PosShifts we want to count
+     *   }
+     * })
+    **/
+    count<T extends PosShiftCountArgs>(
+      args?: Subset<T, PosShiftCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PosShiftCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PosShift.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosShiftAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PosShiftAggregateArgs>(args: Subset<T, PosShiftAggregateArgs>): Prisma.PrismaPromise<GetPosShiftAggregateType<T>>
+
+    /**
+     * Group by PosShift.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PosShiftGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PosShiftGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PosShiftGroupByArgs['orderBy'] }
+        : { orderBy?: PosShiftGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PosShiftGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPosShiftGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PosShift model
+   */
+  readonly fields: PosShiftFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PosShift.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PosShiftClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PosShift model
+   */
+  interface PosShiftFieldRefs {
+    readonly id: FieldRef<"PosShift", 'String'>
+    readonly branchId: FieldRef<"PosShift", 'String'>
+    readonly userId: FieldRef<"PosShift", 'String'>
+    readonly sejak: FieldRef<"PosShift", 'DateTime'>
+    readonly hitung: FieldRef<"PosShift", 'Int'>
+    readonly sistem: FieldRef<"PosShift", 'Int'>
+    readonly selisih: FieldRef<"PosShift", 'Int'>
+    readonly catatan: FieldRef<"PosShift", 'String'>
+    readonly createdAt: FieldRef<"PosShift", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PosShift findUnique
+   */
+  export type PosShiftFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * Filter, which PosShift to fetch.
+     */
+    where: PosShiftWhereUniqueInput
+  }
+
+  /**
+   * PosShift findUniqueOrThrow
+   */
+  export type PosShiftFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * Filter, which PosShift to fetch.
+     */
+    where: PosShiftWhereUniqueInput
+  }
+
+  /**
+   * PosShift findFirst
+   */
+  export type PosShiftFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * Filter, which PosShift to fetch.
+     */
+    where?: PosShiftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosShifts to fetch.
+     */
+    orderBy?: PosShiftOrderByWithRelationInput | PosShiftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PosShifts.
+     */
+    cursor?: PosShiftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosShifts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosShifts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PosShifts.
+     */
+    distinct?: PosShiftScalarFieldEnum | PosShiftScalarFieldEnum[]
+  }
+
+  /**
+   * PosShift findFirstOrThrow
+   */
+  export type PosShiftFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * Filter, which PosShift to fetch.
+     */
+    where?: PosShiftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosShifts to fetch.
+     */
+    orderBy?: PosShiftOrderByWithRelationInput | PosShiftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PosShifts.
+     */
+    cursor?: PosShiftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosShifts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosShifts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PosShifts.
+     */
+    distinct?: PosShiftScalarFieldEnum | PosShiftScalarFieldEnum[]
+  }
+
+  /**
+   * PosShift findMany
+   */
+  export type PosShiftFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * Filter, which PosShifts to fetch.
+     */
+    where?: PosShiftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PosShifts to fetch.
+     */
+    orderBy?: PosShiftOrderByWithRelationInput | PosShiftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PosShifts.
+     */
+    cursor?: PosShiftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PosShifts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PosShifts.
+     */
+    skip?: number
+    distinct?: PosShiftScalarFieldEnum | PosShiftScalarFieldEnum[]
+  }
+
+  /**
+   * PosShift create
+   */
+  export type PosShiftCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PosShift.
+     */
+    data: XOR<PosShiftCreateInput, PosShiftUncheckedCreateInput>
+  }
+
+  /**
+   * PosShift createMany
+   */
+  export type PosShiftCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PosShifts.
+     */
+    data: PosShiftCreateManyInput | PosShiftCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PosShift createManyAndReturn
+   */
+  export type PosShiftCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * The data used to create many PosShifts.
+     */
+    data: PosShiftCreateManyInput | PosShiftCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PosShift update
+   */
+  export type PosShiftUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PosShift.
+     */
+    data: XOR<PosShiftUpdateInput, PosShiftUncheckedUpdateInput>
+    /**
+     * Choose, which PosShift to update.
+     */
+    where: PosShiftWhereUniqueInput
+  }
+
+  /**
+   * PosShift updateMany
+   */
+  export type PosShiftUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PosShifts.
+     */
+    data: XOR<PosShiftUpdateManyMutationInput, PosShiftUncheckedUpdateManyInput>
+    /**
+     * Filter which PosShifts to update
+     */
+    where?: PosShiftWhereInput
+    /**
+     * Limit how many PosShifts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosShift updateManyAndReturn
+   */
+  export type PosShiftUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * The data used to update PosShifts.
+     */
+    data: XOR<PosShiftUpdateManyMutationInput, PosShiftUncheckedUpdateManyInput>
+    /**
+     * Filter which PosShifts to update
+     */
+    where?: PosShiftWhereInput
+    /**
+     * Limit how many PosShifts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosShift upsert
+   */
+  export type PosShiftUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PosShift to update in case it exists.
+     */
+    where: PosShiftWhereUniqueInput
+    /**
+     * In case the PosShift found by the `where` argument doesn't exist, create a new PosShift with this data.
+     */
+    create: XOR<PosShiftCreateInput, PosShiftUncheckedCreateInput>
+    /**
+     * In case the PosShift was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PosShiftUpdateInput, PosShiftUncheckedUpdateInput>
+  }
+
+  /**
+   * PosShift delete
+   */
+  export type PosShiftDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+    /**
+     * Filter which PosShift to delete.
+     */
+    where: PosShiftWhereUniqueInput
+  }
+
+  /**
+   * PosShift deleteMany
+   */
+  export type PosShiftDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PosShifts to delete
+     */
+    where?: PosShiftWhereInput
+    /**
+     * Limit how many PosShifts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PosShift without action
+   */
+  export type PosShiftDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PosShift
+     */
+    select?: PosShiftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PosShift
+     */
+    omit?: PosShiftOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -106621,6 +111279,7 @@ export namespace Prisma {
     channel: 'channel',
     branchName: 'branchName',
     branchId: 'branchId',
+    discountNote: 'discountNote',
     photoKey: 'photoKey',
     productPhotoKeys: 'productPhotoKeys',
     createdById: 'createdById',
@@ -107875,6 +112534,65 @@ export namespace Prisma {
   export type WmsDokScalarFieldEnum = (typeof WmsDokScalarFieldEnum)[keyof typeof WmsDokScalarFieldEnum]
 
 
+  export const PosApprovalScalarFieldEnum: {
+    id: 'id',
+    kind: 'kind',
+    branchId: 'branchId',
+    cashierId: 'cashierId',
+    phones: 'phones',
+    data: 'data',
+    status: 'status',
+    byPhone: 'byPhone',
+    byUserId: 'byUserId',
+    createdAt: 'createdAt',
+    decidedAt: 'decidedAt'
+  };
+
+  export type PosApprovalScalarFieldEnum = (typeof PosApprovalScalarFieldEnum)[keyof typeof PosApprovalScalarFieldEnum]
+
+
+  export const PosQrisScalarFieldEnum: {
+    id: 'id',
+    branchId: 'branchId',
+    amount: 'amount',
+    qrUrl: 'qrUrl',
+    status: 'status',
+    notaNo: 'notaNo',
+    createdAt: 'createdAt',
+    paidAt: 'paidAt'
+  };
+
+  export type PosQrisScalarFieldEnum = (typeof PosQrisScalarFieldEnum)[keyof typeof PosQrisScalarFieldEnum]
+
+
+  export const PosPromoScalarFieldEnum: {
+    id: 'id',
+    sku: 'sku',
+    nama: 'nama',
+    beli: 'beli',
+    pct: 'pct',
+    aktif: 'aktif',
+    createdAt: 'createdAt'
+  };
+
+  export type PosPromoScalarFieldEnum = (typeof PosPromoScalarFieldEnum)[keyof typeof PosPromoScalarFieldEnum]
+
+
+  export const PosShiftScalarFieldEnum: {
+    id: 'id',
+    branchId: 'branchId',
+    userId: 'userId',
+    sejak: 'sejak',
+    hitung: 'hitung',
+    sistem: 'sistem',
+    selisih: 'selisih',
+    catatan: 'catatan',
+    createdAt: 'createdAt'
+  };
+
+  export type PosShiftScalarFieldEnum = (typeof PosShiftScalarFieldEnum)[keyof typeof PosShiftScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -108554,6 +113272,7 @@ export namespace Prisma {
     channel?: StringFilter<"SalesReport"> | string
     branchName?: StringNullableFilter<"SalesReport"> | string | null
     branchId?: StringNullableFilter<"SalesReport"> | string | null
+    discountNote?: StringNullableFilter<"SalesReport"> | string | null
     photoKey?: StringFilter<"SalesReport"> | string
     productPhotoKeys?: StringNullableListFilter<"SalesReport">
     createdById?: StringFilter<"SalesReport"> | string
@@ -108589,6 +113308,7 @@ export namespace Prisma {
     channel?: SortOrder
     branchName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
+    discountNote?: SortOrderInput | SortOrder
     photoKey?: SortOrder
     productPhotoKeys?: SortOrder
     createdById?: SortOrder
@@ -108627,6 +113347,7 @@ export namespace Prisma {
     channel?: StringFilter<"SalesReport"> | string
     branchName?: StringNullableFilter<"SalesReport"> | string | null
     branchId?: StringNullableFilter<"SalesReport"> | string | null
+    discountNote?: StringNullableFilter<"SalesReport"> | string | null
     photoKey?: StringFilter<"SalesReport"> | string
     productPhotoKeys?: StringNullableListFilter<"SalesReport">
     createdById?: StringFilter<"SalesReport"> | string
@@ -108662,6 +113383,7 @@ export namespace Prisma {
     channel?: SortOrder
     branchName?: SortOrderInput | SortOrder
     branchId?: SortOrderInput | SortOrder
+    discountNote?: SortOrderInput | SortOrder
     photoKey?: SortOrder
     productPhotoKeys?: SortOrder
     createdById?: SortOrder
@@ -108704,6 +113426,7 @@ export namespace Prisma {
     channel?: StringWithAggregatesFilter<"SalesReport"> | string
     branchName?: StringNullableWithAggregatesFilter<"SalesReport"> | string | null
     branchId?: StringNullableWithAggregatesFilter<"SalesReport"> | string | null
+    discountNote?: StringNullableWithAggregatesFilter<"SalesReport"> | string | null
     photoKey?: StringWithAggregatesFilter<"SalesReport"> | string
     productPhotoKeys?: StringNullableListFilter<"SalesReport">
     createdById?: StringWithAggregatesFilter<"SalesReport"> | string
@@ -114865,6 +119588,295 @@ export namespace Prisma {
     at?: DateTimeWithAggregatesFilter<"WmsDok"> | Date | string
   }
 
+  export type PosApprovalWhereInput = {
+    AND?: PosApprovalWhereInput | PosApprovalWhereInput[]
+    OR?: PosApprovalWhereInput[]
+    NOT?: PosApprovalWhereInput | PosApprovalWhereInput[]
+    id?: StringFilter<"PosApproval"> | string
+    kind?: StringFilter<"PosApproval"> | string
+    branchId?: StringFilter<"PosApproval"> | string
+    cashierId?: StringFilter<"PosApproval"> | string
+    phones?: StringNullableListFilter<"PosApproval">
+    data?: JsonFilter<"PosApproval">
+    status?: StringFilter<"PosApproval"> | string
+    byPhone?: StringNullableFilter<"PosApproval"> | string | null
+    byUserId?: StringNullableFilter<"PosApproval"> | string | null
+    createdAt?: DateTimeFilter<"PosApproval"> | Date | string
+    decidedAt?: DateTimeNullableFilter<"PosApproval"> | Date | string | null
+  }
+
+  export type PosApprovalOrderByWithRelationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    branchId?: SortOrder
+    cashierId?: SortOrder
+    phones?: SortOrder
+    data?: SortOrder
+    status?: SortOrder
+    byPhone?: SortOrderInput | SortOrder
+    byUserId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    decidedAt?: SortOrderInput | SortOrder
+  }
+
+  export type PosApprovalWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PosApprovalWhereInput | PosApprovalWhereInput[]
+    OR?: PosApprovalWhereInput[]
+    NOT?: PosApprovalWhereInput | PosApprovalWhereInput[]
+    kind?: StringFilter<"PosApproval"> | string
+    branchId?: StringFilter<"PosApproval"> | string
+    cashierId?: StringFilter<"PosApproval"> | string
+    phones?: StringNullableListFilter<"PosApproval">
+    data?: JsonFilter<"PosApproval">
+    status?: StringFilter<"PosApproval"> | string
+    byPhone?: StringNullableFilter<"PosApproval"> | string | null
+    byUserId?: StringNullableFilter<"PosApproval"> | string | null
+    createdAt?: DateTimeFilter<"PosApproval"> | Date | string
+    decidedAt?: DateTimeNullableFilter<"PosApproval"> | Date | string | null
+  }, "id">
+
+  export type PosApprovalOrderByWithAggregationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    branchId?: SortOrder
+    cashierId?: SortOrder
+    phones?: SortOrder
+    data?: SortOrder
+    status?: SortOrder
+    byPhone?: SortOrderInput | SortOrder
+    byUserId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    decidedAt?: SortOrderInput | SortOrder
+    _count?: PosApprovalCountOrderByAggregateInput
+    _max?: PosApprovalMaxOrderByAggregateInput
+    _min?: PosApprovalMinOrderByAggregateInput
+  }
+
+  export type PosApprovalScalarWhereWithAggregatesInput = {
+    AND?: PosApprovalScalarWhereWithAggregatesInput | PosApprovalScalarWhereWithAggregatesInput[]
+    OR?: PosApprovalScalarWhereWithAggregatesInput[]
+    NOT?: PosApprovalScalarWhereWithAggregatesInput | PosApprovalScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PosApproval"> | string
+    kind?: StringWithAggregatesFilter<"PosApproval"> | string
+    branchId?: StringWithAggregatesFilter<"PosApproval"> | string
+    cashierId?: StringWithAggregatesFilter<"PosApproval"> | string
+    phones?: StringNullableListFilter<"PosApproval">
+    data?: JsonWithAggregatesFilter<"PosApproval">
+    status?: StringWithAggregatesFilter<"PosApproval"> | string
+    byPhone?: StringNullableWithAggregatesFilter<"PosApproval"> | string | null
+    byUserId?: StringNullableWithAggregatesFilter<"PosApproval"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PosApproval"> | Date | string
+    decidedAt?: DateTimeNullableWithAggregatesFilter<"PosApproval"> | Date | string | null
+  }
+
+  export type PosQrisWhereInput = {
+    AND?: PosQrisWhereInput | PosQrisWhereInput[]
+    OR?: PosQrisWhereInput[]
+    NOT?: PosQrisWhereInput | PosQrisWhereInput[]
+    id?: StringFilter<"PosQris"> | string
+    branchId?: StringFilter<"PosQris"> | string
+    amount?: IntFilter<"PosQris"> | number
+    qrUrl?: StringFilter<"PosQris"> | string
+    status?: StringFilter<"PosQris"> | string
+    notaNo?: StringNullableFilter<"PosQris"> | string | null
+    createdAt?: DateTimeFilter<"PosQris"> | Date | string
+    paidAt?: DateTimeNullableFilter<"PosQris"> | Date | string | null
+  }
+
+  export type PosQrisOrderByWithRelationInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    amount?: SortOrder
+    qrUrl?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    paidAt?: SortOrderInput | SortOrder
+  }
+
+  export type PosQrisWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PosQrisWhereInput | PosQrisWhereInput[]
+    OR?: PosQrisWhereInput[]
+    NOT?: PosQrisWhereInput | PosQrisWhereInput[]
+    branchId?: StringFilter<"PosQris"> | string
+    amount?: IntFilter<"PosQris"> | number
+    qrUrl?: StringFilter<"PosQris"> | string
+    status?: StringFilter<"PosQris"> | string
+    notaNo?: StringNullableFilter<"PosQris"> | string | null
+    createdAt?: DateTimeFilter<"PosQris"> | Date | string
+    paidAt?: DateTimeNullableFilter<"PosQris"> | Date | string | null
+  }, "id">
+
+  export type PosQrisOrderByWithAggregationInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    amount?: SortOrder
+    qrUrl?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    paidAt?: SortOrderInput | SortOrder
+    _count?: PosQrisCountOrderByAggregateInput
+    _avg?: PosQrisAvgOrderByAggregateInput
+    _max?: PosQrisMaxOrderByAggregateInput
+    _min?: PosQrisMinOrderByAggregateInput
+    _sum?: PosQrisSumOrderByAggregateInput
+  }
+
+  export type PosQrisScalarWhereWithAggregatesInput = {
+    AND?: PosQrisScalarWhereWithAggregatesInput | PosQrisScalarWhereWithAggregatesInput[]
+    OR?: PosQrisScalarWhereWithAggregatesInput[]
+    NOT?: PosQrisScalarWhereWithAggregatesInput | PosQrisScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PosQris"> | string
+    branchId?: StringWithAggregatesFilter<"PosQris"> | string
+    amount?: IntWithAggregatesFilter<"PosQris"> | number
+    qrUrl?: StringWithAggregatesFilter<"PosQris"> | string
+    status?: StringWithAggregatesFilter<"PosQris"> | string
+    notaNo?: StringNullableWithAggregatesFilter<"PosQris"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PosQris"> | Date | string
+    paidAt?: DateTimeNullableWithAggregatesFilter<"PosQris"> | Date | string | null
+  }
+
+  export type PosPromoWhereInput = {
+    AND?: PosPromoWhereInput | PosPromoWhereInput[]
+    OR?: PosPromoWhereInput[]
+    NOT?: PosPromoWhereInput | PosPromoWhereInput[]
+    id?: StringFilter<"PosPromo"> | string
+    sku?: StringFilter<"PosPromo"> | string
+    nama?: StringFilter<"PosPromo"> | string
+    beli?: IntFilter<"PosPromo"> | number
+    pct?: IntFilter<"PosPromo"> | number
+    aktif?: BoolFilter<"PosPromo"> | boolean
+    createdAt?: DateTimeFilter<"PosPromo"> | Date | string
+  }
+
+  export type PosPromoOrderByWithRelationInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    beli?: SortOrder
+    pct?: SortOrder
+    aktif?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PosPromoWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PosPromoWhereInput | PosPromoWhereInput[]
+    OR?: PosPromoWhereInput[]
+    NOT?: PosPromoWhereInput | PosPromoWhereInput[]
+    sku?: StringFilter<"PosPromo"> | string
+    nama?: StringFilter<"PosPromo"> | string
+    beli?: IntFilter<"PosPromo"> | number
+    pct?: IntFilter<"PosPromo"> | number
+    aktif?: BoolFilter<"PosPromo"> | boolean
+    createdAt?: DateTimeFilter<"PosPromo"> | Date | string
+  }, "id">
+
+  export type PosPromoOrderByWithAggregationInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    beli?: SortOrder
+    pct?: SortOrder
+    aktif?: SortOrder
+    createdAt?: SortOrder
+    _count?: PosPromoCountOrderByAggregateInput
+    _avg?: PosPromoAvgOrderByAggregateInput
+    _max?: PosPromoMaxOrderByAggregateInput
+    _min?: PosPromoMinOrderByAggregateInput
+    _sum?: PosPromoSumOrderByAggregateInput
+  }
+
+  export type PosPromoScalarWhereWithAggregatesInput = {
+    AND?: PosPromoScalarWhereWithAggregatesInput | PosPromoScalarWhereWithAggregatesInput[]
+    OR?: PosPromoScalarWhereWithAggregatesInput[]
+    NOT?: PosPromoScalarWhereWithAggregatesInput | PosPromoScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PosPromo"> | string
+    sku?: StringWithAggregatesFilter<"PosPromo"> | string
+    nama?: StringWithAggregatesFilter<"PosPromo"> | string
+    beli?: IntWithAggregatesFilter<"PosPromo"> | number
+    pct?: IntWithAggregatesFilter<"PosPromo"> | number
+    aktif?: BoolWithAggregatesFilter<"PosPromo"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"PosPromo"> | Date | string
+  }
+
+  export type PosShiftWhereInput = {
+    AND?: PosShiftWhereInput | PosShiftWhereInput[]
+    OR?: PosShiftWhereInput[]
+    NOT?: PosShiftWhereInput | PosShiftWhereInput[]
+    id?: StringFilter<"PosShift"> | string
+    branchId?: StringFilter<"PosShift"> | string
+    userId?: StringFilter<"PosShift"> | string
+    sejak?: DateTimeFilter<"PosShift"> | Date | string
+    hitung?: IntFilter<"PosShift"> | number
+    sistem?: IntFilter<"PosShift"> | number
+    selisih?: IntFilter<"PosShift"> | number
+    catatan?: StringNullableFilter<"PosShift"> | string | null
+    createdAt?: DateTimeFilter<"PosShift"> | Date | string
+  }
+
+  export type PosShiftOrderByWithRelationInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    userId?: SortOrder
+    sejak?: SortOrder
+    hitung?: SortOrder
+    sistem?: SortOrder
+    selisih?: SortOrder
+    catatan?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PosShiftWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PosShiftWhereInput | PosShiftWhereInput[]
+    OR?: PosShiftWhereInput[]
+    NOT?: PosShiftWhereInput | PosShiftWhereInput[]
+    branchId?: StringFilter<"PosShift"> | string
+    userId?: StringFilter<"PosShift"> | string
+    sejak?: DateTimeFilter<"PosShift"> | Date | string
+    hitung?: IntFilter<"PosShift"> | number
+    sistem?: IntFilter<"PosShift"> | number
+    selisih?: IntFilter<"PosShift"> | number
+    catatan?: StringNullableFilter<"PosShift"> | string | null
+    createdAt?: DateTimeFilter<"PosShift"> | Date | string
+  }, "id">
+
+  export type PosShiftOrderByWithAggregationInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    userId?: SortOrder
+    sejak?: SortOrder
+    hitung?: SortOrder
+    sistem?: SortOrder
+    selisih?: SortOrder
+    catatan?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: PosShiftCountOrderByAggregateInput
+    _avg?: PosShiftAvgOrderByAggregateInput
+    _max?: PosShiftMaxOrderByAggregateInput
+    _min?: PosShiftMinOrderByAggregateInput
+    _sum?: PosShiftSumOrderByAggregateInput
+  }
+
+  export type PosShiftScalarWhereWithAggregatesInput = {
+    AND?: PosShiftScalarWhereWithAggregatesInput | PosShiftScalarWhereWithAggregatesInput[]
+    OR?: PosShiftScalarWhereWithAggregatesInput[]
+    NOT?: PosShiftScalarWhereWithAggregatesInput | PosShiftScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PosShift"> | string
+    branchId?: StringWithAggregatesFilter<"PosShift"> | string
+    userId?: StringWithAggregatesFilter<"PosShift"> | string
+    sejak?: DateTimeWithAggregatesFilter<"PosShift"> | Date | string
+    hitung?: IntWithAggregatesFilter<"PosShift"> | number
+    sistem?: IntWithAggregatesFilter<"PosShift"> | number
+    selisih?: IntWithAggregatesFilter<"PosShift"> | number
+    catatan?: StringNullableWithAggregatesFilter<"PosShift"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PosShift"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     fullName: string
@@ -115362,6 +120374,7 @@ export namespace Prisma {
     channel?: string
     branchName?: string | null
     branchId?: string | null
+    discountNote?: string | null
     photoKey: string
     productPhotoKeys?: SalesReportCreateproductPhotoKeysInput | string[]
     createdAt?: Date | string
@@ -115396,6 +120409,7 @@ export namespace Prisma {
     channel?: string
     branchName?: string | null
     branchId?: string | null
+    discountNote?: string | null
     photoKey: string
     productPhotoKeys?: SalesReportCreateproductPhotoKeysInput | string[]
     createdById: string
@@ -115430,6 +120444,7 @@ export namespace Prisma {
     channel?: StringFieldUpdateOperationsInput | string
     branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    discountNote?: NullableStringFieldUpdateOperationsInput | string | null
     photoKey?: StringFieldUpdateOperationsInput | string
     productPhotoKeys?: SalesReportUpdateproductPhotoKeysInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115464,6 +120479,7 @@ export namespace Prisma {
     channel?: StringFieldUpdateOperationsInput | string
     branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    discountNote?: NullableStringFieldUpdateOperationsInput | string | null
     photoKey?: StringFieldUpdateOperationsInput | string
     productPhotoKeys?: SalesReportUpdateproductPhotoKeysInput | string[]
     createdById?: StringFieldUpdateOperationsInput | string
@@ -115498,6 +120514,7 @@ export namespace Prisma {
     channel?: string
     branchName?: string | null
     branchId?: string | null
+    discountNote?: string | null
     photoKey: string
     productPhotoKeys?: SalesReportCreateproductPhotoKeysInput | string[]
     createdById: string
@@ -115532,6 +120549,7 @@ export namespace Prisma {
     channel?: StringFieldUpdateOperationsInput | string
     branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    discountNote?: NullableStringFieldUpdateOperationsInput | string | null
     photoKey?: StringFieldUpdateOperationsInput | string
     productPhotoKeys?: SalesReportUpdateproductPhotoKeysInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115565,6 +120583,7 @@ export namespace Prisma {
     channel?: StringFieldUpdateOperationsInput | string
     branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    discountNote?: NullableStringFieldUpdateOperationsInput | string | null
     photoKey?: StringFieldUpdateOperationsInput | string
     productPhotoKeys?: SalesReportUpdateproductPhotoKeysInput | string[]
     createdById?: StringFieldUpdateOperationsInput | string
@@ -122501,6 +127520,335 @@ export namespace Prisma {
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PosApprovalCreateInput = {
+    id?: string
+    kind: string
+    branchId: string
+    cashierId: string
+    phones?: PosApprovalCreatephonesInput | string[]
+    data: JsonNullValueInput | InputJsonValue
+    status?: string
+    byPhone?: string | null
+    byUserId?: string | null
+    createdAt?: Date | string
+    decidedAt?: Date | string | null
+  }
+
+  export type PosApprovalUncheckedCreateInput = {
+    id?: string
+    kind: string
+    branchId: string
+    cashierId: string
+    phones?: PosApprovalCreatephonesInput | string[]
+    data: JsonNullValueInput | InputJsonValue
+    status?: string
+    byPhone?: string | null
+    byUserId?: string | null
+    createdAt?: Date | string
+    decidedAt?: Date | string | null
+  }
+
+  export type PosApprovalUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    cashierId?: StringFieldUpdateOperationsInput | string
+    phones?: PosApprovalUpdatephonesInput | string[]
+    data?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    byPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PosApprovalUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    cashierId?: StringFieldUpdateOperationsInput | string
+    phones?: PosApprovalUpdatephonesInput | string[]
+    data?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    byPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PosApprovalCreateManyInput = {
+    id?: string
+    kind: string
+    branchId: string
+    cashierId: string
+    phones?: PosApprovalCreatephonesInput | string[]
+    data: JsonNullValueInput | InputJsonValue
+    status?: string
+    byPhone?: string | null
+    byUserId?: string | null
+    createdAt?: Date | string
+    decidedAt?: Date | string | null
+  }
+
+  export type PosApprovalUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    cashierId?: StringFieldUpdateOperationsInput | string
+    phones?: PosApprovalUpdatephonesInput | string[]
+    data?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    byPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PosApprovalUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    cashierId?: StringFieldUpdateOperationsInput | string
+    phones?: PosApprovalUpdatephonesInput | string[]
+    data?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    byPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PosQrisCreateInput = {
+    id: string
+    branchId: string
+    amount: number
+    qrUrl: string
+    status?: string
+    notaNo?: string | null
+    createdAt?: Date | string
+    paidAt?: Date | string | null
+  }
+
+  export type PosQrisUncheckedCreateInput = {
+    id: string
+    branchId: string
+    amount: number
+    qrUrl: string
+    status?: string
+    notaNo?: string | null
+    createdAt?: Date | string
+    paidAt?: Date | string | null
+  }
+
+  export type PosQrisUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    qrUrl?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notaNo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PosQrisUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    qrUrl?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notaNo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PosQrisCreateManyInput = {
+    id: string
+    branchId: string
+    amount: number
+    qrUrl: string
+    status?: string
+    notaNo?: string | null
+    createdAt?: Date | string
+    paidAt?: Date | string | null
+  }
+
+  export type PosQrisUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    qrUrl?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notaNo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PosQrisUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    qrUrl?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notaNo?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PosPromoCreateInput = {
+    id?: string
+    sku: string
+    nama: string
+    beli: number
+    pct: number
+    aktif?: boolean
+    createdAt?: Date | string
+  }
+
+  export type PosPromoUncheckedCreateInput = {
+    id?: string
+    sku: string
+    nama: string
+    beli: number
+    pct: number
+    aktif?: boolean
+    createdAt?: Date | string
+  }
+
+  export type PosPromoUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    beli?: IntFieldUpdateOperationsInput | number
+    pct?: IntFieldUpdateOperationsInput | number
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PosPromoUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    beli?: IntFieldUpdateOperationsInput | number
+    pct?: IntFieldUpdateOperationsInput | number
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PosPromoCreateManyInput = {
+    id?: string
+    sku: string
+    nama: string
+    beli: number
+    pct: number
+    aktif?: boolean
+    createdAt?: Date | string
+  }
+
+  export type PosPromoUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    beli?: IntFieldUpdateOperationsInput | number
+    pct?: IntFieldUpdateOperationsInput | number
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PosPromoUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    beli?: IntFieldUpdateOperationsInput | number
+    pct?: IntFieldUpdateOperationsInput | number
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PosShiftCreateInput = {
+    id?: string
+    branchId: string
+    userId: string
+    sejak: Date | string
+    hitung: number
+    sistem: number
+    selisih: number
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PosShiftUncheckedCreateInput = {
+    id?: string
+    branchId: string
+    userId: string
+    sejak: Date | string
+    hitung: number
+    sistem: number
+    selisih: number
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PosShiftUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    sejak?: DateTimeFieldUpdateOperationsInput | Date | string
+    hitung?: IntFieldUpdateOperationsInput | number
+    sistem?: IntFieldUpdateOperationsInput | number
+    selisih?: IntFieldUpdateOperationsInput | number
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PosShiftUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    sejak?: DateTimeFieldUpdateOperationsInput | Date | string
+    hitung?: IntFieldUpdateOperationsInput | number
+    sistem?: IntFieldUpdateOperationsInput | number
+    selisih?: IntFieldUpdateOperationsInput | number
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PosShiftCreateManyInput = {
+    id?: string
+    branchId: string
+    userId: string
+    sejak: Date | string
+    hitung: number
+    sistem: number
+    selisih: number
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type PosShiftUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    sejak?: DateTimeFieldUpdateOperationsInput | Date | string
+    hitung?: IntFieldUpdateOperationsInput | number
+    sistem?: IntFieldUpdateOperationsInput | number
+    selisih?: IntFieldUpdateOperationsInput | number
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PosShiftUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    sejak?: DateTimeFieldUpdateOperationsInput | Date | string
+    hitung?: IntFieldUpdateOperationsInput | number
+    sistem?: IntFieldUpdateOperationsInput | number
+    selisih?: IntFieldUpdateOperationsInput | number
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -123099,6 +128447,7 @@ export namespace Prisma {
     channel?: SortOrder
     branchName?: SortOrder
     branchId?: SortOrder
+    discountNote?: SortOrder
     photoKey?: SortOrder
     productPhotoKeys?: SortOrder
     createdById?: SortOrder
@@ -123137,6 +128486,7 @@ export namespace Prisma {
     channel?: SortOrder
     branchName?: SortOrder
     branchId?: SortOrder
+    discountNote?: SortOrder
     photoKey?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
@@ -123168,6 +128518,7 @@ export namespace Prisma {
     channel?: SortOrder
     branchName?: SortOrder
     branchId?: SortOrder
+    discountNote?: SortOrder
     photoKey?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
@@ -126971,6 +132322,173 @@ export namespace Prisma {
     at?: SortOrder
   }
 
+  export type PosApprovalCountOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    branchId?: SortOrder
+    cashierId?: SortOrder
+    phones?: SortOrder
+    data?: SortOrder
+    status?: SortOrder
+    byPhone?: SortOrder
+    byUserId?: SortOrder
+    createdAt?: SortOrder
+    decidedAt?: SortOrder
+  }
+
+  export type PosApprovalMaxOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    branchId?: SortOrder
+    cashierId?: SortOrder
+    status?: SortOrder
+    byPhone?: SortOrder
+    byUserId?: SortOrder
+    createdAt?: SortOrder
+    decidedAt?: SortOrder
+  }
+
+  export type PosApprovalMinOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    branchId?: SortOrder
+    cashierId?: SortOrder
+    status?: SortOrder
+    byPhone?: SortOrder
+    byUserId?: SortOrder
+    createdAt?: SortOrder
+    decidedAt?: SortOrder
+  }
+
+  export type PosQrisCountOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    amount?: SortOrder
+    qrUrl?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrder
+    createdAt?: SortOrder
+    paidAt?: SortOrder
+  }
+
+  export type PosQrisAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type PosQrisMaxOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    amount?: SortOrder
+    qrUrl?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrder
+    createdAt?: SortOrder
+    paidAt?: SortOrder
+  }
+
+  export type PosQrisMinOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    amount?: SortOrder
+    qrUrl?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrder
+    createdAt?: SortOrder
+    paidAt?: SortOrder
+  }
+
+  export type PosQrisSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type PosPromoCountOrderByAggregateInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    beli?: SortOrder
+    pct?: SortOrder
+    aktif?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PosPromoAvgOrderByAggregateInput = {
+    beli?: SortOrder
+    pct?: SortOrder
+  }
+
+  export type PosPromoMaxOrderByAggregateInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    beli?: SortOrder
+    pct?: SortOrder
+    aktif?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PosPromoMinOrderByAggregateInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    beli?: SortOrder
+    pct?: SortOrder
+    aktif?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PosPromoSumOrderByAggregateInput = {
+    beli?: SortOrder
+    pct?: SortOrder
+  }
+
+  export type PosShiftCountOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    userId?: SortOrder
+    sejak?: SortOrder
+    hitung?: SortOrder
+    sistem?: SortOrder
+    selisih?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PosShiftAvgOrderByAggregateInput = {
+    hitung?: SortOrder
+    sistem?: SortOrder
+    selisih?: SortOrder
+  }
+
+  export type PosShiftMaxOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    userId?: SortOrder
+    sejak?: SortOrder
+    hitung?: SortOrder
+    sistem?: SortOrder
+    selisih?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PosShiftMinOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    userId?: SortOrder
+    sejak?: SortOrder
+    hitung?: SortOrder
+    sistem?: SortOrder
+    selisih?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PosShiftSumOrderByAggregateInput = {
+    hitung?: SortOrder
+    sistem?: SortOrder
+    selisih?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -129192,6 +134710,15 @@ export namespace Prisma {
     update?: XOR<XOR<OpnameUpdateToOneWithWhereWithoutItemsInput, OpnameUpdateWithoutItemsInput>, OpnameUncheckedUpdateWithoutItemsInput>
   }
 
+  export type PosApprovalCreatephonesInput = {
+    set: string[]
+  }
+
+  export type PosApprovalUpdatephonesInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -130359,6 +135886,7 @@ export namespace Prisma {
     channel?: string
     branchName?: string | null
     branchId?: string | null
+    discountNote?: string | null
     photoKey: string
     productPhotoKeys?: SalesReportCreateproductPhotoKeysInput | string[]
     createdAt?: Date | string
@@ -130392,6 +135920,7 @@ export namespace Prisma {
     channel?: string
     branchName?: string | null
     branchId?: string | null
+    discountNote?: string | null
     photoKey: string
     productPhotoKeys?: SalesReportCreateproductPhotoKeysInput | string[]
     createdAt?: Date | string
@@ -131153,6 +136682,7 @@ export namespace Prisma {
     channel?: StringFilter<"SalesReport"> | string
     branchName?: StringNullableFilter<"SalesReport"> | string | null
     branchId?: StringNullableFilter<"SalesReport"> | string | null
+    discountNote?: StringNullableFilter<"SalesReport"> | string | null
     photoKey?: StringFilter<"SalesReport"> | string
     productPhotoKeys?: StringNullableListFilter<"SalesReport">
     createdById?: StringFilter<"SalesReport"> | string
@@ -137673,6 +143203,7 @@ export namespace Prisma {
     channel?: string
     branchName?: string | null
     branchId?: string | null
+    discountNote?: string | null
     photoKey: string
     productPhotoKeys?: SalesReportCreateproductPhotoKeysInput | string[]
     createdAt?: Date | string
@@ -138414,6 +143945,7 @@ export namespace Prisma {
     channel?: StringFieldUpdateOperationsInput | string
     branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    discountNote?: NullableStringFieldUpdateOperationsInput | string | null
     photoKey?: StringFieldUpdateOperationsInput | string
     productPhotoKeys?: SalesReportUpdateproductPhotoKeysInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138447,6 +143979,7 @@ export namespace Prisma {
     channel?: StringFieldUpdateOperationsInput | string
     branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    discountNote?: NullableStringFieldUpdateOperationsInput | string | null
     photoKey?: StringFieldUpdateOperationsInput | string
     productPhotoKeys?: SalesReportUpdateproductPhotoKeysInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138480,6 +144013,7 @@ export namespace Prisma {
     channel?: StringFieldUpdateOperationsInput | string
     branchName?: NullableStringFieldUpdateOperationsInput | string | null
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    discountNote?: NullableStringFieldUpdateOperationsInput | string | null
     photoKey?: StringFieldUpdateOperationsInput | string
     productPhotoKeys?: SalesReportUpdateproductPhotoKeysInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
