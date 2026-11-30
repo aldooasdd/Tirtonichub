@@ -176,3 +176,14 @@ export type WebProdukBaru = {
 export async function websiteSimpan(produk: WebProdukBaru): Promise<{ id: string; slug: string | null; created: boolean }> {
   return hub<{ id: string; slug: string | null; created: boolean }>({ body: { action: "simpan", produk } });
 }
+
+// ---------- Kasir: ambil pre-order & raket stringing di toko ----------
+
+export type WebAmbil = {
+  preorders: { sn: string; nama: string; produk: string; qty: number; total: number; dp: number; kekurangan: number; status: string; tiba: boolean; lunasUrl: string | null; estimasi: string | null }[];
+  stringing: { id: string; kode: string; nama: string | null; raket: string | null; senar: string | null; tension: string | null; stringer: string | null; harga: number | null; status: string; cabang: string; createdAt: string; finishedAt: string | null }[];
+};
+
+export const webAmbil = (phone: string) => hub<WebAmbil>({ query: { type: "ambil", phone } });
+export const webSerahkan = (kind: "preorder" | "stringing", ref: string) =>
+  hub<{ ok: boolean }>({ body: { action: "ambil", kind, ...(kind === "preorder" ? { sn: ref } : { id: ref }) } });

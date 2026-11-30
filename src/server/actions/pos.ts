@@ -13,6 +13,7 @@ import { best, buildCatalog, toProduct, type PosCatalog, type PosProduct } from 
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
 import { notifyBosses } from "@/server/notify";
 import { dateKeyWIB } from "@/server/attendance/logic";
+import { webAmbil, webSerahkan, websiteReady, type WebAmbil } from "@/server/marketplace/website";
 import { sendGowa } from "@/server/wa";
 import { acePoints } from "@/server/ace-points";
 import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
@@ -460,6 +461,37 @@ export async function posTutupShift(input: { userId: string; hitung: number; cat
   const { ip } = await clientMeta();
   if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_tutup_shift", entity: "PosShift", entityId: s.id, after: { hitung: hitungan, sistem, selisih } });
   return { ok: true, message: "Shift ditutup. Hasil hitung dikirim ke Kepala Toko." };
+}
+
+// ---------- Ambil pre-order & raket stringing (data tirtonic.com) ----------
+
+export async function posAmbilCari(phoneRaw: string): Promise<{ ok: boolean; message?: string; data?: WebAmbil }> {
+  await requireBranch();
+  const phone = normPhone(phoneRaw);
+  if (!phone) return { ok: false, message: "Isi nomor WA pelanggan." };
+  if (!websiteReady()) return { ok: false, message: "Tirtonichub belum tersambung ke tirtonic.com (POINTS_API_SECRET)." };
+  try {
+    return { ok: true, data: await webAmbil(phone) };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "tirtonic.com tidak menjawab." };
+  }
+}
+
+/** Serahkan barang ke pelanggan → status di tirtonic.com (pre-order: diambil di toko; stringing: sudah diambil). */
+export async function posAmbilSerah(input: { cashierId: string; kind: "preorder" | "stringing"; ref: string }): Promise<Res> {
+  const branch = await requireBranch();
+  const u = await pengguna(branch.id, input.cashierId);
+  if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  if (input.kind !== "preorder" && input.kind !== "stringing") return { ok: false, message: "Jenis tidak valid." };
+  try {
+    await webSerahkan(input.kind, input.ref);
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Gagal." };
+  }
+  const role = u.roles[0]?.role.code;
+  const { ip } = await clientMeta();
+  if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: input.kind === "preorder" ? "pos_ambil_po" : "pos_ambil_senar", entity: "TirtonicCom", entityId: input.ref, after: { cabang: branch.name } });
+  return { ok: true, message: "Tercatat sudah diambil." };
 }
 
 // ---------- Promo otomatis (Tirtonic Channel) ----------
