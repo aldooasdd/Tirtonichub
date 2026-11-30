@@ -404,6 +404,16 @@ export type GoogleAdsAuth = $Result.DefaultSelection<Prisma.$GoogleAdsAuthPayloa
  * Catatan admin per chat di Inbox. key = "t:<InboxThread.id>" (WA/IG/FB) atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>".
  */
 export type InboxNote = $Result.DefaultSelection<Prisma.$InboxNotePayload>
+/**
+ * Model IklanSetting
+ * Dashboard Iklan: pengaturan (id "main"; data = { margin: { google, meta, shopee, tokped } }).
+ */
+export type IklanSetting = $Result.DefaultSelection<Prisma.$IklanSettingPayload>
+/**
+ * Model IklanSaran
+ * Dashboard Iklan: saran yang ditandai selesai / ditunda / diabaikan → disembunyikan sampai `until`.
+ */
+export type IklanSaran = $Result.DefaultSelection<Prisma.$IklanSaranPayload>
 
 /**
  * Enums
@@ -1415,6 +1425,26 @@ export class PrismaClient<
     * ```
     */
   get inboxNote(): Prisma.InboxNoteDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.iklanSetting`: Exposes CRUD operations for the **IklanSetting** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more IklanSettings
+    * const iklanSettings = await prisma.iklanSetting.findMany()
+    * ```
+    */
+  get iklanSetting(): Prisma.IklanSettingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.iklanSaran`: Exposes CRUD operations for the **IklanSaran** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more IklanSarans
+    * const iklanSarans = await prisma.iklanSaran.findMany()
+    * ```
+    */
+  get iklanSaran(): Prisma.IklanSaranDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1932,7 +1962,9 @@ export namespace Prisma {
     InboxAuto: 'InboxAuto',
     IgPost: 'IgPost',
     GoogleAdsAuth: 'GoogleAdsAuth',
-    InboxNote: 'InboxNote'
+    InboxNote: 'InboxNote',
+    IklanSetting: 'IklanSetting',
+    IklanSaran: 'IklanSaran'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1951,7 +1983,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7653,6 +7685,154 @@ export namespace Prisma {
           }
         }
       }
+      IklanSetting: {
+        payload: Prisma.$IklanSettingPayload<ExtArgs>
+        fields: Prisma.IklanSettingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.IklanSettingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.IklanSettingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>
+          }
+          findFirst: {
+            args: Prisma.IklanSettingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.IklanSettingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>
+          }
+          findMany: {
+            args: Prisma.IklanSettingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>[]
+          }
+          create: {
+            args: Prisma.IklanSettingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>
+          }
+          createMany: {
+            args: Prisma.IklanSettingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.IklanSettingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>[]
+          }
+          delete: {
+            args: Prisma.IklanSettingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>
+          }
+          update: {
+            args: Prisma.IklanSettingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>
+          }
+          deleteMany: {
+            args: Prisma.IklanSettingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.IklanSettingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.IklanSettingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>[]
+          }
+          upsert: {
+            args: Prisma.IklanSettingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSettingPayload>
+          }
+          aggregate: {
+            args: Prisma.IklanSettingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateIklanSetting>
+          }
+          groupBy: {
+            args: Prisma.IklanSettingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<IklanSettingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.IklanSettingCountArgs<ExtArgs>
+            result: $Utils.Optional<IklanSettingCountAggregateOutputType> | number
+          }
+        }
+      }
+      IklanSaran: {
+        payload: Prisma.$IklanSaranPayload<ExtArgs>
+        fields: Prisma.IklanSaranFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.IklanSaranFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.IklanSaranFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>
+          }
+          findFirst: {
+            args: Prisma.IklanSaranFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.IklanSaranFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>
+          }
+          findMany: {
+            args: Prisma.IklanSaranFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>[]
+          }
+          create: {
+            args: Prisma.IklanSaranCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>
+          }
+          createMany: {
+            args: Prisma.IklanSaranCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.IklanSaranCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>[]
+          }
+          delete: {
+            args: Prisma.IklanSaranDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>
+          }
+          update: {
+            args: Prisma.IklanSaranUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>
+          }
+          deleteMany: {
+            args: Prisma.IklanSaranDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.IklanSaranUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.IklanSaranUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>[]
+          }
+          upsert: {
+            args: Prisma.IklanSaranUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$IklanSaranPayload>
+          }
+          aggregate: {
+            args: Prisma.IklanSaranAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateIklanSaran>
+          }
+          groupBy: {
+            args: Prisma.IklanSaranGroupByArgs<ExtArgs>
+            result: $Utils.Optional<IklanSaranGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.IklanSaranCountArgs<ExtArgs>
+            result: $Utils.Optional<IklanSaranCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -7826,6 +8006,8 @@ export namespace Prisma {
     igPost?: IgPostOmit
     googleAdsAuth?: GoogleAdsAuthOmit
     inboxNote?: InboxNoteOmit
+    iklanSetting?: IklanSettingOmit
+    iklanSaran?: IklanSaranOmit
   }
 
   /* Types for Logging */
@@ -93609,6 +93791,1979 @@ export namespace Prisma {
 
 
   /**
+   * Model IklanSetting
+   */
+
+  export type AggregateIklanSetting = {
+    _count: IklanSettingCountAggregateOutputType | null
+    _min: IklanSettingMinAggregateOutputType | null
+    _max: IklanSettingMaxAggregateOutputType | null
+  }
+
+  export type IklanSettingMinAggregateOutputType = {
+    id: string | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type IklanSettingMaxAggregateOutputType = {
+    id: string | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type IklanSettingCountAggregateOutputType = {
+    id: number
+    data: number
+    updatedBy: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type IklanSettingMinAggregateInputType = {
+    id?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type IklanSettingMaxAggregateInputType = {
+    id?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type IklanSettingCountAggregateInputType = {
+    id?: true
+    data?: true
+    updatedBy?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type IklanSettingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which IklanSetting to aggregate.
+     */
+    where?: IklanSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of IklanSettings to fetch.
+     */
+    orderBy?: IklanSettingOrderByWithRelationInput | IklanSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: IklanSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` IklanSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` IklanSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned IklanSettings
+    **/
+    _count?: true | IklanSettingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: IklanSettingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: IklanSettingMaxAggregateInputType
+  }
+
+  export type GetIklanSettingAggregateType<T extends IklanSettingAggregateArgs> = {
+        [P in keyof T & keyof AggregateIklanSetting]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateIklanSetting[P]>
+      : GetScalarType<T[P], AggregateIklanSetting[P]>
+  }
+
+
+
+
+  export type IklanSettingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: IklanSettingWhereInput
+    orderBy?: IklanSettingOrderByWithAggregationInput | IklanSettingOrderByWithAggregationInput[]
+    by: IklanSettingScalarFieldEnum[] | IklanSettingScalarFieldEnum
+    having?: IklanSettingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: IklanSettingCountAggregateInputType | true
+    _min?: IklanSettingMinAggregateInputType
+    _max?: IklanSettingMaxAggregateInputType
+  }
+
+  export type IklanSettingGroupByOutputType = {
+    id: string
+    data: JsonValue
+    updatedBy: string | null
+    updatedAt: Date
+    _count: IklanSettingCountAggregateOutputType | null
+    _min: IklanSettingMinAggregateOutputType | null
+    _max: IklanSettingMaxAggregateOutputType | null
+  }
+
+  type GetIklanSettingGroupByPayload<T extends IklanSettingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<IklanSettingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof IklanSettingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], IklanSettingGroupByOutputType[P]>
+            : GetScalarType<T[P], IklanSettingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type IklanSettingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    data?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["iklanSetting"]>
+
+  export type IklanSettingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    data?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["iklanSetting"]>
+
+  export type IklanSettingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    data?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["iklanSetting"]>
+
+  export type IklanSettingSelectScalar = {
+    id?: boolean
+    data?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }
+
+  export type IklanSettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "data" | "updatedBy" | "updatedAt", ExtArgs["result"]["iklanSetting"]>
+
+  export type $IklanSettingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "IklanSetting"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      data: Prisma.JsonValue
+      updatedBy: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["iklanSetting"]>
+    composites: {}
+  }
+
+  type IklanSettingGetPayload<S extends boolean | null | undefined | IklanSettingDefaultArgs> = $Result.GetResult<Prisma.$IklanSettingPayload, S>
+
+  type IklanSettingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<IklanSettingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: IklanSettingCountAggregateInputType | true
+    }
+
+  export interface IklanSettingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['IklanSetting'], meta: { name: 'IklanSetting' } }
+    /**
+     * Find zero or one IklanSetting that matches the filter.
+     * @param {IklanSettingFindUniqueArgs} args - Arguments to find a IklanSetting
+     * @example
+     * // Get one IklanSetting
+     * const iklanSetting = await prisma.iklanSetting.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends IklanSettingFindUniqueArgs>(args: SelectSubset<T, IklanSettingFindUniqueArgs<ExtArgs>>): Prisma__IklanSettingClient<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one IklanSetting that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {IklanSettingFindUniqueOrThrowArgs} args - Arguments to find a IklanSetting
+     * @example
+     * // Get one IklanSetting
+     * const iklanSetting = await prisma.iklanSetting.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends IklanSettingFindUniqueOrThrowArgs>(args: SelectSubset<T, IklanSettingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__IklanSettingClient<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first IklanSetting that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSettingFindFirstArgs} args - Arguments to find a IklanSetting
+     * @example
+     * // Get one IklanSetting
+     * const iklanSetting = await prisma.iklanSetting.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends IklanSettingFindFirstArgs>(args?: SelectSubset<T, IklanSettingFindFirstArgs<ExtArgs>>): Prisma__IklanSettingClient<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first IklanSetting that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSettingFindFirstOrThrowArgs} args - Arguments to find a IklanSetting
+     * @example
+     * // Get one IklanSetting
+     * const iklanSetting = await prisma.iklanSetting.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends IklanSettingFindFirstOrThrowArgs>(args?: SelectSubset<T, IklanSettingFindFirstOrThrowArgs<ExtArgs>>): Prisma__IklanSettingClient<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more IklanSettings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSettingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all IklanSettings
+     * const iklanSettings = await prisma.iklanSetting.findMany()
+     * 
+     * // Get first 10 IklanSettings
+     * const iklanSettings = await prisma.iklanSetting.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const iklanSettingWithIdOnly = await prisma.iklanSetting.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends IklanSettingFindManyArgs>(args?: SelectSubset<T, IklanSettingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a IklanSetting.
+     * @param {IklanSettingCreateArgs} args - Arguments to create a IklanSetting.
+     * @example
+     * // Create one IklanSetting
+     * const IklanSetting = await prisma.iklanSetting.create({
+     *   data: {
+     *     // ... data to create a IklanSetting
+     *   }
+     * })
+     * 
+     */
+    create<T extends IklanSettingCreateArgs>(args: SelectSubset<T, IklanSettingCreateArgs<ExtArgs>>): Prisma__IklanSettingClient<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many IklanSettings.
+     * @param {IklanSettingCreateManyArgs} args - Arguments to create many IklanSettings.
+     * @example
+     * // Create many IklanSettings
+     * const iklanSetting = await prisma.iklanSetting.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends IklanSettingCreateManyArgs>(args?: SelectSubset<T, IklanSettingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many IklanSettings and returns the data saved in the database.
+     * @param {IklanSettingCreateManyAndReturnArgs} args - Arguments to create many IklanSettings.
+     * @example
+     * // Create many IklanSettings
+     * const iklanSetting = await prisma.iklanSetting.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many IklanSettings and only return the `id`
+     * const iklanSettingWithIdOnly = await prisma.iklanSetting.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends IklanSettingCreateManyAndReturnArgs>(args?: SelectSubset<T, IklanSettingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a IklanSetting.
+     * @param {IklanSettingDeleteArgs} args - Arguments to delete one IklanSetting.
+     * @example
+     * // Delete one IklanSetting
+     * const IklanSetting = await prisma.iklanSetting.delete({
+     *   where: {
+     *     // ... filter to delete one IklanSetting
+     *   }
+     * })
+     * 
+     */
+    delete<T extends IklanSettingDeleteArgs>(args: SelectSubset<T, IklanSettingDeleteArgs<ExtArgs>>): Prisma__IklanSettingClient<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one IklanSetting.
+     * @param {IklanSettingUpdateArgs} args - Arguments to update one IklanSetting.
+     * @example
+     * // Update one IklanSetting
+     * const iklanSetting = await prisma.iklanSetting.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends IklanSettingUpdateArgs>(args: SelectSubset<T, IklanSettingUpdateArgs<ExtArgs>>): Prisma__IklanSettingClient<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more IklanSettings.
+     * @param {IklanSettingDeleteManyArgs} args - Arguments to filter IklanSettings to delete.
+     * @example
+     * // Delete a few IklanSettings
+     * const { count } = await prisma.iklanSetting.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends IklanSettingDeleteManyArgs>(args?: SelectSubset<T, IklanSettingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more IklanSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSettingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many IklanSettings
+     * const iklanSetting = await prisma.iklanSetting.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends IklanSettingUpdateManyArgs>(args: SelectSubset<T, IklanSettingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more IklanSettings and returns the data updated in the database.
+     * @param {IklanSettingUpdateManyAndReturnArgs} args - Arguments to update many IklanSettings.
+     * @example
+     * // Update many IklanSettings
+     * const iklanSetting = await prisma.iklanSetting.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more IklanSettings and only return the `id`
+     * const iklanSettingWithIdOnly = await prisma.iklanSetting.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends IklanSettingUpdateManyAndReturnArgs>(args: SelectSubset<T, IklanSettingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one IklanSetting.
+     * @param {IklanSettingUpsertArgs} args - Arguments to update or create a IklanSetting.
+     * @example
+     * // Update or create a IklanSetting
+     * const iklanSetting = await prisma.iklanSetting.upsert({
+     *   create: {
+     *     // ... data to create a IklanSetting
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the IklanSetting we want to update
+     *   }
+     * })
+     */
+    upsert<T extends IklanSettingUpsertArgs>(args: SelectSubset<T, IklanSettingUpsertArgs<ExtArgs>>): Prisma__IklanSettingClient<$Result.GetResult<Prisma.$IklanSettingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of IklanSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSettingCountArgs} args - Arguments to filter IklanSettings to count.
+     * @example
+     * // Count the number of IklanSettings
+     * const count = await prisma.iklanSetting.count({
+     *   where: {
+     *     // ... the filter for the IklanSettings we want to count
+     *   }
+     * })
+    **/
+    count<T extends IklanSettingCountArgs>(
+      args?: Subset<T, IklanSettingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], IklanSettingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a IklanSetting.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSettingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends IklanSettingAggregateArgs>(args: Subset<T, IklanSettingAggregateArgs>): Prisma.PrismaPromise<GetIklanSettingAggregateType<T>>
+
+    /**
+     * Group by IklanSetting.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSettingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends IklanSettingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: IklanSettingGroupByArgs['orderBy'] }
+        : { orderBy?: IklanSettingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, IklanSettingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetIklanSettingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the IklanSetting model
+   */
+  readonly fields: IklanSettingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for IklanSetting.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__IklanSettingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the IklanSetting model
+   */
+  interface IklanSettingFieldRefs {
+    readonly id: FieldRef<"IklanSetting", 'String'>
+    readonly data: FieldRef<"IklanSetting", 'Json'>
+    readonly updatedBy: FieldRef<"IklanSetting", 'String'>
+    readonly updatedAt: FieldRef<"IklanSetting", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * IklanSetting findUnique
+   */
+  export type IklanSettingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSetting to fetch.
+     */
+    where: IklanSettingWhereUniqueInput
+  }
+
+  /**
+   * IklanSetting findUniqueOrThrow
+   */
+  export type IklanSettingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSetting to fetch.
+     */
+    where: IklanSettingWhereUniqueInput
+  }
+
+  /**
+   * IklanSetting findFirst
+   */
+  export type IklanSettingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSetting to fetch.
+     */
+    where?: IklanSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of IklanSettings to fetch.
+     */
+    orderBy?: IklanSettingOrderByWithRelationInput | IklanSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for IklanSettings.
+     */
+    cursor?: IklanSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` IklanSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` IklanSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of IklanSettings.
+     */
+    distinct?: IklanSettingScalarFieldEnum | IklanSettingScalarFieldEnum[]
+  }
+
+  /**
+   * IklanSetting findFirstOrThrow
+   */
+  export type IklanSettingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSetting to fetch.
+     */
+    where?: IklanSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of IklanSettings to fetch.
+     */
+    orderBy?: IklanSettingOrderByWithRelationInput | IklanSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for IklanSettings.
+     */
+    cursor?: IklanSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` IklanSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` IklanSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of IklanSettings.
+     */
+    distinct?: IklanSettingScalarFieldEnum | IklanSettingScalarFieldEnum[]
+  }
+
+  /**
+   * IklanSetting findMany
+   */
+  export type IklanSettingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSettings to fetch.
+     */
+    where?: IklanSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of IklanSettings to fetch.
+     */
+    orderBy?: IklanSettingOrderByWithRelationInput | IklanSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing IklanSettings.
+     */
+    cursor?: IklanSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` IklanSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` IklanSettings.
+     */
+    skip?: number
+    distinct?: IklanSettingScalarFieldEnum | IklanSettingScalarFieldEnum[]
+  }
+
+  /**
+   * IklanSetting create
+   */
+  export type IklanSettingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * The data needed to create a IklanSetting.
+     */
+    data: XOR<IklanSettingCreateInput, IklanSettingUncheckedCreateInput>
+  }
+
+  /**
+   * IklanSetting createMany
+   */
+  export type IklanSettingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many IklanSettings.
+     */
+    data: IklanSettingCreateManyInput | IklanSettingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * IklanSetting createManyAndReturn
+   */
+  export type IklanSettingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * The data used to create many IklanSettings.
+     */
+    data: IklanSettingCreateManyInput | IklanSettingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * IklanSetting update
+   */
+  export type IklanSettingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * The data needed to update a IklanSetting.
+     */
+    data: XOR<IklanSettingUpdateInput, IklanSettingUncheckedUpdateInput>
+    /**
+     * Choose, which IklanSetting to update.
+     */
+    where: IklanSettingWhereUniqueInput
+  }
+
+  /**
+   * IklanSetting updateMany
+   */
+  export type IklanSettingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update IklanSettings.
+     */
+    data: XOR<IklanSettingUpdateManyMutationInput, IklanSettingUncheckedUpdateManyInput>
+    /**
+     * Filter which IklanSettings to update
+     */
+    where?: IklanSettingWhereInput
+    /**
+     * Limit how many IklanSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * IklanSetting updateManyAndReturn
+   */
+  export type IklanSettingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * The data used to update IklanSettings.
+     */
+    data: XOR<IklanSettingUpdateManyMutationInput, IklanSettingUncheckedUpdateManyInput>
+    /**
+     * Filter which IklanSettings to update
+     */
+    where?: IklanSettingWhereInput
+    /**
+     * Limit how many IklanSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * IklanSetting upsert
+   */
+  export type IklanSettingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * The filter to search for the IklanSetting to update in case it exists.
+     */
+    where: IklanSettingWhereUniqueInput
+    /**
+     * In case the IklanSetting found by the `where` argument doesn't exist, create a new IklanSetting with this data.
+     */
+    create: XOR<IklanSettingCreateInput, IklanSettingUncheckedCreateInput>
+    /**
+     * In case the IklanSetting was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<IklanSettingUpdateInput, IklanSettingUncheckedUpdateInput>
+  }
+
+  /**
+   * IklanSetting delete
+   */
+  export type IklanSettingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+    /**
+     * Filter which IklanSetting to delete.
+     */
+    where: IklanSettingWhereUniqueInput
+  }
+
+  /**
+   * IklanSetting deleteMany
+   */
+  export type IklanSettingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which IklanSettings to delete
+     */
+    where?: IklanSettingWhereInput
+    /**
+     * Limit how many IklanSettings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * IklanSetting without action
+   */
+  export type IklanSettingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSetting
+     */
+    select?: IklanSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSetting
+     */
+    omit?: IklanSettingOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model IklanSaran
+   */
+
+  export type AggregateIklanSaran = {
+    _count: IklanSaranCountAggregateOutputType | null
+    _min: IklanSaranMinAggregateOutputType | null
+    _max: IklanSaranMaxAggregateOutputType | null
+  }
+
+  export type IklanSaranMinAggregateOutputType = {
+    key: string | null
+    status: string | null
+    userId: string | null
+    until: Date | null
+    at: Date | null
+  }
+
+  export type IklanSaranMaxAggregateOutputType = {
+    key: string | null
+    status: string | null
+    userId: string | null
+    until: Date | null
+    at: Date | null
+  }
+
+  export type IklanSaranCountAggregateOutputType = {
+    key: number
+    status: number
+    userId: number
+    until: number
+    at: number
+    _all: number
+  }
+
+
+  export type IklanSaranMinAggregateInputType = {
+    key?: true
+    status?: true
+    userId?: true
+    until?: true
+    at?: true
+  }
+
+  export type IklanSaranMaxAggregateInputType = {
+    key?: true
+    status?: true
+    userId?: true
+    until?: true
+    at?: true
+  }
+
+  export type IklanSaranCountAggregateInputType = {
+    key?: true
+    status?: true
+    userId?: true
+    until?: true
+    at?: true
+    _all?: true
+  }
+
+  export type IklanSaranAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which IklanSaran to aggregate.
+     */
+    where?: IklanSaranWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of IklanSarans to fetch.
+     */
+    orderBy?: IklanSaranOrderByWithRelationInput | IklanSaranOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: IklanSaranWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` IklanSarans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` IklanSarans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned IklanSarans
+    **/
+    _count?: true | IklanSaranCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: IklanSaranMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: IklanSaranMaxAggregateInputType
+  }
+
+  export type GetIklanSaranAggregateType<T extends IklanSaranAggregateArgs> = {
+        [P in keyof T & keyof AggregateIklanSaran]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateIklanSaran[P]>
+      : GetScalarType<T[P], AggregateIklanSaran[P]>
+  }
+
+
+
+
+  export type IklanSaranGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: IklanSaranWhereInput
+    orderBy?: IklanSaranOrderByWithAggregationInput | IklanSaranOrderByWithAggregationInput[]
+    by: IklanSaranScalarFieldEnum[] | IklanSaranScalarFieldEnum
+    having?: IklanSaranScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: IklanSaranCountAggregateInputType | true
+    _min?: IklanSaranMinAggregateInputType
+    _max?: IklanSaranMaxAggregateInputType
+  }
+
+  export type IklanSaranGroupByOutputType = {
+    key: string
+    status: string
+    userId: string
+    until: Date
+    at: Date
+    _count: IklanSaranCountAggregateOutputType | null
+    _min: IklanSaranMinAggregateOutputType | null
+    _max: IklanSaranMaxAggregateOutputType | null
+  }
+
+  type GetIklanSaranGroupByPayload<T extends IklanSaranGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<IklanSaranGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof IklanSaranGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], IklanSaranGroupByOutputType[P]>
+            : GetScalarType<T[P], IklanSaranGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type IklanSaranSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    status?: boolean
+    userId?: boolean
+    until?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["iklanSaran"]>
+
+  export type IklanSaranSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    status?: boolean
+    userId?: boolean
+    until?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["iklanSaran"]>
+
+  export type IklanSaranSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    status?: boolean
+    userId?: boolean
+    until?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["iklanSaran"]>
+
+  export type IklanSaranSelectScalar = {
+    key?: boolean
+    status?: boolean
+    userId?: boolean
+    until?: boolean
+    at?: boolean
+  }
+
+  export type IklanSaranOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"key" | "status" | "userId" | "until" | "at", ExtArgs["result"]["iklanSaran"]>
+
+  export type $IklanSaranPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "IklanSaran"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      key: string
+      status: string
+      userId: string
+      until: Date
+      at: Date
+    }, ExtArgs["result"]["iklanSaran"]>
+    composites: {}
+  }
+
+  type IklanSaranGetPayload<S extends boolean | null | undefined | IklanSaranDefaultArgs> = $Result.GetResult<Prisma.$IklanSaranPayload, S>
+
+  type IklanSaranCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<IklanSaranFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: IklanSaranCountAggregateInputType | true
+    }
+
+  export interface IklanSaranDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['IklanSaran'], meta: { name: 'IklanSaran' } }
+    /**
+     * Find zero or one IklanSaran that matches the filter.
+     * @param {IklanSaranFindUniqueArgs} args - Arguments to find a IklanSaran
+     * @example
+     * // Get one IklanSaran
+     * const iklanSaran = await prisma.iklanSaran.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends IklanSaranFindUniqueArgs>(args: SelectSubset<T, IklanSaranFindUniqueArgs<ExtArgs>>): Prisma__IklanSaranClient<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one IklanSaran that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {IklanSaranFindUniqueOrThrowArgs} args - Arguments to find a IklanSaran
+     * @example
+     * // Get one IklanSaran
+     * const iklanSaran = await prisma.iklanSaran.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends IklanSaranFindUniqueOrThrowArgs>(args: SelectSubset<T, IklanSaranFindUniqueOrThrowArgs<ExtArgs>>): Prisma__IklanSaranClient<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first IklanSaran that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSaranFindFirstArgs} args - Arguments to find a IklanSaran
+     * @example
+     * // Get one IklanSaran
+     * const iklanSaran = await prisma.iklanSaran.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends IklanSaranFindFirstArgs>(args?: SelectSubset<T, IklanSaranFindFirstArgs<ExtArgs>>): Prisma__IklanSaranClient<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first IklanSaran that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSaranFindFirstOrThrowArgs} args - Arguments to find a IklanSaran
+     * @example
+     * // Get one IklanSaran
+     * const iklanSaran = await prisma.iklanSaran.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends IklanSaranFindFirstOrThrowArgs>(args?: SelectSubset<T, IklanSaranFindFirstOrThrowArgs<ExtArgs>>): Prisma__IklanSaranClient<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more IklanSarans that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSaranFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all IklanSarans
+     * const iklanSarans = await prisma.iklanSaran.findMany()
+     * 
+     * // Get first 10 IklanSarans
+     * const iklanSarans = await prisma.iklanSaran.findMany({ take: 10 })
+     * 
+     * // Only select the `key`
+     * const iklanSaranWithKeyOnly = await prisma.iklanSaran.findMany({ select: { key: true } })
+     * 
+     */
+    findMany<T extends IklanSaranFindManyArgs>(args?: SelectSubset<T, IklanSaranFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a IklanSaran.
+     * @param {IklanSaranCreateArgs} args - Arguments to create a IklanSaran.
+     * @example
+     * // Create one IklanSaran
+     * const IklanSaran = await prisma.iklanSaran.create({
+     *   data: {
+     *     // ... data to create a IklanSaran
+     *   }
+     * })
+     * 
+     */
+    create<T extends IklanSaranCreateArgs>(args: SelectSubset<T, IklanSaranCreateArgs<ExtArgs>>): Prisma__IklanSaranClient<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many IklanSarans.
+     * @param {IklanSaranCreateManyArgs} args - Arguments to create many IklanSarans.
+     * @example
+     * // Create many IklanSarans
+     * const iklanSaran = await prisma.iklanSaran.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends IklanSaranCreateManyArgs>(args?: SelectSubset<T, IklanSaranCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many IklanSarans and returns the data saved in the database.
+     * @param {IklanSaranCreateManyAndReturnArgs} args - Arguments to create many IklanSarans.
+     * @example
+     * // Create many IklanSarans
+     * const iklanSaran = await prisma.iklanSaran.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many IklanSarans and only return the `key`
+     * const iklanSaranWithKeyOnly = await prisma.iklanSaran.createManyAndReturn({
+     *   select: { key: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends IklanSaranCreateManyAndReturnArgs>(args?: SelectSubset<T, IklanSaranCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a IklanSaran.
+     * @param {IklanSaranDeleteArgs} args - Arguments to delete one IklanSaran.
+     * @example
+     * // Delete one IklanSaran
+     * const IklanSaran = await prisma.iklanSaran.delete({
+     *   where: {
+     *     // ... filter to delete one IklanSaran
+     *   }
+     * })
+     * 
+     */
+    delete<T extends IklanSaranDeleteArgs>(args: SelectSubset<T, IklanSaranDeleteArgs<ExtArgs>>): Prisma__IklanSaranClient<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one IklanSaran.
+     * @param {IklanSaranUpdateArgs} args - Arguments to update one IklanSaran.
+     * @example
+     * // Update one IklanSaran
+     * const iklanSaran = await prisma.iklanSaran.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends IklanSaranUpdateArgs>(args: SelectSubset<T, IklanSaranUpdateArgs<ExtArgs>>): Prisma__IklanSaranClient<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more IklanSarans.
+     * @param {IklanSaranDeleteManyArgs} args - Arguments to filter IklanSarans to delete.
+     * @example
+     * // Delete a few IklanSarans
+     * const { count } = await prisma.iklanSaran.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends IklanSaranDeleteManyArgs>(args?: SelectSubset<T, IklanSaranDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more IklanSarans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSaranUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many IklanSarans
+     * const iklanSaran = await prisma.iklanSaran.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends IklanSaranUpdateManyArgs>(args: SelectSubset<T, IklanSaranUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more IklanSarans and returns the data updated in the database.
+     * @param {IklanSaranUpdateManyAndReturnArgs} args - Arguments to update many IklanSarans.
+     * @example
+     * // Update many IklanSarans
+     * const iklanSaran = await prisma.iklanSaran.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more IklanSarans and only return the `key`
+     * const iklanSaranWithKeyOnly = await prisma.iklanSaran.updateManyAndReturn({
+     *   select: { key: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends IklanSaranUpdateManyAndReturnArgs>(args: SelectSubset<T, IklanSaranUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one IklanSaran.
+     * @param {IklanSaranUpsertArgs} args - Arguments to update or create a IklanSaran.
+     * @example
+     * // Update or create a IklanSaran
+     * const iklanSaran = await prisma.iklanSaran.upsert({
+     *   create: {
+     *     // ... data to create a IklanSaran
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the IklanSaran we want to update
+     *   }
+     * })
+     */
+    upsert<T extends IklanSaranUpsertArgs>(args: SelectSubset<T, IklanSaranUpsertArgs<ExtArgs>>): Prisma__IklanSaranClient<$Result.GetResult<Prisma.$IklanSaranPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of IklanSarans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSaranCountArgs} args - Arguments to filter IklanSarans to count.
+     * @example
+     * // Count the number of IklanSarans
+     * const count = await prisma.iklanSaran.count({
+     *   where: {
+     *     // ... the filter for the IklanSarans we want to count
+     *   }
+     * })
+    **/
+    count<T extends IklanSaranCountArgs>(
+      args?: Subset<T, IklanSaranCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], IklanSaranCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a IklanSaran.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSaranAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends IklanSaranAggregateArgs>(args: Subset<T, IklanSaranAggregateArgs>): Prisma.PrismaPromise<GetIklanSaranAggregateType<T>>
+
+    /**
+     * Group by IklanSaran.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {IklanSaranGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends IklanSaranGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: IklanSaranGroupByArgs['orderBy'] }
+        : { orderBy?: IklanSaranGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, IklanSaranGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetIklanSaranGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the IklanSaran model
+   */
+  readonly fields: IklanSaranFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for IklanSaran.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__IklanSaranClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the IklanSaran model
+   */
+  interface IklanSaranFieldRefs {
+    readonly key: FieldRef<"IklanSaran", 'String'>
+    readonly status: FieldRef<"IklanSaran", 'String'>
+    readonly userId: FieldRef<"IklanSaran", 'String'>
+    readonly until: FieldRef<"IklanSaran", 'DateTime'>
+    readonly at: FieldRef<"IklanSaran", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * IklanSaran findUnique
+   */
+  export type IklanSaranFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSaran to fetch.
+     */
+    where: IklanSaranWhereUniqueInput
+  }
+
+  /**
+   * IklanSaran findUniqueOrThrow
+   */
+  export type IklanSaranFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSaran to fetch.
+     */
+    where: IklanSaranWhereUniqueInput
+  }
+
+  /**
+   * IklanSaran findFirst
+   */
+  export type IklanSaranFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSaran to fetch.
+     */
+    where?: IklanSaranWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of IklanSarans to fetch.
+     */
+    orderBy?: IklanSaranOrderByWithRelationInput | IklanSaranOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for IklanSarans.
+     */
+    cursor?: IklanSaranWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` IklanSarans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` IklanSarans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of IklanSarans.
+     */
+    distinct?: IklanSaranScalarFieldEnum | IklanSaranScalarFieldEnum[]
+  }
+
+  /**
+   * IklanSaran findFirstOrThrow
+   */
+  export type IklanSaranFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSaran to fetch.
+     */
+    where?: IklanSaranWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of IklanSarans to fetch.
+     */
+    orderBy?: IklanSaranOrderByWithRelationInput | IklanSaranOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for IklanSarans.
+     */
+    cursor?: IklanSaranWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` IklanSarans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` IklanSarans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of IklanSarans.
+     */
+    distinct?: IklanSaranScalarFieldEnum | IklanSaranScalarFieldEnum[]
+  }
+
+  /**
+   * IklanSaran findMany
+   */
+  export type IklanSaranFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * Filter, which IklanSarans to fetch.
+     */
+    where?: IklanSaranWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of IklanSarans to fetch.
+     */
+    orderBy?: IklanSaranOrderByWithRelationInput | IklanSaranOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing IklanSarans.
+     */
+    cursor?: IklanSaranWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` IklanSarans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` IklanSarans.
+     */
+    skip?: number
+    distinct?: IklanSaranScalarFieldEnum | IklanSaranScalarFieldEnum[]
+  }
+
+  /**
+   * IklanSaran create
+   */
+  export type IklanSaranCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * The data needed to create a IklanSaran.
+     */
+    data: XOR<IklanSaranCreateInput, IklanSaranUncheckedCreateInput>
+  }
+
+  /**
+   * IklanSaran createMany
+   */
+  export type IklanSaranCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many IklanSarans.
+     */
+    data: IklanSaranCreateManyInput | IklanSaranCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * IklanSaran createManyAndReturn
+   */
+  export type IklanSaranCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * The data used to create many IklanSarans.
+     */
+    data: IklanSaranCreateManyInput | IklanSaranCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * IklanSaran update
+   */
+  export type IklanSaranUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * The data needed to update a IklanSaran.
+     */
+    data: XOR<IklanSaranUpdateInput, IklanSaranUncheckedUpdateInput>
+    /**
+     * Choose, which IklanSaran to update.
+     */
+    where: IklanSaranWhereUniqueInput
+  }
+
+  /**
+   * IklanSaran updateMany
+   */
+  export type IklanSaranUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update IklanSarans.
+     */
+    data: XOR<IklanSaranUpdateManyMutationInput, IklanSaranUncheckedUpdateManyInput>
+    /**
+     * Filter which IklanSarans to update
+     */
+    where?: IklanSaranWhereInput
+    /**
+     * Limit how many IklanSarans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * IklanSaran updateManyAndReturn
+   */
+  export type IklanSaranUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * The data used to update IklanSarans.
+     */
+    data: XOR<IklanSaranUpdateManyMutationInput, IklanSaranUncheckedUpdateManyInput>
+    /**
+     * Filter which IklanSarans to update
+     */
+    where?: IklanSaranWhereInput
+    /**
+     * Limit how many IklanSarans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * IklanSaran upsert
+   */
+  export type IklanSaranUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * The filter to search for the IklanSaran to update in case it exists.
+     */
+    where: IklanSaranWhereUniqueInput
+    /**
+     * In case the IklanSaran found by the `where` argument doesn't exist, create a new IklanSaran with this data.
+     */
+    create: XOR<IklanSaranCreateInput, IklanSaranUncheckedCreateInput>
+    /**
+     * In case the IklanSaran was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<IklanSaranUpdateInput, IklanSaranUncheckedUpdateInput>
+  }
+
+  /**
+   * IklanSaran delete
+   */
+  export type IklanSaranDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+    /**
+     * Filter which IklanSaran to delete.
+     */
+    where: IklanSaranWhereUniqueInput
+  }
+
+  /**
+   * IklanSaran deleteMany
+   */
+  export type IklanSaranDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which IklanSarans to delete
+     */
+    where?: IklanSaranWhereInput
+    /**
+     * Limit how many IklanSarans to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * IklanSaran without action
+   */
+  export type IklanSaranDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the IklanSaran
+     */
+    select?: IklanSaranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the IklanSaran
+     */
+    omit?: IklanSaranOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -94797,6 +96952,27 @@ export namespace Prisma {
   };
 
   export type InboxNoteScalarFieldEnum = (typeof InboxNoteScalarFieldEnum)[keyof typeof InboxNoteScalarFieldEnum]
+
+
+  export const IklanSettingScalarFieldEnum: {
+    id: 'id',
+    data: 'data',
+    updatedBy: 'updatedBy',
+    updatedAt: 'updatedAt'
+  };
+
+  export type IklanSettingScalarFieldEnum = (typeof IklanSettingScalarFieldEnum)[keyof typeof IklanSettingScalarFieldEnum]
+
+
+  export const IklanSaranScalarFieldEnum: {
+    key: 'key',
+    status: 'status',
+    userId: 'userId',
+    until: 'until',
+    at: 'at'
+  };
+
+  export type IklanSaranScalarFieldEnum = (typeof IklanSaranScalarFieldEnum)[keyof typeof IklanSaranScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -100990,6 +103166,105 @@ export namespace Prisma {
     teks?: StringWithAggregatesFilter<"InboxNote"> | string
     updatedBy?: StringNullableWithAggregatesFilter<"InboxNote"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"InboxNote"> | Date | string
+  }
+
+  export type IklanSettingWhereInput = {
+    AND?: IklanSettingWhereInput | IklanSettingWhereInput[]
+    OR?: IklanSettingWhereInput[]
+    NOT?: IklanSettingWhereInput | IklanSettingWhereInput[]
+    id?: StringFilter<"IklanSetting"> | string
+    data?: JsonFilter<"IklanSetting">
+    updatedBy?: StringNullableFilter<"IklanSetting"> | string | null
+    updatedAt?: DateTimeFilter<"IklanSetting"> | Date | string
+  }
+
+  export type IklanSettingOrderByWithRelationInput = {
+    id?: SortOrder
+    data?: SortOrder
+    updatedBy?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type IklanSettingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: IklanSettingWhereInput | IklanSettingWhereInput[]
+    OR?: IklanSettingWhereInput[]
+    NOT?: IklanSettingWhereInput | IklanSettingWhereInput[]
+    data?: JsonFilter<"IklanSetting">
+    updatedBy?: StringNullableFilter<"IklanSetting"> | string | null
+    updatedAt?: DateTimeFilter<"IklanSetting"> | Date | string
+  }, "id">
+
+  export type IklanSettingOrderByWithAggregationInput = {
+    id?: SortOrder
+    data?: SortOrder
+    updatedBy?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+    _count?: IklanSettingCountOrderByAggregateInput
+    _max?: IklanSettingMaxOrderByAggregateInput
+    _min?: IklanSettingMinOrderByAggregateInput
+  }
+
+  export type IklanSettingScalarWhereWithAggregatesInput = {
+    AND?: IklanSettingScalarWhereWithAggregatesInput | IklanSettingScalarWhereWithAggregatesInput[]
+    OR?: IklanSettingScalarWhereWithAggregatesInput[]
+    NOT?: IklanSettingScalarWhereWithAggregatesInput | IklanSettingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"IklanSetting"> | string
+    data?: JsonWithAggregatesFilter<"IklanSetting">
+    updatedBy?: StringNullableWithAggregatesFilter<"IklanSetting"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"IklanSetting"> | Date | string
+  }
+
+  export type IklanSaranWhereInput = {
+    AND?: IklanSaranWhereInput | IklanSaranWhereInput[]
+    OR?: IklanSaranWhereInput[]
+    NOT?: IklanSaranWhereInput | IklanSaranWhereInput[]
+    key?: StringFilter<"IklanSaran"> | string
+    status?: StringFilter<"IklanSaran"> | string
+    userId?: StringFilter<"IklanSaran"> | string
+    until?: DateTimeFilter<"IklanSaran"> | Date | string
+    at?: DateTimeFilter<"IklanSaran"> | Date | string
+  }
+
+  export type IklanSaranOrderByWithRelationInput = {
+    key?: SortOrder
+    status?: SortOrder
+    userId?: SortOrder
+    until?: SortOrder
+    at?: SortOrder
+  }
+
+  export type IklanSaranWhereUniqueInput = Prisma.AtLeast<{
+    key?: string
+    AND?: IklanSaranWhereInput | IklanSaranWhereInput[]
+    OR?: IklanSaranWhereInput[]
+    NOT?: IklanSaranWhereInput | IklanSaranWhereInput[]
+    status?: StringFilter<"IklanSaran"> | string
+    userId?: StringFilter<"IklanSaran"> | string
+    until?: DateTimeFilter<"IklanSaran"> | Date | string
+    at?: DateTimeFilter<"IklanSaran"> | Date | string
+  }, "key">
+
+  export type IklanSaranOrderByWithAggregationInput = {
+    key?: SortOrder
+    status?: SortOrder
+    userId?: SortOrder
+    until?: SortOrder
+    at?: SortOrder
+    _count?: IklanSaranCountOrderByAggregateInput
+    _max?: IklanSaranMaxOrderByAggregateInput
+    _min?: IklanSaranMinOrderByAggregateInput
+  }
+
+  export type IklanSaranScalarWhereWithAggregatesInput = {
+    AND?: IklanSaranScalarWhereWithAggregatesInput | IklanSaranScalarWhereWithAggregatesInput[]
+    OR?: IklanSaranScalarWhereWithAggregatesInput[]
+    NOT?: IklanSaranScalarWhereWithAggregatesInput | IklanSaranScalarWhereWithAggregatesInput[]
+    key?: StringWithAggregatesFilter<"IklanSaran"> | string
+    status?: StringWithAggregatesFilter<"IklanSaran"> | string
+    userId?: StringWithAggregatesFilter<"IklanSaran"> | string
+    until?: DateTimeWithAggregatesFilter<"IklanSaran"> | Date | string
+    at?: DateTimeWithAggregatesFilter<"IklanSaran"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -107719,6 +109994,111 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type IklanSettingCreateInput = {
+    id?: string
+    data: JsonNullValueInput | InputJsonValue
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type IklanSettingUncheckedCreateInput = {
+    id?: string
+    data: JsonNullValueInput | InputJsonValue
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type IklanSettingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    data?: JsonNullValueInput | InputJsonValue
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type IklanSettingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    data?: JsonNullValueInput | InputJsonValue
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type IklanSettingCreateManyInput = {
+    id?: string
+    data: JsonNullValueInput | InputJsonValue
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type IklanSettingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    data?: JsonNullValueInput | InputJsonValue
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type IklanSettingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    data?: JsonNullValueInput | InputJsonValue
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type IklanSaranCreateInput = {
+    key: string
+    status: string
+    userId: string
+    until: Date | string
+    at?: Date | string
+  }
+
+  export type IklanSaranUncheckedCreateInput = {
+    key: string
+    status: string
+    userId: string
+    until: Date | string
+    at?: Date | string
+  }
+
+  export type IklanSaranUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    until?: DateTimeFieldUpdateOperationsInput | Date | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type IklanSaranUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    until?: DateTimeFieldUpdateOperationsInput | Date | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type IklanSaranCreateManyInput = {
+    key: string
+    status: string
+    userId: string
+    until: Date | string
+    at?: Date | string
+  }
+
+  export type IklanSaranUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    until?: DateTimeFieldUpdateOperationsInput | Date | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type IklanSaranUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    until?: DateTimeFieldUpdateOperationsInput | Date | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -111740,6 +114120,49 @@ export namespace Prisma {
     teks?: SortOrder
     updatedBy?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type IklanSettingCountOrderByAggregateInput = {
+    id?: SortOrder
+    data?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type IklanSettingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type IklanSettingMinOrderByAggregateInput = {
+    id?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type IklanSaranCountOrderByAggregateInput = {
+    key?: SortOrder
+    status?: SortOrder
+    userId?: SortOrder
+    until?: SortOrder
+    at?: SortOrder
+  }
+
+  export type IklanSaranMaxOrderByAggregateInput = {
+    key?: SortOrder
+    status?: SortOrder
+    userId?: SortOrder
+    until?: SortOrder
+    at?: SortOrder
+  }
+
+  export type IklanSaranMinOrderByAggregateInput = {
+    key?: SortOrder
+    status?: SortOrder
+    userId?: SortOrder
+    until?: SortOrder
+    at?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {

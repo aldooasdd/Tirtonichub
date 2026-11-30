@@ -73,6 +73,9 @@ export async function requireIg(): Promise<AuthContext> {
   return ctx;
 }
 
+/** Dashboard Iklan: Channel, Media, atau Owner (Boss/Admin ada di keduanya). Ubah margin: can.manageReports (Boss/Admin). */
+export const requireIklan = requireIg;
+
 /** Sales/Boss: kirim rekap penjualan (foto nota). */
 export async function requireSales(): Promise<AuthContext> {
   const ctx = await requireAuth();

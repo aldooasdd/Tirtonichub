@@ -102,3 +102,25 @@ export async function googleAds(from: string, to: string): Promise<{ akun: strin
     kampanye: kamp.map((r) => row(r, r.campaign?.name ?? "-", r.campaign?.status ?? "")),
   };
 }
+
+/** Per hari (dashboard Iklan). */
+export async function googleHarian(from: string, to: string): Promise<{ date: string; biaya: number; omzet: number; order: number }[]> {
+  if (!ISO.test(from) || !ISO.test(to)) throw new Error("Tanggal tidak valid.");
+  const rows = await gaql(`SELECT segments.date, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM customer WHERE segments.date BETWEEN '${from}' AND '${to}'`);
+  return rows.map((r) => ({ date: r.segments?.date, biaya: Number(r.metrics?.costMicros ?? 0) / 1e6, omzet: Number(r.metrics?.conversionsValue ?? 0), order: Number(r.metrics?.conversions ?? 0) }));
+}
+
+/** Istilah penelusuran yang memicu iklan (50 termahal). */
+export async function googleIstilah(from: string, to: string): Promise<{ teks: string; kampanye: string; biaya: number; klik: number; konversi: number }[]> {
+  if (!ISO.test(from) || !ISO.test(to)) throw new Error("Tanggal tidak valid.");
+  const rows = await gaql(
+    `SELECT search_term_view.search_term, campaign.name, metrics.cost_micros, metrics.clicks, metrics.conversions FROM search_term_view WHERE segments.date BETWEEN '${from}' AND '${to}' AND metrics.cost_micros > 0 ORDER BY metrics.cost_micros DESC LIMIT 50`,
+  );
+  return rows.map((r) => ({
+    teks: r.searchTermView?.searchTerm ?? "",
+    kampanye: r.campaign?.name ?? "",
+    biaya: Number(r.metrics?.costMicros ?? 0) / 1e6,
+    klik: Number(r.metrics?.clicks ?? 0),
+    konversi: Number(r.metrics?.conversions ?? 0),
+  }));
+}

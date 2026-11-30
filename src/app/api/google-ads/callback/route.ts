@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireChannel } from "@/server/auth/rbac";
 import { simpanKodeGoogle } from "@/server/google-ads";
+import { lupa } from "@/server/inbox-satu";
 
 /** Balikan OAuth Google → simpan refresh token → kembali ke Iklan → Google. */
 export async function GET(req: NextRequest) {
@@ -15,7 +16,8 @@ export async function GET(req: NextRequest) {
   } catch (e) {
     return back("gerr=" + encodeURIComponent(e instanceof Error ? e.message : "Gagal."));
   }
-  const res = back("gok=1");
+  lupa("iklan:"); // dashboard Iklan langsung pakai sambungan baru
+  const res = NextResponse.redirect(new URL("/channel/iklan", process.env.APP_URL || req.url));
   res.cookies.delete({ name: "gads_state", path: "/api/google-ads" });
   return res;
 }

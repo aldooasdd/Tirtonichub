@@ -1,7 +1,9 @@
 import { GoogleAdsView } from "@/components/channel/google-ads-view";
 import { MetaAdsView } from "@/components/channel/meta-ads-view";
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireChannel, requireIklan } from "@/server/auth/rbac";
+import { can } from "@/server/auth/permissions";
+import { IklanDashboard } from "@/components/channel/iklan-dashboard";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { CreateView, GmsView, HourlyView, RecommendView } from "@/components/channel/shopee-ads-views";
 import { shopeeAdsBalance, shopeeAdsCampaigns, shopeeAdsDaily, type AdsCampaign, type AdsDay, type AdsMetric } from "@/server/marketplace/shopee";
@@ -17,7 +19,7 @@ const wibDate = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().
 const toShopee = (iso: string) => iso.split("-").reverse().join("-");
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-type SP = { gok?: string; gerr?: string; from?: string; to?: string; p?: string; v?: string; d?: string; item?: string };
+type SP = { per?: string; t?: string; k?: string; gok?: string; gerr?: string; from?: string; to?: string; p?: string; v?: string; d?: string; item?: string };
 
 const SUB = [
   { key: "ringkasan", label: "Ringkasan" },
@@ -46,10 +48,15 @@ function range(sp: SP) {
   return { today, from, to };
 }
 
-/** Iklan: tab per marketplace. Shopee: saldo iklan, performa harian & per iklan produk. Data langsung dari Shopee Ads API. */
+/** Iklan: dashboard gabungan (default) atau detail per platform (?p=…). Shopee: saldo iklan, performa harian & per iklan produk. Data langsung dari Shopee Ads API. */
 export default async function IklanPage({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireChannel();
   const sp = await searchParams;
+  // Tanpa p/v = dashboard gabungan (Channel, Media, Owner). Detail per platform lama tetap untuk Channel.
+  if (!sp.p && !sp.v) {
+    const ctx = await requireIklan();
+    return <IklanDashboard sp={sp} owner={ctx.allRoles.some(can.manageReports)} />;
+  }
+  await requireChannel();
   const { today, from, to } = range(sp);
   const tab = sp.p === "TOKOPEDIA" || sp.p === "META" || sp.p === "GOOGLE" ? sp.p : "SHOPEE";
   const v = SUB.some((x) => x.key === sp.v) ? sp.v! : "ringkasan";
@@ -57,8 +64,9 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
   const head = (
     <div className="space-y-3">
       <div>
-        <h1 className="text-24 font-semibold">Iklan</h1>
-        <p className="text-14 text-muted-foreground">Biaya & hasil iklan marketplace, langsung dari tokonya. Maksimal 30 hari sekali tarik.</p>
+        <Link href="/channel/iklan" className="text-14 text-muted-foreground hover:underline">← Dashboard Iklan</Link>
+        <h1 className="text-24 font-semibold">Iklan · detail per platform</h1>
+        <p className="text-14 text-muted-foreground">Biaya & hasil iklan, langsung dari platformnya. Maksimal 30 hari sekali tarik.</p>
       </div>
       <nav className="flex gap-2">
         {TABS.map((t) => (
