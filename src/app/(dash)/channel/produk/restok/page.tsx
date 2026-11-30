@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireGudang } from "@/server/auth/rbac";
 import { tokoGudang } from "@/server/pos-catalog";
 import { Restok } from "@/components/channel/restok";
 
 /** Restok: barang masuk → stok cabang bertambah, live ke Shopee & Tokopedia. Jalan pintas sebelum alur Purchasing. */
 export default async function RestokPage() {
-  await requireChannel();
+  await requireGudang();
   const toko = await tokoGudang();
   return (
     <div className="space-y-4">

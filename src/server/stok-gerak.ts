@@ -1,0 +1,62 @@
+// Kartu stok WMS. Masa transisi: angka stok yang tayang tetap di gudang marketplace cabang (Shopee & Tokopedia, stok cerminan).
+// Gerak delta (transfer, terima, retur) = baca stok terkini + qty; OPNAME = set angka fisik. Saldo internal TIDAK pernah menimpa marketplace.
+import { prisma } from "@/server/db";
+import { tokoGudang } from "@/server/pos-catalog";
+import { aturStokCabang, type Result } from "@/server/pos-stock";
+
+export const JENIS: Record<string, string> = {
+  TERIMA: "Barang masuk",
+  TRANSFER_KELUAR: "Transfer keluar",
+  TRANSFER_MASUK: "Transfer masuk",
+  OPNAME: "Stock opname",
+  RETUR_JUAL: "Retur penjualan",
+  RETUR_BELI: "Retur ke supplier",
+  PENYESUAIAN: "Penyesuaian",
+  JUAL_POS: "Terjual (kasir)",
+};
+
+type Dasar = { sku: string; nama?: string | null; branchId: string; jenis: string; refType?: string; refId?: string; userId?: string | null; catatan?: string | null };
+
+/** Tulis gerak saja (stok marketplace sudah diubah di tempat lain, mis. kasir). */
+export async function tulisGerak(g: Dasar & { qty: number; results: Result[]; sebelum?: number | null; sesudah?: number | null }) {
+  const ok = g.results.find((r) => !r.error && r.before != null);
+  return prisma.stokGerak.create({
+    data: {
+      sku: g.sku, nama: g.nama ?? null, branchId: g.branchId, qty: g.qty, jenis: g.jenis, refType: g.refType ?? null, refId: g.refId ?? null,
+      sebelum: g.sebelum ?? ok?.before ?? null, sesudah: g.sesudah ?? ok?.after ?? null,
+      sinkron: g.results.map((r) => ({ platform: r.platform, warehouse: r.warehouse, before: r.before ?? null, after: r.after ?? null, error: r.error ?? null })),
+      gagal: !g.results.length || g.results.some((r) => r.error), userId: g.userId ?? null, catatan: g.catatan ?? null,
+    },
+  });
+}
+
+/** Catat gerak + terapkan ke gudang marketplace cabang. qty = delta; set = angka absolut (opname). */
+export async function catatGerak(g: Dasar & ({ qty: number; set?: undefined } | { set: number; qty?: undefined })) {
+  const t = (await tokoGudang()).find((x) => x.id === g.branchId);
+  const results = t?.keys.length ? await aturStokCabang(g.sku, t.keys, g.set != null ? () => g.set! : (b) => b + g.qty!) : [];
+  const ok = results.find((r) => !r.error && r.before != null);
+  const qty = g.set != null ? (ok ? (ok.after ?? 0) - (ok.before ?? 0) : 0) : g.qty!;
+  const gerak = await tulisGerak({ ...g, qty, results, ...(g.set != null ? { sesudah: g.set } : {}) });
+  return { gerak, results, ok: !!results.length && !results.some((r) => r.error) };
+}
+
+type Sinkron = { platform: string; warehouse: string; before: number | null; after: number | null; error: string | null }[];
+
+/** Ulangi sinkron listing yang gagal dari 1 gerak (delta sama / angka opname sama). */
+export async function ulangGerak(id: string) {
+  const g = await prisma.stokGerak.findUnique({ where: { id } });
+  if (!g || !g.gagal) return { ok: true, message: "Sudah tersinkron." };
+  const t = (await tokoGudang()).find((x) => x.id === g.branchId);
+  if (!t?.keys.length) return { ok: false, message: "Cabang ini belum punya gudang marketplace." };
+  const lama = (g.sinkron as Sinkron | null) ?? [];
+  const gagalPlat = [...new Set(lama.filter((r) => r.error).map((r) => r.platform))];
+  const target = g.jenis === "OPNAME" ? g.sesudah : null;
+  const res = await aturStokCabang(g.sku, t.keys, target != null ? () => target : (b) => b + g.qty, gagalPlat.length ? gagalPlat : undefined);
+  const baru: Sinkron = [
+    ...lama.filter((r) => !r.error),
+    ...res.map((r) => ({ platform: r.platform, warehouse: r.warehouse, before: r.before ?? null, after: r.after ?? null, error: r.error ?? null })),
+  ];
+  const gagal = !baru.length || baru.some((r) => r.error);
+  await prisma.stokGerak.update({ where: { id }, data: { sinkron: baru, gagal } });
+  return { ok: !gagal, message: gagal ? `Masih gagal: ${baru.filter((r) => r.error).map((r) => `${r.platform} ${r.error}`).join(" · ") || "tidak ada listing dengan gudang cabang ini"}` : "Sinkron berhasil." };
+}

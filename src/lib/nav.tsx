@@ -29,9 +29,10 @@ import {
   Inbox,
   Store,
   Tag,
+  PackageSearch,
   type LucideIcon,
 } from "lucide-react";
-import { HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, CHANNEL_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
+import { HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, CHANNEL_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
 import { ABSEN_ON } from "./flags";
 
 export type NavItem = {
@@ -165,6 +166,22 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Retur Shopee", href: "/channel/retur", icon: Undo2 },
         { label: "Ulasan Shopee", href: "/channel/ulasan", icon: Star },
         { label: "Iklan", href: "/channel/iklan", icon: Megaphone },
+      ],
+    });
+  }
+
+  if (WMS_ROLES.includes(role)) {
+    groups.push({
+      title: "WMS",
+      icon: PackageSearch,
+      items: [
+        { label: "Kartu Stok", href: "/wms/kartu-stok", icon: ScrollText },
+        { label: "Stok Gudang", href: "/channel/produk-quantity", icon: Warehouse },
+        { label: "Restok", href: "/channel/produk/restok", icon: Boxes },
+        { label: "Pasangkan Tag", href: "/channel/produk/tag", icon: Tag },
+        { label: "Data Tag", href: "/channel/produk/tag/data", icon: ScrollText },
+        { label: "Cek SKU", href: "/channel/produk/cek-sku", icon: ClipboardCheck },
+        { label: "Gudang & Pengiriman", href: "/channel/gudang", icon: Warehouse },
       ],
     });
   }

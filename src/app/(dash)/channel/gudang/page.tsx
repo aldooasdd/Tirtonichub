@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ShopeeGudang } from "@/components/channel/shopee-gudang";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireGudang } from "@/server/auth/rbac";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import * as ops from "@/server/marketplace/tiktok-ops";
 import { authorizedCategoryAssets } from "@/server/marketplace/tiktok-product";
@@ -19,7 +19,7 @@ const OPT_TYPE: Record<string, string> = {
 
 /** Gudang & Pengiriman Tokopedia: status toko, daftar gudang, opsi pengiriman aktif per gudang. */
 export default async function GudangPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
-  await requireChannel();
+  await requireGudang();
   const isShopee = (await searchParams).p === "SHOPEE";
   const tabs = (
     <nav className="flex gap-2">

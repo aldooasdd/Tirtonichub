@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireGudang } from "@/server/auth/rbac";
 import { buildCatalog, tokoGudang } from "@/server/pos-catalog";
 import { ProdukQuantity, type QtyRow } from "@/components/channel/produk-quantity";
 
 /** Stok tiap barang (per SKU) dipecah per cabang. Sumber: stok gudang marketplace yang dipetakan ke cabang di Tirtonic POS. */
 export default async function ProdukQuantityPage() {
-  await requireChannel();
+  await requireGudang();
   const stores = await tokoGudang();
   const catalog = await buildCatalog(null, stores);
   const mapped = stores.some((b) => b.keys.length);

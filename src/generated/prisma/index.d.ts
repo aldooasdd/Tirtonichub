@@ -424,6 +424,12 @@ export type InboxSelesai = $Result.DefaultSelection<Prisma.$InboxSelesaiPayload>
  * Keamanan chat: pesan berisi rekening/nomor asing atau frasa transaksi di luar toko. Dilaporkan diam-diam ke Boss (notifikasi + /admin/keamanan-chat).
  */
 export type ChatAlert = $Result.DefaultSelection<Prisma.$ChatAlertPayload>
+/**
+ * Model StokGerak
+ * Kartu stok (WMS): setiap mutasi barang per cabang. Stok yang tayang tetap di gudang marketplace cabang;
+ * gerak delta = baca stok terkini + qty, OPNAME = set angka absolut. sinkron = hasil per listing [{platform, warehouse, before, after, error}].
+ */
+export type StokGerak = $Result.DefaultSelection<Prisma.$StokGerakPayload>
 
 /**
  * Enums
@@ -439,7 +445,8 @@ export namespace $Enums {
   SALES: 'SALES',
   ORDER_SPECIALIST: 'ORDER_SPECIALIST',
   ADMIN: 'ADMIN',
-  CHANNEL: 'CHANNEL'
+  CHANNEL: 'CHANNEL',
+  WMS: 'WMS'
 };
 
 export type RoleCode = (typeof RoleCode)[keyof typeof RoleCode]
@@ -1475,6 +1482,16 @@ export class PrismaClient<
     * ```
     */
   get chatAlert(): Prisma.ChatAlertDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.stokGerak`: Exposes CRUD operations for the **StokGerak** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StokGeraks
+    * const stokGeraks = await prisma.stokGerak.findMany()
+    * ```
+    */
+  get stokGerak(): Prisma.StokGerakDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1996,7 +2013,8 @@ export namespace Prisma {
     IklanSetting: 'IklanSetting',
     IklanSaran: 'IklanSaran',
     InboxSelesai: 'InboxSelesai',
-    ChatAlert: 'ChatAlert'
+    ChatAlert: 'ChatAlert',
+    StokGerak: 'StokGerak'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2015,7 +2033,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8013,6 +8031,80 @@ export namespace Prisma {
           }
         }
       }
+      StokGerak: {
+        payload: Prisma.$StokGerakPayload<ExtArgs>
+        fields: Prisma.StokGerakFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StokGerakFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StokGerakFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>
+          }
+          findFirst: {
+            args: Prisma.StokGerakFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StokGerakFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>
+          }
+          findMany: {
+            args: Prisma.StokGerakFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>[]
+          }
+          create: {
+            args: Prisma.StokGerakCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>
+          }
+          createMany: {
+            args: Prisma.StokGerakCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StokGerakCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>[]
+          }
+          delete: {
+            args: Prisma.StokGerakDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>
+          }
+          update: {
+            args: Prisma.StokGerakUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>
+          }
+          deleteMany: {
+            args: Prisma.StokGerakDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StokGerakUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StokGerakUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>[]
+          }
+          upsert: {
+            args: Prisma.StokGerakUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokGerakPayload>
+          }
+          aggregate: {
+            args: Prisma.StokGerakAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStokGerak>
+          }
+          groupBy: {
+            args: Prisma.StokGerakGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StokGerakGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StokGerakCountArgs<ExtArgs>
+            result: $Utils.Optional<StokGerakCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8190,6 +8282,7 @@ export namespace Prisma {
     iklanSaran?: IklanSaranOmit
     inboxSelesai?: InboxSelesaiOmit
     chatAlert?: ChatAlertOmit
+    stokGerak?: StokGerakOmit
   }
 
   /* Types for Logging */
@@ -98023,6 +98116,1169 @@ export namespace Prisma {
 
 
   /**
+   * Model StokGerak
+   */
+
+  export type AggregateStokGerak = {
+    _count: StokGerakCountAggregateOutputType | null
+    _avg: StokGerakAvgAggregateOutputType | null
+    _sum: StokGerakSumAggregateOutputType | null
+    _min: StokGerakMinAggregateOutputType | null
+    _max: StokGerakMaxAggregateOutputType | null
+  }
+
+  export type StokGerakAvgAggregateOutputType = {
+    qty: number | null
+    sebelum: number | null
+    sesudah: number | null
+  }
+
+  export type StokGerakSumAggregateOutputType = {
+    qty: number | null
+    sebelum: number | null
+    sesudah: number | null
+  }
+
+  export type StokGerakMinAggregateOutputType = {
+    id: string | null
+    sku: string | null
+    nama: string | null
+    branchId: string | null
+    qty: number | null
+    jenis: string | null
+    refType: string | null
+    refId: string | null
+    sebelum: number | null
+    sesudah: number | null
+    gagal: boolean | null
+    userId: string | null
+    catatan: string | null
+    at: Date | null
+  }
+
+  export type StokGerakMaxAggregateOutputType = {
+    id: string | null
+    sku: string | null
+    nama: string | null
+    branchId: string | null
+    qty: number | null
+    jenis: string | null
+    refType: string | null
+    refId: string | null
+    sebelum: number | null
+    sesudah: number | null
+    gagal: boolean | null
+    userId: string | null
+    catatan: string | null
+    at: Date | null
+  }
+
+  export type StokGerakCountAggregateOutputType = {
+    id: number
+    sku: number
+    nama: number
+    branchId: number
+    qty: number
+    jenis: number
+    refType: number
+    refId: number
+    sebelum: number
+    sesudah: number
+    sinkron: number
+    gagal: number
+    userId: number
+    catatan: number
+    at: number
+    _all: number
+  }
+
+
+  export type StokGerakAvgAggregateInputType = {
+    qty?: true
+    sebelum?: true
+    sesudah?: true
+  }
+
+  export type StokGerakSumAggregateInputType = {
+    qty?: true
+    sebelum?: true
+    sesudah?: true
+  }
+
+  export type StokGerakMinAggregateInputType = {
+    id?: true
+    sku?: true
+    nama?: true
+    branchId?: true
+    qty?: true
+    jenis?: true
+    refType?: true
+    refId?: true
+    sebelum?: true
+    sesudah?: true
+    gagal?: true
+    userId?: true
+    catatan?: true
+    at?: true
+  }
+
+  export type StokGerakMaxAggregateInputType = {
+    id?: true
+    sku?: true
+    nama?: true
+    branchId?: true
+    qty?: true
+    jenis?: true
+    refType?: true
+    refId?: true
+    sebelum?: true
+    sesudah?: true
+    gagal?: true
+    userId?: true
+    catatan?: true
+    at?: true
+  }
+
+  export type StokGerakCountAggregateInputType = {
+    id?: true
+    sku?: true
+    nama?: true
+    branchId?: true
+    qty?: true
+    jenis?: true
+    refType?: true
+    refId?: true
+    sebelum?: true
+    sesudah?: true
+    sinkron?: true
+    gagal?: true
+    userId?: true
+    catatan?: true
+    at?: true
+    _all?: true
+  }
+
+  export type StokGerakAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StokGerak to aggregate.
+     */
+    where?: StokGerakWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StokGeraks to fetch.
+     */
+    orderBy?: StokGerakOrderByWithRelationInput | StokGerakOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StokGerakWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StokGeraks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StokGeraks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StokGeraks
+    **/
+    _count?: true | StokGerakCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StokGerakAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StokGerakSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StokGerakMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StokGerakMaxAggregateInputType
+  }
+
+  export type GetStokGerakAggregateType<T extends StokGerakAggregateArgs> = {
+        [P in keyof T & keyof AggregateStokGerak]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStokGerak[P]>
+      : GetScalarType<T[P], AggregateStokGerak[P]>
+  }
+
+
+
+
+  export type StokGerakGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StokGerakWhereInput
+    orderBy?: StokGerakOrderByWithAggregationInput | StokGerakOrderByWithAggregationInput[]
+    by: StokGerakScalarFieldEnum[] | StokGerakScalarFieldEnum
+    having?: StokGerakScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StokGerakCountAggregateInputType | true
+    _avg?: StokGerakAvgAggregateInputType
+    _sum?: StokGerakSumAggregateInputType
+    _min?: StokGerakMinAggregateInputType
+    _max?: StokGerakMaxAggregateInputType
+  }
+
+  export type StokGerakGroupByOutputType = {
+    id: string
+    sku: string
+    nama: string | null
+    branchId: string
+    qty: number
+    jenis: string
+    refType: string | null
+    refId: string | null
+    sebelum: number | null
+    sesudah: number | null
+    sinkron: JsonValue | null
+    gagal: boolean
+    userId: string | null
+    catatan: string | null
+    at: Date
+    _count: StokGerakCountAggregateOutputType | null
+    _avg: StokGerakAvgAggregateOutputType | null
+    _sum: StokGerakSumAggregateOutputType | null
+    _min: StokGerakMinAggregateOutputType | null
+    _max: StokGerakMaxAggregateOutputType | null
+  }
+
+  type GetStokGerakGroupByPayload<T extends StokGerakGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StokGerakGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StokGerakGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StokGerakGroupByOutputType[P]>
+            : GetScalarType<T[P], StokGerakGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StokGerakSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sku?: boolean
+    nama?: boolean
+    branchId?: boolean
+    qty?: boolean
+    jenis?: boolean
+    refType?: boolean
+    refId?: boolean
+    sebelum?: boolean
+    sesudah?: boolean
+    sinkron?: boolean
+    gagal?: boolean
+    userId?: boolean
+    catatan?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["stokGerak"]>
+
+  export type StokGerakSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sku?: boolean
+    nama?: boolean
+    branchId?: boolean
+    qty?: boolean
+    jenis?: boolean
+    refType?: boolean
+    refId?: boolean
+    sebelum?: boolean
+    sesudah?: boolean
+    sinkron?: boolean
+    gagal?: boolean
+    userId?: boolean
+    catatan?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["stokGerak"]>
+
+  export type StokGerakSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sku?: boolean
+    nama?: boolean
+    branchId?: boolean
+    qty?: boolean
+    jenis?: boolean
+    refType?: boolean
+    refId?: boolean
+    sebelum?: boolean
+    sesudah?: boolean
+    sinkron?: boolean
+    gagal?: boolean
+    userId?: boolean
+    catatan?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["stokGerak"]>
+
+  export type StokGerakSelectScalar = {
+    id?: boolean
+    sku?: boolean
+    nama?: boolean
+    branchId?: boolean
+    qty?: boolean
+    jenis?: boolean
+    refType?: boolean
+    refId?: boolean
+    sebelum?: boolean
+    sesudah?: boolean
+    sinkron?: boolean
+    gagal?: boolean
+    userId?: boolean
+    catatan?: boolean
+    at?: boolean
+  }
+
+  export type StokGerakOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sku" | "nama" | "branchId" | "qty" | "jenis" | "refType" | "refId" | "sebelum" | "sesudah" | "sinkron" | "gagal" | "userId" | "catatan" | "at", ExtArgs["result"]["stokGerak"]>
+
+  export type $StokGerakPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StokGerak"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      sku: string
+      nama: string | null
+      branchId: string
+      qty: number
+      jenis: string
+      refType: string | null
+      refId: string | null
+      sebelum: number | null
+      sesudah: number | null
+      sinkron: Prisma.JsonValue | null
+      gagal: boolean
+      userId: string | null
+      catatan: string | null
+      at: Date
+    }, ExtArgs["result"]["stokGerak"]>
+    composites: {}
+  }
+
+  type StokGerakGetPayload<S extends boolean | null | undefined | StokGerakDefaultArgs> = $Result.GetResult<Prisma.$StokGerakPayload, S>
+
+  type StokGerakCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StokGerakFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StokGerakCountAggregateInputType | true
+    }
+
+  export interface StokGerakDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StokGerak'], meta: { name: 'StokGerak' } }
+    /**
+     * Find zero or one StokGerak that matches the filter.
+     * @param {StokGerakFindUniqueArgs} args - Arguments to find a StokGerak
+     * @example
+     * // Get one StokGerak
+     * const stokGerak = await prisma.stokGerak.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StokGerakFindUniqueArgs>(args: SelectSubset<T, StokGerakFindUniqueArgs<ExtArgs>>): Prisma__StokGerakClient<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StokGerak that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StokGerakFindUniqueOrThrowArgs} args - Arguments to find a StokGerak
+     * @example
+     * // Get one StokGerak
+     * const stokGerak = await prisma.stokGerak.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StokGerakFindUniqueOrThrowArgs>(args: SelectSubset<T, StokGerakFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StokGerakClient<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StokGerak that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokGerakFindFirstArgs} args - Arguments to find a StokGerak
+     * @example
+     * // Get one StokGerak
+     * const stokGerak = await prisma.stokGerak.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StokGerakFindFirstArgs>(args?: SelectSubset<T, StokGerakFindFirstArgs<ExtArgs>>): Prisma__StokGerakClient<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StokGerak that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokGerakFindFirstOrThrowArgs} args - Arguments to find a StokGerak
+     * @example
+     * // Get one StokGerak
+     * const stokGerak = await prisma.stokGerak.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StokGerakFindFirstOrThrowArgs>(args?: SelectSubset<T, StokGerakFindFirstOrThrowArgs<ExtArgs>>): Prisma__StokGerakClient<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StokGeraks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokGerakFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StokGeraks
+     * const stokGeraks = await prisma.stokGerak.findMany()
+     * 
+     * // Get first 10 StokGeraks
+     * const stokGeraks = await prisma.stokGerak.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const stokGerakWithIdOnly = await prisma.stokGerak.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StokGerakFindManyArgs>(args?: SelectSubset<T, StokGerakFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StokGerak.
+     * @param {StokGerakCreateArgs} args - Arguments to create a StokGerak.
+     * @example
+     * // Create one StokGerak
+     * const StokGerak = await prisma.stokGerak.create({
+     *   data: {
+     *     // ... data to create a StokGerak
+     *   }
+     * })
+     * 
+     */
+    create<T extends StokGerakCreateArgs>(args: SelectSubset<T, StokGerakCreateArgs<ExtArgs>>): Prisma__StokGerakClient<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StokGeraks.
+     * @param {StokGerakCreateManyArgs} args - Arguments to create many StokGeraks.
+     * @example
+     * // Create many StokGeraks
+     * const stokGerak = await prisma.stokGerak.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StokGerakCreateManyArgs>(args?: SelectSubset<T, StokGerakCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StokGeraks and returns the data saved in the database.
+     * @param {StokGerakCreateManyAndReturnArgs} args - Arguments to create many StokGeraks.
+     * @example
+     * // Create many StokGeraks
+     * const stokGerak = await prisma.stokGerak.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StokGeraks and only return the `id`
+     * const stokGerakWithIdOnly = await prisma.stokGerak.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StokGerakCreateManyAndReturnArgs>(args?: SelectSubset<T, StokGerakCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StokGerak.
+     * @param {StokGerakDeleteArgs} args - Arguments to delete one StokGerak.
+     * @example
+     * // Delete one StokGerak
+     * const StokGerak = await prisma.stokGerak.delete({
+     *   where: {
+     *     // ... filter to delete one StokGerak
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StokGerakDeleteArgs>(args: SelectSubset<T, StokGerakDeleteArgs<ExtArgs>>): Prisma__StokGerakClient<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StokGerak.
+     * @param {StokGerakUpdateArgs} args - Arguments to update one StokGerak.
+     * @example
+     * // Update one StokGerak
+     * const stokGerak = await prisma.stokGerak.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StokGerakUpdateArgs>(args: SelectSubset<T, StokGerakUpdateArgs<ExtArgs>>): Prisma__StokGerakClient<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StokGeraks.
+     * @param {StokGerakDeleteManyArgs} args - Arguments to filter StokGeraks to delete.
+     * @example
+     * // Delete a few StokGeraks
+     * const { count } = await prisma.stokGerak.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StokGerakDeleteManyArgs>(args?: SelectSubset<T, StokGerakDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StokGeraks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokGerakUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StokGeraks
+     * const stokGerak = await prisma.stokGerak.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StokGerakUpdateManyArgs>(args: SelectSubset<T, StokGerakUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StokGeraks and returns the data updated in the database.
+     * @param {StokGerakUpdateManyAndReturnArgs} args - Arguments to update many StokGeraks.
+     * @example
+     * // Update many StokGeraks
+     * const stokGerak = await prisma.stokGerak.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StokGeraks and only return the `id`
+     * const stokGerakWithIdOnly = await prisma.stokGerak.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StokGerakUpdateManyAndReturnArgs>(args: SelectSubset<T, StokGerakUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StokGerak.
+     * @param {StokGerakUpsertArgs} args - Arguments to update or create a StokGerak.
+     * @example
+     * // Update or create a StokGerak
+     * const stokGerak = await prisma.stokGerak.upsert({
+     *   create: {
+     *     // ... data to create a StokGerak
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StokGerak we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StokGerakUpsertArgs>(args: SelectSubset<T, StokGerakUpsertArgs<ExtArgs>>): Prisma__StokGerakClient<$Result.GetResult<Prisma.$StokGerakPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StokGeraks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokGerakCountArgs} args - Arguments to filter StokGeraks to count.
+     * @example
+     * // Count the number of StokGeraks
+     * const count = await prisma.stokGerak.count({
+     *   where: {
+     *     // ... the filter for the StokGeraks we want to count
+     *   }
+     * })
+    **/
+    count<T extends StokGerakCountArgs>(
+      args?: Subset<T, StokGerakCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StokGerakCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StokGerak.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokGerakAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StokGerakAggregateArgs>(args: Subset<T, StokGerakAggregateArgs>): Prisma.PrismaPromise<GetStokGerakAggregateType<T>>
+
+    /**
+     * Group by StokGerak.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokGerakGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StokGerakGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StokGerakGroupByArgs['orderBy'] }
+        : { orderBy?: StokGerakGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StokGerakGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStokGerakGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StokGerak model
+   */
+  readonly fields: StokGerakFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StokGerak.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StokGerakClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StokGerak model
+   */
+  interface StokGerakFieldRefs {
+    readonly id: FieldRef<"StokGerak", 'String'>
+    readonly sku: FieldRef<"StokGerak", 'String'>
+    readonly nama: FieldRef<"StokGerak", 'String'>
+    readonly branchId: FieldRef<"StokGerak", 'String'>
+    readonly qty: FieldRef<"StokGerak", 'Int'>
+    readonly jenis: FieldRef<"StokGerak", 'String'>
+    readonly refType: FieldRef<"StokGerak", 'String'>
+    readonly refId: FieldRef<"StokGerak", 'String'>
+    readonly sebelum: FieldRef<"StokGerak", 'Int'>
+    readonly sesudah: FieldRef<"StokGerak", 'Int'>
+    readonly sinkron: FieldRef<"StokGerak", 'Json'>
+    readonly gagal: FieldRef<"StokGerak", 'Boolean'>
+    readonly userId: FieldRef<"StokGerak", 'String'>
+    readonly catatan: FieldRef<"StokGerak", 'String'>
+    readonly at: FieldRef<"StokGerak", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StokGerak findUnique
+   */
+  export type StokGerakFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * Filter, which StokGerak to fetch.
+     */
+    where: StokGerakWhereUniqueInput
+  }
+
+  /**
+   * StokGerak findUniqueOrThrow
+   */
+  export type StokGerakFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * Filter, which StokGerak to fetch.
+     */
+    where: StokGerakWhereUniqueInput
+  }
+
+  /**
+   * StokGerak findFirst
+   */
+  export type StokGerakFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * Filter, which StokGerak to fetch.
+     */
+    where?: StokGerakWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StokGeraks to fetch.
+     */
+    orderBy?: StokGerakOrderByWithRelationInput | StokGerakOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StokGeraks.
+     */
+    cursor?: StokGerakWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StokGeraks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StokGeraks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StokGeraks.
+     */
+    distinct?: StokGerakScalarFieldEnum | StokGerakScalarFieldEnum[]
+  }
+
+  /**
+   * StokGerak findFirstOrThrow
+   */
+  export type StokGerakFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * Filter, which StokGerak to fetch.
+     */
+    where?: StokGerakWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StokGeraks to fetch.
+     */
+    orderBy?: StokGerakOrderByWithRelationInput | StokGerakOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StokGeraks.
+     */
+    cursor?: StokGerakWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StokGeraks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StokGeraks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StokGeraks.
+     */
+    distinct?: StokGerakScalarFieldEnum | StokGerakScalarFieldEnum[]
+  }
+
+  /**
+   * StokGerak findMany
+   */
+  export type StokGerakFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * Filter, which StokGeraks to fetch.
+     */
+    where?: StokGerakWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StokGeraks to fetch.
+     */
+    orderBy?: StokGerakOrderByWithRelationInput | StokGerakOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StokGeraks.
+     */
+    cursor?: StokGerakWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StokGeraks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StokGeraks.
+     */
+    skip?: number
+    distinct?: StokGerakScalarFieldEnum | StokGerakScalarFieldEnum[]
+  }
+
+  /**
+   * StokGerak create
+   */
+  export type StokGerakCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StokGerak.
+     */
+    data: XOR<StokGerakCreateInput, StokGerakUncheckedCreateInput>
+  }
+
+  /**
+   * StokGerak createMany
+   */
+  export type StokGerakCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StokGeraks.
+     */
+    data: StokGerakCreateManyInput | StokGerakCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StokGerak createManyAndReturn
+   */
+  export type StokGerakCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * The data used to create many StokGeraks.
+     */
+    data: StokGerakCreateManyInput | StokGerakCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StokGerak update
+   */
+  export type StokGerakUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StokGerak.
+     */
+    data: XOR<StokGerakUpdateInput, StokGerakUncheckedUpdateInput>
+    /**
+     * Choose, which StokGerak to update.
+     */
+    where: StokGerakWhereUniqueInput
+  }
+
+  /**
+   * StokGerak updateMany
+   */
+  export type StokGerakUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StokGeraks.
+     */
+    data: XOR<StokGerakUpdateManyMutationInput, StokGerakUncheckedUpdateManyInput>
+    /**
+     * Filter which StokGeraks to update
+     */
+    where?: StokGerakWhereInput
+    /**
+     * Limit how many StokGeraks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StokGerak updateManyAndReturn
+   */
+  export type StokGerakUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * The data used to update StokGeraks.
+     */
+    data: XOR<StokGerakUpdateManyMutationInput, StokGerakUncheckedUpdateManyInput>
+    /**
+     * Filter which StokGeraks to update
+     */
+    where?: StokGerakWhereInput
+    /**
+     * Limit how many StokGeraks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StokGerak upsert
+   */
+  export type StokGerakUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StokGerak to update in case it exists.
+     */
+    where: StokGerakWhereUniqueInput
+    /**
+     * In case the StokGerak found by the `where` argument doesn't exist, create a new StokGerak with this data.
+     */
+    create: XOR<StokGerakCreateInput, StokGerakUncheckedCreateInput>
+    /**
+     * In case the StokGerak was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StokGerakUpdateInput, StokGerakUncheckedUpdateInput>
+  }
+
+  /**
+   * StokGerak delete
+   */
+  export type StokGerakDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+    /**
+     * Filter which StokGerak to delete.
+     */
+    where: StokGerakWhereUniqueInput
+  }
+
+  /**
+   * StokGerak deleteMany
+   */
+  export type StokGerakDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StokGeraks to delete
+     */
+    where?: StokGerakWhereInput
+    /**
+     * Limit how many StokGeraks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StokGerak without action
+   */
+  export type StokGerakDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokGerak
+     */
+    select?: StokGerakSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokGerak
+     */
+    omit?: StokGerakOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -99261,6 +100517,27 @@ export namespace Prisma {
   };
 
   export type ChatAlertScalarFieldEnum = (typeof ChatAlertScalarFieldEnum)[keyof typeof ChatAlertScalarFieldEnum]
+
+
+  export const StokGerakScalarFieldEnum: {
+    id: 'id',
+    sku: 'sku',
+    nama: 'nama',
+    branchId: 'branchId',
+    qty: 'qty',
+    jenis: 'jenis',
+    refType: 'refType',
+    refId: 'refId',
+    sebelum: 'sebelum',
+    sesudah: 'sesudah',
+    sinkron: 'sinkron',
+    gagal: 'gagal',
+    userId: 'userId',
+    catatan: 'catatan',
+    at: 'at'
+  };
+
+  export type StokGerakScalarFieldEnum = (typeof StokGerakScalarFieldEnum)[keyof typeof StokGerakScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -105692,6 +106969,110 @@ export namespace Prisma {
     status?: StringWithAggregatesFilter<"ChatAlert"> | string
     catatan?: StringNullableWithAggregatesFilter<"ChatAlert"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ChatAlert"> | Date | string
+  }
+
+  export type StokGerakWhereInput = {
+    AND?: StokGerakWhereInput | StokGerakWhereInput[]
+    OR?: StokGerakWhereInput[]
+    NOT?: StokGerakWhereInput | StokGerakWhereInput[]
+    id?: StringFilter<"StokGerak"> | string
+    sku?: StringFilter<"StokGerak"> | string
+    nama?: StringNullableFilter<"StokGerak"> | string | null
+    branchId?: StringFilter<"StokGerak"> | string
+    qty?: IntFilter<"StokGerak"> | number
+    jenis?: StringFilter<"StokGerak"> | string
+    refType?: StringNullableFilter<"StokGerak"> | string | null
+    refId?: StringNullableFilter<"StokGerak"> | string | null
+    sebelum?: IntNullableFilter<"StokGerak"> | number | null
+    sesudah?: IntNullableFilter<"StokGerak"> | number | null
+    sinkron?: JsonNullableFilter<"StokGerak">
+    gagal?: BoolFilter<"StokGerak"> | boolean
+    userId?: StringNullableFilter<"StokGerak"> | string | null
+    catatan?: StringNullableFilter<"StokGerak"> | string | null
+    at?: DateTimeFilter<"StokGerak"> | Date | string
+  }
+
+  export type StokGerakOrderByWithRelationInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrderInput | SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    jenis?: SortOrder
+    refType?: SortOrderInput | SortOrder
+    refId?: SortOrderInput | SortOrder
+    sebelum?: SortOrderInput | SortOrder
+    sesudah?: SortOrderInput | SortOrder
+    sinkron?: SortOrderInput | SortOrder
+    gagal?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    at?: SortOrder
+  }
+
+  export type StokGerakWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: StokGerakWhereInput | StokGerakWhereInput[]
+    OR?: StokGerakWhereInput[]
+    NOT?: StokGerakWhereInput | StokGerakWhereInput[]
+    sku?: StringFilter<"StokGerak"> | string
+    nama?: StringNullableFilter<"StokGerak"> | string | null
+    branchId?: StringFilter<"StokGerak"> | string
+    qty?: IntFilter<"StokGerak"> | number
+    jenis?: StringFilter<"StokGerak"> | string
+    refType?: StringNullableFilter<"StokGerak"> | string | null
+    refId?: StringNullableFilter<"StokGerak"> | string | null
+    sebelum?: IntNullableFilter<"StokGerak"> | number | null
+    sesudah?: IntNullableFilter<"StokGerak"> | number | null
+    sinkron?: JsonNullableFilter<"StokGerak">
+    gagal?: BoolFilter<"StokGerak"> | boolean
+    userId?: StringNullableFilter<"StokGerak"> | string | null
+    catatan?: StringNullableFilter<"StokGerak"> | string | null
+    at?: DateTimeFilter<"StokGerak"> | Date | string
+  }, "id">
+
+  export type StokGerakOrderByWithAggregationInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrderInput | SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    jenis?: SortOrder
+    refType?: SortOrderInput | SortOrder
+    refId?: SortOrderInput | SortOrder
+    sebelum?: SortOrderInput | SortOrder
+    sesudah?: SortOrderInput | SortOrder
+    sinkron?: SortOrderInput | SortOrder
+    gagal?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    at?: SortOrder
+    _count?: StokGerakCountOrderByAggregateInput
+    _avg?: StokGerakAvgOrderByAggregateInput
+    _max?: StokGerakMaxOrderByAggregateInput
+    _min?: StokGerakMinOrderByAggregateInput
+    _sum?: StokGerakSumOrderByAggregateInput
+  }
+
+  export type StokGerakScalarWhereWithAggregatesInput = {
+    AND?: StokGerakScalarWhereWithAggregatesInput | StokGerakScalarWhereWithAggregatesInput[]
+    OR?: StokGerakScalarWhereWithAggregatesInput[]
+    NOT?: StokGerakScalarWhereWithAggregatesInput | StokGerakScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StokGerak"> | string
+    sku?: StringWithAggregatesFilter<"StokGerak"> | string
+    nama?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
+    branchId?: StringWithAggregatesFilter<"StokGerak"> | string
+    qty?: IntWithAggregatesFilter<"StokGerak"> | number
+    jenis?: StringWithAggregatesFilter<"StokGerak"> | string
+    refType?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
+    refId?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
+    sebelum?: IntNullableWithAggregatesFilter<"StokGerak"> | number | null
+    sesudah?: IntNullableWithAggregatesFilter<"StokGerak"> | number | null
+    sinkron?: JsonNullableWithAggregatesFilter<"StokGerak">
+    gagal?: BoolWithAggregatesFilter<"StokGerak"> | boolean
+    userId?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
+    catatan?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
+    at?: DateTimeWithAggregatesFilter<"StokGerak"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -112687,6 +114068,132 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type StokGerakCreateInput = {
+    id?: string
+    sku: string
+    nama?: string | null
+    branchId: string
+    qty: number
+    jenis: string
+    refType?: string | null
+    refId?: string | null
+    sebelum?: number | null
+    sesudah?: number | null
+    sinkron?: NullableJsonNullValueInput | InputJsonValue
+    gagal?: boolean
+    userId?: string | null
+    catatan?: string | null
+    at?: Date | string
+  }
+
+  export type StokGerakUncheckedCreateInput = {
+    id?: string
+    sku: string
+    nama?: string | null
+    branchId: string
+    qty: number
+    jenis: string
+    refType?: string | null
+    refId?: string | null
+    sebelum?: number | null
+    sesudah?: number | null
+    sinkron?: NullableJsonNullValueInput | InputJsonValue
+    gagal?: boolean
+    userId?: string | null
+    catatan?: string | null
+    at?: Date | string
+  }
+
+  export type StokGerakUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    refType?: NullableStringFieldUpdateOperationsInput | string | null
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    sebelum?: NullableIntFieldUpdateOperationsInput | number | null
+    sesudah?: NullableIntFieldUpdateOperationsInput | number | null
+    sinkron?: NullableJsonNullValueInput | InputJsonValue
+    gagal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StokGerakUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    refType?: NullableStringFieldUpdateOperationsInput | string | null
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    sebelum?: NullableIntFieldUpdateOperationsInput | number | null
+    sesudah?: NullableIntFieldUpdateOperationsInput | number | null
+    sinkron?: NullableJsonNullValueInput | InputJsonValue
+    gagal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StokGerakCreateManyInput = {
+    id?: string
+    sku: string
+    nama?: string | null
+    branchId: string
+    qty: number
+    jenis: string
+    refType?: string | null
+    refId?: string | null
+    sebelum?: number | null
+    sesudah?: number | null
+    sinkron?: NullableJsonNullValueInput | InputJsonValue
+    gagal?: boolean
+    userId?: string | null
+    catatan?: string | null
+    at?: Date | string
+  }
+
+  export type StokGerakUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    refType?: NullableStringFieldUpdateOperationsInput | string | null
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    sebelum?: NullableIntFieldUpdateOperationsInput | number | null
+    sesudah?: NullableIntFieldUpdateOperationsInput | number | null
+    sinkron?: NullableJsonNullValueInput | InputJsonValue
+    gagal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StokGerakUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    refType?: NullableStringFieldUpdateOperationsInput | string | null
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    sebelum?: NullableIntFieldUpdateOperationsInput | number | null
+    sesudah?: NullableIntFieldUpdateOperationsInput | number | null
+    sinkron?: NullableJsonNullValueInput | InputJsonValue
+    gagal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -116818,6 +118325,70 @@ export namespace Prisma {
     status?: SortOrder
     catatan?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type StokGerakCountOrderByAggregateInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    jenis?: SortOrder
+    refType?: SortOrder
+    refId?: SortOrder
+    sebelum?: SortOrder
+    sesudah?: SortOrder
+    sinkron?: SortOrder
+    gagal?: SortOrder
+    userId?: SortOrder
+    catatan?: SortOrder
+    at?: SortOrder
+  }
+
+  export type StokGerakAvgOrderByAggregateInput = {
+    qty?: SortOrder
+    sebelum?: SortOrder
+    sesudah?: SortOrder
+  }
+
+  export type StokGerakMaxOrderByAggregateInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    jenis?: SortOrder
+    refType?: SortOrder
+    refId?: SortOrder
+    sebelum?: SortOrder
+    sesudah?: SortOrder
+    gagal?: SortOrder
+    userId?: SortOrder
+    catatan?: SortOrder
+    at?: SortOrder
+  }
+
+  export type StokGerakMinOrderByAggregateInput = {
+    id?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    jenis?: SortOrder
+    refType?: SortOrder
+    refId?: SortOrder
+    sebelum?: SortOrder
+    sesudah?: SortOrder
+    gagal?: SortOrder
+    userId?: SortOrder
+    catatan?: SortOrder
+    at?: SortOrder
+  }
+
+  export type StokGerakSumOrderByAggregateInput = {
+    qty?: SortOrder
+    sebelum?: SortOrder
+    sesudah?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {

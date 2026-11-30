@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireGudang } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { PasangTag } from "@/components/channel/pasang-tag";
 
 /** Pasangkan Tag: stiker RFID ↔ SKU, pakai reader HC-YK947 mode keyboard. */
 export default async function PasangTagPage() {
-  await requireChannel();
+  await requireGudang();
   const [tags, skus] = await Promise.all([prisma.rfidTag.count(), prisma.rfidTag.groupBy({ by: ["sku"] }).then((g) => g.length)]);
   return (
     <div className="space-y-4">

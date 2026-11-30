@@ -1105,6 +1105,24 @@ exports.Prisma.ChatAlertScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.StokGerakScalarFieldEnum = {
+  id: 'id',
+  sku: 'sku',
+  nama: 'nama',
+  branchId: 'branchId',
+  qty: 'qty',
+  jenis: 'jenis',
+  refType: 'refType',
+  refId: 'refId',
+  sebelum: 'sebelum',
+  sesudah: 'sesudah',
+  sinkron: 'sinkron',
+  gagal: 'gagal',
+  userId: 'userId',
+  catatan: 'catatan',
+  at: 'at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1144,7 +1162,8 @@ exports.RoleCode = exports.$Enums.RoleCode = {
   SALES: 'SALES',
   ORDER_SPECIALIST: 'ORDER_SPECIALIST',
   ADMIN: 'ADMIN',
-  CHANNEL: 'CHANNEL'
+  CHANNEL: 'CHANNEL',
+  WMS: 'WMS'
 };
 
 exports.AttendanceStatus = exports.$Enums.AttendanceStatus = {
@@ -1277,7 +1296,8 @@ exports.Prisma.ModelName = {
   IklanSetting: 'IklanSetting',
   IklanSaran: 'IklanSaran',
   InboxSelesai: 'InboxSelesai',
-  ChatAlert: 'ChatAlert'
+  ChatAlert: 'ChatAlert',
+  StokGerak: 'StokGerak'
 };
 
 /**

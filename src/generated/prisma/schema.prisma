@@ -23,6 +23,7 @@ enum RoleCode {
   ORDER_SPECIALIST
   ADMIN
   CHANNEL // Tirtonic Channel: kelola toko Shopee & Tokopedia
+  WMS // Gudang: kartu stok, transfer cabang, opname, packing, penerimaan
 }
 
 enum AttendanceStatus {
@@ -1399,4 +1400,28 @@ model ChatAlert {
   createdAt DateTime @default(now())
 
   @@index([status, createdAt])
+}
+
+/// Kartu stok (WMS): setiap mutasi barang per cabang. Stok yang tayang tetap di gudang marketplace cabang;
+/// gerak delta = baca stok terkini + qty, OPNAME = set angka absolut. sinkron = hasil per listing [{platform, warehouse, before, after, error}].
+model StokGerak {
+  id       String   @id @default(cuid())
+  sku      String
+  nama     String?
+  branchId String
+  qty      Int // delta (+ masuk / − keluar); OPNAME = sesudah − sebelum
+  jenis    String // TRANSFER_KELUAR | TRANSFER_MASUK | OPNAME | TERIMA | RETUR_JUAL | RETUR_BELI | PENYESUAIAN | JUAL_POS
+  refType  String?
+  refId    String?
+  sebelum  Int?
+  sesudah  Int?
+  sinkron  Json?
+  gagal    Boolean  @default(false) // ada listing yang gagal disinkron → bisa diulang
+  userId   String?
+  catatan  String?
+  at       DateTime @default(now())
+
+  @@index([sku, branchId, at])
+  @@index([at])
+  @@index([refType, refId])
 }

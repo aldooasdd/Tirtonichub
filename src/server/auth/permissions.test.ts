@@ -41,3 +41,11 @@ test("Head Branch tidak lihat semua absensi (§11.1)", () => {
   assert.equal(can.viewAllAttendance("HEAD_BRANCH"), false);
   assert.equal(can.viewAllAttendance("HR"), true);
 });
+
+test("WMS: gudang untuk WMS/Stock Room/Boss/Admin, bukan Channel", () => {
+  assert.equal(can.manageWms("WMS"), true);
+  assert.equal(can.manageWms("STOCK_ROOM"), true);
+  assert.equal(can.manageWms("BOSS"), true);
+  assert.equal(can.manageWms("CHANNEL"), false);
+  assert.equal(can.manageChannel("WMS"), false);
+});
