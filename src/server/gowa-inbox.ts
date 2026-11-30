@@ -33,7 +33,11 @@ export function parseGowa(p: Any, akun: string): MetaEvent | null {
   const text = x.message?.text || x.body || (typeof x.text === "string" ? x.text : "") || (media ? `[${LABEL[media]}]${cap ? ` ${cap}` : ""}` : "");
   if (!text) return null;
   const t = Date.parse(x.timestamp ?? "");
+  // foto/stiker: GOWA auto-download → path file di GOWA (format: string, {media_path}, {path} atau {url}); diunduh di webhook
+  const m = media === "image" || media === "sticker" ? x[media] : null;
+  const mediaPath: string | undefined = (typeof m === "string" ? m : m?.media_path ?? m?.path ?? m?.url) || undefined;
   return {
+    ...(mediaPath ? { mediaUrl: mediaPath } : {}),
     channel: "WA",
     accountId: `gowa:${akun}`,
     contactId: chat.split("@")[0].split(":")[0].replace(/\D/g, ""),
@@ -72,5 +76,25 @@ export async function kirimGowa(akun: string, to: string, text: string, foto?: {
     return { ok: true, id: id ? `gowa:${id}` : `gowa:sent-${Date.now()}` };
   } catch {
     return { ok: false, error: "GOWA tidak bisa dihubungi." };
+  }
+}
+
+/** Unduh file media dari GOWA (path relatif "statics/media/..." atau URL penuh) → simpan ke storage → URL publik /api/file. Gagal → null. */
+export async function simpanMediaGowa(akun: string, path: string): Promise<string | null> {
+  const a = gowaAkun().find((x) => x.n === akun);
+  if (!a) return null;
+  const url = /^https?:\/\//.test(path) ? path : `${a.base.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
+  try {
+    const r = await fetch(url, { headers: a.auth ? { authorization: `Basic ${Buffer.from(a.auth).toString("base64")}` } : {}, signal: AbortSignal.timeout(20000) });
+    const type = r.headers.get("content-type") ?? "";
+    if (!r.ok || !type.startsWith("image/")) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 15_000_000) return null;
+    const { makeKey, putObject } = await import("@/server/storage");
+    const key = makeKey("inbox", type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg");
+    await putObject(key, buf, type);
+    return `${(process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "")}/api/file?key=${encodeURIComponent(key)}`;
+  } catch {
+    return null;
   }
 }

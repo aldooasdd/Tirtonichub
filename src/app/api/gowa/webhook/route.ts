@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sahMeta, simpanPesan } from "@/server/meta-inbox";
-import { parseGowa } from "@/server/gowa-inbox";
+import { parseGowa, simpanMediaGowa } from "@/server/gowa-inbox";
 
 /** Pesan WA dari GOWA (instance ke-?akun=n) → Inbox. Ditandatangani GOWA_WEBHOOK_SECRET (X-Hub-Signature-256). */
 export async function POST(req: NextRequest) {
@@ -10,6 +10,7 @@ export async function POST(req: NextRequest) {
   try {
     const p = JSON.parse(body);
     const ev = parseGowa(p, akun);
+    if (ev?.mediaUrl) ev.mediaUrl = (await simpanMediaGowa(akun, ev.mediaUrl)) ?? undefined;
     if (ev) await simpanPesan([ev]);
     else if (!p?.event || p.event === "message") console.log("gowa webhook dilewati:", body.slice(0, 300)); // bantu cek format versi GOWA
   } catch (e) {
