@@ -168,7 +168,7 @@ export function Composer({ target, toId, kanal, templates, info }: { target: str
         </button>
       </div>
       {msg && <p role="status" className={`text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.t}</p>}
-      <p className="text-12 text-muted-foreground">{info}</p>
+      {info && <p className="text-12 text-muted-foreground">{info}</p>}
     </div>
   );
 }
