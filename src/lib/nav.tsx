@@ -135,7 +135,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       items: [
         { label: "Approval Online", href: "/penjualan-online", icon: ClipboardCheck },
         { label: "Riwayat Penjualan", href: "/penjualan-online/riwayat", icon: Receipt },
-        { label: "Chat Pembeli", href: "/penjualan-online/chat", icon: MessageSquare },
+        ...(CHANNEL_ROLES.includes(role) ? [] : [{ label: "Inbox", href: "/channel/inbox", icon: MessageSquare }]),
       ],
     });
   }
@@ -146,7 +146,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       icon: Store,
       items: [
         { label: "Kelola Pesanan", href: "/channel", icon: Store },
-        { label: "Inbox WA & IG", href: "/channel/inbox", icon: MessageSquare },
+        { label: "Inbox", href: "/channel/inbox", icon: MessageSquare },
         { label: "Instagram", href: "/channel/instagram", icon: Camera },
         { label: "Komentar IG", href: "/channel/instagram/komentar", icon: MessageCircle },
         { label: "Tirtonic POS", href: "/channel/pos", icon: ShoppingCart },

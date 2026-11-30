@@ -109,6 +109,13 @@ export async function requireHeadBranch(): Promise<AuthContext> {
 }
 
 /** Tirtonic Channel: kelola toko Shopee & Tokopedia. */
+/** Inbox gabungan (WA, IG, FB, Shopee, Tokopedia): Tirtonic Channel atau Order Specialist. */
+export async function requireInbox(): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  assert(ctx.allRoles.some((r) => can.manageChannel(r) || can.manageOnlineSales(r)));
+  return ctx;
+}
+
 export async function requireChannel(): Promise<AuthContext> {
   const ctx = await requireAuth();
   assert(ctx.allRoles.some(can.manageChannel));

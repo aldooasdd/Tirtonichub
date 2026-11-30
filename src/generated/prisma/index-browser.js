@@ -1053,6 +1053,13 @@ exports.Prisma.IgPostScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.InboxNoteScalarFieldEnum = {
+  key: 'key',
+  teks: 'teks',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1219,7 +1226,8 @@ exports.Prisma.ModelName = {
   WaNumber: 'WaNumber',
   InboxTemplate: 'InboxTemplate',
   InboxAuto: 'InboxAuto',
-  IgPost: 'IgPost'
+  IgPost: 'IgPost',
+  InboxNote: 'InboxNote'
 };
 
 /**
