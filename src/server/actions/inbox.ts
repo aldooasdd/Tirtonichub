@@ -113,6 +113,17 @@ export async function simpanCatatan(key: string, teks: string): Promise<void> {
   revalidatePath("/channel/inbox");
 }
 
+/** Tombol "Selesai": chat tidak perlu dibalas → keluar dari Belum dibalas sampai pelanggan kirim pesan baru. */
+export async function tandaiSelesai(fd: FormData): Promise<void> {
+  const ctx = await requireInbox();
+  const key = String(fd.get("key") ?? "");
+  if (!/^(t|SHOPEE|TOKOPEDIA):.+/.test(key)) return;
+  const at = new Date();
+  await prisma.inboxSelesai.upsert({ where: { key }, create: { key, at, userId: ctx.userId }, update: { at, userId: ctx.userId } });
+  if (key.startsWith("t:")) await prisma.inboxThread.updateMany({ where: { id: key.slice(2) }, data: { unread: 0 } });
+  revalidatePath("/channel/inbox");
+}
+
 export async function tandaiDibaca(threadId: string): Promise<void> {
   await requireInbox();
   await prisma.inboxThread.updateMany({ where: { id: threadId, unread: { gt: 0 } }, data: { unread: 0 } });

@@ -1373,3 +1373,10 @@ model IklanSaran {
   until  DateTime
   at     DateTime @default(now())
 }
+
+/// Chat ditandai "Selesai" (tidak perlu dibalas). key = "t:<threadId>" | "SHOPEE:<convId>" | "TOKOPEDIA:<convId>". Pesan masuk setelah `at` → muncul lagi di Belum dibalas.
+model InboxSelesai {
+  key    String   @id
+  at     DateTime
+  userId String?
+}
