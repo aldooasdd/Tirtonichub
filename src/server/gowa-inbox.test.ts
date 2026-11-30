@@ -19,3 +19,11 @@ test("gowaAkun: parse env", () => {
     { n: "2", label: "Admin 2", base: "http://h:3002", auth: undefined },
   ]);
 });
+
+test("gowa: path foto ikut terbaca", () => {
+  const a = parseGowa({ from: "6281@s.whatsapp.net", message: { id: "G" }, image: { media_path: "statics/media/x.jpg", caption: "" } }, "1");
+  assert.equal(a?.mediaUrl, "statics/media/x.jpg");
+  const b = parseGowa({ event: "message", payload: { id: "H", from: "6281@s.whatsapp.net", image: "statics/media/y.jpg" } }, "1");
+  assert.equal(b?.mediaUrl, "statics/media/y.jpg");
+  assert.equal(b?.text, "[Foto]");
+});
