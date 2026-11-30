@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { requireWms } from "@/server/auth/rbac";
 import { catatGerak, ulangGerak } from "@/server/stok-gerak";
 import { prisma } from "@/server/db";
-import { bacaKode, lupakanKatalog, type HasilScan } from "@/server/wms";
+import { bacaKode, katalogWms, lupakanKatalog, type HasilScan } from "@/server/wms";
 import { gabungSku, nomorDok, statusTerima } from "@/lib/wms";
-import { notifyBosses, notifyRole } from "@/server/notify";
+import { notifyAdmins, notifyBosses, notifyRole } from "@/server/notify";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 
@@ -131,4 +131,129 @@ export async function terimaTransfer(id: string, terima: Record<string, number>)
     ok: !gagal.length,
     message: `${status === "SELISIH" ? "Diterima dengan SELISIH — Boss & WMS diberi tahu." : "Diterima lengkap."}${gagal.length ? ` Stok ${gagal.length} barang gagal ditambah di marketplace, ulangi dari Kartu Stok.` : ""}`,
   };
+}
+
+// --- Stock opname ---
+export type BarisOpname = { id: string; sku: string; nama: string; harga: number; sistem: number; fisik: number; dihitung: boolean };
+const pilihBaris = { id: true, sku: true, nama: true, harga: true, sistem: true, fisik: true, dihitung: true } as const;
+
+export async function buatOpname(branchId: string, cakupan: "SEMUA" | "SEBAGIAN", catatan: string): Promise<{ ok: boolean; message: string; id?: string }> {
+  const ctx = await requireWms();
+  const { toko, items } = await katalogWms();
+  if (!toko.some((t) => t.id === branchId && t.keys.length)) return { ok: false, message: "Cabang ini belum punya gudang marketplace." };
+  const snap = cakupan === "SEMUA"
+    ? items.flatMap((i) => {
+        const s = i.stocks.filter((x) => x.branchId === branchId);
+        return s.length ? [{ sku: i.sku, nama: i.variant && !i.name.includes(i.variant) ? `${i.name} · ${i.variant}` : i.name, harga: Math.round(i.price), sistem: s.reduce((n, x) => n + x.stock, 0) }] : [];
+      })
+    : [];
+  let id = "";
+  for (let coba = 0; coba < 3 && !id; coba++) {
+    const no = await nomorBaru("OPN", (awal) => prisma.opname.count({ where: { no: { startsWith: awal } } }));
+    try {
+      id = (await prisma.opname.create({ data: { no, branchId, cakupan, catatan: catatan.trim() || null, dibuatBy: ctx.userId, items: { create: gabungSkuOpname(snap) } } })).id;
+    } catch {
+      /* nomor bentrok → ulang */
+    }
+  }
+  if (!id) return { ok: false, message: "Gagal membuat opname, coba lagi." };
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "wms_opname_buat", entity: "Opname", entityId: id, after: { branchId, cakupan, sku: snap.length } });
+  return { ok: true, message: "Opname dimulai.", id };
+}
+const gabungSkuOpname = <T extends { sku: string }>(rows: T[]) => [...new Map(rows.map((r) => [r.sku.toLowerCase(), r])).values()];
+
+async function opnameDraft(id: string) {
+  const o = await prisma.opname.findUnique({ where: { id }, select: { id: true, branchId: true, status: true, asing: true } });
+  if (!o || o.status !== "DRAFT") throw new Error("Opname ini sudah diajukan / ditutup.");
+  return o;
+}
+
+/** 1 scan = +1 (EPC dihitung sekali per opname). Tag milik cabang lain → daftar terpisah, tidak dihitung. */
+export async function opnameHitung(id: string, sku: string, epc?: string): Promise<{ row?: BarisOpname; info?: string }> {
+  await requireWms();
+  const o = await opnameDraft(id);
+  if (epc) {
+    const tag = await prisma.rfidTag.findUnique({ where: { epc }, select: { branchId: true } });
+    if (tag?.branchId && tag.branchId !== o.branchId) {
+      await opnameAsing(id, epc, "Tag tercatat di cabang lain");
+      return { info: `Tag ${epc.slice(-6)} tercatat di cabang lain — tidak dihitung.` };
+    }
+  }
+  const { byKey } = await katalogWms();
+  const it = byKey.get(sku.toLowerCase());
+  if (!it) return { info: `SKU ${sku} tidak ada di Produk Master.` };
+  const nama = it.variant && !it.name.includes(it.variant) ? `${it.name} · ${it.variant}` : it.name;
+  const sistem = it.stocks.filter((x) => x.branchId === o.branchId).reduce((n, x) => n + x.stock, 0);
+  // Baris belum ada (opname SEBAGIAN / barang baru): snapshot stok sistem saat pertama di-scan.
+  await prisma.opnameItem.upsert({ where: { opnameId_sku: { opnameId: id, sku: it.sku } }, create: { opnameId: id, sku: it.sku, nama, harga: Math.round(it.price), sistem }, update: {} }).catch(() => {});
+  const r = await prisma.opnameItem.updateMany({
+    where: { opnameId: id, sku: it.sku, ...(epc ? { NOT: { epcs: { has: epc } } } : {}) },
+    data: { fisik: { increment: 1 }, dihitung: true, ...(epc ? { epcs: { push: epc } } : {}) },
+  });
+  const row = await prisma.opnameItem.findUnique({ where: { opnameId_sku: { opnameId: id, sku: it.sku } }, select: pilihBaris });
+  return { row: row ?? undefined, info: r.count ? undefined : "Tag sudah dihitung." };
+}
+
+/** Ketik jumlah fisik langsung (barang tanpa tag). */
+export async function opnameSet(id: string, itemId: string, fisik: number): Promise<{ row?: BarisOpname; info?: string }> {
+  await requireWms();
+  await opnameDraft(id);
+  if (!Number.isInteger(fisik) || fisik < 0 || fisik > 99999) return { info: "Jumlah harus angka bulat ≥ 0." };
+  const row = await prisma.opnameItem.update({ where: { id: itemId, opnameId: id }, data: { fisik, dihitung: true }, select: pilihBaris });
+  return { row };
+}
+
+export async function opnameAsing(id: string, epc: string, alasan: string) {
+  await requireWms();
+  const o = await opnameDraft(id);
+  const list = (o.asing as { epc: string; alasan: string }[] | null) ?? [];
+  if (!list.some((x) => x.epc === epc)) await prisma.opname.update({ where: { id }, data: { asing: [...list, { epc, alasan }] } });
+}
+
+/** Ajukan ke Boss/Admin. SKU yang belum dihitung = fisik 0 (sudah dikonfirmasi di layar). */
+export async function ajukanOpname(id: string) {
+  const ctx = await requireWms();
+  const r = await prisma.opname.updateMany({ where: { id, status: "DRAFT" }, data: { status: "MENUNGGU", diajukanAt: new Date() } });
+  if (!r.count) return { ok: false, message: "Opname sudah diajukan." };
+  const o = await prisma.opname.findUniqueOrThrow({ where: { id }, include: { items: { select: { sistem: true, fisik: true, harga: true } } } });
+  const nilai = o.items.reduce((n, i) => n + (i.fisik - i.sistem) * i.harga, 0);
+  const n = { type: "wms_opname", title: `Opname ${o.no} menunggu persetujuan`, body: `${o.items.filter((i) => i.fisik !== i.sistem).length} SKU selisih, nilai ${nilai.toLocaleString("id-ID")}`, link: `/wms/opname/${id}` };
+  await Promise.all([notifyBosses(n), notifyAdmins(n)]).catch(() => {});
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "wms_opname_ajukan", entity: "Opname", entityId: id });
+  revalidatePath(`/wms/opname/${id}`);
+  return { ok: true, message: "Diajukan. Menunggu persetujuan Boss/Admin." };
+}
+
+/** Boss/Admin: setujui → stok marketplace cabang digeser (fisik − sistem snapshot); tolak → kembali draft; batal. */
+export async function putusOpname(id: string, aksi: "SETUJU" | "TOLAK" | "BATAL") {
+  const ctx = await requireWms();
+  if (aksi !== "BATAL" && !ctx.allRoles.some((r) => r === "BOSS" || r === "ADMIN")) return { ok: false, message: "Hanya Boss/Admin yang bisa menyetujui." };
+  const { ip } = await clientMeta();
+  if (aksi === "BATAL") {
+    const r = await prisma.opname.updateMany({ where: { id, status: { in: ["DRAFT", "MENUNGGU"] } }, data: { status: "BATAL" } });
+    if (r.count) await logActivity({ ...ctx, ip }, { action: "wms_opname_batal", entity: "Opname", entityId: id });
+    revalidatePath(`/wms/opname/${id}`);
+    return { ok: !!r.count, message: r.count ? "Opname dibatalkan." : "Tidak bisa dibatalkan." };
+  }
+  if (aksi === "TOLAK") {
+    const r = await prisma.opname.updateMany({ where: { id, status: "MENUNGGU" }, data: { status: "DRAFT", diajukanAt: null } });
+    revalidatePath(`/wms/opname/${id}`);
+    return { ok: !!r.count, message: r.count ? "Dikembalikan ke draft untuk dihitung ulang." : "Opname tidak sedang menunggu." };
+  }
+  const r = await prisma.opname.updateMany({ where: { id, status: "MENUNGGU" }, data: { status: "DISETUJUI", disetujuiBy: ctx.userId, disetujuiAt: new Date() } });
+  if (!r.count) return { ok: false, message: "Opname tidak sedang menunggu." };
+  const o = await prisma.opname.findUniqueOrThrow({ where: { id }, include: { items: true } });
+  const gagal: string[] = [];
+  // ponytail: delta dari snapshot (bukan angka absolut) supaya penjualan selama menghitung tidak hilang. Batas: barang terjual tapi ikut terhitung → selisih semu; hitung saat toko tutup.
+  for (const i of o.items.filter((x) => x.fisik !== x.sistem && (o.cakupan === "SEMUA" || x.dihitung))) {
+    const g = await catatGerak({ sku: i.sku, nama: i.nama, branchId: o.branchId, jenis: "OPNAME", qty: i.fisik - i.sistem, refType: "OPNAME", refId: o.no, userId: ctx.userId, catatan: `sistem ${i.sistem}, fisik ${i.fisik}` });
+    if (!g.ok) gagal.push(i.nama);
+  }
+  await logActivity({ ...ctx, ip }, { action: "wms_opname_setuju", entity: "Opname", entityId: id, after: { gagal } });
+  lupakanKatalog();
+  revalidatePath(`/wms/opname/${id}`);
+  revalidatePath("/wms/kartu-stok");
+  return { ok: !gagal.length, message: gagal.length ? `Disetujui. ${gagal.length} barang gagal disinkron, ulangi dari Kartu Stok (filter Gagal sinkron).` : "Disetujui. Stok marketplace cabang sudah disesuaikan." };
 }

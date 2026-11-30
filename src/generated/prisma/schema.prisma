@@ -1456,3 +1456,38 @@ model TransferItem {
 
   @@index([transferId])
 }
+
+/// Stock opname (WMS) per cabang. SEMUA = semua SKU cabang di-snapshot saat mulai (yang tak dihitung = 0); SEBAGIAN = hanya yang di-scan.
+/// Disetujui Boss/Admin → stok marketplace cabang digeser sebesar (fisik − sistem snapshot) = gerak OPNAME.
+model Opname {
+  id          String       @id @default(cuid())
+  no          String       @unique // OPN-YYMMDD-001
+  branchId    String
+  status      String       @default("DRAFT") // DRAFT | MENUNGGU | DISETUJUI | BATAL
+  cakupan     String       @default("SEMUA") // SEMUA | SEBAGIAN
+  catatan     String?
+  asing       Json? // [{epc, alasan}] tag tak dikenal / milik cabang lain (tidak dihitung)
+  dibuatBy    String?
+  diajukanAt  DateTime?
+  disetujuiBy String?
+  disetujuiAt DateTime?
+  createdAt   DateTime     @default(now())
+  items       OpnameItem[]
+
+  @@index([status, createdAt])
+}
+
+model OpnameItem {
+  id       String   @id @default(cuid())
+  opnameId String
+  opname   Opname   @relation(fields: [opnameId], references: [id], onDelete: Cascade)
+  sku      String
+  nama     String
+  harga    Int      @default(0)
+  sistem   Int // stok sistem saat snapshot
+  fisik    Int      @default(0)
+  dihitung Boolean  @default(false)
+  epcs     String[] @default([])
+
+  @@unique([opnameId, sku])
+}

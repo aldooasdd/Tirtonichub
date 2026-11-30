@@ -1,0 +1,32 @@
+import { notFound } from "next/navigation";
+import { requireWms } from "@/server/auth/rbac";
+import { prisma } from "@/server/db";
+import { tokoGudang } from "@/server/pos-catalog";
+import { userNames } from "@/server/user-names";
+import { STATUS_OPN } from "@/lib/wms";
+import { OpnameHitung } from "@/components/wms/opname";
+
+const wib = (d: Date | null) => (d ? d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }) : "-");
+
+export default async function OpnameDetail({ params }: { params: Promise<{ id: string }> }) {
+  const ctx = await requireWms();
+  const { id } = await params;
+  const o = await prisma.opname.findUnique({ where: { id }, include: { items: { orderBy: { nama: "asc" }, select: { id: true, sku: true, nama: true, harga: true, sistem: true, fisik: true, dihitung: true } } } });
+  if (!o) notFound();
+  const [toko, nama] = await Promise.all([tokoGudang(), userNames([o.dibuatBy, o.disetujuiBy])]);
+  const st = STATUS_OPN[o.status];
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-24 font-semibold">Opname {o.no}</h1>
+        <span className={`rounded px-2 py-0.5 text-12 ${st?.cls}`}>{st?.label ?? o.status}</span>
+      </div>
+      <p className="text-14 text-muted-foreground">
+        {toko.find((t) => t.id === o.branchId)?.label ?? "?"} · {o.cakupan === "SEMUA" ? "Semua barang cabang (yang tidak dihitung = 0)" : "Sebagian (hanya yang di-scan)"} · dibuat {nama(o.dibuatBy)} {wib(o.createdAt)}
+        {o.disetujuiAt && ` · disetujui ${nama(o.disetujuiBy)} ${wib(o.disetujuiAt)}`}
+        {o.catatan && ` · ${o.catatan}`}
+      </p>
+      <OpnameHitung id={o.id} status={o.status} cakupan={o.cakupan} rows={o.items} asing={(o.asing as { epc: string; alasan: string }[] | null) ?? []} bolehSetuju={ctx.allRoles.some((r) => r === "BOSS" || r === "ADMIN")} />
+    </div>
+  );
+}
