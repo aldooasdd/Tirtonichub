@@ -79,7 +79,7 @@ export async function kirimProduk(target: string, toId: string, key: string, aks
   const mp = kanalRaw === "SHOPEE" || kanalRaw === "TOKOPEDIA" ? kanalRaw : null;
   const p = await produk(key, mp ?? "WEB");
   if (!p) return { ok: false, message: "Produk tidak ditemukan." };
-  const harga = `${p.name}\nHarga: ${rupiah(p.price)}${mp ? ` (harga ${mp === "SHOPEE" ? "Shopee" : "Tokopedia"})` : ""}\nStok: ${p.stok}`;
+  const harga = `${p.name}\nHarga: ${rupiah(p.price)}${mp ? ` (harga ${mp === "SHOPEE" ? "Shopee" : "Tokopedia"})` : ""}`; // stok tidak dikirim ke pelanggan (tetap tampil di pemilih produk)
 
   if (mp) {
     if (mp === "TOKOPEDIA" && aksi !== "harga" && p.tokpedId) return sendChatCard(mp, id, "PRODUCT_CARD", p.tokpedId);
