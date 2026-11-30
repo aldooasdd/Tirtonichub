@@ -414,6 +414,11 @@ export type IklanSetting = $Result.DefaultSelection<Prisma.$IklanSettingPayload>
  * Dashboard Iklan: saran yang ditandai selesai / ditunda / diabaikan → disembunyikan sampai `until`.
  */
 export type IklanSaran = $Result.DefaultSelection<Prisma.$IklanSaranPayload>
+/**
+ * Model InboxSelesai
+ * Chat ditandai "Selesai" (tidak perlu dibalas). key = "t:<threadId>" | "SHOPEE:<convId>" | "TOKOPEDIA:<convId>". Pesan masuk setelah `at` → muncul lagi di Belum dibalas.
+ */
+export type InboxSelesai = $Result.DefaultSelection<Prisma.$InboxSelesaiPayload>
 
 /**
  * Enums
@@ -1445,6 +1450,16 @@ export class PrismaClient<
     * ```
     */
   get iklanSaran(): Prisma.IklanSaranDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.inboxSelesai`: Exposes CRUD operations for the **InboxSelesai** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more InboxSelesais
+    * const inboxSelesais = await prisma.inboxSelesai.findMany()
+    * ```
+    */
+  get inboxSelesai(): Prisma.InboxSelesaiDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1964,7 +1979,8 @@ export namespace Prisma {
     GoogleAdsAuth: 'GoogleAdsAuth',
     InboxNote: 'InboxNote',
     IklanSetting: 'IklanSetting',
-    IklanSaran: 'IklanSaran'
+    IklanSaran: 'IklanSaran',
+    InboxSelesai: 'InboxSelesai'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1983,7 +1999,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7833,6 +7849,80 @@ export namespace Prisma {
           }
         }
       }
+      InboxSelesai: {
+        payload: Prisma.$InboxSelesaiPayload<ExtArgs>
+        fields: Prisma.InboxSelesaiFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.InboxSelesaiFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.InboxSelesaiFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>
+          }
+          findFirst: {
+            args: Prisma.InboxSelesaiFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.InboxSelesaiFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>
+          }
+          findMany: {
+            args: Prisma.InboxSelesaiFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>[]
+          }
+          create: {
+            args: Prisma.InboxSelesaiCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>
+          }
+          createMany: {
+            args: Prisma.InboxSelesaiCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.InboxSelesaiCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>[]
+          }
+          delete: {
+            args: Prisma.InboxSelesaiDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>
+          }
+          update: {
+            args: Prisma.InboxSelesaiUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>
+          }
+          deleteMany: {
+            args: Prisma.InboxSelesaiDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.InboxSelesaiUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.InboxSelesaiUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>[]
+          }
+          upsert: {
+            args: Prisma.InboxSelesaiUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxSelesaiPayload>
+          }
+          aggregate: {
+            args: Prisma.InboxSelesaiAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateInboxSelesai>
+          }
+          groupBy: {
+            args: Prisma.InboxSelesaiGroupByArgs<ExtArgs>
+            result: $Utils.Optional<InboxSelesaiGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.InboxSelesaiCountArgs<ExtArgs>
+            result: $Utils.Optional<InboxSelesaiCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8008,6 +8098,7 @@ export namespace Prisma {
     inboxNote?: InboxNoteOmit
     iklanSetting?: IklanSettingOmit
     iklanSaran?: IklanSaranOmit
+    inboxSelesai?: InboxSelesaiOmit
   }
 
   /* Types for Logging */
@@ -95764,6 +95855,975 @@ export namespace Prisma {
 
 
   /**
+   * Model InboxSelesai
+   */
+
+  export type AggregateInboxSelesai = {
+    _count: InboxSelesaiCountAggregateOutputType | null
+    _min: InboxSelesaiMinAggregateOutputType | null
+    _max: InboxSelesaiMaxAggregateOutputType | null
+  }
+
+  export type InboxSelesaiMinAggregateOutputType = {
+    key: string | null
+    at: Date | null
+    userId: string | null
+  }
+
+  export type InboxSelesaiMaxAggregateOutputType = {
+    key: string | null
+    at: Date | null
+    userId: string | null
+  }
+
+  export type InboxSelesaiCountAggregateOutputType = {
+    key: number
+    at: number
+    userId: number
+    _all: number
+  }
+
+
+  export type InboxSelesaiMinAggregateInputType = {
+    key?: true
+    at?: true
+    userId?: true
+  }
+
+  export type InboxSelesaiMaxAggregateInputType = {
+    key?: true
+    at?: true
+    userId?: true
+  }
+
+  export type InboxSelesaiCountAggregateInputType = {
+    key?: true
+    at?: true
+    userId?: true
+    _all?: true
+  }
+
+  export type InboxSelesaiAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InboxSelesai to aggregate.
+     */
+    where?: InboxSelesaiWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxSelesais to fetch.
+     */
+    orderBy?: InboxSelesaiOrderByWithRelationInput | InboxSelesaiOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: InboxSelesaiWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxSelesais from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxSelesais.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned InboxSelesais
+    **/
+    _count?: true | InboxSelesaiCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: InboxSelesaiMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: InboxSelesaiMaxAggregateInputType
+  }
+
+  export type GetInboxSelesaiAggregateType<T extends InboxSelesaiAggregateArgs> = {
+        [P in keyof T & keyof AggregateInboxSelesai]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateInboxSelesai[P]>
+      : GetScalarType<T[P], AggregateInboxSelesai[P]>
+  }
+
+
+
+
+  export type InboxSelesaiGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InboxSelesaiWhereInput
+    orderBy?: InboxSelesaiOrderByWithAggregationInput | InboxSelesaiOrderByWithAggregationInput[]
+    by: InboxSelesaiScalarFieldEnum[] | InboxSelesaiScalarFieldEnum
+    having?: InboxSelesaiScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: InboxSelesaiCountAggregateInputType | true
+    _min?: InboxSelesaiMinAggregateInputType
+    _max?: InboxSelesaiMaxAggregateInputType
+  }
+
+  export type InboxSelesaiGroupByOutputType = {
+    key: string
+    at: Date
+    userId: string | null
+    _count: InboxSelesaiCountAggregateOutputType | null
+    _min: InboxSelesaiMinAggregateOutputType | null
+    _max: InboxSelesaiMaxAggregateOutputType | null
+  }
+
+  type GetInboxSelesaiGroupByPayload<T extends InboxSelesaiGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<InboxSelesaiGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof InboxSelesaiGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], InboxSelesaiGroupByOutputType[P]>
+            : GetScalarType<T[P], InboxSelesaiGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type InboxSelesaiSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    at?: boolean
+    userId?: boolean
+  }, ExtArgs["result"]["inboxSelesai"]>
+
+  export type InboxSelesaiSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    at?: boolean
+    userId?: boolean
+  }, ExtArgs["result"]["inboxSelesai"]>
+
+  export type InboxSelesaiSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    at?: boolean
+    userId?: boolean
+  }, ExtArgs["result"]["inboxSelesai"]>
+
+  export type InboxSelesaiSelectScalar = {
+    key?: boolean
+    at?: boolean
+    userId?: boolean
+  }
+
+  export type InboxSelesaiOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"key" | "at" | "userId", ExtArgs["result"]["inboxSelesai"]>
+
+  export type $InboxSelesaiPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "InboxSelesai"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      key: string
+      at: Date
+      userId: string | null
+    }, ExtArgs["result"]["inboxSelesai"]>
+    composites: {}
+  }
+
+  type InboxSelesaiGetPayload<S extends boolean | null | undefined | InboxSelesaiDefaultArgs> = $Result.GetResult<Prisma.$InboxSelesaiPayload, S>
+
+  type InboxSelesaiCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<InboxSelesaiFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: InboxSelesaiCountAggregateInputType | true
+    }
+
+  export interface InboxSelesaiDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['InboxSelesai'], meta: { name: 'InboxSelesai' } }
+    /**
+     * Find zero or one InboxSelesai that matches the filter.
+     * @param {InboxSelesaiFindUniqueArgs} args - Arguments to find a InboxSelesai
+     * @example
+     * // Get one InboxSelesai
+     * const inboxSelesai = await prisma.inboxSelesai.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends InboxSelesaiFindUniqueArgs>(args: SelectSubset<T, InboxSelesaiFindUniqueArgs<ExtArgs>>): Prisma__InboxSelesaiClient<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one InboxSelesai that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {InboxSelesaiFindUniqueOrThrowArgs} args - Arguments to find a InboxSelesai
+     * @example
+     * // Get one InboxSelesai
+     * const inboxSelesai = await prisma.inboxSelesai.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends InboxSelesaiFindUniqueOrThrowArgs>(args: SelectSubset<T, InboxSelesaiFindUniqueOrThrowArgs<ExtArgs>>): Prisma__InboxSelesaiClient<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InboxSelesai that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxSelesaiFindFirstArgs} args - Arguments to find a InboxSelesai
+     * @example
+     * // Get one InboxSelesai
+     * const inboxSelesai = await prisma.inboxSelesai.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends InboxSelesaiFindFirstArgs>(args?: SelectSubset<T, InboxSelesaiFindFirstArgs<ExtArgs>>): Prisma__InboxSelesaiClient<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InboxSelesai that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxSelesaiFindFirstOrThrowArgs} args - Arguments to find a InboxSelesai
+     * @example
+     * // Get one InboxSelesai
+     * const inboxSelesai = await prisma.inboxSelesai.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends InboxSelesaiFindFirstOrThrowArgs>(args?: SelectSubset<T, InboxSelesaiFindFirstOrThrowArgs<ExtArgs>>): Prisma__InboxSelesaiClient<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more InboxSelesais that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxSelesaiFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all InboxSelesais
+     * const inboxSelesais = await prisma.inboxSelesai.findMany()
+     * 
+     * // Get first 10 InboxSelesais
+     * const inboxSelesais = await prisma.inboxSelesai.findMany({ take: 10 })
+     * 
+     * // Only select the `key`
+     * const inboxSelesaiWithKeyOnly = await prisma.inboxSelesai.findMany({ select: { key: true } })
+     * 
+     */
+    findMany<T extends InboxSelesaiFindManyArgs>(args?: SelectSubset<T, InboxSelesaiFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a InboxSelesai.
+     * @param {InboxSelesaiCreateArgs} args - Arguments to create a InboxSelesai.
+     * @example
+     * // Create one InboxSelesai
+     * const InboxSelesai = await prisma.inboxSelesai.create({
+     *   data: {
+     *     // ... data to create a InboxSelesai
+     *   }
+     * })
+     * 
+     */
+    create<T extends InboxSelesaiCreateArgs>(args: SelectSubset<T, InboxSelesaiCreateArgs<ExtArgs>>): Prisma__InboxSelesaiClient<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many InboxSelesais.
+     * @param {InboxSelesaiCreateManyArgs} args - Arguments to create many InboxSelesais.
+     * @example
+     * // Create many InboxSelesais
+     * const inboxSelesai = await prisma.inboxSelesai.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends InboxSelesaiCreateManyArgs>(args?: SelectSubset<T, InboxSelesaiCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many InboxSelesais and returns the data saved in the database.
+     * @param {InboxSelesaiCreateManyAndReturnArgs} args - Arguments to create many InboxSelesais.
+     * @example
+     * // Create many InboxSelesais
+     * const inboxSelesai = await prisma.inboxSelesai.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many InboxSelesais and only return the `key`
+     * const inboxSelesaiWithKeyOnly = await prisma.inboxSelesai.createManyAndReturn({
+     *   select: { key: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends InboxSelesaiCreateManyAndReturnArgs>(args?: SelectSubset<T, InboxSelesaiCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a InboxSelesai.
+     * @param {InboxSelesaiDeleteArgs} args - Arguments to delete one InboxSelesai.
+     * @example
+     * // Delete one InboxSelesai
+     * const InboxSelesai = await prisma.inboxSelesai.delete({
+     *   where: {
+     *     // ... filter to delete one InboxSelesai
+     *   }
+     * })
+     * 
+     */
+    delete<T extends InboxSelesaiDeleteArgs>(args: SelectSubset<T, InboxSelesaiDeleteArgs<ExtArgs>>): Prisma__InboxSelesaiClient<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one InboxSelesai.
+     * @param {InboxSelesaiUpdateArgs} args - Arguments to update one InboxSelesai.
+     * @example
+     * // Update one InboxSelesai
+     * const inboxSelesai = await prisma.inboxSelesai.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends InboxSelesaiUpdateArgs>(args: SelectSubset<T, InboxSelesaiUpdateArgs<ExtArgs>>): Prisma__InboxSelesaiClient<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more InboxSelesais.
+     * @param {InboxSelesaiDeleteManyArgs} args - Arguments to filter InboxSelesais to delete.
+     * @example
+     * // Delete a few InboxSelesais
+     * const { count } = await prisma.inboxSelesai.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends InboxSelesaiDeleteManyArgs>(args?: SelectSubset<T, InboxSelesaiDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InboxSelesais.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxSelesaiUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many InboxSelesais
+     * const inboxSelesai = await prisma.inboxSelesai.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends InboxSelesaiUpdateManyArgs>(args: SelectSubset<T, InboxSelesaiUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InboxSelesais and returns the data updated in the database.
+     * @param {InboxSelesaiUpdateManyAndReturnArgs} args - Arguments to update many InboxSelesais.
+     * @example
+     * // Update many InboxSelesais
+     * const inboxSelesai = await prisma.inboxSelesai.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more InboxSelesais and only return the `key`
+     * const inboxSelesaiWithKeyOnly = await prisma.inboxSelesai.updateManyAndReturn({
+     *   select: { key: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends InboxSelesaiUpdateManyAndReturnArgs>(args: SelectSubset<T, InboxSelesaiUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one InboxSelesai.
+     * @param {InboxSelesaiUpsertArgs} args - Arguments to update or create a InboxSelesai.
+     * @example
+     * // Update or create a InboxSelesai
+     * const inboxSelesai = await prisma.inboxSelesai.upsert({
+     *   create: {
+     *     // ... data to create a InboxSelesai
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the InboxSelesai we want to update
+     *   }
+     * })
+     */
+    upsert<T extends InboxSelesaiUpsertArgs>(args: SelectSubset<T, InboxSelesaiUpsertArgs<ExtArgs>>): Prisma__InboxSelesaiClient<$Result.GetResult<Prisma.$InboxSelesaiPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of InboxSelesais.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxSelesaiCountArgs} args - Arguments to filter InboxSelesais to count.
+     * @example
+     * // Count the number of InboxSelesais
+     * const count = await prisma.inboxSelesai.count({
+     *   where: {
+     *     // ... the filter for the InboxSelesais we want to count
+     *   }
+     * })
+    **/
+    count<T extends InboxSelesaiCountArgs>(
+      args?: Subset<T, InboxSelesaiCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], InboxSelesaiCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a InboxSelesai.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxSelesaiAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends InboxSelesaiAggregateArgs>(args: Subset<T, InboxSelesaiAggregateArgs>): Prisma.PrismaPromise<GetInboxSelesaiAggregateType<T>>
+
+    /**
+     * Group by InboxSelesai.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxSelesaiGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends InboxSelesaiGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: InboxSelesaiGroupByArgs['orderBy'] }
+        : { orderBy?: InboxSelesaiGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, InboxSelesaiGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetInboxSelesaiGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the InboxSelesai model
+   */
+  readonly fields: InboxSelesaiFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for InboxSelesai.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__InboxSelesaiClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the InboxSelesai model
+   */
+  interface InboxSelesaiFieldRefs {
+    readonly key: FieldRef<"InboxSelesai", 'String'>
+    readonly at: FieldRef<"InboxSelesai", 'DateTime'>
+    readonly userId: FieldRef<"InboxSelesai", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * InboxSelesai findUnique
+   */
+  export type InboxSelesaiFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxSelesai to fetch.
+     */
+    where: InboxSelesaiWhereUniqueInput
+  }
+
+  /**
+   * InboxSelesai findUniqueOrThrow
+   */
+  export type InboxSelesaiFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxSelesai to fetch.
+     */
+    where: InboxSelesaiWhereUniqueInput
+  }
+
+  /**
+   * InboxSelesai findFirst
+   */
+  export type InboxSelesaiFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxSelesai to fetch.
+     */
+    where?: InboxSelesaiWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxSelesais to fetch.
+     */
+    orderBy?: InboxSelesaiOrderByWithRelationInput | InboxSelesaiOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InboxSelesais.
+     */
+    cursor?: InboxSelesaiWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxSelesais from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxSelesais.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboxSelesais.
+     */
+    distinct?: InboxSelesaiScalarFieldEnum | InboxSelesaiScalarFieldEnum[]
+  }
+
+  /**
+   * InboxSelesai findFirstOrThrow
+   */
+  export type InboxSelesaiFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxSelesai to fetch.
+     */
+    where?: InboxSelesaiWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxSelesais to fetch.
+     */
+    orderBy?: InboxSelesaiOrderByWithRelationInput | InboxSelesaiOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InboxSelesais.
+     */
+    cursor?: InboxSelesaiWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxSelesais from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxSelesais.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboxSelesais.
+     */
+    distinct?: InboxSelesaiScalarFieldEnum | InboxSelesaiScalarFieldEnum[]
+  }
+
+  /**
+   * InboxSelesai findMany
+   */
+  export type InboxSelesaiFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxSelesais to fetch.
+     */
+    where?: InboxSelesaiWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxSelesais to fetch.
+     */
+    orderBy?: InboxSelesaiOrderByWithRelationInput | InboxSelesaiOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing InboxSelesais.
+     */
+    cursor?: InboxSelesaiWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxSelesais from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxSelesais.
+     */
+    skip?: number
+    distinct?: InboxSelesaiScalarFieldEnum | InboxSelesaiScalarFieldEnum[]
+  }
+
+  /**
+   * InboxSelesai create
+   */
+  export type InboxSelesaiCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * The data needed to create a InboxSelesai.
+     */
+    data: XOR<InboxSelesaiCreateInput, InboxSelesaiUncheckedCreateInput>
+  }
+
+  /**
+   * InboxSelesai createMany
+   */
+  export type InboxSelesaiCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many InboxSelesais.
+     */
+    data: InboxSelesaiCreateManyInput | InboxSelesaiCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InboxSelesai createManyAndReturn
+   */
+  export type InboxSelesaiCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * The data used to create many InboxSelesais.
+     */
+    data: InboxSelesaiCreateManyInput | InboxSelesaiCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InboxSelesai update
+   */
+  export type InboxSelesaiUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * The data needed to update a InboxSelesai.
+     */
+    data: XOR<InboxSelesaiUpdateInput, InboxSelesaiUncheckedUpdateInput>
+    /**
+     * Choose, which InboxSelesai to update.
+     */
+    where: InboxSelesaiWhereUniqueInput
+  }
+
+  /**
+   * InboxSelesai updateMany
+   */
+  export type InboxSelesaiUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update InboxSelesais.
+     */
+    data: XOR<InboxSelesaiUpdateManyMutationInput, InboxSelesaiUncheckedUpdateManyInput>
+    /**
+     * Filter which InboxSelesais to update
+     */
+    where?: InboxSelesaiWhereInput
+    /**
+     * Limit how many InboxSelesais to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxSelesai updateManyAndReturn
+   */
+  export type InboxSelesaiUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * The data used to update InboxSelesais.
+     */
+    data: XOR<InboxSelesaiUpdateManyMutationInput, InboxSelesaiUncheckedUpdateManyInput>
+    /**
+     * Filter which InboxSelesais to update
+     */
+    where?: InboxSelesaiWhereInput
+    /**
+     * Limit how many InboxSelesais to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxSelesai upsert
+   */
+  export type InboxSelesaiUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * The filter to search for the InboxSelesai to update in case it exists.
+     */
+    where: InboxSelesaiWhereUniqueInput
+    /**
+     * In case the InboxSelesai found by the `where` argument doesn't exist, create a new InboxSelesai with this data.
+     */
+    create: XOR<InboxSelesaiCreateInput, InboxSelesaiUncheckedCreateInput>
+    /**
+     * In case the InboxSelesai was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<InboxSelesaiUpdateInput, InboxSelesaiUncheckedUpdateInput>
+  }
+
+  /**
+   * InboxSelesai delete
+   */
+  export type InboxSelesaiDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+    /**
+     * Filter which InboxSelesai to delete.
+     */
+    where: InboxSelesaiWhereUniqueInput
+  }
+
+  /**
+   * InboxSelesai deleteMany
+   */
+  export type InboxSelesaiDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InboxSelesais to delete
+     */
+    where?: InboxSelesaiWhereInput
+    /**
+     * Limit how many InboxSelesais to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxSelesai without action
+   */
+  export type InboxSelesaiDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxSelesai
+     */
+    select?: InboxSelesaiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxSelesai
+     */
+    omit?: InboxSelesaiOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -96973,6 +98033,15 @@ export namespace Prisma {
   };
 
   export type IklanSaranScalarFieldEnum = (typeof IklanSaranScalarFieldEnum)[keyof typeof IklanSaranScalarFieldEnum]
+
+
+  export const InboxSelesaiScalarFieldEnum: {
+    key: 'key',
+    at: 'at',
+    userId: 'userId'
+  };
+
+  export type InboxSelesaiScalarFieldEnum = (typeof InboxSelesaiScalarFieldEnum)[keyof typeof InboxSelesaiScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -103265,6 +104334,48 @@ export namespace Prisma {
     userId?: StringWithAggregatesFilter<"IklanSaran"> | string
     until?: DateTimeWithAggregatesFilter<"IklanSaran"> | Date | string
     at?: DateTimeWithAggregatesFilter<"IklanSaran"> | Date | string
+  }
+
+  export type InboxSelesaiWhereInput = {
+    AND?: InboxSelesaiWhereInput | InboxSelesaiWhereInput[]
+    OR?: InboxSelesaiWhereInput[]
+    NOT?: InboxSelesaiWhereInput | InboxSelesaiWhereInput[]
+    key?: StringFilter<"InboxSelesai"> | string
+    at?: DateTimeFilter<"InboxSelesai"> | Date | string
+    userId?: StringNullableFilter<"InboxSelesai"> | string | null
+  }
+
+  export type InboxSelesaiOrderByWithRelationInput = {
+    key?: SortOrder
+    at?: SortOrder
+    userId?: SortOrderInput | SortOrder
+  }
+
+  export type InboxSelesaiWhereUniqueInput = Prisma.AtLeast<{
+    key?: string
+    AND?: InboxSelesaiWhereInput | InboxSelesaiWhereInput[]
+    OR?: InboxSelesaiWhereInput[]
+    NOT?: InboxSelesaiWhereInput | InboxSelesaiWhereInput[]
+    at?: DateTimeFilter<"InboxSelesai"> | Date | string
+    userId?: StringNullableFilter<"InboxSelesai"> | string | null
+  }, "key">
+
+  export type InboxSelesaiOrderByWithAggregationInput = {
+    key?: SortOrder
+    at?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    _count?: InboxSelesaiCountOrderByAggregateInput
+    _max?: InboxSelesaiMaxOrderByAggregateInput
+    _min?: InboxSelesaiMinOrderByAggregateInput
+  }
+
+  export type InboxSelesaiScalarWhereWithAggregatesInput = {
+    AND?: InboxSelesaiScalarWhereWithAggregatesInput | InboxSelesaiScalarWhereWithAggregatesInput[]
+    OR?: InboxSelesaiScalarWhereWithAggregatesInput[]
+    NOT?: InboxSelesaiScalarWhereWithAggregatesInput | InboxSelesaiScalarWhereWithAggregatesInput[]
+    key?: StringWithAggregatesFilter<"InboxSelesai"> | string
+    at?: DateTimeWithAggregatesFilter<"InboxSelesai"> | Date | string
+    userId?: StringNullableWithAggregatesFilter<"InboxSelesai"> | string | null
   }
 
   export type UserCreateInput = {
@@ -110099,6 +111210,48 @@ export namespace Prisma {
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type InboxSelesaiCreateInput = {
+    key: string
+    at: Date | string
+    userId?: string | null
+  }
+
+  export type InboxSelesaiUncheckedCreateInput = {
+    key: string
+    at: Date | string
+    userId?: string | null
+  }
+
+  export type InboxSelesaiUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type InboxSelesaiUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type InboxSelesaiCreateManyInput = {
+    key: string
+    at: Date | string
+    userId?: string | null
+  }
+
+  export type InboxSelesaiUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type InboxSelesaiUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -114163,6 +115316,24 @@ export namespace Prisma {
     userId?: SortOrder
     until?: SortOrder
     at?: SortOrder
+  }
+
+  export type InboxSelesaiCountOrderByAggregateInput = {
+    key?: SortOrder
+    at?: SortOrder
+    userId?: SortOrder
+  }
+
+  export type InboxSelesaiMaxOrderByAggregateInput = {
+    key?: SortOrder
+    at?: SortOrder
+    userId?: SortOrder
+  }
+
+  export type InboxSelesaiMinOrderByAggregateInput = {
+    key?: SortOrder
+    at?: SortOrder
+    userId?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {

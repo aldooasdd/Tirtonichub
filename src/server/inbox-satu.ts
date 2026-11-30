@@ -73,6 +73,8 @@ export async function muatInbox(userId: string): Promise<{ sumber: Sumber[]; bar
     ),
   ]);
   const dirOf = new Map(last.map((m) => [m.threadId, m.dir]));
+  const selesai = new Map((await prisma.inboxSelesai.findMany({ where: { key: { in: [...ids.map((id) => `t:${id}`), ...mp.convs.map((c) => `${c.platform}:${c.id}`)] } } })).map((x) => [x.key, x.at.getTime()]));
+  const beres = (key: string, lastAt: number) => (selesai.get(key) ?? 0) >= lastAt; // ditandai Selesai & belum ada pesan baru
   const ownerOf = new Map(lastOut.map((m) => [m.threadId, m.userId]));
   const mpKeys = mp.convs.map((c) => `${c.platform}:${c.id}`);
   const mpOwner = new Map(
@@ -90,7 +92,7 @@ export async function muatInbox(userId: string): Promise<{ sumber: Sumber[]; bar
       lastText: t.lastText ?? "",
       lastAt: t.lastAt.getTime(),
       unread: t.unread,
-      perluBalas: dirOf.get(t.id) === "in",
+      perluBalas: dirOf.get(t.id) === "in" && !beres(`t:${t.id}`, t.lastAt.getTime()),
       mine: ownerOf.get(t.id) === userId,
       order: t.channel === "WA" ? (orders.find((o) => hpSama(o.phone, t.contactId))?.orderSn ?? null) : null,
       avatar: null,
@@ -106,7 +108,7 @@ export async function muatInbox(userId: string): Promise<{ sumber: Sumber[]; bar
         lastText: c.last,
         lastAt: c.at,
         unread: c.unread,
-        perluBalas: c.unread > 0, // ponytail: API daftar chat tidak memberi arah pesan terakhir; pakai belum-dibaca
+        perluBalas: c.unread > 0 && !beres(`${c.platform}:${c.id}`, c.at), // ponytail: API daftar chat tidak memberi arah pesan terakhir; pakai belum-dibaca
         mine: mpOwner.get(`${c.platform}:${c.id}`) === userId,
         order: (nama && orders.find((o) => o.platform === c.platform && o.buyer?.trim().toLowerCase() === nama)?.orderSn) || null,
         avatar: c.avatar,

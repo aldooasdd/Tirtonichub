@@ -1082,6 +1082,12 @@ exports.Prisma.IklanSaranScalarFieldEnum = {
   at: 'at'
 };
 
+exports.Prisma.InboxSelesaiScalarFieldEnum = {
+  key: 'key',
+  at: 'at',
+  userId: 'userId'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1252,7 +1258,8 @@ exports.Prisma.ModelName = {
   GoogleAdsAuth: 'GoogleAdsAuth',
   InboxNote: 'InboxNote',
   IklanSetting: 'IklanSetting',
-  IklanSaran: 'IklanSaran'
+  IklanSaran: 'IklanSaran',
+  InboxSelesai: 'InboxSelesai'
 };
 
 /**

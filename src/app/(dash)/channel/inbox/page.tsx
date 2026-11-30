@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tandaiSelesai } from "@/server/actions/inbox";
 import { requireInbox } from "@/server/auth/rbac";
 import { can } from "@/server/auth/permissions";
 import { prisma } from "@/server/db";
@@ -200,6 +201,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 <p className="truncate text-12 text-muted-foreground">{src.get(aktif.src)?.label ?? aktif.contact} · {aktif.contact}</p>
               </div>
               <span className={`rounded-full px-2 py-0.5 text-12 font-semibold ${warna(aktif).chip}`}>{src.get(aktif.src)?.label ?? aktif.contact}</span>
+              {aktif.perluBalas && (
+                <form action={tandaiSelesai}>
+                  <input type="hidden" name="key" value={aktif.key} />
+                  <button title="Tidak perlu dibalas — keluarkan dari Belum dibalas" className="h-8 rounded-md border px-3 text-12 font-semibold hover:bg-muted">✓ Selesai</button>
+                </form>
+              )}
             </div>
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-muted/30 p-3">
               {gagal && <p className="text-center text-12 text-destructive">{gagal}</p>}
