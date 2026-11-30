@@ -196,7 +196,12 @@ export function navForRole(role: RoleCode): NavGroup[] {
       icon: MonitorSmartphone,
       items: [
         { label: "Tirtonic Studio", href: "/studio", icon: MonitorSmartphone, external: true },
-        ...(CHANNEL_ROLES.includes(role) ? [] : [{ label: "Instagram", href: "/channel/instagram", icon: Camera }]),
+        ...(CHANNEL_ROLES.includes(role)
+          ? []
+          : [
+              { label: "Instagram", href: "/channel/instagram", icon: Camera },
+              { label: "Iklan", href: "/channel/iklan", icon: Megaphone },
+            ]),
       ],
     });
   }

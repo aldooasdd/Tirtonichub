@@ -1356,3 +1356,20 @@ model InboxNote {
   updatedBy String?
   updatedAt DateTime @updatedAt
 }
+
+/// Dashboard Iklan: pengaturan (id "main"; data = { margin: { google, meta, shopee, tokped } }).
+model IklanSetting {
+  id        String   @id @default("main")
+  data      Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+/// Dashboard Iklan: saran yang ditandai selesai / ditunda / diabaikan → disembunyikan sampai `until`.
+model IklanSaran {
+  key    String   @id
+  status String // SELESAI | TUNDA | ABAIKAN
+  userId String
+  until  DateTime
+  at     DateTime @default(now())
+}

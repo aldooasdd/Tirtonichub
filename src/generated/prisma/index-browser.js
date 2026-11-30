@@ -1067,6 +1067,21 @@ exports.Prisma.InboxNoteScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.IklanSettingScalarFieldEnum = {
+  id: 'id',
+  data: 'data',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.IklanSaranScalarFieldEnum = {
+  key: 'key',
+  status: 'status',
+  userId: 'userId',
+  until: 'until',
+  at: 'at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1235,7 +1250,9 @@ exports.Prisma.ModelName = {
   InboxAuto: 'InboxAuto',
   IgPost: 'IgPost',
   GoogleAdsAuth: 'GoogleAdsAuth',
-  InboxNote: 'InboxNote'
+  InboxNote: 'InboxNote',
+  IklanSetting: 'IklanSetting',
+  IklanSaran: 'IklanSaran'
 };
 
 /**
