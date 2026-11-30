@@ -7,7 +7,7 @@ import { shippingLabel } from "@/server/marketplace/shopee-logistics";
 /** Label / AWB Shopee (PDF). ?sn=ORDER1,ORDER2 (maks 50, kurir sama). */
 export async function GET(req: NextRequest) {
   const s = await getSession();
-  if (!s || !s.roles.some(can.manageChannel)) return new NextResponse("Tidak diizinkan.", { status: 403 });
+  if (!s || !s.roles.some((r) => can.manageChannel(r) || can.manageWms(r))) return new NextResponse("Tidak diizinkan.", { status: 403 });
   const sns = (req.nextUrl.searchParams.get("sn") ?? "").split(",").map((x) => x.trim()).filter((x) => /^[A-Z0-9]{6,40}$/.test(x));
   if (!sns.length) return new NextResponse("Nomor pesanan kosong.", { status: 400 });
   const shop = await activeShop("SHOPEE");

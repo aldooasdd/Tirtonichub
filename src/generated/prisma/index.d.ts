@@ -451,6 +451,11 @@ export type Opname = $Result.DefaultSelection<Prisma.$OpnamePayload>
  * 
  */
 export type OpnameItem = $Result.DefaultSelection<Prisma.$OpnameItemPayload>
+/**
+ * Model PackingCek
+ * Cek packing (WMS): pesanan marketplace yang isinya sudah dicocokkan dengan scan sebelum dikemas.
+ */
+export type PackingCek = $Result.DefaultSelection<Prisma.$PackingCekPayload>
 
 /**
  * Enums
@@ -1553,6 +1558,16 @@ export class PrismaClient<
     * ```
     */
   get opnameItem(): Prisma.OpnameItemDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.packingCek`: Exposes CRUD operations for the **PackingCek** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PackingCeks
+    * const packingCeks = await prisma.packingCek.findMany()
+    * ```
+    */
+  get packingCek(): Prisma.PackingCekDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2079,7 +2094,8 @@ export namespace Prisma {
     Transfer: 'Transfer',
     TransferItem: 'TransferItem',
     Opname: 'Opname',
-    OpnameItem: 'OpnameItem'
+    OpnameItem: 'OpnameItem',
+    PackingCek: 'PackingCek'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2098,7 +2114,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8466,6 +8482,80 @@ export namespace Prisma {
           }
         }
       }
+      PackingCek: {
+        payload: Prisma.$PackingCekPayload<ExtArgs>
+        fields: Prisma.PackingCekFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PackingCekFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PackingCekFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>
+          }
+          findFirst: {
+            args: Prisma.PackingCekFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PackingCekFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>
+          }
+          findMany: {
+            args: Prisma.PackingCekFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>[]
+          }
+          create: {
+            args: Prisma.PackingCekCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>
+          }
+          createMany: {
+            args: Prisma.PackingCekCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PackingCekCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>[]
+          }
+          delete: {
+            args: Prisma.PackingCekDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>
+          }
+          update: {
+            args: Prisma.PackingCekUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>
+          }
+          deleteMany: {
+            args: Prisma.PackingCekDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PackingCekUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PackingCekUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>[]
+          }
+          upsert: {
+            args: Prisma.PackingCekUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingCekPayload>
+          }
+          aggregate: {
+            args: Prisma.PackingCekAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePackingCek>
+          }
+          groupBy: {
+            args: Prisma.PackingCekGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PackingCekGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PackingCekCountArgs<ExtArgs>
+            result: $Utils.Optional<PackingCekCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8648,6 +8738,7 @@ export namespace Prisma {
     transferItem?: TransferItemOmit
     opname?: OpnameOmit
     opnameItem?: OpnameItemOmit
+    packingCek?: PackingCekOmit
   }
 
   /* Types for Logging */
@@ -104281,6 +104372,1010 @@ export namespace Prisma {
 
 
   /**
+   * Model PackingCek
+   */
+
+  export type AggregatePackingCek = {
+    _count: PackingCekCountAggregateOutputType | null
+    _min: PackingCekMinAggregateOutputType | null
+    _max: PackingCekMaxAggregateOutputType | null
+  }
+
+  export type PackingCekMinAggregateOutputType = {
+    id: string | null
+    platform: string | null
+    orderSn: string | null
+    userId: string | null
+    at: Date | null
+  }
+
+  export type PackingCekMaxAggregateOutputType = {
+    id: string | null
+    platform: string | null
+    orderSn: string | null
+    userId: string | null
+    at: Date | null
+  }
+
+  export type PackingCekCountAggregateOutputType = {
+    id: number
+    platform: number
+    orderSn: number
+    userId: number
+    items: number
+    at: number
+    _all: number
+  }
+
+
+  export type PackingCekMinAggregateInputType = {
+    id?: true
+    platform?: true
+    orderSn?: true
+    userId?: true
+    at?: true
+  }
+
+  export type PackingCekMaxAggregateInputType = {
+    id?: true
+    platform?: true
+    orderSn?: true
+    userId?: true
+    at?: true
+  }
+
+  export type PackingCekCountAggregateInputType = {
+    id?: true
+    platform?: true
+    orderSn?: true
+    userId?: true
+    items?: true
+    at?: true
+    _all?: true
+  }
+
+  export type PackingCekAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PackingCek to aggregate.
+     */
+    where?: PackingCekWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PackingCeks to fetch.
+     */
+    orderBy?: PackingCekOrderByWithRelationInput | PackingCekOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PackingCekWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PackingCeks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PackingCeks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PackingCeks
+    **/
+    _count?: true | PackingCekCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PackingCekMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PackingCekMaxAggregateInputType
+  }
+
+  export type GetPackingCekAggregateType<T extends PackingCekAggregateArgs> = {
+        [P in keyof T & keyof AggregatePackingCek]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePackingCek[P]>
+      : GetScalarType<T[P], AggregatePackingCek[P]>
+  }
+
+
+
+
+  export type PackingCekGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PackingCekWhereInput
+    orderBy?: PackingCekOrderByWithAggregationInput | PackingCekOrderByWithAggregationInput[]
+    by: PackingCekScalarFieldEnum[] | PackingCekScalarFieldEnum
+    having?: PackingCekScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PackingCekCountAggregateInputType | true
+    _min?: PackingCekMinAggregateInputType
+    _max?: PackingCekMaxAggregateInputType
+  }
+
+  export type PackingCekGroupByOutputType = {
+    id: string
+    platform: string
+    orderSn: string
+    userId: string | null
+    items: JsonValue
+    at: Date
+    _count: PackingCekCountAggregateOutputType | null
+    _min: PackingCekMinAggregateOutputType | null
+    _max: PackingCekMaxAggregateOutputType | null
+  }
+
+  type GetPackingCekGroupByPayload<T extends PackingCekGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PackingCekGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PackingCekGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PackingCekGroupByOutputType[P]>
+            : GetScalarType<T[P], PackingCekGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PackingCekSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    platform?: boolean
+    orderSn?: boolean
+    userId?: boolean
+    items?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["packingCek"]>
+
+  export type PackingCekSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    platform?: boolean
+    orderSn?: boolean
+    userId?: boolean
+    items?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["packingCek"]>
+
+  export type PackingCekSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    platform?: boolean
+    orderSn?: boolean
+    userId?: boolean
+    items?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["packingCek"]>
+
+  export type PackingCekSelectScalar = {
+    id?: boolean
+    platform?: boolean
+    orderSn?: boolean
+    userId?: boolean
+    items?: boolean
+    at?: boolean
+  }
+
+  export type PackingCekOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "platform" | "orderSn" | "userId" | "items" | "at", ExtArgs["result"]["packingCek"]>
+
+  export type $PackingCekPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PackingCek"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      platform: string
+      orderSn: string
+      userId: string | null
+      items: Prisma.JsonValue
+      at: Date
+    }, ExtArgs["result"]["packingCek"]>
+    composites: {}
+  }
+
+  type PackingCekGetPayload<S extends boolean | null | undefined | PackingCekDefaultArgs> = $Result.GetResult<Prisma.$PackingCekPayload, S>
+
+  type PackingCekCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PackingCekFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PackingCekCountAggregateInputType | true
+    }
+
+  export interface PackingCekDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PackingCek'], meta: { name: 'PackingCek' } }
+    /**
+     * Find zero or one PackingCek that matches the filter.
+     * @param {PackingCekFindUniqueArgs} args - Arguments to find a PackingCek
+     * @example
+     * // Get one PackingCek
+     * const packingCek = await prisma.packingCek.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PackingCekFindUniqueArgs>(args: SelectSubset<T, PackingCekFindUniqueArgs<ExtArgs>>): Prisma__PackingCekClient<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PackingCek that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PackingCekFindUniqueOrThrowArgs} args - Arguments to find a PackingCek
+     * @example
+     * // Get one PackingCek
+     * const packingCek = await prisma.packingCek.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PackingCekFindUniqueOrThrowArgs>(args: SelectSubset<T, PackingCekFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PackingCekClient<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PackingCek that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingCekFindFirstArgs} args - Arguments to find a PackingCek
+     * @example
+     * // Get one PackingCek
+     * const packingCek = await prisma.packingCek.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PackingCekFindFirstArgs>(args?: SelectSubset<T, PackingCekFindFirstArgs<ExtArgs>>): Prisma__PackingCekClient<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PackingCek that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingCekFindFirstOrThrowArgs} args - Arguments to find a PackingCek
+     * @example
+     * // Get one PackingCek
+     * const packingCek = await prisma.packingCek.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PackingCekFindFirstOrThrowArgs>(args?: SelectSubset<T, PackingCekFindFirstOrThrowArgs<ExtArgs>>): Prisma__PackingCekClient<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PackingCeks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingCekFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PackingCeks
+     * const packingCeks = await prisma.packingCek.findMany()
+     * 
+     * // Get first 10 PackingCeks
+     * const packingCeks = await prisma.packingCek.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const packingCekWithIdOnly = await prisma.packingCek.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PackingCekFindManyArgs>(args?: SelectSubset<T, PackingCekFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PackingCek.
+     * @param {PackingCekCreateArgs} args - Arguments to create a PackingCek.
+     * @example
+     * // Create one PackingCek
+     * const PackingCek = await prisma.packingCek.create({
+     *   data: {
+     *     // ... data to create a PackingCek
+     *   }
+     * })
+     * 
+     */
+    create<T extends PackingCekCreateArgs>(args: SelectSubset<T, PackingCekCreateArgs<ExtArgs>>): Prisma__PackingCekClient<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PackingCeks.
+     * @param {PackingCekCreateManyArgs} args - Arguments to create many PackingCeks.
+     * @example
+     * // Create many PackingCeks
+     * const packingCek = await prisma.packingCek.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PackingCekCreateManyArgs>(args?: SelectSubset<T, PackingCekCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PackingCeks and returns the data saved in the database.
+     * @param {PackingCekCreateManyAndReturnArgs} args - Arguments to create many PackingCeks.
+     * @example
+     * // Create many PackingCeks
+     * const packingCek = await prisma.packingCek.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PackingCeks and only return the `id`
+     * const packingCekWithIdOnly = await prisma.packingCek.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PackingCekCreateManyAndReturnArgs>(args?: SelectSubset<T, PackingCekCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PackingCek.
+     * @param {PackingCekDeleteArgs} args - Arguments to delete one PackingCek.
+     * @example
+     * // Delete one PackingCek
+     * const PackingCek = await prisma.packingCek.delete({
+     *   where: {
+     *     // ... filter to delete one PackingCek
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PackingCekDeleteArgs>(args: SelectSubset<T, PackingCekDeleteArgs<ExtArgs>>): Prisma__PackingCekClient<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PackingCek.
+     * @param {PackingCekUpdateArgs} args - Arguments to update one PackingCek.
+     * @example
+     * // Update one PackingCek
+     * const packingCek = await prisma.packingCek.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PackingCekUpdateArgs>(args: SelectSubset<T, PackingCekUpdateArgs<ExtArgs>>): Prisma__PackingCekClient<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PackingCeks.
+     * @param {PackingCekDeleteManyArgs} args - Arguments to filter PackingCeks to delete.
+     * @example
+     * // Delete a few PackingCeks
+     * const { count } = await prisma.packingCek.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PackingCekDeleteManyArgs>(args?: SelectSubset<T, PackingCekDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PackingCeks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingCekUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PackingCeks
+     * const packingCek = await prisma.packingCek.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PackingCekUpdateManyArgs>(args: SelectSubset<T, PackingCekUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PackingCeks and returns the data updated in the database.
+     * @param {PackingCekUpdateManyAndReturnArgs} args - Arguments to update many PackingCeks.
+     * @example
+     * // Update many PackingCeks
+     * const packingCek = await prisma.packingCek.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PackingCeks and only return the `id`
+     * const packingCekWithIdOnly = await prisma.packingCek.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PackingCekUpdateManyAndReturnArgs>(args: SelectSubset<T, PackingCekUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PackingCek.
+     * @param {PackingCekUpsertArgs} args - Arguments to update or create a PackingCek.
+     * @example
+     * // Update or create a PackingCek
+     * const packingCek = await prisma.packingCek.upsert({
+     *   create: {
+     *     // ... data to create a PackingCek
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PackingCek we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PackingCekUpsertArgs>(args: SelectSubset<T, PackingCekUpsertArgs<ExtArgs>>): Prisma__PackingCekClient<$Result.GetResult<Prisma.$PackingCekPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PackingCeks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingCekCountArgs} args - Arguments to filter PackingCeks to count.
+     * @example
+     * // Count the number of PackingCeks
+     * const count = await prisma.packingCek.count({
+     *   where: {
+     *     // ... the filter for the PackingCeks we want to count
+     *   }
+     * })
+    **/
+    count<T extends PackingCekCountArgs>(
+      args?: Subset<T, PackingCekCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PackingCekCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PackingCek.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingCekAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PackingCekAggregateArgs>(args: Subset<T, PackingCekAggregateArgs>): Prisma.PrismaPromise<GetPackingCekAggregateType<T>>
+
+    /**
+     * Group by PackingCek.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingCekGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PackingCekGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PackingCekGroupByArgs['orderBy'] }
+        : { orderBy?: PackingCekGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PackingCekGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPackingCekGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PackingCek model
+   */
+  readonly fields: PackingCekFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PackingCek.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PackingCekClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PackingCek model
+   */
+  interface PackingCekFieldRefs {
+    readonly id: FieldRef<"PackingCek", 'String'>
+    readonly platform: FieldRef<"PackingCek", 'String'>
+    readonly orderSn: FieldRef<"PackingCek", 'String'>
+    readonly userId: FieldRef<"PackingCek", 'String'>
+    readonly items: FieldRef<"PackingCek", 'Json'>
+    readonly at: FieldRef<"PackingCek", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PackingCek findUnique
+   */
+  export type PackingCekFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingCek to fetch.
+     */
+    where: PackingCekWhereUniqueInput
+  }
+
+  /**
+   * PackingCek findUniqueOrThrow
+   */
+  export type PackingCekFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingCek to fetch.
+     */
+    where: PackingCekWhereUniqueInput
+  }
+
+  /**
+   * PackingCek findFirst
+   */
+  export type PackingCekFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingCek to fetch.
+     */
+    where?: PackingCekWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PackingCeks to fetch.
+     */
+    orderBy?: PackingCekOrderByWithRelationInput | PackingCekOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PackingCeks.
+     */
+    cursor?: PackingCekWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PackingCeks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PackingCeks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PackingCeks.
+     */
+    distinct?: PackingCekScalarFieldEnum | PackingCekScalarFieldEnum[]
+  }
+
+  /**
+   * PackingCek findFirstOrThrow
+   */
+  export type PackingCekFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingCek to fetch.
+     */
+    where?: PackingCekWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PackingCeks to fetch.
+     */
+    orderBy?: PackingCekOrderByWithRelationInput | PackingCekOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PackingCeks.
+     */
+    cursor?: PackingCekWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PackingCeks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PackingCeks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PackingCeks.
+     */
+    distinct?: PackingCekScalarFieldEnum | PackingCekScalarFieldEnum[]
+  }
+
+  /**
+   * PackingCek findMany
+   */
+  export type PackingCekFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingCeks to fetch.
+     */
+    where?: PackingCekWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PackingCeks to fetch.
+     */
+    orderBy?: PackingCekOrderByWithRelationInput | PackingCekOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PackingCeks.
+     */
+    cursor?: PackingCekWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PackingCeks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PackingCeks.
+     */
+    skip?: number
+    distinct?: PackingCekScalarFieldEnum | PackingCekScalarFieldEnum[]
+  }
+
+  /**
+   * PackingCek create
+   */
+  export type PackingCekCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PackingCek.
+     */
+    data: XOR<PackingCekCreateInput, PackingCekUncheckedCreateInput>
+  }
+
+  /**
+   * PackingCek createMany
+   */
+  export type PackingCekCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PackingCeks.
+     */
+    data: PackingCekCreateManyInput | PackingCekCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PackingCek createManyAndReturn
+   */
+  export type PackingCekCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * The data used to create many PackingCeks.
+     */
+    data: PackingCekCreateManyInput | PackingCekCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PackingCek update
+   */
+  export type PackingCekUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PackingCek.
+     */
+    data: XOR<PackingCekUpdateInput, PackingCekUncheckedUpdateInput>
+    /**
+     * Choose, which PackingCek to update.
+     */
+    where: PackingCekWhereUniqueInput
+  }
+
+  /**
+   * PackingCek updateMany
+   */
+  export type PackingCekUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PackingCeks.
+     */
+    data: XOR<PackingCekUpdateManyMutationInput, PackingCekUncheckedUpdateManyInput>
+    /**
+     * Filter which PackingCeks to update
+     */
+    where?: PackingCekWhereInput
+    /**
+     * Limit how many PackingCeks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PackingCek updateManyAndReturn
+   */
+  export type PackingCekUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * The data used to update PackingCeks.
+     */
+    data: XOR<PackingCekUpdateManyMutationInput, PackingCekUncheckedUpdateManyInput>
+    /**
+     * Filter which PackingCeks to update
+     */
+    where?: PackingCekWhereInput
+    /**
+     * Limit how many PackingCeks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PackingCek upsert
+   */
+  export type PackingCekUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PackingCek to update in case it exists.
+     */
+    where: PackingCekWhereUniqueInput
+    /**
+     * In case the PackingCek found by the `where` argument doesn't exist, create a new PackingCek with this data.
+     */
+    create: XOR<PackingCekCreateInput, PackingCekUncheckedCreateInput>
+    /**
+     * In case the PackingCek was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PackingCekUpdateInput, PackingCekUncheckedUpdateInput>
+  }
+
+  /**
+   * PackingCek delete
+   */
+  export type PackingCekDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+    /**
+     * Filter which PackingCek to delete.
+     */
+    where: PackingCekWhereUniqueInput
+  }
+
+  /**
+   * PackingCek deleteMany
+   */
+  export type PackingCekDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PackingCeks to delete
+     */
+    where?: PackingCekWhereInput
+    /**
+     * Limit how many PackingCeks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PackingCek without action
+   */
+  export type PackingCekDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingCek
+     */
+    select?: PackingCekSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingCek
+     */
+    omit?: PackingCekOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -105603,6 +106698,18 @@ export namespace Prisma {
   };
 
   export type OpnameItemScalarFieldEnum = (typeof OpnameItemScalarFieldEnum)[keyof typeof OpnameItemScalarFieldEnum]
+
+
+  export const PackingCekScalarFieldEnum: {
+    id: 'id',
+    platform: 'platform',
+    orderSn: 'orderSn',
+    userId: 'userId',
+    items: 'items',
+    at: 'at'
+  };
+
+  export type PackingCekScalarFieldEnum = (typeof PackingCekScalarFieldEnum)[keyof typeof PackingCekScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -112458,6 +113565,64 @@ export namespace Prisma {
     fisik?: IntWithAggregatesFilter<"OpnameItem"> | number
     dihitung?: BoolWithAggregatesFilter<"OpnameItem"> | boolean
     epcs?: StringNullableListFilter<"OpnameItem">
+  }
+
+  export type PackingCekWhereInput = {
+    AND?: PackingCekWhereInput | PackingCekWhereInput[]
+    OR?: PackingCekWhereInput[]
+    NOT?: PackingCekWhereInput | PackingCekWhereInput[]
+    id?: StringFilter<"PackingCek"> | string
+    platform?: StringFilter<"PackingCek"> | string
+    orderSn?: StringFilter<"PackingCek"> | string
+    userId?: StringNullableFilter<"PackingCek"> | string | null
+    items?: JsonFilter<"PackingCek">
+    at?: DateTimeFilter<"PackingCek"> | Date | string
+  }
+
+  export type PackingCekOrderByWithRelationInput = {
+    id?: SortOrder
+    platform?: SortOrder
+    orderSn?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    items?: SortOrder
+    at?: SortOrder
+  }
+
+  export type PackingCekWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    platform_orderSn?: PackingCekPlatformOrderSnCompoundUniqueInput
+    AND?: PackingCekWhereInput | PackingCekWhereInput[]
+    OR?: PackingCekWhereInput[]
+    NOT?: PackingCekWhereInput | PackingCekWhereInput[]
+    platform?: StringFilter<"PackingCek"> | string
+    orderSn?: StringFilter<"PackingCek"> | string
+    userId?: StringNullableFilter<"PackingCek"> | string | null
+    items?: JsonFilter<"PackingCek">
+    at?: DateTimeFilter<"PackingCek"> | Date | string
+  }, "id" | "platform_orderSn">
+
+  export type PackingCekOrderByWithAggregationInput = {
+    id?: SortOrder
+    platform?: SortOrder
+    orderSn?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    items?: SortOrder
+    at?: SortOrder
+    _count?: PackingCekCountOrderByAggregateInput
+    _max?: PackingCekMaxOrderByAggregateInput
+    _min?: PackingCekMinOrderByAggregateInput
+  }
+
+  export type PackingCekScalarWhereWithAggregatesInput = {
+    AND?: PackingCekScalarWhereWithAggregatesInput | PackingCekScalarWhereWithAggregatesInput[]
+    OR?: PackingCekScalarWhereWithAggregatesInput[]
+    NOT?: PackingCekScalarWhereWithAggregatesInput | PackingCekScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PackingCek"> | string
+    platform?: StringWithAggregatesFilter<"PackingCek"> | string
+    orderSn?: StringWithAggregatesFilter<"PackingCek"> | string
+    userId?: StringNullableWithAggregatesFilter<"PackingCek"> | string | null
+    items?: JsonWithAggregatesFilter<"PackingCek">
+    at?: DateTimeWithAggregatesFilter<"PackingCek"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -119942,6 +121107,69 @@ export namespace Prisma {
     epcs?: OpnameItemUpdateepcsInput | string[]
   }
 
+  export type PackingCekCreateInput = {
+    id?: string
+    platform: string
+    orderSn: string
+    userId?: string | null
+    items: JsonNullValueInput | InputJsonValue
+    at?: Date | string
+  }
+
+  export type PackingCekUncheckedCreateInput = {
+    id?: string
+    platform: string
+    orderSn: string
+    userId?: string | null
+    items: JsonNullValueInput | InputJsonValue
+    at?: Date | string
+  }
+
+  export type PackingCekUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    platform?: StringFieldUpdateOperationsInput | string
+    orderSn?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: JsonNullValueInput | InputJsonValue
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PackingCekUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    platform?: StringFieldUpdateOperationsInput | string
+    orderSn?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: JsonNullValueInput | InputJsonValue
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PackingCekCreateManyInput = {
+    id?: string
+    platform: string
+    orderSn: string
+    userId?: string | null
+    items: JsonNullValueInput | InputJsonValue
+    at?: Date | string
+  }
+
+  export type PackingCekUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    platform?: StringFieldUpdateOperationsInput | string
+    orderSn?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: JsonNullValueInput | InputJsonValue
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PackingCekUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    platform?: StringFieldUpdateOperationsInput | string
+    orderSn?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: JsonNullValueInput | InputJsonValue
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -124343,6 +125571,36 @@ export namespace Prisma {
     harga?: SortOrder
     sistem?: SortOrder
     fisik?: SortOrder
+  }
+
+  export type PackingCekPlatformOrderSnCompoundUniqueInput = {
+    platform: string
+    orderSn: string
+  }
+
+  export type PackingCekCountOrderByAggregateInput = {
+    id?: SortOrder
+    platform?: SortOrder
+    orderSn?: SortOrder
+    userId?: SortOrder
+    items?: SortOrder
+    at?: SortOrder
+  }
+
+  export type PackingCekMaxOrderByAggregateInput = {
+    id?: SortOrder
+    platform?: SortOrder
+    orderSn?: SortOrder
+    userId?: SortOrder
+    at?: SortOrder
+  }
+
+  export type PackingCekMinOrderByAggregateInput = {
+    id?: SortOrder
+    platform?: SortOrder
+    orderSn?: SortOrder
+    userId?: SortOrder
+    at?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {

@@ -1174,6 +1174,15 @@ exports.Prisma.OpnameItemScalarFieldEnum = {
   epcs: 'epcs'
 };
 
+exports.Prisma.PackingCekScalarFieldEnum = {
+  id: 'id',
+  platform: 'platform',
+  orderSn: 'orderSn',
+  userId: 'userId',
+  items: 'items',
+  at: 'at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1352,7 +1361,8 @@ exports.Prisma.ModelName = {
   Transfer: 'Transfer',
   TransferItem: 'TransferItem',
   Opname: 'Opname',
-  OpnameItem: 'OpnameItem'
+  OpnameItem: 'OpnameItem',
+  PackingCek: 'PackingCek'
 };
 
 /**
