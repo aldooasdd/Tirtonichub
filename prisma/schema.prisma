@@ -1491,3 +1491,15 @@ model OpnameItem {
 
   @@unique([opnameId, sku])
 }
+
+/// Cek packing (WMS): pesanan marketplace yang isinya sudah dicocokkan dengan scan sebelum dikemas.
+model PackingCek {
+  id       String   @id @default(cuid())
+  platform String
+  orderSn  String
+  userId   String?
+  items    Json // [{sku, nama, qty, scan}]
+  at       DateTime @default(now())
+
+  @@unique([platform, orderSn])
+}

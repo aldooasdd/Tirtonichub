@@ -257,3 +257,12 @@ export async function putusOpname(id: string, aksi: "SETUJU" | "TOLAK" | "BATAL"
   revalidatePath("/wms/kartu-stok");
   return { ok: !gagal.length, message: gagal.length ? `Disetujui. ${gagal.length} barang gagal disinkron, ulangi dari Kartu Stok (filter Gagal sinkron).` : "Disetujui. Stok marketplace cabang sudah disesuaikan." };
 }
+
+// --- Cek packing ---
+export async function simpanPacking(platform: string, orderSn: string, items: { sku: string; nama: string; qty: number; scan: number }[]) {
+  const ctx = await requireWms();
+  if (items.some((i) => i.scan !== i.qty)) return { ok: false, message: "Isi paket belum cocok dengan pesanan." };
+  await prisma.packingCek.upsert({ where: { platform_orderSn: { platform, orderSn } }, create: { platform, orderSn, items, userId: ctx.userId }, update: { items, userId: ctx.userId, at: new Date() } });
+  revalidatePath("/wms/packing");
+  return { ok: true, message: `Pesanan ${orderSn} cocok & tercatat.` };
+}

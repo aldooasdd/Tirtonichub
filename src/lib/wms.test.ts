@@ -20,3 +20,11 @@ test("statusTerima", () => {
 test("gabungSku", () => {
   assert.deepEqual(gabungSku([{ sku: "A1", qty: 1 }, { sku: "a1", qty: 2 }, { sku: "B", qty: 1 }]), [{ sku: "A1", qty: 3 }, { sku: "B", qty: 1 }]);
 });
+
+test("cekPacking", async () => {
+  const { cekPacking } = await import("./wms");
+  const h = [{ sku: "A", qty: 2 }, { sku: "B", qty: 1 }];
+  assert.equal(cekPacking(h, { a: 2, b: 1 }).beres, true);
+  assert.equal(cekPacking(h, { a: 1, b: 1 }).kurang.length, 1);
+  assert.equal(cekPacking(h, { a: 3, b: 1 }).lebih.length, 1);
+});

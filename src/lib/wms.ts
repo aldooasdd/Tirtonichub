@@ -39,3 +39,10 @@ export const STATUS_OPN: Record<string, { label: string; cls: string }> = {
   DISETUJUI: { label: "Disetujui", cls: "bg-emerald-500/15 text-emerald-700" },
   BATAL: { label: "Batal", cls: "bg-muted text-muted-foreground line-through" },
 };
+
+/** Cek packing: hasil scan vs isi pesanan. kurang = belum lengkap, lebih = kelebihan scan. */
+export function cekPacking(harus: { sku: string; qty: number }[], scan: Record<string, number>) {
+  const kurang = harus.filter((h) => (scan[h.sku.toLowerCase()] ?? 0) < h.qty);
+  const lebih = harus.filter((h) => (scan[h.sku.toLowerCase()] ?? 0) > h.qty);
+  return { kurang, lebih, beres: !kurang.length && !lebih.length };
+}
