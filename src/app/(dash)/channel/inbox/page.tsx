@@ -148,7 +148,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       {errors.length > 0 && <p className="rounded-md bg-amber-500/10 px-3 py-2 text-12 text-amber-700 dark:text-amber-400">Chat marketplace: {errors.join(" · ")}</p>}
       <InboxLive markRead={aktif?.key.startsWith("t:") && aktif.unread ? aktif.key.slice(2) : null} pollMs={aktif && !aktif.key.startsWith("t:") ? 15_000 : 5000} />
 
-      <div className="grid h-[calc(100dvh-13rem)] min-h-[460px] grid-cols-1 overflow-hidden rounded-lg border bg-card md:grid-cols-[180px_280px_minmax(0,1fr)] min-[1181px]:grid-cols-[190px_300px_minmax(0,1fr)_260px]">
+      <div className="grid h-[calc(100dvh-13rem)] min-h-[460px] grid-cols-1 overflow-hidden rounded-lg border bg-card md:grid-cols-[180px_280px_minmax(0,1fr)] xl:grid-cols-[190px_300px_minmax(0,1fr)_260px]">
         {/* Sumber */}
         <nav aria-label="Sumber pesan" className="hidden min-h-0 space-y-0.5 overflow-y-auto border-r bg-muted/40 p-2 md:block">
           <p className="px-2 pt-1 pb-1 text-12 text-muted-foreground">SEMUA</p>
@@ -241,7 +241,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         )}
 
         {/* Pelanggan */}
-        <aside aria-label="Profil pelanggan" className="hidden min-h-0 space-y-4 overflow-y-auto border-l p-3 text-14 min-[1181px]:block">
+        <aside aria-label="Profil pelanggan" className="hidden min-h-0 space-y-4 overflow-y-auto border-l p-3 text-14 xl:block">
           {aktif ? (
             <>
               <div>
