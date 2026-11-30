@@ -138,3 +138,17 @@ export async function requireReports(): Promise<AuthContext> {
   assert(ctx.allRoles.some(can.manageReports));
   return ctx;
 }
+
+/** WMS (gudang): kartu stok, transfer, opname, packing, penerimaan. */
+export async function requireWms(): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  assert(ctx.allRoles.some(can.manageWms));
+  return ctx;
+}
+
+/** Fitur gudang yang dipakai bersama Tirtonic Channel & WMS (Stok Gudang, Pasangkan Tag, Data Tag, Cek SKU, Restok, Gudang & Pengiriman). */
+export async function requireGudang(): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  assert(ctx.allRoles.some((r) => can.manageChannel(r) || can.manageWms(r)));
+  return ctx;
+}

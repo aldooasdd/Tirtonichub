@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireGudang } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { SkuCheckAll, SkuCheckCard, SkuCheckLoad, SkuCheckNoSkuAll, SkuCheckPush } from "@/components/channel/sku-check";
 
@@ -9,7 +9,7 @@ type SP = { q?: string; s?: string; k?: string; page?: string };
 
 /** Cek SKU: barang yang SKU-nya belum yakin dari Accurate. Orang toko konfirmasi saran / scan barcode (Zebra). */
 export default async function CekSkuPage({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireChannel();
+  await requireGudang();
   const sp = await searchParams;
   const status = sp.s === "done" || sp.s === "missing" || sp.s === "nosku" ? sp.s : "pending";
   const q = (sp.q ?? "").trim().toLowerCase();

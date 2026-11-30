@@ -9,6 +9,7 @@ export const ROLE_CODES = [
   "ORDER_SPECIALIST",
   "ADMIN",
   "CHANNEL",
+  "WMS",
 ] as const;
 
 export type RoleCode = (typeof ROLE_CODES)[number];
@@ -24,6 +25,7 @@ export const ROLE_LABELS: Record<RoleCode, string> = {
   ORDER_SPECIALIST: "Order Specialist",
   ADMIN: "Admin",
   CHANNEL: "Tirtonic Channel",
+  WMS: "WMS",
 };
 
 // Admin = super user (akses penuh seperti BOSS) → ikut di semua modul.
@@ -45,6 +47,8 @@ export const ORDER_SPECIALIST_ROLES: RoleCode[] = ["BOSS", "ADMIN", "ORDER_SPECI
 export const CHANNEL_ROLES: RoleCode[] = ["BOSS", "ADMIN", "CHANNEL", "HR", "ORDER_SPECIALIST"];
 /** Produk Master: Channel + Stock Room (2026-11-10). Samakan dengan PRODUK_ROLES di server/auth/permissions.ts. */
 export const PRODUK_ROLES: RoleCode[] = [...CHANNEL_ROLES, "STOCK_ROOM"];
+/** WMS (gudang): kartu stok, transfer cabang, opname, packing, penerimaan. Stock Room ikut. Samakan dengan WMS_ROLES di server/auth/permissions.ts. */
+export const WMS_ROLES: RoleCode[] = ["BOSS", "ADMIN", "WMS", "STOCK_ROOM"];
 /** Kepala Cabang: ACC penjualan offline cabang sebelum masuk Finance. */
 export const HEAD_BRANCH_ROLES: RoleCode[] = ["BOSS", "ADMIN", "HEAD_BRANCH"];
 

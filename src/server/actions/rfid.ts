@@ -3,10 +3,12 @@
 // Pasangkan Tag (Tirtonic Channel): scan barcode SKU → muncul baris sebanyak stok → sapu stiker, baris terisi → Simpan. Reader HC-YK947 mode keyboard: tiap tag = kode + Enter.
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireChannel, requireProduk } from "@/server/auth/rbac";
+import { requireAuth, requireGudang } from "@/server/auth/rbac";
+import { can } from "@/server/auth/permissions";
+import { catatGerak } from "@/server/stok-gerak";
 import { buildCatalog, tokoGudang } from "@/server/pos-catalog";
 import { productKey } from "@/server/marketplace/product-groups";
-import { setBranchStock } from "@/server/pos-stock";
+import type { Result } from "@/server/pos-stock";
 import { freeSku } from "@/server/sku-unique";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
@@ -45,7 +47,7 @@ const label = (nama: Map<string, string>, sku: string) => nama.get(sku.trim().to
 
 /** Barang + stok sistem (per cabang, sama seperti Stok Gudang) + tag yang sudah terpasang. */
 export async function lookupSku(raw: string): Promise<SkuInfo> {
-  await requireChannel();
+  await requireGudang();
   const sku = raw.trim();
   const toko = await tokoGudang();
   // ponytail: muat katalog penuh per scan barcode (sekali per barang); cache kalau terasa lambat.
@@ -65,7 +67,8 @@ export async function lookupSku(raw: string): Promise<SkuInfo> {
 
 /** Pasang banyak tag sekaligus ke 1 SKU di 1 cabang. Tag milik SKU/cabang lain tidak dipindah kecuali move=true; tag SKU ini yang belum ada cabang langsung diisi. */
 export async function pairTags(epcs: string[], rawSku: string, branchId: string, move = false): Promise<BatchRes> {
-  const ctx = await requireProduk(); // Pasangkan Tag (Channel) + Draft produk (QC Stock Room)
+  const ctx = await requireAuth(); // Pasangkan Tag (Channel/WMS) + Draft produk (QC Stock Room)
+  if (!ctx.allRoles.some((r) => can.manageProduk(r) || can.manageWms(r))) throw new Error("Tidak punya akses.");
   const sku = rawSku.trim();
   const list = clean(epcs);
   const toko = await prisma.branch.findMany({ select: { id: true, name: true } });
@@ -91,14 +94,14 @@ export async function pairTags(epcs: string[], rawSku: string, branchId: string,
 
 /** Lepas tag dari SKU (Data Tag). */
 export async function unpairTags(epcs: string[], rawSku: string): Promise<void> {
-  await requireChannel();
+  await requireGudang();
   const sku = rawSku.trim();
   await prisma.rfidTag.deleteMany({ where: { epc: { in: clean(epcs) }, sku: same(sku) } });
 }
 
 /** Pemilik tiap tag (yang belum terpasang tidak ada di hasil). */
 export async function ownersOf(epcs: string[]): Promise<{ epc: string; name: string }[]> {
-  await requireChannel();
+  await requireGudang();
   const tags = await prisma.rfidTag.findMany({ where: { epc: { in: clean(epcs) } }, select: { epc: true, sku: true } });
   const nama = await namaSku(tags.map((t) => t.sku));
   return tags.map((t) => ({ epc: t.epc, name: label(nama, t.sku) }));
@@ -127,7 +130,7 @@ const skuOf = (it: { sku: string | null; localSku: string | null }) => (it.local
 
 /** Cari barang untuk dipasangi SKU baru. Semua kata harus cocok (nama, varian, atau SKU lama). */
 export async function cariBarang(raw: string): Promise<Barang[]> {
-  await requireChannel();
+  await requireGudang();
   const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return (await semuaBarang())
@@ -148,7 +151,7 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
 
 /** Barang yang sekarang memakai SKU ini (Edit barang di Pasangkan Tag). */
 export async function pemakaiSku(rawSku: string): Promise<string[]> {
-  await requireChannel();
+  await requireGudang();
   const s = rawSku.trim().toLowerCase();
   return (await semuaBarang()).flat().filter((i) => skuOf(i).toLowerCase() === s).map((i) => `${i.localName ?? i.name}${i.variant ? ` · ${i.variant}` : ""} (${TOKO[i.platform] ?? i.platform})`);
 }
@@ -156,7 +159,7 @@ export async function pemakaiSku(rawSku: string): Promise<string[]> {
 /** SKU hasil scan → jadi SKU barang ini di semua toko (Tirtonichub saja, belum dikirim ke marketplace).
  *  edit = barang yang muncul salah: barang lain yang memakai SKU ini dikosongkan SKU-nya. */
 export async function gantiSku(itemId: string, rawSku: string, edit = false): Promise<{ ok: boolean; message: string }> {
-  const ctx = await requireChannel();
+  const ctx = await requireGudang();
   const sku = rawSku.trim();
   if (!sku || /\s/.test(sku) || sku.length > 50) return { ok: false, message: "SKU tidak boleh kosong, berspasi, atau lebih dari 50 huruf." };
   const g = (await semuaBarang()).find((x) => x.some((i) => i.id === itemId));
@@ -197,16 +200,17 @@ export async function gantiSku(itemId: string, rawSku: string, edit = false): Pr
 
 /** Edit stok per cabang (Pasangkan Tag & Stok Gudang) → langsung ke Shopee & Tokopedia (tirtonic.com menyusul lewat sinkron stok). */
 export async function simpanStok(rawSku: string, changes: { branchId: string; stock: number }[]): Promise<{ ok: boolean; message: string }> {
-  const ctx = await requireChannel();
+  const ctx = await requireGudang();
   const sku = rawSku.trim();
   if (!sku || !changes.length) return { ok: false, message: "Tidak ada stok yang diubah." };
   if (changes.some((c) => !Number.isInteger(c.stock) || c.stock < 0 || c.stock > 9999)) return { ok: false, message: "Stok harus angka bulat 0–9999." };
   const toko = await tokoGudang();
-  const results: Awaited<ReturnType<typeof setBranchStock>> = [];
+  const results: Result[] = [];
   const gagal: string[] = [];
   for (const c of changes) {
     const t = toko.find((x) => x.id === c.branchId);
-    const r = t ? await setBranchStock(sku, t.keys, c.stock) : [];
+    // Kartu stok WMS: edit manual = PENYESUAIAN (angka absolut).
+    const r = t ? (await catatGerak({ sku, branchId: c.branchId, jenis: "PENYESUAIAN", set: c.stock, userId: ctx.userId, catatan: "Edit stok (Stok Gudang / Pasangkan Tag)" })).results : [];
     if (!r.length) gagal.push(`${t?.label ?? "Cabang"}: tidak ada listing Shopee/Tokopedia dengan gudang cabang ini`);
     gagal.push(...r.filter((x) => x.error).map((x) => `${t?.label} ${TOKO[x.platform]}: ${x.error}`));
     results.push(...r);
@@ -222,7 +226,7 @@ export async function simpanStok(rawSku: string, changes: { branchId: string; st
 /** Restok (Produk Master → Restok): stok masuk ditambahkan ke stok cabang sekarang → langsung ke Shopee & Tokopedia.
  *  ponytail: jalan pintas sebelum alur Purchasing; stok sekarang dibaca di server saat simpan, bukan dari layar. */
 export async function tambahStok(branchId: string, items: { sku: string; qty: number }[]): Promise<{ ok: boolean; message: string }> {
-  const ctx = await requireChannel();
+  const ctx = await requireGudang();
   if (!items.length) return { ok: false, message: "Belum ada barang." };
   if (items.some((i) => !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 9999)) return { ok: false, message: "Jumlah masuk harus angka bulat 1–9999." };
   const toko = await tokoGudang();
@@ -235,7 +239,8 @@ export async function tambahStok(branchId: string, items: { sku: string; qty: nu
     const it = cat.items.find((x) => x.key === i.sku.trim().toLowerCase());
     if (!it) { gagal.push(`SKU ${i.sku} tidak ada di Produk Master`); continue; }
     const dari = it.stocks.find((s) => s.branchId === branchId)?.stock ?? 0;
-    const r = await setBranchStock(it.sku, t.keys, dari + i.qty);
+    // Kartu stok WMS: TERIMA (delta dari stok terkini marketplace, bukan angka di layar).
+    const r = (await catatGerak({ sku: it.sku, nama: it.name, branchId, jenis: "TERIMA", qty: i.qty, userId: ctx.userId, refType: "RESTOK", catatan: "Restok" })).results;
     if (!r.length) gagal.push(`${it.name}: tidak ada listing Shopee/Tokopedia dengan gudang ${t.label}`);
     gagal.push(...r.filter((x) => x.error).map((x) => `${it.name} ${TOKO[x.platform]}: ${x.error}`));
     if (r.some((x) => !x.error)) log.push({ sku: it.sku, dari, jadi: dari + i.qty });

@@ -13,7 +13,7 @@ import type { RoleCode } from "@/generated/prisma";
 
 type Wh = { id: string; stock: number };
 export type StockLine = { sku: string; qty: number; fromBranchId: string };
-type Result = { sku: string; platform: string; warehouse: string; before?: number; after?: number; error?: string };
+export type Result = { sku: string; platform: string; warehouse: string; before?: number; after?: number; error?: string };
 
 /** Stok terbaru 1 varian di 1 gudang langsung dari marketplace. */
 async function readStock(platform: string, itemId: string, modelId: string, whId: string): Promise<number> {
@@ -74,6 +74,12 @@ export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; 
     }
   }
 
+  // Kartu stok WMS: 1 gerak per baris nota (stok marketplace sudah dipotong di atas).
+  const { tulisGerak } = await import("@/server/stok-gerak");
+  for (const l of lines)
+    if (l.sku && whOf.get(l.fromBranchId)?.size)
+      await tulisGerak({ sku: l.sku, branchId: l.fromBranchId, qty: -l.qty, jenis: "JUAL_POS", refType: "POS", refId: ctx.notaNo, userId: ctx.userId, results: results.filter((r) => r.sku === l.sku) }).catch(() => {});
+
   if (ctx.role)
     await logActivity({ userId: ctx.userId, activeRole: ctx.role }, { action: "pos_stok", entity: "SalesReport", entityId: ctx.notaNo, after: { results } }).catch(() => {});
   const bad = results.filter((r) => r.error);
@@ -89,12 +95,18 @@ export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; 
 /** Edit stok (Pasangkan Tag): stok 1 SKU di 1 cabang dijadikan `target` di tiap listing Tokopedia & Shopee. keys = gudang cabang itu ("PLATFORM:id").
  *  Listing yang belum punya stok di gudang cabang itu → dibuatkan, kalau gudangnya cuma satu. */
 export async function setBranchStock(sku: string, keys: string[], target: number): Promise<Result[]> {
+  return aturStokCabang(sku, keys, () => target);
+}
+
+/** Stok 1 SKU di 1 cabang: `hitung(stok terkini)` → stok baru, di tiap listing Tokopedia & Shopee (stok cerminan).
+ *  WMS: delta (b) => b + qty, opname () => angka fisik. platforms = hanya platform ini (ulang sinkron yang gagal). */
+export async function aturStokCabang(sku: string, keys: string[], hitung: (before: number) => number, platforms?: string[]): Promise<Result[]> {
   const wh = new Set(keys);
   const items = await prisma.marketplaceItem.findMany({
     where: {
       deletedAt: null,
       shopId: { not: DEMO },
-      platform: { in: ["TOKOPEDIA", "SHOPEE"] },
+      platform: { in: platforms ?? ["TOKOPEDIA", "SHOPEE"] },
       OR: [{ localSku: { equals: sku, mode: "insensitive" } }, { localSku: null, sku: { equals: sku, mode: "insensitive" } }],
     },
   });
@@ -116,6 +128,7 @@ export async function setBranchStock(sku: string, keys: string[], target: number
       const live = new Map<string, number>();
       for (const w of mine) live.set(w.id, await readStock(it.platform, it.itemId, it.modelId, w.id));
       const before = [...live.values()].reduce((n, x) => n + x, 0);
+      const target = Math.max(0, hitung(before));
       // Cabang dengan >1 gudang: selisihnya ditaruh di gudang yang stoknya paling banyak.
       const next = live.get(mine[0].id)! + (target - before);
       if (next < 0) throw new Error("stok tersebar di beberapa gudang, ubah di Produk Master");
