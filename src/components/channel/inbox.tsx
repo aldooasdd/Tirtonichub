@@ -87,7 +87,9 @@ export function Composer({ target, toId, kanal, templates, info }: { target: str
   return (
     <div className="relative space-y-2 border-t p-2">
       {cari !== null && (
-        <div className="mb-2 flex max-h-[min(420px,45dvh)] flex-col overflow-hidden rounded-lg border bg-card shadow-lg">
+        // Lembar tetap di layar (fixed), tidak ikut terpotong kotak chat di HP / layar pendek.
+        <div role="dialog" aria-label="Cari produk" className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onClick={(e) => { if (e.target === e.currentTarget) setCari(null); }}>
+        <div className="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-xl border bg-card shadow-lg sm:max-w-2xl sm:rounded-xl">
           <div className="flex items-center gap-2 border-b p-2">
             <input autoFocus value={cari} onChange={(e) => setCari(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setCari(null); }} placeholder="Ketik nama produk / SKU" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-14" />
             <button type="button" onClick={() => setCari(null)} className="h-9 rounded-md border px-3 text-12">Tutup</button>
@@ -113,6 +115,7 @@ export function Composer({ target, toId, kanal, templates, info }: { target: str
               </div>
             ))}
           </div>
+        </div>
         </div>
       )}
       <div className="flex max-h-20 flex-wrap gap-1 overflow-y-auto">
