@@ -1123,6 +1123,30 @@ exports.Prisma.StokGerakScalarFieldEnum = {
   at: 'at'
 };
 
+exports.Prisma.TransferScalarFieldEnum = {
+  id: 'id',
+  no: 'no',
+  dariId: 'dariId',
+  keId: 'keId',
+  status: 'status',
+  catatan: 'catatan',
+  dibuatBy: 'dibuatBy',
+  dikirimBy: 'dikirimBy',
+  dikirimAt: 'dikirimAt',
+  diterimaBy: 'diterimaBy',
+  diterimaAt: 'diterimaAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.TransferItemScalarFieldEnum = {
+  id: 'id',
+  transferId: 'transferId',
+  sku: 'sku',
+  nama: 'nama',
+  qtyKirim: 'qtyKirim',
+  qtyTerima: 'qtyTerima'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1297,7 +1321,9 @@ exports.Prisma.ModelName = {
   IklanSaran: 'IklanSaran',
   InboxSelesai: 'InboxSelesai',
   ChatAlert: 'ChatAlert',
-  StokGerak: 'StokGerak'
+  StokGerak: 'StokGerak',
+  Transfer: 'Transfer',
+  TransferItem: 'TransferItem'
 };
 
 /**

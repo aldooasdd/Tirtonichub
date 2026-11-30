@@ -6,8 +6,8 @@ import { navForRole, bottomNavForRole } from "./nav";
 const labels = (role: Parameters<typeof navForRole>[0]) =>
   navForRole(role).flatMap((g) => g.items.map((i) => i.label));
 
-test("ada tepat 9 role", () => {
-  assert.equal(ROLE_CODES.length, 9);
+test("ada tepat 11 role", () => {
+  assert.equal(ROLE_CODES.length, 11);
 });
 
 test("Boss tidak absen, role lain absen", () => {
