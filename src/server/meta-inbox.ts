@@ -140,14 +140,15 @@ export async function kirimMeta(channel: string, accountId: string, to: string, 
       if (!o.commentId) return { ok: false, error: "Komentar yang dibalas tidak ditemukan." };
       if (o.foto) return { ok: false, error: "Balas komentar tidak bisa pakai foto. Centang Kirim lewat DM." };
       if (o.dm) {
-        const r = await post(`${accountId}/messages`, token, { recipient: { comment_id: o.commentId }, message: { text } });
+        const r = await post("me/messages", token, { recipient: { comment_id: o.commentId }, message: { text } });
         return r.ok ? { ok: true, id: r.j.message_id ?? `dm-${Date.now()}` } : { ok: false, error: gagal(r.j, r.status) };
       }
       const r = await post(`${o.commentId}/replies`, token, { message: text });
       return r.ok && r.j.id ? { ok: true, id: `c:${r.j.id}` } : { ok: false, error: gagal(r.j, r.status) };
     }
     const message = o.foto ? { attachment: { type: "image", payload: { url: o.foto } } } : { text };
-    const r = await post(`${accountId}/messages`, token, { recipient: { id: to }, ...(channel === "FB" ? { messaging_type: "RESPONSE" } : {}), message });
+    // Token Page (Facebook Login): kirim lewat node Page ("me"), bukan ID akun IG — /{ig-id}/messages ditolak "You cannot perform that action".
+    const r = await post("me/messages", token, { recipient: { id: to }, ...(channel === "FB" ? { messaging_type: "RESPONSE" } : {}), message });
     return r.ok && r.j.message_id ? { ok: true, id: r.j.message_id } : { ok: false, error: gagal(r.j, r.status) };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Gagal mengirim." };
