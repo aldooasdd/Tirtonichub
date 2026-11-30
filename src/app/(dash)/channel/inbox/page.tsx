@@ -113,7 +113,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       const lastIn = [...msgs].reverse().find((m) => m.dir === "in")?.at.getTime() ?? null;
       const sisa = sisa24(lastIn, now);
       info = t?.accountId.startsWith("gowa:")
-        ? "WhatsApp (GOWA) · tanpa batas jendela balas"
+        ? ""
         : `${t?.channel === "WA" ? "WhatsApp" : t?.channel === "IG" ? "Instagram" : "Messenger"} · balas ≤24 jam sejak pesan terakhir pelanggan · ${sisa ? `sisa ${sisa}` : "sudah lewat, Meta bisa menolak balasan"}`;
       const digit = t?.channel === "WA" ? t.contactId.replace(/\D/g, "").slice(-9) : "";
       if (digit.length >= 8) {
