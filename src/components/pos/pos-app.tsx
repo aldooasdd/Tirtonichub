@@ -2,14 +2,25 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CircleAlert, CircleCheck, Keyboard, LogOut, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
 import { pickSource, type BranchStock } from "@/lib/pos-source";
+import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, hitung, kategori, type Promo } from "@/lib/pos-rules";
 import { DISPLAY_CHANNEL, type DisplayMsg } from "@/components/pos/customer-display";
-import { posCatalog, posLogout, posLookup, posSave, posTags, type PosCatalog, type PosProduct, type PosSaleResult } from "@/server/actions/pos";
+import {
+  posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
+  posQris, posQrisCek, posSave, posTags, posTutupShift,
+  type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
+} from "@/server/actions/pos";
 
 type User = { id: string; name: string; role: string };
 type Line = PosProduct & { qty: number; stocks: BranchStock[]; from: string | null; tie: string[] | null; manual: boolean; epcs: string[] }; // epcs = stiker RFID yang di-scan
 type Addable = PosProduct & { stocks?: BranchStock[]; epc?: string };
+type Disc = { pct: number; reason: string; approvalId?: string; status: "OK" | "MENUNGGU" };
+type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null };
+type Info = Awaited<ReturnType<typeof posInfo>>;
+type Member = Awaited<ReturnType<typeof posMember>>;
+type Qris = { id: string; url: string; amount: number; status: string };
+type StrukData = { notaNo: string; soldAt: string; cashier: string; sales: string; lines: { name: string; qty: number; price: number }[]; sub: number; potong: number; total: number; pays: { method: string; amount: number }[]; paid: number; change: number };
 // EPC stiker UHF = hex 24–32 huruf; barcode lebih pendek.
 const isTag = (v: string) => /^[0-9A-F]{24,32}$/i.test(v);
 // Sumber stok dihitung ulang tiap qty berubah, kecuali kasir sudah memilih sendiri.
@@ -18,7 +29,11 @@ type Flash = { ok: boolean; title: string; sub: string } | null;
 
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-const METHODS = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer"] as const;
+const METHODS = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer", "QRIS", "Split"] as const;
+type Method = (typeof METHODS)[number];
+const SISA = ["Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer"];
+const kosong = (): Order => ({ cart: [], phone: "", customer: "", disc: null });
+const baseName = (p: PosCatalogItem) => (p.variant && p.name.endsWith(` - ${p.variant}`) ? p.name.slice(0, -(p.variant.length + 3)) : p.name);
 
 function beep(ok: boolean) {
   try {
@@ -35,45 +50,161 @@ function beep(ok: boolean) {
 
 export function PosApp({ branch, users }: { branch: { id: string; name: string }; users: User[] }) {
   const router = useRouter();
+  const cat = useCatalog();
   const [user, setUser] = useState<User | null>(null);
   const [stage, setStage] = useState<"sale" | "pay" | "done">("sale");
-  const [cart, setCart] = useState<Line[]>([]);
-  const [customer, setCustomer] = useState("");
-  const [phone, setPhone] = useState("");
-  const [discount, setDiscount] = useState(0);
-  const [method, setMethod] = useState<(typeof METHODS)[number]>("Tunai");
+  const [order, setOrder] = useState<Order>(kosong);
+  const [held, setHeld] = useState<Order[]>([]);
+  const [method, setMethod] = useState<Method>("Tunai");
+  const [splitMethod, setSplitMethod] = useState(SISA[0]);
   const [paid, setPaid] = useState(0);
-  const [result, setResult] = useState<(PosSaleResult & { lines: Line[]; sub: number; method: string; paid: number }) | null>(null);
+  const [qris, setQris] = useState<Qris | null>(null);
+  const [result, setResult] = useState<(StrukData & { points: number }) | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<Info | null>(null);
+  const [member, setMember] = useState<Member>(null);
+  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [reprint, setReprint] = useState<StrukData | null>(null);
   const [pending, start] = useTransition();
+  const { cart, phone, customer, disc } = order;
+  const set = (p: Partial<Order>) => setOrder((o) => ({ ...o, ...p }));
+  const setCart = (f: (c: Line[]) => Line[]) => setOrder((o) => ({ ...o, cart: f(o.cart) }));
 
-  const subtotal = cart.reduce((n, l) => n + l.price * l.qty, 0);
-  const total = Math.max(0, subtotal - discount);
+  const promos: Promo[] = info?.promos ?? [];
+  const t = hitung(cart.map((l) => ({ sku: l.sku, price: l.price, qty: l.qty })), promos, disc?.status === "OK" ? disc.pct : 0);
+  const total = t.total;
 
-  function reset() {
-    setCart([]);
-    setCustomer("");
-    setPhone("");
-    setDiscount(0);
-    setMethod("Tunai");
-    setPaid(0);
-    setResult(null);
-    setError(null);
-    setStage("sale");
-  }
+  // Header kasir: penjualan saya + terlaris + promo (muat ulang tiap ganti pengguna / selesai transaksi).
+  const doneNota = result?.notaNo;
+  useEffect(() => {
+    if (user) posInfo(user.id).then(setInfo).catch(() => {});
+  }, [user, doneNota]);
+
+  // Member dari nomor WA (ditunda 500 ms).
+  useEffect(() => {
+    const d = phone.replace(/\D/g, "");
+    const h = setTimeout(() => {
+      if (d.length < 10) return setMember(null);
+      posMember(d)
+        .then((m) => {
+          setMember(m);
+          if (m?.name) setOrder((o) => (o.customer ? o : { ...o, customer: m.name! }));
+        })
+        .catch(() => {});
+    }, 500);
+    return () => clearTimeout(h);
+  }, [phone]);
+
+  // Menunggu balasan "setuju" Owner untuk diskon.
+  const waitId = disc?.status === "MENUNGGU" ? disc.approvalId : undefined;
+  useEffect(() => {
+    if (!waitId) return;
+    const h = setInterval(async () => {
+      const s = await posCekSetuju(waitId).catch(() => "");
+      if (s === "SETUJU") setOrder((o) => (o.disc?.approvalId === waitId ? { ...o, disc: { ...o.disc, status: "OK" } } : o));
+      else if (s === "TOLAK" || s === "KEDALUWARSA" || s === "TIDAK_ADA") {
+        setOrder((o) => (o.disc?.approvalId === waitId ? { ...o, disc: null } : o));
+        setError(s === "TOLAK" ? "Diskon ditolak Owner." : "Permintaan diskon kedaluwarsa.");
+      }
+    }, 3000);
+    return () => clearInterval(h);
+  }, [waitId]);
+
+  // QRIS: cek lunas tiap 3 detik → otomatis simpan nota.
+  const payRef = useRef<() => void>(() => {});
+  const qrisWait = qris?.status === "PENDING" ? qris.id : undefined;
+  useEffect(() => {
+    if (!qrisWait) return;
+    const h = setInterval(async () => {
+      const s = await posQrisCek(qrisWait).catch(() => "PENDING");
+      if (s === "PENDING") return;
+      setQris((q) => (q?.id === qrisWait ? { ...q, status: s } : q));
+      if (s === "PAID") payRef.current();
+      else setError("QRIS kedaluwarsa — buat ulang.");
+    }, 3000);
+    return () => clearInterval(h);
+  }, [qrisWait]);
 
   // Layar depan (/pos/layar) ikut isi keranjang lewat BroadcastChannel di perangkat yang sama.
   useEffect(() => {
     let m: DisplayMsg = { type: "idle" };
-    if (stage === "done" && result) m = { type: "done", total: result.total ?? 0, change: result.change ?? 0 };
+    if (stage === "done" && result) m = { type: "done", total: result.total, change: result.change };
+    else if (stage === "pay" && method === "QRIS" && qris?.status === "PENDING") m = { type: "qris", url: qris.url, total: qris.amount };
     else if (cart.length && user)
-      m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: l.price * l.qty })), subtotal, discount, total, sales: user.name };
+      m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: l.price * l.qty })), subtotal: t.sub, discount: t.promo + t.diskon, total, sales: user.name };
     try {
       const ch = new BroadcastChannel(DISPLAY_CHANNEL);
       ch.postMessage(m);
       ch.close();
     } catch {}
-  }, [cart, discount, subtotal, total, stage, result, user]);
+  }, [cart, t.sub, t.promo, t.diskon, total, stage, result, user, method, qris]);
+
+  // Cetak ulang struk setelah datanya tampil.
+  useEffect(() => {
+    if (!reprint) return;
+    const h = setTimeout(() => window.print(), 100);
+    return () => clearTimeout(h);
+  }, [reprint]);
+
+  // Pintasan: / cari · F2 diskon · F4 bayar · F8 tahan.
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keyRef.current = (e) => {
+      if (modal || stage !== "sale" || !user) return;
+      const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
+      if (e.key === "/" && tag !== "input") {
+        e.preventDefault();
+        document.getElementById("pos-cari")?.focus();
+      } else if (e.key === "F2" && cart.length) {
+        e.preventDefault();
+        setModal("diskon");
+      } else if (e.key === "F4") {
+        e.preventDefault();
+        toPay();
+      } else if (e.key === "F8") {
+        e.preventDefault();
+        hold();
+      }
+    };
+    payRef.current = pay;
+  });
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => keyRef.current(e);
+    document.addEventListener("keydown", f);
+    return () => document.removeEventListener("keydown", f);
+  }, []);
+
+  function reset() {
+    setOrder(held.length ? held[held.length - 1] : kosong());
+    setHeld((h) => h.slice(0, -1));
+    setMethod("Tunai");
+    setPaid(0);
+    setQris(null);
+    setResult(null);
+    setError(null);
+    setStage("sale");
+  }
+
+  function hold() {
+    if (!cart.length) return;
+    setHeld((h) => [...h, order]);
+    setOrder(kosong());
+  }
+  function resume(i: number) {
+    setHeld((h) => [...h.filter((_, k) => k !== i), ...(cart.length ? [order] : [])]);
+    setOrder(held[i]);
+  }
+
+  const needPick = cart.some((l) => l.tie);
+  const ready = cart.length > 0 && phone.replace(/\D/g, "").length >= 10 && !needPick && disc?.status !== "MENUNGGU";
+  function toPay() {
+    if (!ready) return;
+    setPaid(0);
+    setQris(null);
+    setError(null);
+    setStage("pay");
+  }
 
   if (!user) return <PickUser branch={branch} users={users} onPick={setUser} onLogout={() => start(async () => { await posLogout(); router.refresh(); })} />;
 
@@ -89,66 +220,119 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
       return n;
     });
   }
-  // Qty dikurangi → stiker terakhir ikut keluar dari daftar (tidak dilepas).
+  // Qty dikurangi / dihapus → stiker RFID terakhir ikut keluar dari daftar.
   const setQty = (sku: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.sku !== sku) : c.map((l) => (l.sku === sku ? withSource({ ...l, qty, epcs: l.epcs.slice(0, qty) }) : l))));
   const setFrom = (sku: string, from: string) => setCart((c) => c.map((l) => (l.sku === sku ? { ...l, from, tie: null, manual: true } : l)));
-  const needPick = cart.some((l) => l.tie);
   const labelOf = (l: Line, id: string | null) => l.stocks.find((x) => x.branchId === id)?.label ?? "";
+  const cartInput = () => ({
+    cashierId: user!.id,
+    items: cart.map((l) => ({ sku: l.sku, qty: l.qty, fromBranchId: l.from, epcs: l.epcs })),
+    discountPct: disc?.status === "OK" ? disc.pct : 0,
+    discountReason: disc?.reason ?? "",
+    approvalId: disc?.approvalId ?? null,
+  });
 
   function pay() {
     setError(null);
     start(async () => {
-      const r = await posSave({
-        cashierId: user!.id,
+      const r: PosSaleResult = await posSave({
+        ...cartInput(),
         salesId: user!.id, // sales = pengguna POS yang login
         customer,
         phone,
-        items: cart.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price, fromBranchId: l.from, epcs: l.epcs })),
-        discount,
         method,
-        paid: method === "Tunai" ? paid : total,
+        paid,
+        splitCash: method === "Split" ? paid : undefined,
+        splitMethod: method === "Split" ? splitMethod : undefined,
+        qrisId: method === "QRIS" ? qris?.id : null,
       });
       if (!r.ok) return setError(r.message ?? "Gagal menyimpan.");
-      setResult({ ...r, lines: cart, sub: subtotal, method, paid: method === "Tunai" ? paid : total });
+      const pays = method === "Split" ? [{ method: "Tunai", amount: paid }, { method: splitMethod, amount: r.total! - paid }] : [{ method, amount: r.total! }];
+      setResult({
+        notaNo: r.notaNo!, soldAt: r.soldAt!, cashier: user!.name, sales: user!.name, lines: r.lines ?? [], sub: r.sub ?? 0, potong: (r.promo ?? 0) + (r.discount ?? 0),
+        total: r.total!, pays, paid: method === "Tunai" || method === "Split" ? paid : r.total!, change: r.change ?? 0, points: r.points ?? 0,
+      });
       setStage("done");
     });
   }
 
+  function buatQris() {
+    setError(null);
+    start(async () => {
+      const r = await posQris(cartInput());
+      if (!r.ok) return setError(r.message ?? "QRIS gagal.");
+      setQris({ id: r.id!, url: r.qrUrl!, amount: r.amount!, status: "PENDING" });
+    });
+  }
+
   const header = (
-    <div className="flex h-16 shrink-0 items-center justify-between border-b bg-background px-6">
+    <div className="flex h-16 shrink-0 items-center justify-between border-b bg-background px-6 print:hidden">
       <div className="flex items-center gap-3">
         <span className="text-18 font-bold">Tirtonichub.</span>
         <span className="rounded-sm bg-muted px-2.5 py-1 text-14 font-medium">Kasir · {branch.name}</span>
+        {info && <span className="text-14 text-muted-foreground">Penjualan saya <b className="text-foreground">{rp(info.saya.total)}</b> · {info.saya.trx} trx</span>}
       </div>
-      <div className="flex items-center gap-4 text-14">
+      <div className="relative flex items-center gap-4 text-14">
         <span className="font-medium">{user.name}</span>
-        <button onClick={() => { reset(); setUser(null); }} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+        <button onClick={() => setMenu((m) => !m)} className="flex items-center gap-1.5 rounded-md border px-3 py-1.5"><Menu className="h-4 w-4" /> Menu</button>
+        {menu && (
+          <div className="absolute right-32 top-10 z-30 w-56 rounded-lg border bg-background p-1 shadow-lg">
+            {([["retur", "Retur / tukar ukuran"], ["cetak", "Cetak ulang struk"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
+              <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
+            ))}
+          </div>
+        )}
+        <button onClick={() => { setOrder(kosong()); setHeld([]); setStage("sale"); setUser(null); }} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
           <UserRound className="h-4 w-4" /> Ganti pengguna
         </button>
       </div>
     </div>
   );
 
+  const modals = (
+    <>
+      {modal === "diskon" && (
+        <DiskonModal
+          onClose={() => setModal(null)}
+          onApply={(pct, reason) => {
+            setModal(null);
+            if (pct <= DISKON_BEBAS) return set({ disc: { pct, reason, status: "OK" } });
+            start(async () => {
+              const r = await posMintaDiskon({ ...cartInput(), discountPct: pct, discountReason: reason, approvalId: null });
+              if (!r.ok) return setError(r.message ?? "Gagal minta persetujuan.");
+              set({ disc: { pct, reason, approvalId: r.id, status: "MENUNGGU" } });
+              setError(null);
+            });
+          }}
+        />
+      )}
+      {modal === "retur" && <ReturModal userId={user.id} onClose={() => setModal(null)} />}
+      {modal === "cetak" && <CetakModal onClose={() => setModal(null)} onPick={(s) => { setModal(null); setReprint(s); }} />}
+      {modal === "shift" && <ShiftModal userId={user.id} onClose={() => setModal(null)} onDone={() => { setModal(null); setOrder(kosong()); setHeld([]); setUser(null); }} />}
+      {reprint && <Struk s={reprint} />}
+    </>
+  );
+
   if (stage === "done" && result)
     return (
       <div className="flex h-screen flex-col bg-muted">
         {header}
-        <Struk branch={branch.name} cashier={user.name} sales={user.name} r={result} discount={discount} />
+        <Struk s={result} />
         <div className="flex flex-1 flex-col items-center justify-center gap-6 print:hidden">
           <CircleCheck className="h-16 w-16 text-success" />
           <div className="text-center">
-            <p className="text-[40px] font-bold">Tersimpan</p>
-            <p className="text-16 text-muted-foreground">Nota {result.notaNo} · menunggu ACC Kepala Cabang</p>
+            <p className="text-[40px] font-bold">Lunas · {rp(result.total)}</p>
+            <p className="text-16 text-muted-foreground">Nota {result.notaNo} · struk dikirim ke WA pelanggan{result.points ? ` · +${result.points} Ace Points` : ""}</p>
           </div>
-          {result.change! > 0 && (
+          {result.change > 0 && (
             <div className="rounded-lg bg-success/10 px-8 py-4 text-center">
               <p className="text-14 text-success">Kembalian</p>
-              <p className="text-[32px] font-bold text-success">{rp(result.change!)}</p>
+              <p className="text-[32px] font-bold text-success">{rp(result.change)}</p>
             </div>
           )}
           <div className="flex gap-3">
             <button onClick={() => window.print()} className="h-14 rounded-md border bg-background px-8 text-16 font-semibold">Cetak struk</button>
-            <button autoFocus onClick={reset} className="h-14 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground">Transaksi baru</button>
+            <button autoFocus onClick={reset} className="h-14 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground">{held.length ? "Lanjut pesanan ditahan" : "Transaksi baru"}</button>
           </div>
         </div>
       </div>
@@ -161,86 +345,345 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
         <Pay
           total={total}
           method={method}
-          setMethod={setMethod}
+          setMethod={(m) => { setMethod(m); setPaid(0); setError(null); }}
+          splitMethod={splitMethod}
+          setSplitMethod={setSplitMethod}
           paid={paid}
           setPaid={setPaid}
+          qrisOn={!!info?.qris}
+          qris={qris}
+          onQris={buatQris}
           pending={pending}
           error={error}
-          onBack={() => { setError(null); setStage("sale"); }}
+          onBack={() => { setError(null); setQris(null); setStage("sale"); }}
           onPay={pay}
         />
       </div>
     );
 
+  const sudahSaran = new Set<string>();
   return (
     <div className="flex h-screen flex-col bg-background">
       {header}
-      <div className="flex min-h-0 flex-1">
-        <CatalogPanel onAdd={add} />
+      {modals}
+      <div className="flex min-h-0 flex-1 print:hidden">
+        <CatalogPanel cat={cat} terlaris={info?.terlaris ?? []} onAdd={add} />
         <div className="flex w-[420px] shrink-0 flex-col border-l">
           <div className="space-y-2 p-5 pb-3">
-            <div className="flex items-baseline justify-between">
-              <p className="text-18 font-bold">Pesanan baru</p>
-              {cart.length > 0 && <button onClick={() => setCart([])} className="text-14 text-destructive">Kosongkan</button>}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-primary px-3 py-1 text-12 font-semibold text-primary-foreground">Aktif{cart.length ? ` · ${cart.reduce((n, l) => n + l.qty, 0)}` : ""}</span>
+              {held.map((h, i) => (
+                <button key={i} onClick={() => resume(i)} className="rounded-full border px-3 py-1 text-12">Ditahan · {h.cart.reduce((n, l) => n + l.qty, 0)}</button>
+              ))}
+              <button onClick={hold} disabled={!cart.length} className="ml-auto rounded-md border px-2.5 py-1 text-12 disabled:opacity-40">Tahan <kbd className="text-muted-foreground">F8</kbd></button>
+              {cart.length > 0 && <button onClick={() => set({ cart: [] })} className="text-12 text-destructive">Kosongkan</button>}
             </div>
             <p className="text-14 text-muted-foreground">Sales: <span className="font-semibold text-foreground">{user.name}</span> · masuk bonus</p>
             <div className="flex gap-2">
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="No. WA pelanggan (wajib)" className="h-11 min-w-0 flex-1 rounded-md bg-muted px-3 text-14 outline-none" />
-              <input value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Nama (opsional)" className="h-11 w-36 rounded-md bg-muted px-3 text-14 outline-none" />
+              <input value={phone} onChange={(e) => set({ phone: e.target.value })} inputMode="tel" placeholder="No. WA pelanggan (wajib)" className="h-11 min-w-0 flex-1 rounded-md bg-muted px-3 text-14 outline-none" />
+              <input value={customer} onChange={(e) => set({ customer: e.target.value })} placeholder="Nama (opsional)" className="h-11 w-36 rounded-md bg-muted px-3 text-14 outline-none" />
             </div>
+            {member ? (
+              <div className="rounded-md bg-muted px-3 py-2 text-12">
+                <p className="font-semibold">{member.name ?? "Member"} · {member.tier}</p>
+                <p className="text-muted-foreground">{member.balance.toLocaleString("id-ID")} Ace Points (= {rp(member.balance * 1000)}) · {member.count} nota</p>
+              </div>
+            ) : phone.replace(/\D/g, "").length >= 10 ? (
+              <p className="text-12 text-muted-foreground">Pelanggan baru — otomatis jadi member setelah bayar.</p>
+            ) : null}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-5">
-            {cart.length === 0 && <p className="py-16 text-center text-14 text-muted-foreground">Belum ada barang. Scan barcode atau ketuk barang di kiri.</p>}
-            {cart.map((l) => (
-              <div key={l.sku} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-16">{l.name}</p>
-                  <p className="text-12 text-muted-foreground">
-                    {l.sku} · {rp(l.price)}
-                    {l.from && (
-                      <span className={`ml-1.5 rounded-full px-2 py-0.5 ${l.stocks.find((x) => x.branchId === l.from)?.mine ? "bg-muted" : "bg-warning/15 text-warning"}`}>
-                        Stok {labelOf(l, l.from)}
-                      </span>
-                    )}
-                  </p>
-                </div>
-                <div className="flex items-center rounded-md border">
-                  <button onClick={() => setQty(l.sku, l.qty - 1)} className="grid h-9 w-9 place-items-center">{l.qty === 1 ? <Trash2 className="h-4 w-4" /> : <Minus className="h-4 w-4" />}</button>
-                  <span className="w-6 text-center text-16 font-semibold">{l.qty}</span>
-                  <button onClick={() => setQty(l.sku, l.qty + 1)} className="grid h-9 w-9 place-items-center"><Plus className="h-4 w-4" /></button>
-                </div>
-                <p className="w-24 text-right text-16 font-semibold">{rp(l.price * l.qty)}</p>
-                {l.tie && (
-                  <div className="flex w-full flex-wrap items-center gap-2 rounded-md bg-warning/10 px-3 py-2 text-12">
-                    <span className="text-warning">Stok cabang sendiri kurang, stok cabang lain sama. Ambil dari:</span>
-                    {l.tie.map((id) => (
-                      <button key={id} onClick={() => setFrom(l.sku, id)} className="rounded-full border border-warning bg-background px-3 py-1 font-semibold">
-                        {labelOf(l, id)} ({l.stocks.find((x) => x.branchId === id)?.stock})
-                      </button>
-                    ))}
+            {cart.length === 0 && <p className="py-16 text-center text-14 text-muted-foreground">Belum ada barang. Scan barcode / stiker RFID atau ketuk barang di kiri.</p>}
+            {cart.map((l) => {
+              const kat = kategori(l.name);
+              const sr = SARAN[kat];
+              const saran = sr && !sudahSaran.has(kat) && !cart.some((x) => sr.cari.test(x.name)) ? cat.items?.find((p) => sr.cari.test(p.name)) : undefined;
+              if (saran) sudahSaran.add(kat);
+              return (
+                <div key={l.sku} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-16">{l.name}</p>
+                    <p className="text-12 text-muted-foreground">
+                      {l.sku} · {rp(l.price)}
+                      {l.epcs.length > 0 && <span className="ml-1.5">· RFID {l.epcs.length}</span>}
+                      {l.from && (
+                        <span className={`ml-1.5 rounded-full px-2 py-0.5 ${l.stocks.find((x) => x.branchId === l.from)?.mine ? "bg-muted" : "bg-warning/15 text-warning"}`}>
+                          Stok {labelOf(l, l.from)}
+                        </span>
+                      )}
+                    </p>
                   </div>
-                )}
-              </div>
-            ))}
+                  <div className="flex items-center rounded-md border">
+                    <button onClick={() => setQty(l.sku, l.qty - 1)} className="grid h-9 w-9 place-items-center" aria-label="Kurangi">{l.qty === 1 ? <Trash2 className="h-4 w-4" /> : <Minus className="h-4 w-4" />}</button>
+                    <span className="w-6 text-center text-16 font-semibold">{l.qty}</span>
+                    <button onClick={() => setQty(l.sku, l.qty + 1)} className="grid h-9 w-9 place-items-center" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
+                  </div>
+                  <p className="w-24 text-right text-16 font-semibold">{rp(l.price * l.qty)}</p>
+                  {l.tie && (
+                    <div className="flex w-full flex-wrap items-center gap-2 rounded-md bg-warning/10 px-3 py-2 text-12">
+                      <span className="text-warning">Stok cabang sendiri kurang, stok cabang lain sama. Ambil dari:</span>
+                      {l.tie.map((id) => (
+                        <button key={id} onClick={() => setFrom(l.sku, id)} className="rounded-full border border-warning bg-background px-3 py-1 font-semibold">
+                          {labelOf(l, id)} ({l.stocks.find((x) => x.branchId === id)?.stock})
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {saran && (
+                    <div className="flex w-full items-center justify-between gap-2 rounded-md bg-primary/5 px-3 py-1.5 text-12">
+                      <span>{sr!.teks}</span>
+                      <button onClick={() => add(saran)} className="rounded-full border bg-background px-3 py-1 font-semibold">+ {saran.name.slice(0, 28)} · {rp(saran.price)}</button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
           <div className="space-y-2 border-t p-5">
-            <div className="flex justify-between text-14"><span className="text-muted-foreground">Subtotal</span><span>{rp(subtotal)}</span></div>
+            <div className="flex justify-between text-14"><span className="text-muted-foreground">Subtotal</span><span>{rp(t.sub)}</span></div>
+            {t.promo > 0 && <div className="flex justify-between text-14 text-success"><span>Promo · {t.promoLabel.join(", ")}</span><span>− {rp(t.promo)}</span></div>}
             <div className="flex items-center justify-between text-14">
-              <span className="text-muted-foreground">Diskon (Rp)</span>
-              <input value={discount || ""} onChange={(e) => setDiscount(Number(e.target.value.replace(/\D/g, "")) || 0)} inputMode="numeric" placeholder="0" className="h-8 w-32 rounded-sm bg-muted px-2 text-right outline-none" />
+              {disc ? (
+                <>
+                  <span className={disc.status === "OK" ? "text-success" : "text-warning"}>
+                    Diskon {disc.pct}% · {disc.reason}{disc.status === "MENUNGGU" ? " · menunggu Owner…" : disc.pct > DISKON_BEBAS ? " · disetujui" : ""}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    {disc.status === "OK" && <span className="text-success">− {rp(t.diskon)}</span>}
+                    <button onClick={() => set({ disc: null })} aria-label="Hapus diskon"><X className="h-4 w-4 text-muted-foreground" /></button>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-muted-foreground">Diskon</span>
+                  <button disabled={!cart.length} onClick={() => setModal("diskon")} className="rounded-md border px-2.5 py-1 text-12 disabled:opacity-40">+ Diskon <kbd className="text-muted-foreground">F2</kbd></button>
+                </>
+              )}
             </div>
             <div className="flex items-center justify-between py-1"><span className="text-18 font-semibold">Total</span><span className="text-24 font-bold">{rp(total)}</span></div>
-            <button
-              disabled={!cart.length || !phone.trim() || needPick}
-              onClick={() => { setPaid(0); setStage("pay"); }}
-              className="h-14 w-full rounded-md bg-primary text-18 font-semibold text-primary-foreground disabled:opacity-40"
-            >
-              {!cart.length ? "Bayar" : needPick ? "Pilih sumber stok dulu" : !phone.trim() ? "Isi no. WA dulu" : "Bayar"}
+            {error && <p className="text-12 text-destructive">{error}</p>}
+            <button disabled={!ready} onClick={toPay} className="h-14 w-full rounded-md bg-primary text-18 font-semibold text-primary-foreground disabled:opacity-40">
+              {!cart.length ? "Bayar" : needPick ? "Pilih sumber stok dulu" : phone.replace(/\D/g, "").length < 10 ? "Isi no. WA dulu" : disc?.status === "MENUNGGU" ? "Menunggu persetujuan diskon…" : <>Bayar {rp(total)} <kbd className="text-14 opacity-60">F4</kbd></>}
             </button>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4 print:hidden" onClick={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal="true">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-lg bg-background p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-18 font-bold">{title}</h3>
+          <button onClick={onClose} aria-label="Tutup"><X className="h-5 w-5" /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function DiskonModal({ onClose, onApply }: { onClose: () => void; onApply: (pct: number, reason: string) => void }) {
+  const [pct, setPct] = useState(DISKON_PILIHAN[0]);
+  const [reason, setReason] = useState(ALASAN_DISKON[0]);
+  return (
+    <Modal title="Diskon" onClose={onClose}>
+      <p className="mb-3 text-14 text-muted-foreground">Sampai {DISKON_BEBAS}% langsung. Di atas {DISKON_BEBAS}% dikirim WA ke Owner — kasir lanjut otomatis setelah Owner balas &quot;setuju&quot;. Semua diskon tercatat atas nama kasir.</p>
+      <div className="mb-3 grid grid-cols-4 gap-2">
+        {DISKON_PILIHAN.map((p) => (
+          <button key={p} onClick={() => setPct(p)} className={`rounded-md border py-3 text-16 font-semibold ${pct === p ? "border-primary bg-primary text-primary-foreground" : ""}`}>{p}%</button>
+        ))}
+      </div>
+      <select value={reason} onChange={(e) => setReason(e.target.value)} className="mb-4 h-11 w-full rounded-md bg-muted px-3 text-14">
+        {ALASAN_DISKON.map((a) => <option key={a}>{a}</option>)}
+      </select>
+      <button autoFocus onClick={() => onApply(pct, reason)} className="h-12 w-full rounded-md bg-primary text-16 font-semibold text-primary-foreground">{pct > DISKON_BEBAS ? "Minta persetujuan Owner" : "Terapkan"}</button>
+    </Modal>
+  );
+}
+
+type NotaPos = NonNullable<Awaited<ReturnType<typeof posNota>>>;
+const keStruk = (n: NotaPos): StrukData => ({
+  notaNo: n.notaNo, soldAt: n.soldAt, cashier: n.employee ?? "", sales: n.salesman ?? "", lines: n.lines, sub: n.sub, potong: n.sub - n.total, total: n.total, pays: n.payments,
+  paid: n.payments.reduce((a, p) => a + p.amount, 0), change: 0,
+});
+
+/** Retur: kasir scan barang dari nota (RFID ditulis lagi ke SKU-nya) → WA ke Stockroom → disetujui → stok kembali. */
+function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }) {
+  const [no, setNo] = useState("");
+  const [nota, setNota] = useState<NotaPos | null>(null);
+  const [rows, setRows] = useState<Record<string, { qty: number; epcs: string[] }>>({});
+  const [sel, setSel] = useState<string | null>(null);
+  const [alasan, setAlasan] = useState("");
+  const [method, setMethod] = useState("Tunai");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [wait, setWait] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const scan = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!wait) return;
+    const h = setInterval(async () => {
+      const s = await posCekSetuju(wait).catch(() => "");
+      if (s && s !== "MENUNGGU") {
+        setStatus(s);
+        setWait(null);
+      }
+    }, 3000);
+    return () => clearInterval(h);
+  }, [wait]);
+
+  const muat = () =>
+    start(async () => {
+      const n = await posNota(no);
+      if (!n) return setMsg("Nota tidak ditemukan di cabang ini.");
+      setNota(n);
+      setRows({});
+      setMsg(null);
+    });
+  const ubah = (sku: string, f: (r: { qty: number; epcs: string[] }) => { qty: number; epcs: string[] }) => setRows((r) => ({ ...r, [sku]: f(r[sku] ?? { qty: 0, epcs: [] }) }));
+  function onScan(e: React.FormEvent) {
+    e.preventDefault();
+    const c = (scan.current?.value ?? "").trim().toUpperCase();
+    if (scan.current) scan.current.value = "";
+    if (!c || !nota) return;
+    const maxOf = (sku: string) => nota.lines.find((l) => l.sku === sku)?.qty ?? 0;
+    if (isTag(c)) {
+      if (Object.values(rows).some((r) => r.epcs.includes(c))) return;
+      // Stiker lama barang ini (tercatat di nota) → baris itu; stiker baru → ditulis ke barang yang dipilih.
+      const asal = nota.lines.find((l) => l.epcs.includes(c))?.sku ?? sel;
+      if (!asal) return setMsg("Stiker baru: pilih dulu barangnya di daftar, lalu scan lagi.");
+      ubah(asal, (r) => ({ epcs: [...r.epcs, c], qty: Math.min(maxOf(asal), Math.max(r.qty, r.epcs.length + 1)) }));
+      setSel(asal);
+      return setMsg(null);
+    }
+    const l = nota.lines.find((x) => x.sku.toUpperCase() === c);
+    if (!l) return setMsg(`${c} tidak ada di nota ini.`);
+    ubah(l.sku, (r) => ({ ...r, qty: Math.min(l.qty, r.qty + 1) }));
+    setSel(l.sku);
+    setMsg(null);
+  }
+  const kirim = () =>
+    start(async () => {
+      const r = await posMintaRetur({ cashierId: userId, notaNo: nota!.notaNo, lines: Object.entries(rows).map(([sku, v]) => ({ sku, qty: v.qty, epcs: v.epcs })), alasan, method });
+      setMsg(r.message ?? null);
+      if (r.ok) setWait(r.id!);
+    });
+  const faktor = nota?.sub ? nota.total / nota.sub : 1;
+  const refund = nota ? Object.entries(rows).reduce((n, [sku, v]) => n + Math.round((nota.lines.find((l) => l.sku === sku)?.price ?? 0) * faktor) * v.qty, 0) : 0;
+
+  return (
+    <Modal title="Retur / tukar ukuran" onClose={onClose}>
+      {status ? (
+        <div className="space-y-3 text-center">
+          <p className={`text-18 font-bold ${status === "SETUJU" ? "text-success" : "text-destructive"}`}>{status === "SETUJU" ? "Retur disetujui Stockroom" : status === "TOLAK" ? "Retur ditolak Stockroom" : "Permintaan kedaluwarsa"}</p>
+          {status === "SETUJU" && <p className="text-14">Kembalikan {rp(refund)} ke pelanggan lewat {method}. Stok & stiker RFID sudah kembali. Untuk tukar ukuran, buat transaksi baru.</p>}
+          <button onClick={onClose} className="h-11 w-full rounded-md bg-primary font-semibold text-primary-foreground">Tutup</button>
+        </div>
+      ) : wait ? (
+        <p className="py-6 text-center text-14">{msg}<br /><span className="text-muted-foreground">Halaman ini lanjut otomatis setelah Stockroom balas &quot;setuju&quot;.</span></p>
+      ) : !nota ? (
+        <div className="space-y-3">
+          <input autoFocus value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && muat()} placeholder="No. nota (lihat struk)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
+          {msg && <p className="text-12 text-destructive">{msg}</p>}
+          <button disabled={!no.trim() || pending} onClick={muat} className="h-11 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Cari nota</button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-12 text-muted-foreground">Nota {nota.notaNo} · {new Date(nota.soldAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" })} · {nota.customer ?? nota.phone}</p>
+          <form onSubmit={onScan}>
+            <input ref={scan} autoFocus placeholder="Scan stiker RFID / barcode barang retur" className="h-11 w-full rounded-md border px-3 text-14 outline-none" />
+          </form>
+          {nota.lines.map((l) => {
+            const r = rows[l.sku] ?? { qty: 0, epcs: [] };
+            return (
+              <div key={l.sku} onClick={() => setSel(l.sku)} className={`flex items-center gap-2 rounded-md border p-2 text-14 ${sel === l.sku ? "border-primary" : ""}`}>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate">{l.name}</p>
+                  <p className="text-12 text-muted-foreground">{l.sku} · dibeli {l.qty} · RFID ditulis {r.epcs.length}</p>
+                </div>
+                <button onClick={() => ubah(l.sku, (x) => ({ qty: Math.max(0, x.qty - 1), epcs: x.epcs.slice(0, Math.max(0, x.qty - 1)) }))} className="grid h-8 w-8 place-items-center rounded border" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
+                <span className="w-5 text-center font-semibold">{r.qty}</span>
+                <button onClick={() => ubah(l.sku, (x) => ({ ...x, qty: Math.min(l.qty, x.qty + 1) }))} className="grid h-8 w-8 place-items-center rounded border" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
+              </div>
+            );
+          })}
+          <input value={alasan} onChange={(e) => setAlasan(e.target.value)} placeholder="Alasan (mis. ukuran kekecilan, cacat)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
+          <div className="flex items-center gap-2 text-14">
+            <span>Refund lewat</span>
+            <select value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 flex-1 rounded-md bg-muted px-2">
+              {["Tunai", ...SISA].map((m) => <option key={m}>{m}</option>)}
+            </select>
+            <b>{rp(refund)}</b>
+          </div>
+          {msg && <p className="text-12 text-destructive">{msg}</p>}
+          <button disabled={pending || !refund || !alasan.trim()} onClick={kirim} className="h-12 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Kirim ke Stockroom (WA)</button>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+function CetakModal({ onClose, onPick }: { onClose: () => void; onPick: (s: StrukData) => void }) {
+  const [list, setList] = useState<Awaited<ReturnType<typeof posNotaTerakhir>> | null>(null);
+  const [pending, start] = useTransition();
+  useEffect(() => {
+    posNotaTerakhir().then(setList).catch(() => setList([]));
+  }, []);
+  return (
+    <Modal title="Cetak ulang struk" onClose={onClose}>
+      {!list && <p className="text-14 text-muted-foreground">Memuat…</p>}
+      {list?.length === 0 && <p className="text-14 text-muted-foreground">Belum ada nota kasir.</p>}
+      <div className="space-y-1">
+        {list?.map((n) => (
+          <button
+            key={n.notaNo}
+            disabled={pending}
+            onClick={() => start(async () => { const d = await posNota(n.notaNo!); if (d) onPick(keStruk(d)); })}
+            className="flex w-full justify-between rounded-md px-3 py-2.5 text-left text-14 hover:bg-muted"
+          >
+            <span>{n.notaNo} · {new Date(n.soldAt).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })} · {n.customer ?? "—"}</span>
+            <b>{rp(n.total)}</b>
+          </button>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+/** Tutup shift: hitung kas buta — angka sistem tidak ditampilkan ke kasir. */
+function ShiftModal({ userId, onClose, onDone }: { userId: string; onClose: () => void; onDone: () => void }) {
+  const [uang, setUang] = useState("");
+  const [catatan, setCatatan] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <Modal title="Tutup shift" onClose={onClose}>
+      {msg?.ok ? (
+        <div className="space-y-3 text-center">
+          <p className="text-16 font-semibold text-success">{msg.text}</p>
+          <button autoFocus onClick={onDone} className="h-11 w-full rounded-md bg-primary font-semibold text-primary-foreground">Keluar pengguna</button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-14 text-muted-foreground">Hitung semua uang tunai di laci (termasuk modal), lalu isi totalnya. Angka sistem tidak ditampilkan — hasilnya langsung dikirim ke Kepala Toko & Owner.</p>
+          <input autoFocus value={uang ? Number(uang).toLocaleString("id-ID") : ""} onChange={(e) => setUang(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Uang tunai di laci (Rp)" className="h-14 w-full rounded-md border-2 px-3 text-24 font-bold outline-none" />
+          <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan (opsional)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
+          {msg && <p className="text-12 text-destructive">{msg.text}</p>}
+          <button
+            disabled={!uang || pending}
+            onClick={() => start(async () => { const r = await posTutupShift({ userId, hitung: Number(uang), catatan }); setMsg({ ok: r.ok, text: r.message ?? "" }); })}
+            className="h-12 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40"
+          >
+            Tutup shift
+          </button>
+        </div>
+      )}
+    </Modal>
   );
 }
 
@@ -269,13 +712,13 @@ function PickUser({ branch, users, onPick, onLogout }: { branch: { name: string 
 }
 
 const CACHE = "pos-katalog-v3";
+type Cat = ReturnType<typeof useCatalog>;
 
 function useCatalog() {
-  // Tampil instan dari cache perangkat (panel ini hanya tampil setelah pilih pengguna → sisi klien),
-  // lalu segarkan dari server di belakang.
+  // Tampil instan dari cache perangkat, lalu segarkan dari server di belakang.
   const [cat, setCat] = useState<PosCatalog | null>(() => {
     try {
-      const c = localStorage.getItem(CACHE);
+      const c = typeof localStorage === "undefined" ? null : localStorage.getItem(CACHE);
       return c ? JSON.parse(c) : null;
     } catch {
       return null;
@@ -296,10 +739,12 @@ function useCatalog() {
   return { items, bySku, branchStock: cat?.branchStock ?? false };
 }
 
-function CatalogPanel({ onAdd }: { onAdd: (p: Addable) => void }) {
+function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; onAdd: (p: Addable) => void }) {
   const ref = useRef<HTMLInputElement>(null);
-  const { items, bySku, branchStock } = useCatalog();
+  const { items, bySku, branchStock } = cat;
   const [q, setQ] = useState(""); // teks cari (ditunda); isi kolom tidak di-render ulang tiap huruf, supaya scan cepat di iMin
+  const [kat, setKat] = useState<(typeof KATEGORI)[number]>("Semua");
+  const [varian, setVarian] = useState<PosCatalogItem[] | null>(null);
   const [kb, setKb] = useState(false); // keyboard layar hanya kalau diminta
   const [flash, setFlash] = useState<Flash>(null);
   const dq = useDeferredValue(q);
@@ -321,16 +766,20 @@ function CatalogPanel({ onAdd }: { onAdd: (p: Addable) => void }) {
     return () => clearInterval(t);
   }, []);
 
-  const shown = useMemo(() => {
-    const t = dq.trim().toLowerCase();
+  // Barang sama beda varian (ukuran/grip/gauge) = 1 kartu; ketuk → pilih varian.
+  const groups = useMemo(() => {
     if (!items) return [];
-    if (!t) return items;
-    const words = t.split(/\s+/);
-    return items.filter((p) => {
-      const hay = `${p.name} ${p.sku} ${p.variant ?? ""}`.toLowerCase();
-      return words.every((w) => hay.includes(w));
-    });
-  }, [items, dq]);
+    const words = dq.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const m = new Map<string, PosCatalogItem[]>();
+    for (const p of items) {
+      if (kat !== "Semua" && kategori(p.name) !== kat) continue;
+      if (words.length && !words.every((w) => `${p.name} ${p.sku} ${p.variant ?? ""}`.toLowerCase().includes(w))) continue;
+      const k = baseName(p).toLowerCase();
+      (m.get(k) ?? m.set(k, []).get(k)!).push(p);
+    }
+    return [...m.values()];
+  }, [items, dq, kat]);
+  const laris = terlaris.map((s) => bySku.get(s.toLowerCase())).filter((p): p is PosCatalogItem => !!p);
 
   function pick(p: Addable) {
     onAdd(p);
@@ -349,7 +798,10 @@ function CatalogPanel({ onAdd }: { onAdd: (p: Addable) => void }) {
       let added = 0;
       for (const epc of list) {
         const p = sku.has(epc) ? (bySku.get(sku.get(epc)!.toLowerCase()) ?? (await posLookup(sku.get(epc)!))) : null;
-        if (p) { onAdd({ ...p, epc }); added++; }
+        if (p) {
+          onAdd({ ...p, epc });
+          added++;
+        }
       }
       const miss = list.length - added;
       beep(!miss);
@@ -387,15 +839,27 @@ function CatalogPanel({ onAdd }: { onAdd: (p: Addable) => void }) {
     setQ(c);
     if (now.length === 0) {
       beep(false);
-      setFlash({ ok: false, title: `"${c}" tidak ditemukan di Produk Master`, sub: "Cek label SKU, atau cari pakai nama." });
+      setFlash({ ok: false, title: `"${c}" tidak ditemukan di Produk Master`, sub: "Cek label SKU, atau cari pakai nama. Barcode tak dikenal? Laporkan ke Stockroom." });
     }
   }
 
+  const stokChips = (p: PosCatalogItem) =>
+    p.stocks.length > 0 && (
+      <div className="flex flex-wrap gap-1">
+        {p.stocks.map((x) => (
+          <span key={x.label} className={`rounded-full px-2 py-0.5 text-12 tabular-nums ${x.mine ? "bg-primary text-primary-foreground" : x.stock > 0 ? "bg-muted text-foreground" : "bg-muted text-muted-foreground opacity-60"}`}>
+            {x.label} {x.stock}
+          </span>
+        ))}
+      </div>
+    );
+
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-4 bg-muted p-6">
+    <div className="flex min-w-0 flex-1 flex-col gap-3 bg-muted p-6">
       <form onSubmit={submit} className="flex h-[52px] items-center gap-3 rounded-md border bg-background px-4">
         <ScanBarcode className="h-5 w-5 text-muted-foreground" />
         <input
+          id="pos-cari"
           ref={ref}
           autoFocus
           defaultValue=""
@@ -408,7 +872,7 @@ function CatalogPanel({ onAdd }: { onAdd: (p: Addable) => void }) {
             typing.current = setTimeout(() => !isTag(v.trim()) && setQ(v), 250);
           }}
           onBlur={() => setKb(false)}
-          placeholder="Scan barcode / stiker RFID, atau cari nama / SKU"
+          placeholder="Scan barcode / stiker RFID, atau cari nama / SKU  ( / )"
           className="h-full flex-1 bg-transparent text-16 outline-none"
         />
         {q && <button type="button" onClick={clear} aria-label="Hapus pencarian"><X className="h-4 w-4 text-muted-foreground" /></button>}
@@ -432,6 +896,19 @@ function CatalogPanel({ onAdd }: { onAdd: (p: Addable) => void }) {
         </button>
         <span className="rounded-sm bg-success/10 px-2 py-1 text-12 font-medium text-success">{items ? "Scanner siap" : "Memuat barang…"}</span>
       </form>
+      <div className="flex flex-wrap gap-1.5">
+        {KATEGORI.map((k) => (
+          <button key={k} onClick={() => setKat(k)} className={`rounded-full border px-3 py-1 text-14 ${kat === k ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>{k}</button>
+        ))}
+      </div>
+      {laris.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-12">
+          <span className="text-muted-foreground">Terlaris hari ini:</span>
+          {laris.map((p) => (
+            <button key={p.sku} onClick={() => pick(p)} className="rounded-full border bg-background px-3 py-1">{p.name.slice(0, 30)} · {rp(p.price)}</button>
+          ))}
+        </div>
+      )}
       {flash && (
         <div className={`flex items-center gap-3 rounded-lg px-5 py-3 ${flash.ok ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
           {flash.ok ? <CircleCheck className="h-6 w-6 shrink-0" /> : <CircleAlert className="h-6 w-6 shrink-0" />}
@@ -444,60 +921,74 @@ function CatalogPanel({ onAdd }: { onAdd: (p: Addable) => void }) {
       )}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!items && <p className="py-16 text-center text-14 text-muted-foreground">Memuat barang dari Produk Master…</p>}
-        {items && shown.length === 0 && <p className="py-16 text-center text-14 text-muted-foreground">Tidak ada barang cocok.</p>}
+        {items && groups.length === 0 && <p className="py-16 text-center text-14 text-muted-foreground">Tidak ada barang cocok.</p>}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
-          {shown.map((p) => (
-            <button
-              key={p.sku}
-              onClick={() => pick(p)}
-              className="flex flex-col gap-1.5 rounded-lg border bg-background p-2.5 text-left [content-visibility:auto] [contain-intrinsic-size:auto_230px] hover:border-foreground"
-            >
-              <div className="aspect-square w-full overflow-hidden rounded-md bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element -- foto CDN marketplace, lazy */}
-                {p.img && <img src={p.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
-              </div>
-              <p className="line-clamp-2 text-14 font-medium leading-snug">{p.name}</p>
-              <p className="truncate text-12 text-muted-foreground">{p.sku}{p.variant ? ` · ${p.variant}` : ""}</p>
-              <div className="flex items-center justify-between">
-                <span className="text-14 font-semibold">{rp(p.price)}</span>
-                <span className={`text-12 ${p.stock <= 0 ? "text-destructive" : p.stock <= 2 ? "text-warning" : "text-muted-foreground"}`}>{p.stock <= 0 ? "Habis" : `${branchStock ? "Stok cabang" : "Stok online"} ${p.stock}`}</span>
-              </div>
-              {p.stocks.length > 0 && (
-                <div className="flex flex-wrap gap-1">
-                  {p.stocks.map((x) => (
-                    <span
-                      key={x.label}
-                      className={`rounded-full px-2 py-0.5 text-12 tabular-nums ${x.mine ? "bg-primary text-primary-foreground" : x.stock > 0 ? "bg-muted text-foreground" : "bg-muted text-muted-foreground opacity-60"}`}
-                    >
-                      {x.label} {x.stock}
-                    </span>
-                  ))}
+          {groups.map((g) => {
+            const p = g[0];
+            const stok = g.reduce((n, x) => n + x.stock, 0);
+            return (
+              <button
+                key={p.sku}
+                onClick={() => (g.length === 1 ? pick(p) : setVarian(g))}
+                className="flex flex-col gap-1.5 rounded-lg border bg-background p-2.5 text-left [content-visibility:auto] [contain-intrinsic-size:auto_230px] hover:border-foreground"
+              >
+                <div className="aspect-square w-full overflow-hidden rounded-md bg-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- foto CDN marketplace, lazy */}
+                  {p.img && <img src={p.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
                 </div>
-              )}
-            </button>
-          ))}
+                <p className="line-clamp-2 text-14 font-medium leading-snug">{g.length > 1 ? baseName(p) : p.name}</p>
+                <p className="truncate text-12 text-muted-foreground">{g.length > 1 ? `${g.length} varian · ${g.map((x) => x.variant).slice(0, 4).join(" · ")}` : `${p.sku}${p.variant ? ` · ${p.variant}` : ""}`}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-14 font-semibold">{rp(p.price)}</span>
+                  <span className={`text-12 ${stok <= 0 ? "text-destructive" : stok <= 2 ? "text-warning" : "text-muted-foreground"}`}>{stok <= 0 ? "Habis" : `${branchStock ? "Stok cabang" : "Stok online"} ${stok}`}</span>
+                </div>
+                {g.length === 1 && stokChips(p)}
+              </button>
+            );
+          })}
         </div>
       </div>
+      {varian && (
+        <Modal title={baseName(varian[0])} onClose={() => setVarian(null)}>
+          <p className="mb-3 text-14 text-muted-foreground">Pilih varian. Stok cabang lain tetap bisa dijual (diambil dari cabang itu).</p>
+          <div className="grid grid-cols-2 gap-2">
+            {varian.map((v) => (
+              <button key={v.sku} onClick={() => { setVarian(null); pick(v); }} className="flex flex-col gap-1 rounded-md border p-3 text-left hover:border-foreground">
+                <b className="text-16">{v.variant ?? v.sku}</b>
+                <span className="text-12 text-muted-foreground">{rp(v.price)} · {v.sku}</span>
+                {stokChips(v)}
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
 
 function Pay(p: {
   total: number;
-  method: (typeof METHODS)[number];
-  setMethod: (m: (typeof METHODS)[number]) => void;
+  method: Method;
+  setMethod: (m: Method) => void;
+  splitMethod: string;
+  setSplitMethod: (m: string) => void;
   paid: number;
   setPaid: (n: number) => void;
+  qrisOn: boolean;
+  qris: Qris | null;
+  onQris: () => void;
   pending: boolean;
   error: string | null;
   onBack: () => void;
   onPay: () => void;
 }) {
   const cash = p.method === "Tunai";
+  const split = p.method === "Split";
+  const qr = p.method === "QRIS";
   const change = p.paid - p.total;
   const quick = [p.total, Math.ceil(p.total / 50_000) * 50_000, Math.ceil(p.total / 100_000) * 100_000, Math.ceil(p.total / 100_000) * 100_000 + 100_000];
   const key = (k: string) => p.setPaid(k === "⌫" ? Math.floor(p.paid / 10) : Number(`${p.paid || ""}${k}`) || 0);
-  const ready = !p.pending && (!cash || p.paid >= p.total);
+  const ready = !p.pending && (cash ? p.paid >= p.total : split ? p.paid > 0 && p.paid < p.total : !qr);
   return (
     <div className="flex min-h-0 flex-1">
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-10 py-8">
@@ -508,28 +999,49 @@ function Pay(p: {
         </div>
         <div className="space-y-3">
           <p className="text-14 font-semibold">Metode bayar</p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-4 gap-3">
             {METHODS.map((m) => (
-              <button key={m} onClick={() => p.setMethod(m)} className={`rounded-lg border p-4 text-left text-16 font-semibold ${p.method === m ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>{m}</button>
+              <button key={m} disabled={m === "QRIS" && !p.qrisOn} onClick={() => p.setMethod(m)} className={`rounded-lg border p-4 text-left text-16 font-semibold disabled:opacity-40 ${p.method === m ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>
+                {m === "Split" ? "Split (tunai + debit)" : m}
+                {m === "QRIS" && !p.qrisOn && <span className="block text-12 font-normal">Midtrans belum diatur</span>}
+              </button>
             ))}
-            <div className="rounded-lg border p-4 opacity-45">
-              <p className="text-16 font-semibold">QRIS</p>
-              <p className="text-12 text-muted-foreground">Menunggu ACC Midtrans</p>
-            </div>
           </div>
         </div>
-        {cash ? (
+        {qr ? (
+          <div className="flex flex-col items-center gap-3">
+            {!p.qris || p.qris.status === "EXPIRED" ? (
+              <button disabled={p.pending} onClick={p.onQris} className="h-14 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground disabled:opacity-40">{p.pending ? "Membuat QRIS…" : "Tampilkan QRIS"}</button>
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans */}
+                <img src={p.qris.url} alt="QRIS" className="h-72 w-72 rounded-lg border bg-white p-2" />
+                <p className="text-14 text-muted-foreground">{p.qris.status === "PAID" ? "Lunas — menyimpan nota…" : "Menunggu pembayaran… lunas otomatis dari Midtrans (QR juga tampil di layar pembeli)."}</p>
+              </>
+            )}
+          </div>
+        ) : cash || split ? (
           <>
             <div className="space-y-3">
-              <p className="text-14 font-semibold">Uang diterima</p>
+              <p className="text-14 font-semibold">{split ? "Bagian tunai" : "Uang diterima"}</p>
               <div className="flex h-[72px] items-center rounded-lg border-2 border-foreground px-5 text-[32px] font-bold">{rp(p.paid)}</div>
-              <div className="grid grid-cols-4 gap-2">
-                {[...new Set(quick)].map((n, i) => (
-                  <button key={n} onClick={() => p.setPaid(n)} className="rounded-md bg-muted py-3 text-14 font-semibold">{i === 0 ? "Uang pas" : n.toLocaleString("id-ID")}</button>
-                ))}
-              </div>
+              {cash && (
+                <div className="grid grid-cols-4 gap-2">
+                  {[...new Set(quick)].map((n, i) => (
+                    <button key={n} onClick={() => p.setPaid(n)} className="rounded-md bg-muted py-3 text-14 font-semibold">{i === 0 ? "Uang pas" : n.toLocaleString("id-ID")}</button>
+                  ))}
+                </div>
+              )}
             </div>
-            {p.paid >= p.total && (
+            {split && (
+              <div className="flex items-center gap-3 text-16">
+                <span>Sisa {rp(Math.max(0, p.total - p.paid))} lewat</span>
+                <select value={p.splitMethod} onChange={(e) => p.setSplitMethod(e.target.value)} className="h-11 rounded-md bg-muted px-3">
+                  {SISA.map((m) => <option key={m}>{m}</option>)}
+                </select>
+              </div>
+            )}
+            {cash && p.paid >= p.total && (
               <div className="flex items-center justify-between rounded-lg bg-success/10 px-5 py-4 text-success">
                 <span className="text-18 font-semibold">Kembalian</span>
                 <span className="text-24 font-bold">{rp(change)}</span>
@@ -537,28 +1049,30 @@ function Pay(p: {
             )}
           </>
         ) : (
-          <p className="text-14 text-muted-foreground">Pastikan pembayaran {p.method} sebesar {rp(p.total)} sudah berhasil sebelum menyelesaikan.</p>
+          <p className="text-14 text-muted-foreground">Pastikan pembayaran {p.method} sebesar {rp(p.total)} sudah berhasil (struk EDC / mutasi), lalu tekan Lunas.</p>
         )}
         {p.error && <p className="text-14 text-destructive">{p.error}</p>}
       </div>
       <div className="flex w-[420px] shrink-0 flex-col justify-end gap-4 border-l bg-muted p-6">
-        {cash && (
+        {(cash || split) && (
           <div className="grid grid-cols-3 gap-2.5">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => (
               <button key={k} onClick={() => key(k)} className="h-[72px] rounded-md border bg-background text-24 font-semibold">{k}</button>
             ))}
           </div>
         )}
-        <button disabled={!ready} onClick={p.onPay} className="h-16 rounded-md bg-primary text-18 font-semibold text-primary-foreground disabled:opacity-40">
-          {p.pending ? "Menyimpan…" : "Selesaikan"}
-        </button>
+        {!qr && (
+          <button disabled={!ready} onClick={p.onPay} className="h-16 rounded-md bg-primary text-18 font-semibold text-primary-foreground disabled:opacity-40">
+            {p.pending ? "Menyimpan…" : "Lunas"}
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-function Struk({ branch, cashier, sales, r, discount }: { branch: string; cashier: string; sales: string; r: PosSaleResult & { lines: Line[]; sub: number; method: string; paid: number }; discount: number }) {
-  const t = new Date(r.soldAt!).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" });
+function Struk({ s }: { s: StrukData }) {
+  const t = new Date(s.soldAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" });
   const row = (a: string, b: string, bold = false) => (
     <div className={`flex justify-between ${bold ? "text-[14px] font-bold" : ""}`}><span>{a}</span><span>{b}</span></div>
   );
@@ -566,23 +1080,22 @@ function Struk({ branch, cashier, sales, r, discount }: { branch: string; cashie
     <div id="struk" className="hidden w-[58mm] bg-white p-2 text-[11px] leading-snug text-black print:block">
       <style>{`@media print { @page { size: 58mm auto; margin: 0 } body * { visibility: hidden } #struk, #struk * { visibility: visible } #struk { position: absolute; left: 0; top: 0 } }`}</style>
       <p className="text-center text-[16px] font-bold">TIRTONIC</p>
-      <p className="text-center">{branch}</p>
       <p className="my-1 border-t border-dashed border-black" />
-      <p>{r.notaNo} · {t}</p>
-      <p>Kasir: {cashier} · Sales: {sales}</p>
+      <p>{s.notaNo} · {t}</p>
+      <p>Kasir: {s.cashier} · Sales: {s.sales}</p>
       <p className="my-1 border-t border-dashed border-black" />
-      {r.lines.map((l) => (
-        <div key={l.sku}>
+      {s.lines.map((l, i) => (
+        <div key={i}>
           <p>{l.name}</p>
           {row(`  ${l.qty} x ${l.price.toLocaleString("id-ID")}`, (l.qty * l.price).toLocaleString("id-ID"))}
         </div>
       ))}
       <p className="my-1 border-t border-dashed border-black" />
-      {row("Subtotal", r.sub.toLocaleString("id-ID"))}
-      {discount > 0 && row("Diskon", `-${discount.toLocaleString("id-ID")}`)}
-      {row("TOTAL", r.total!.toLocaleString("id-ID"), true)}
-      {row(r.method, r.paid.toLocaleString("id-ID"))}
-      {r.change! > 0 && row("Kembali", r.change!.toLocaleString("id-ID"))}
+      {row("Subtotal", s.sub.toLocaleString("id-ID"))}
+      {s.potong > 0 && row("Potongan", `-${s.potong.toLocaleString("id-ID")}`)}
+      {row("TOTAL", s.total.toLocaleString("id-ID"), true)}
+      {s.pays.map((p, i) => <div key={i}>{row(p.method, (s.pays.length === 1 && p.method === "Tunai" ? s.paid : p.amount).toLocaleString("id-ID"))}</div>)}
+      {s.change > 0 && row("Kembali", s.change.toLocaleString("id-ID"))}
       <p className="my-1 border-t border-dashed border-black" />
       <p className="text-center">Terima kasih!</p>
     </div>

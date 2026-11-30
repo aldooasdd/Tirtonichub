@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sahMeta, simpanPesan } from "@/server/meta-inbox";
 import { parseGowa, simpanMediaGowa } from "@/server/gowa-inbox";
+import { balasanWa } from "@/server/pos-approval";
 
-/** Pesan WA dari GOWA (instance ke-?akun=n) → Inbox. Ditandatangani GOWA_WEBHOOK_SECRET (X-Hub-Signature-256). */
+/** Pesan WA dari GOWA (instance ke-?akun=n) → Inbox; ?akun=otp → persetujuan kasir. Ditandatangani GOWA_WEBHOOK_SECRET (X-Hub-Signature-256). */
 export async function POST(req: NextRequest) {
   const akun = req.nextUrl.searchParams.get("akun") ?? "1";
   const body = await req.text();
@@ -10,6 +11,11 @@ export async function POST(req: NextRequest) {
   try {
     const p = JSON.parse(body);
     const ev = parseGowa(p, akun);
+    // ?akun=otp = nomor berita/OTP (GOWA_URL): hanya untuk balasan "setuju"/"tolak" persetujuan kasir, tidak masuk Inbox.
+    if (akun === "otp") {
+      if (ev?.dir === "in" && !(await balasanWa(ev.contactId, ev.text))) console.log("gowa otp: balasan tak cocok", ev.contactId, ev.text.slice(0, 40));
+      return NextResponse.json({ ok: true });
+    }
     if (ev?.mediaUrl) ev.mediaUrl = (await simpanMediaGowa(akun, ev.mediaUrl)) ?? undefined;
     if (ev) await simpanPesan([ev]);
     else if (!p?.event || p.event === "message") console.log("gowa webhook dilewati:", body.slice(0, 300)); // bantu cek format versi GOWA

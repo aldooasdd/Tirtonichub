@@ -194,6 +194,7 @@ exports.Prisma.SalesReportScalarFieldEnum = {
   channel: 'channel',
   branchName: 'branchName',
   branchId: 'branchId',
+  discountNote: 'discountNote',
   photoKey: 'photoKey',
   productPhotoKeys: 'productPhotoKeys',
   createdById: 'createdById',
@@ -1196,6 +1197,53 @@ exports.Prisma.WmsDokScalarFieldEnum = {
   at: 'at'
 };
 
+exports.Prisma.PosApprovalScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  branchId: 'branchId',
+  cashierId: 'cashierId',
+  phones: 'phones',
+  data: 'data',
+  status: 'status',
+  byPhone: 'byPhone',
+  byUserId: 'byUserId',
+  createdAt: 'createdAt',
+  decidedAt: 'decidedAt'
+};
+
+exports.Prisma.PosQrisScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  amount: 'amount',
+  qrUrl: 'qrUrl',
+  status: 'status',
+  notaNo: 'notaNo',
+  createdAt: 'createdAt',
+  paidAt: 'paidAt'
+};
+
+exports.Prisma.PosPromoScalarFieldEnum = {
+  id: 'id',
+  sku: 'sku',
+  nama: 'nama',
+  beli: 'beli',
+  pct: 'pct',
+  aktif: 'aktif',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PosShiftScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  userId: 'userId',
+  sejak: 'sejak',
+  hitung: 'hitung',
+  sistem: 'sistem',
+  selisih: 'selisih',
+  catatan: 'catatan',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1376,7 +1424,11 @@ exports.Prisma.ModelName = {
   Opname: 'Opname',
   OpnameItem: 'OpnameItem',
   PackingCek: 'PackingCek',
-  WmsDok: 'WmsDok'
+  WmsDok: 'WmsDok',
+  PosApproval: 'PosApproval',
+  PosQris: 'PosQris',
+  PosPromo: 'PosPromo',
+  PosShift: 'PosShift'
 };
 
 /**
