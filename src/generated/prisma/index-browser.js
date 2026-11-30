@@ -1088,6 +1088,23 @@ exports.Prisma.InboxSelesaiScalarFieldEnum = {
   userId: 'userId'
 };
 
+exports.Prisma.ChatAlertScalarFieldEnum = {
+  id: 'id',
+  channel: 'channel',
+  threadKey: 'threadKey',
+  dir: 'dir',
+  akun: 'akun',
+  kontak: 'kontak',
+  nama: 'nama',
+  text: 'text',
+  temuan: 'temuan',
+  userId: 'userId',
+  metaId: 'metaId',
+  status: 'status',
+  catatan: 'catatan',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1259,7 +1276,8 @@ exports.Prisma.ModelName = {
   InboxNote: 'InboxNote',
   IklanSetting: 'IklanSetting',
   IklanSaran: 'IklanSaran',
-  InboxSelesai: 'InboxSelesai'
+  InboxSelesai: 'InboxSelesai',
+  ChatAlert: 'ChatAlert'
 };
 
 /**

@@ -419,6 +419,11 @@ export type IklanSaran = $Result.DefaultSelection<Prisma.$IklanSaranPayload>
  * Chat ditandai "Selesai" (tidak perlu dibalas). key = "t:<threadId>" | "SHOPEE:<convId>" | "TOKOPEDIA:<convId>". Pesan masuk setelah `at` → muncul lagi di Belum dibalas.
  */
 export type InboxSelesai = $Result.DefaultSelection<Prisma.$InboxSelesaiPayload>
+/**
+ * Model ChatAlert
+ * Keamanan chat: pesan berisi rekening/nomor asing atau frasa transaksi di luar toko. Dilaporkan diam-diam ke Boss (notifikasi + /admin/keamanan-chat).
+ */
+export type ChatAlert = $Result.DefaultSelection<Prisma.$ChatAlertPayload>
 
 /**
  * Enums
@@ -1460,6 +1465,16 @@ export class PrismaClient<
     * ```
     */
   get inboxSelesai(): Prisma.InboxSelesaiDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.chatAlert`: Exposes CRUD operations for the **ChatAlert** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ChatAlerts
+    * const chatAlerts = await prisma.chatAlert.findMany()
+    * ```
+    */
+  get chatAlert(): Prisma.ChatAlertDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1980,7 +1995,8 @@ export namespace Prisma {
     InboxNote: 'InboxNote',
     IklanSetting: 'IklanSetting',
     IklanSaran: 'IklanSaran',
-    InboxSelesai: 'InboxSelesai'
+    InboxSelesai: 'InboxSelesai',
+    ChatAlert: 'ChatAlert'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1999,7 +2015,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7923,6 +7939,80 @@ export namespace Prisma {
           }
         }
       }
+      ChatAlert: {
+        payload: Prisma.$ChatAlertPayload<ExtArgs>
+        fields: Prisma.ChatAlertFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ChatAlertFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ChatAlertFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>
+          }
+          findFirst: {
+            args: Prisma.ChatAlertFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ChatAlertFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>
+          }
+          findMany: {
+            args: Prisma.ChatAlertFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>[]
+          }
+          create: {
+            args: Prisma.ChatAlertCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>
+          }
+          createMany: {
+            args: Prisma.ChatAlertCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ChatAlertCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>[]
+          }
+          delete: {
+            args: Prisma.ChatAlertDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>
+          }
+          update: {
+            args: Prisma.ChatAlertUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>
+          }
+          deleteMany: {
+            args: Prisma.ChatAlertDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ChatAlertUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ChatAlertUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>[]
+          }
+          upsert: {
+            args: Prisma.ChatAlertUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatAlertPayload>
+          }
+          aggregate: {
+            args: Prisma.ChatAlertAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateChatAlert>
+          }
+          groupBy: {
+            args: Prisma.ChatAlertGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ChatAlertGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ChatAlertCountArgs<ExtArgs>
+            result: $Utils.Optional<ChatAlertCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -8099,6 +8189,7 @@ export namespace Prisma {
     iklanSetting?: IklanSettingOmit
     iklanSaran?: IklanSaranOmit
     inboxSelesai?: InboxSelesaiOmit
+    chatAlert?: ChatAlertOmit
   }
 
   /* Types for Logging */
@@ -96824,6 +96915,1114 @@ export namespace Prisma {
 
 
   /**
+   * Model ChatAlert
+   */
+
+  export type AggregateChatAlert = {
+    _count: ChatAlertCountAggregateOutputType | null
+    _min: ChatAlertMinAggregateOutputType | null
+    _max: ChatAlertMaxAggregateOutputType | null
+  }
+
+  export type ChatAlertMinAggregateOutputType = {
+    id: string | null
+    channel: string | null
+    threadKey: string | null
+    dir: string | null
+    akun: string | null
+    kontak: string | null
+    nama: string | null
+    text: string | null
+    userId: string | null
+    metaId: string | null
+    status: string | null
+    catatan: string | null
+    createdAt: Date | null
+  }
+
+  export type ChatAlertMaxAggregateOutputType = {
+    id: string | null
+    channel: string | null
+    threadKey: string | null
+    dir: string | null
+    akun: string | null
+    kontak: string | null
+    nama: string | null
+    text: string | null
+    userId: string | null
+    metaId: string | null
+    status: string | null
+    catatan: string | null
+    createdAt: Date | null
+  }
+
+  export type ChatAlertCountAggregateOutputType = {
+    id: number
+    channel: number
+    threadKey: number
+    dir: number
+    akun: number
+    kontak: number
+    nama: number
+    text: number
+    temuan: number
+    userId: number
+    metaId: number
+    status: number
+    catatan: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ChatAlertMinAggregateInputType = {
+    id?: true
+    channel?: true
+    threadKey?: true
+    dir?: true
+    akun?: true
+    kontak?: true
+    nama?: true
+    text?: true
+    userId?: true
+    metaId?: true
+    status?: true
+    catatan?: true
+    createdAt?: true
+  }
+
+  export type ChatAlertMaxAggregateInputType = {
+    id?: true
+    channel?: true
+    threadKey?: true
+    dir?: true
+    akun?: true
+    kontak?: true
+    nama?: true
+    text?: true
+    userId?: true
+    metaId?: true
+    status?: true
+    catatan?: true
+    createdAt?: true
+  }
+
+  export type ChatAlertCountAggregateInputType = {
+    id?: true
+    channel?: true
+    threadKey?: true
+    dir?: true
+    akun?: true
+    kontak?: true
+    nama?: true
+    text?: true
+    temuan?: true
+    userId?: true
+    metaId?: true
+    status?: true
+    catatan?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ChatAlertAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChatAlert to aggregate.
+     */
+    where?: ChatAlertWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatAlerts to fetch.
+     */
+    orderBy?: ChatAlertOrderByWithRelationInput | ChatAlertOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ChatAlertWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatAlerts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatAlerts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ChatAlerts
+    **/
+    _count?: true | ChatAlertCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ChatAlertMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ChatAlertMaxAggregateInputType
+  }
+
+  export type GetChatAlertAggregateType<T extends ChatAlertAggregateArgs> = {
+        [P in keyof T & keyof AggregateChatAlert]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateChatAlert[P]>
+      : GetScalarType<T[P], AggregateChatAlert[P]>
+  }
+
+
+
+
+  export type ChatAlertGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ChatAlertWhereInput
+    orderBy?: ChatAlertOrderByWithAggregationInput | ChatAlertOrderByWithAggregationInput[]
+    by: ChatAlertScalarFieldEnum[] | ChatAlertScalarFieldEnum
+    having?: ChatAlertScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ChatAlertCountAggregateInputType | true
+    _min?: ChatAlertMinAggregateInputType
+    _max?: ChatAlertMaxAggregateInputType
+  }
+
+  export type ChatAlertGroupByOutputType = {
+    id: string
+    channel: string
+    threadKey: string
+    dir: string
+    akun: string
+    kontak: string
+    nama: string | null
+    text: string
+    temuan: JsonValue
+    userId: string | null
+    metaId: string | null
+    status: string
+    catatan: string | null
+    createdAt: Date
+    _count: ChatAlertCountAggregateOutputType | null
+    _min: ChatAlertMinAggregateOutputType | null
+    _max: ChatAlertMaxAggregateOutputType | null
+  }
+
+  type GetChatAlertGroupByPayload<T extends ChatAlertGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ChatAlertGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ChatAlertGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ChatAlertGroupByOutputType[P]>
+            : GetScalarType<T[P], ChatAlertGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ChatAlertSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    channel?: boolean
+    threadKey?: boolean
+    dir?: boolean
+    akun?: boolean
+    kontak?: boolean
+    nama?: boolean
+    text?: boolean
+    temuan?: boolean
+    userId?: boolean
+    metaId?: boolean
+    status?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["chatAlert"]>
+
+  export type ChatAlertSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    channel?: boolean
+    threadKey?: boolean
+    dir?: boolean
+    akun?: boolean
+    kontak?: boolean
+    nama?: boolean
+    text?: boolean
+    temuan?: boolean
+    userId?: boolean
+    metaId?: boolean
+    status?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["chatAlert"]>
+
+  export type ChatAlertSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    channel?: boolean
+    threadKey?: boolean
+    dir?: boolean
+    akun?: boolean
+    kontak?: boolean
+    nama?: boolean
+    text?: boolean
+    temuan?: boolean
+    userId?: boolean
+    metaId?: boolean
+    status?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["chatAlert"]>
+
+  export type ChatAlertSelectScalar = {
+    id?: boolean
+    channel?: boolean
+    threadKey?: boolean
+    dir?: boolean
+    akun?: boolean
+    kontak?: boolean
+    nama?: boolean
+    text?: boolean
+    temuan?: boolean
+    userId?: boolean
+    metaId?: boolean
+    status?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }
+
+  export type ChatAlertOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "channel" | "threadKey" | "dir" | "akun" | "kontak" | "nama" | "text" | "temuan" | "userId" | "metaId" | "status" | "catatan" | "createdAt", ExtArgs["result"]["chatAlert"]>
+
+  export type $ChatAlertPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ChatAlert"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      channel: string
+      threadKey: string
+      dir: string
+      akun: string
+      kontak: string
+      nama: string | null
+      text: string
+      temuan: Prisma.JsonValue
+      userId: string | null
+      metaId: string | null
+      status: string
+      catatan: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["chatAlert"]>
+    composites: {}
+  }
+
+  type ChatAlertGetPayload<S extends boolean | null | undefined | ChatAlertDefaultArgs> = $Result.GetResult<Prisma.$ChatAlertPayload, S>
+
+  type ChatAlertCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ChatAlertFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ChatAlertCountAggregateInputType | true
+    }
+
+  export interface ChatAlertDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ChatAlert'], meta: { name: 'ChatAlert' } }
+    /**
+     * Find zero or one ChatAlert that matches the filter.
+     * @param {ChatAlertFindUniqueArgs} args - Arguments to find a ChatAlert
+     * @example
+     * // Get one ChatAlert
+     * const chatAlert = await prisma.chatAlert.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ChatAlertFindUniqueArgs>(args: SelectSubset<T, ChatAlertFindUniqueArgs<ExtArgs>>): Prisma__ChatAlertClient<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ChatAlert that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ChatAlertFindUniqueOrThrowArgs} args - Arguments to find a ChatAlert
+     * @example
+     * // Get one ChatAlert
+     * const chatAlert = await prisma.chatAlert.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ChatAlertFindUniqueOrThrowArgs>(args: SelectSubset<T, ChatAlertFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ChatAlertClient<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChatAlert that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatAlertFindFirstArgs} args - Arguments to find a ChatAlert
+     * @example
+     * // Get one ChatAlert
+     * const chatAlert = await prisma.chatAlert.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ChatAlertFindFirstArgs>(args?: SelectSubset<T, ChatAlertFindFirstArgs<ExtArgs>>): Prisma__ChatAlertClient<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChatAlert that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatAlertFindFirstOrThrowArgs} args - Arguments to find a ChatAlert
+     * @example
+     * // Get one ChatAlert
+     * const chatAlert = await prisma.chatAlert.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ChatAlertFindFirstOrThrowArgs>(args?: SelectSubset<T, ChatAlertFindFirstOrThrowArgs<ExtArgs>>): Prisma__ChatAlertClient<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ChatAlerts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatAlertFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ChatAlerts
+     * const chatAlerts = await prisma.chatAlert.findMany()
+     * 
+     * // Get first 10 ChatAlerts
+     * const chatAlerts = await prisma.chatAlert.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const chatAlertWithIdOnly = await prisma.chatAlert.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ChatAlertFindManyArgs>(args?: SelectSubset<T, ChatAlertFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ChatAlert.
+     * @param {ChatAlertCreateArgs} args - Arguments to create a ChatAlert.
+     * @example
+     * // Create one ChatAlert
+     * const ChatAlert = await prisma.chatAlert.create({
+     *   data: {
+     *     // ... data to create a ChatAlert
+     *   }
+     * })
+     * 
+     */
+    create<T extends ChatAlertCreateArgs>(args: SelectSubset<T, ChatAlertCreateArgs<ExtArgs>>): Prisma__ChatAlertClient<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ChatAlerts.
+     * @param {ChatAlertCreateManyArgs} args - Arguments to create many ChatAlerts.
+     * @example
+     * // Create many ChatAlerts
+     * const chatAlert = await prisma.chatAlert.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ChatAlertCreateManyArgs>(args?: SelectSubset<T, ChatAlertCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ChatAlerts and returns the data saved in the database.
+     * @param {ChatAlertCreateManyAndReturnArgs} args - Arguments to create many ChatAlerts.
+     * @example
+     * // Create many ChatAlerts
+     * const chatAlert = await prisma.chatAlert.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ChatAlerts and only return the `id`
+     * const chatAlertWithIdOnly = await prisma.chatAlert.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ChatAlertCreateManyAndReturnArgs>(args?: SelectSubset<T, ChatAlertCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ChatAlert.
+     * @param {ChatAlertDeleteArgs} args - Arguments to delete one ChatAlert.
+     * @example
+     * // Delete one ChatAlert
+     * const ChatAlert = await prisma.chatAlert.delete({
+     *   where: {
+     *     // ... filter to delete one ChatAlert
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ChatAlertDeleteArgs>(args: SelectSubset<T, ChatAlertDeleteArgs<ExtArgs>>): Prisma__ChatAlertClient<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ChatAlert.
+     * @param {ChatAlertUpdateArgs} args - Arguments to update one ChatAlert.
+     * @example
+     * // Update one ChatAlert
+     * const chatAlert = await prisma.chatAlert.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ChatAlertUpdateArgs>(args: SelectSubset<T, ChatAlertUpdateArgs<ExtArgs>>): Prisma__ChatAlertClient<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ChatAlerts.
+     * @param {ChatAlertDeleteManyArgs} args - Arguments to filter ChatAlerts to delete.
+     * @example
+     * // Delete a few ChatAlerts
+     * const { count } = await prisma.chatAlert.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ChatAlertDeleteManyArgs>(args?: SelectSubset<T, ChatAlertDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ChatAlerts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatAlertUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ChatAlerts
+     * const chatAlert = await prisma.chatAlert.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ChatAlertUpdateManyArgs>(args: SelectSubset<T, ChatAlertUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ChatAlerts and returns the data updated in the database.
+     * @param {ChatAlertUpdateManyAndReturnArgs} args - Arguments to update many ChatAlerts.
+     * @example
+     * // Update many ChatAlerts
+     * const chatAlert = await prisma.chatAlert.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ChatAlerts and only return the `id`
+     * const chatAlertWithIdOnly = await prisma.chatAlert.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ChatAlertUpdateManyAndReturnArgs>(args: SelectSubset<T, ChatAlertUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ChatAlert.
+     * @param {ChatAlertUpsertArgs} args - Arguments to update or create a ChatAlert.
+     * @example
+     * // Update or create a ChatAlert
+     * const chatAlert = await prisma.chatAlert.upsert({
+     *   create: {
+     *     // ... data to create a ChatAlert
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ChatAlert we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ChatAlertUpsertArgs>(args: SelectSubset<T, ChatAlertUpsertArgs<ExtArgs>>): Prisma__ChatAlertClient<$Result.GetResult<Prisma.$ChatAlertPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ChatAlerts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatAlertCountArgs} args - Arguments to filter ChatAlerts to count.
+     * @example
+     * // Count the number of ChatAlerts
+     * const count = await prisma.chatAlert.count({
+     *   where: {
+     *     // ... the filter for the ChatAlerts we want to count
+     *   }
+     * })
+    **/
+    count<T extends ChatAlertCountArgs>(
+      args?: Subset<T, ChatAlertCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ChatAlertCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ChatAlert.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatAlertAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ChatAlertAggregateArgs>(args: Subset<T, ChatAlertAggregateArgs>): Prisma.PrismaPromise<GetChatAlertAggregateType<T>>
+
+    /**
+     * Group by ChatAlert.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatAlertGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ChatAlertGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ChatAlertGroupByArgs['orderBy'] }
+        : { orderBy?: ChatAlertGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ChatAlertGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetChatAlertGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ChatAlert model
+   */
+  readonly fields: ChatAlertFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ChatAlert.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ChatAlertClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ChatAlert model
+   */
+  interface ChatAlertFieldRefs {
+    readonly id: FieldRef<"ChatAlert", 'String'>
+    readonly channel: FieldRef<"ChatAlert", 'String'>
+    readonly threadKey: FieldRef<"ChatAlert", 'String'>
+    readonly dir: FieldRef<"ChatAlert", 'String'>
+    readonly akun: FieldRef<"ChatAlert", 'String'>
+    readonly kontak: FieldRef<"ChatAlert", 'String'>
+    readonly nama: FieldRef<"ChatAlert", 'String'>
+    readonly text: FieldRef<"ChatAlert", 'String'>
+    readonly temuan: FieldRef<"ChatAlert", 'Json'>
+    readonly userId: FieldRef<"ChatAlert", 'String'>
+    readonly metaId: FieldRef<"ChatAlert", 'String'>
+    readonly status: FieldRef<"ChatAlert", 'String'>
+    readonly catatan: FieldRef<"ChatAlert", 'String'>
+    readonly createdAt: FieldRef<"ChatAlert", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ChatAlert findUnique
+   */
+  export type ChatAlertFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatAlert to fetch.
+     */
+    where: ChatAlertWhereUniqueInput
+  }
+
+  /**
+   * ChatAlert findUniqueOrThrow
+   */
+  export type ChatAlertFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatAlert to fetch.
+     */
+    where: ChatAlertWhereUniqueInput
+  }
+
+  /**
+   * ChatAlert findFirst
+   */
+  export type ChatAlertFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatAlert to fetch.
+     */
+    where?: ChatAlertWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatAlerts to fetch.
+     */
+    orderBy?: ChatAlertOrderByWithRelationInput | ChatAlertOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChatAlerts.
+     */
+    cursor?: ChatAlertWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatAlerts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatAlerts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChatAlerts.
+     */
+    distinct?: ChatAlertScalarFieldEnum | ChatAlertScalarFieldEnum[]
+  }
+
+  /**
+   * ChatAlert findFirstOrThrow
+   */
+  export type ChatAlertFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatAlert to fetch.
+     */
+    where?: ChatAlertWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatAlerts to fetch.
+     */
+    orderBy?: ChatAlertOrderByWithRelationInput | ChatAlertOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChatAlerts.
+     */
+    cursor?: ChatAlertWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatAlerts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatAlerts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChatAlerts.
+     */
+    distinct?: ChatAlertScalarFieldEnum | ChatAlertScalarFieldEnum[]
+  }
+
+  /**
+   * ChatAlert findMany
+   */
+  export type ChatAlertFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatAlerts to fetch.
+     */
+    where?: ChatAlertWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatAlerts to fetch.
+     */
+    orderBy?: ChatAlertOrderByWithRelationInput | ChatAlertOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ChatAlerts.
+     */
+    cursor?: ChatAlertWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatAlerts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatAlerts.
+     */
+    skip?: number
+    distinct?: ChatAlertScalarFieldEnum | ChatAlertScalarFieldEnum[]
+  }
+
+  /**
+   * ChatAlert create
+   */
+  export type ChatAlertCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ChatAlert.
+     */
+    data: XOR<ChatAlertCreateInput, ChatAlertUncheckedCreateInput>
+  }
+
+  /**
+   * ChatAlert createMany
+   */
+  export type ChatAlertCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ChatAlerts.
+     */
+    data: ChatAlertCreateManyInput | ChatAlertCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ChatAlert createManyAndReturn
+   */
+  export type ChatAlertCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * The data used to create many ChatAlerts.
+     */
+    data: ChatAlertCreateManyInput | ChatAlertCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ChatAlert update
+   */
+  export type ChatAlertUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ChatAlert.
+     */
+    data: XOR<ChatAlertUpdateInput, ChatAlertUncheckedUpdateInput>
+    /**
+     * Choose, which ChatAlert to update.
+     */
+    where: ChatAlertWhereUniqueInput
+  }
+
+  /**
+   * ChatAlert updateMany
+   */
+  export type ChatAlertUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ChatAlerts.
+     */
+    data: XOR<ChatAlertUpdateManyMutationInput, ChatAlertUncheckedUpdateManyInput>
+    /**
+     * Filter which ChatAlerts to update
+     */
+    where?: ChatAlertWhereInput
+    /**
+     * Limit how many ChatAlerts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatAlert updateManyAndReturn
+   */
+  export type ChatAlertUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * The data used to update ChatAlerts.
+     */
+    data: XOR<ChatAlertUpdateManyMutationInput, ChatAlertUncheckedUpdateManyInput>
+    /**
+     * Filter which ChatAlerts to update
+     */
+    where?: ChatAlertWhereInput
+    /**
+     * Limit how many ChatAlerts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatAlert upsert
+   */
+  export type ChatAlertUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ChatAlert to update in case it exists.
+     */
+    where: ChatAlertWhereUniqueInput
+    /**
+     * In case the ChatAlert found by the `where` argument doesn't exist, create a new ChatAlert with this data.
+     */
+    create: XOR<ChatAlertCreateInput, ChatAlertUncheckedCreateInput>
+    /**
+     * In case the ChatAlert was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ChatAlertUpdateInput, ChatAlertUncheckedUpdateInput>
+  }
+
+  /**
+   * ChatAlert delete
+   */
+  export type ChatAlertDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+    /**
+     * Filter which ChatAlert to delete.
+     */
+    where: ChatAlertWhereUniqueInput
+  }
+
+  /**
+   * ChatAlert deleteMany
+   */
+  export type ChatAlertDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChatAlerts to delete
+     */
+    where?: ChatAlertWhereInput
+    /**
+     * Limit how many ChatAlerts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatAlert without action
+   */
+  export type ChatAlertDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatAlert
+     */
+    select?: ChatAlertSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatAlert
+     */
+    omit?: ChatAlertOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -98042,6 +99241,26 @@ export namespace Prisma {
   };
 
   export type InboxSelesaiScalarFieldEnum = (typeof InboxSelesaiScalarFieldEnum)[keyof typeof InboxSelesaiScalarFieldEnum]
+
+
+  export const ChatAlertScalarFieldEnum: {
+    id: 'id',
+    channel: 'channel',
+    threadKey: 'threadKey',
+    dir: 'dir',
+    akun: 'akun',
+    kontak: 'kontak',
+    nama: 'nama',
+    text: 'text',
+    temuan: 'temuan',
+    userId: 'userId',
+    metaId: 'metaId',
+    status: 'status',
+    catatan: 'catatan',
+    createdAt: 'createdAt'
+  };
+
+  export type ChatAlertScalarFieldEnum = (typeof ChatAlertScalarFieldEnum)[keyof typeof ChatAlertScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -104376,6 +105595,103 @@ export namespace Prisma {
     key?: StringWithAggregatesFilter<"InboxSelesai"> | string
     at?: DateTimeWithAggregatesFilter<"InboxSelesai"> | Date | string
     userId?: StringNullableWithAggregatesFilter<"InboxSelesai"> | string | null
+  }
+
+  export type ChatAlertWhereInput = {
+    AND?: ChatAlertWhereInput | ChatAlertWhereInput[]
+    OR?: ChatAlertWhereInput[]
+    NOT?: ChatAlertWhereInput | ChatAlertWhereInput[]
+    id?: StringFilter<"ChatAlert"> | string
+    channel?: StringFilter<"ChatAlert"> | string
+    threadKey?: StringFilter<"ChatAlert"> | string
+    dir?: StringFilter<"ChatAlert"> | string
+    akun?: StringFilter<"ChatAlert"> | string
+    kontak?: StringFilter<"ChatAlert"> | string
+    nama?: StringNullableFilter<"ChatAlert"> | string | null
+    text?: StringFilter<"ChatAlert"> | string
+    temuan?: JsonFilter<"ChatAlert">
+    userId?: StringNullableFilter<"ChatAlert"> | string | null
+    metaId?: StringNullableFilter<"ChatAlert"> | string | null
+    status?: StringFilter<"ChatAlert"> | string
+    catatan?: StringNullableFilter<"ChatAlert"> | string | null
+    createdAt?: DateTimeFilter<"ChatAlert"> | Date | string
+  }
+
+  export type ChatAlertOrderByWithRelationInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    threadKey?: SortOrder
+    dir?: SortOrder
+    akun?: SortOrder
+    kontak?: SortOrder
+    nama?: SortOrderInput | SortOrder
+    text?: SortOrder
+    temuan?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    metaId?: SortOrderInput | SortOrder
+    status?: SortOrder
+    catatan?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ChatAlertWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    metaId?: string
+    AND?: ChatAlertWhereInput | ChatAlertWhereInput[]
+    OR?: ChatAlertWhereInput[]
+    NOT?: ChatAlertWhereInput | ChatAlertWhereInput[]
+    channel?: StringFilter<"ChatAlert"> | string
+    threadKey?: StringFilter<"ChatAlert"> | string
+    dir?: StringFilter<"ChatAlert"> | string
+    akun?: StringFilter<"ChatAlert"> | string
+    kontak?: StringFilter<"ChatAlert"> | string
+    nama?: StringNullableFilter<"ChatAlert"> | string | null
+    text?: StringFilter<"ChatAlert"> | string
+    temuan?: JsonFilter<"ChatAlert">
+    userId?: StringNullableFilter<"ChatAlert"> | string | null
+    status?: StringFilter<"ChatAlert"> | string
+    catatan?: StringNullableFilter<"ChatAlert"> | string | null
+    createdAt?: DateTimeFilter<"ChatAlert"> | Date | string
+  }, "id" | "metaId">
+
+  export type ChatAlertOrderByWithAggregationInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    threadKey?: SortOrder
+    dir?: SortOrder
+    akun?: SortOrder
+    kontak?: SortOrder
+    nama?: SortOrderInput | SortOrder
+    text?: SortOrder
+    temuan?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    metaId?: SortOrderInput | SortOrder
+    status?: SortOrder
+    catatan?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: ChatAlertCountOrderByAggregateInput
+    _max?: ChatAlertMaxOrderByAggregateInput
+    _min?: ChatAlertMinOrderByAggregateInput
+  }
+
+  export type ChatAlertScalarWhereWithAggregatesInput = {
+    AND?: ChatAlertScalarWhereWithAggregatesInput | ChatAlertScalarWhereWithAggregatesInput[]
+    OR?: ChatAlertScalarWhereWithAggregatesInput[]
+    NOT?: ChatAlertScalarWhereWithAggregatesInput | ChatAlertScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ChatAlert"> | string
+    channel?: StringWithAggregatesFilter<"ChatAlert"> | string
+    threadKey?: StringWithAggregatesFilter<"ChatAlert"> | string
+    dir?: StringWithAggregatesFilter<"ChatAlert"> | string
+    akun?: StringWithAggregatesFilter<"ChatAlert"> | string
+    kontak?: StringWithAggregatesFilter<"ChatAlert"> | string
+    nama?: StringNullableWithAggregatesFilter<"ChatAlert"> | string | null
+    text?: StringWithAggregatesFilter<"ChatAlert"> | string
+    temuan?: JsonWithAggregatesFilter<"ChatAlert">
+    userId?: StringNullableWithAggregatesFilter<"ChatAlert"> | string | null
+    metaId?: StringNullableWithAggregatesFilter<"ChatAlert"> | string | null
+    status?: StringWithAggregatesFilter<"ChatAlert"> | string
+    catatan?: StringNullableWithAggregatesFilter<"ChatAlert"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ChatAlert"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -111252,6 +112568,125 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type ChatAlertCreateInput = {
+    id?: string
+    channel: string
+    threadKey: string
+    dir: string
+    akun: string
+    kontak: string
+    nama?: string | null
+    text: string
+    temuan: JsonNullValueInput | InputJsonValue
+    userId?: string | null
+    metaId?: string | null
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ChatAlertUncheckedCreateInput = {
+    id?: string
+    channel: string
+    threadKey: string
+    dir: string
+    akun: string
+    kontak: string
+    nama?: string | null
+    text: string
+    temuan: JsonNullValueInput | InputJsonValue
+    userId?: string | null
+    metaId?: string | null
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ChatAlertUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: StringFieldUpdateOperationsInput | string
+    threadKey?: StringFieldUpdateOperationsInput | string
+    dir?: StringFieldUpdateOperationsInput | string
+    akun?: StringFieldUpdateOperationsInput | string
+    kontak?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    text?: StringFieldUpdateOperationsInput | string
+    temuan?: JsonNullValueInput | InputJsonValue
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    metaId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatAlertUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: StringFieldUpdateOperationsInput | string
+    threadKey?: StringFieldUpdateOperationsInput | string
+    dir?: StringFieldUpdateOperationsInput | string
+    akun?: StringFieldUpdateOperationsInput | string
+    kontak?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    text?: StringFieldUpdateOperationsInput | string
+    temuan?: JsonNullValueInput | InputJsonValue
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    metaId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatAlertCreateManyInput = {
+    id?: string
+    channel: string
+    threadKey: string
+    dir: string
+    akun: string
+    kontak: string
+    nama?: string | null
+    text: string
+    temuan: JsonNullValueInput | InputJsonValue
+    userId?: string | null
+    metaId?: string | null
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ChatAlertUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: StringFieldUpdateOperationsInput | string
+    threadKey?: StringFieldUpdateOperationsInput | string
+    dir?: StringFieldUpdateOperationsInput | string
+    akun?: StringFieldUpdateOperationsInput | string
+    kontak?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    text?: StringFieldUpdateOperationsInput | string
+    temuan?: JsonNullValueInput | InputJsonValue
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    metaId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatAlertUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: StringFieldUpdateOperationsInput | string
+    threadKey?: StringFieldUpdateOperationsInput | string
+    dir?: StringFieldUpdateOperationsInput | string
+    akun?: StringFieldUpdateOperationsInput | string
+    kontak?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    text?: StringFieldUpdateOperationsInput | string
+    temuan?: JsonNullValueInput | InputJsonValue
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    metaId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -115334,6 +116769,55 @@ export namespace Prisma {
     key?: SortOrder
     at?: SortOrder
     userId?: SortOrder
+  }
+
+  export type ChatAlertCountOrderByAggregateInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    threadKey?: SortOrder
+    dir?: SortOrder
+    akun?: SortOrder
+    kontak?: SortOrder
+    nama?: SortOrder
+    text?: SortOrder
+    temuan?: SortOrder
+    userId?: SortOrder
+    metaId?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ChatAlertMaxOrderByAggregateInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    threadKey?: SortOrder
+    dir?: SortOrder
+    akun?: SortOrder
+    kontak?: SortOrder
+    nama?: SortOrder
+    text?: SortOrder
+    userId?: SortOrder
+    metaId?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ChatAlertMinOrderByAggregateInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    threadKey?: SortOrder
+    dir?: SortOrder
+    akun?: SortOrder
+    kontak?: SortOrder
+    nama?: SortOrder
+    text?: SortOrder
+    userId?: SortOrder
+    metaId?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {

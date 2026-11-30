@@ -1380,3 +1380,23 @@ model InboxSelesai {
   at     DateTime
   userId String?
 }
+
+/// Keamanan chat: pesan berisi rekening/nomor asing atau frasa transaksi di luar toko. Dilaporkan diam-diam ke Boss (notifikasi + /admin/keamanan-chat).
+model ChatAlert {
+  id        String   @id @default(cuid())
+  channel   String // WA | IG | FB | SHOPEE | TOKOPEDIA
+  threadKey String // "t:<threadId>" | "SHOPEE:<convId>" | "TOKOPEDIA:<convId>" (untuk tombol Buka chat)
+  dir       String // out = admin, in = pelanggan
+  akun      String // label nomor admin / kanal
+  kontak    String
+  nama      String?
+  text      String
+  temuan    Json // [{jenis, cuplikan, nilai}]
+  userId    String? // admin Tirtonichub kalau dikirim dari Inbox; null = dari HP / app
+  metaId    String?  @unique
+  status    String   @default("BARU") // BARU | AMAN | DITINDAK
+  catatan   String?
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+}
