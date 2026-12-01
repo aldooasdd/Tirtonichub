@@ -1244,6 +1244,25 @@ exports.Prisma.PosShiftScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.InboxKirimScalarFieldEnum = {
+  id: 'id',
+  at: 'at',
+  userId: 'userId',
+  kanal: 'kanal',
+  target: 'target',
+  phone: 'phone',
+  nama: 'nama',
+  sku: 'sku',
+  produk: 'produk',
+  harga: 'harga',
+  aksi: 'aksi',
+  closing: 'closing',
+  sumber: 'sumber',
+  ref: 'ref',
+  omzet: 'omzet',
+  closingAt: 'closingAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1428,7 +1447,8 @@ exports.Prisma.ModelName = {
   PosApproval: 'PosApproval',
   PosQris: 'PosQris',
   PosPromo: 'PosPromo',
-  PosShift: 'PosShift'
+  PosShift: 'PosShift',
+  InboxKirim: 'InboxKirim'
 };
 
 /**

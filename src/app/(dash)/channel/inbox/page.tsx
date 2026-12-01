@@ -237,6 +237,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               key={aktif.key}
               target={aktif.key}
               toId={aktif.toId ?? ""}
+              nama={aktif.name ?? ""}
               kanal={aktif.src === "SHOPEE" || aktif.src === "TOKOPEDIA" ? aktif.src : "WEB"}
               templates={templates}
               info={info}

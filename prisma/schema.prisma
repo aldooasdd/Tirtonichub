@@ -1577,3 +1577,26 @@ model PosShift {
 
   @@index([branchId, createdAt])
 }
+
+/// Inquiry: setiap produk yang dikirim admin di Inbox. Closing = pelanggan belanja ≤7 hari (otomatis) atau ditandai admin.
+model InboxKirim {
+  id        String    @id @default(cuid())
+  at        DateTime  @default(now())
+  userId    String
+  kanal     String // WA | IG | IGK | FB | SHOPEE | TOKOPEDIA
+  target    String // "t:<threadId>" | "SHOPEE:<convId>" | "TOKOPEDIA:<convId>"
+  phone     String? // WA: 62xxx
+  nama      String? // nama kontak / username pembeli marketplace
+  sku       String // key produk (SKU kecil)
+  produk    String
+  harga     Int
+  aksi      String // foto | harga | link
+  closing   Boolean? // null = belum diputuskan
+  sumber    String? // nota | marketplace | manual
+  ref       String? // id nota / orderSn
+  omzet     Int?
+  closingAt DateTime?
+
+  @@index([at])
+  @@index([target])
+}

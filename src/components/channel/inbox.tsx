@@ -33,7 +33,7 @@ export function KeBawah({ k }: { k: string }) {
 }
 
 /** Kolom balas: teks (Enter kirim), foto, template, "/" = cari produk → kirim foto / harga / link. */
-export function Composer({ target, toId, kanal, templates, info }: { target: string; toId: string; kanal: "SHOPEE" | "TOKOPEDIA" | "WEB"; templates: { judul: string; teks: string }[]; info: string }) {
+export function Composer({ target, toId, nama, kanal, templates, info }: { target: string; toId: string; nama: string; kanal: "SHOPEE" | "TOKOPEDIA" | "WEB"; templates: { judul: string; teks: string }[]; info: string }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [emo, setEmo] = useState(false);
@@ -93,7 +93,7 @@ export function Composer({ target, toId, kanal, templates, info }: { target: str
   };
   const produk = (key: string, aksi: "foto" | "harga" | "link") =>
     start(async () => {
-      const r = await kirimProduk(target, toId, key, aksi);
+      const r = await kirimProduk(target, toId, key, aksi, nama);
       if (selesai(r, aksi === "foto" ? "Foto & harga terkirim." : aksi === "harga" ? "Harga terkirim." : "Link terkirim.")) { setCari(null); setText(""); }
     });
 
