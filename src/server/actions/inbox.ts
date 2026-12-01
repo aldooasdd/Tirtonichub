@@ -9,6 +9,7 @@ import { kirimMeta } from "@/server/meta-inbox";
 import { kirimGowa } from "@/server/gowa-inbox";
 import { makeKey, putObject } from "@/server/storage";
 import { cekKeamanan } from "@/server/keamanan-chat";
+import { normPhone } from "@/lib/pos-rules";
 
 const FOTO = ["image/jpeg", "image/png"];
 const base = () => (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
@@ -74,19 +75,24 @@ export async function cariProdukInbox(q: string, kanal: string): Promise<ProdukC
   return cariProduk(q.slice(0, 80), kanal);
 }
 
-/** Kirim produk ke chat. target = "t:<threadId>" atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>". aksi: foto | harga | link. */
-export async function kirimProduk(target: string, toId: string, key: string, aksi: "foto" | "harga" | "link"): Promise<{ ok: boolean; message?: string }> {
+/** Kirim produk ke chat. target = "t:<threadId>" atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>". aksi: foto | harga | link.
+ *  Setiap kiriman sukses dicatat di InboxKirim (halaman Inquiry di Studio). nama = nama kontak (pembeli marketplace). */
+export async function kirimProduk(target: string, toId: string, key: string, aksi: "foto" | "harga" | "link", nama?: string): Promise<{ ok: boolean; message?: string }> {
   const ctx = await requireInbox();
   const [kanalRaw, id] = [target.slice(0, target.indexOf(":")), target.slice(target.indexOf(":") + 1)];
   const mp = kanalRaw === "SHOPEE" || kanalRaw === "TOKOPEDIA" ? kanalRaw : null;
   const p = await produk(key, mp ?? "WEB");
   if (!p) return { ok: false, message: "Produk tidak ditemukan." };
   const harga = `${p.name}\nHarga: ${rupiah(p.price)}${mp ? ` (harga ${mp === "SHOPEE" ? "Shopee" : "Tokopedia"})` : ""}`; // stok tidak dikirim ke pelanggan (tetap tampil di pemilih produk)
+  const catat = (kanal: string, phone: string | null, nm: string | null) =>
+    prisma.inboxKirim.create({ data: { userId: ctx.userId, kanal, target, phone, nama: nm?.slice(0, 120) || null, sku: key, produk: p.name, harga: p.price, aksi } }).catch(() => null);
 
   if (mp) {
-    if (mp === "TOKOPEDIA" && aksi !== "harga" && p.tokpedId) return sendChatCard(mp, id, "PRODUCT_CARD", p.tokpedId);
-    const text = aksi === "link" && mp === "SHOPEE" && p.shopeeUrl ? `${p.name}\n${p.shopeeUrl}` : harga;
-    return sendChat(mp, id, toId, text);
+    const r = mp === "TOKOPEDIA" && aksi !== "harga" && p.tokpedId
+      ? await sendChatCard(mp, id, "PRODUCT_CARD", p.tokpedId)
+      : await sendChat(mp, id, toId, aksi === "link" && mp === "SHOPEE" && p.shopeeUrl ? `${p.name}\n${p.shopeeUrl}` : harga);
+    if (r.ok) await catat(mp, null, nama ?? null);
+    return r;
   }
   const t = await prisma.inboxThread.findUnique({ where: { id } });
   if (!t) return { ok: false, message: "Chat tidak ditemukan." };
@@ -101,6 +107,8 @@ export async function kirimProduk(target: string, toId: string, key: string, aks
   } else if (aksi === "harga") r = await kirimKeThread(ctx.userId, t, harga, null);
   else if (p.shopeeUrl) r = await kirimKeThread(ctx.userId, t, `Ini link ${p.name} kak:\n${p.shopeeUrl}`, null);
   else return { ok: false, message: "Link produk belum ada (produk belum tayang di Shopee)." };
+  // WA: nomor dari contactId (GOWA "62xx@s.whatsapp.net"; @lid bukan nomor)
+  if (r.ok) await catat(t.channel, t.channel === "WA" && !t.contactId.includes("@lid") ? normPhone(t.contactId.split("@")[0]) : null, t.name);
   revalidatePath("/channel/inbox");
   return r;
 }

@@ -481,6 +481,11 @@ export type PosPromo = $Result.DefaultSelection<Prisma.$PosPromoPayload>
  * 
  */
 export type PosShift = $Result.DefaultSelection<Prisma.$PosShiftPayload>
+/**
+ * Model InboxKirim
+ * Inquiry: setiap produk yang dikirim admin di Inbox. Closing = pelanggan belanja ≤7 hari (otomatis) atau ditandai admin.
+ */
+export type InboxKirim = $Result.DefaultSelection<Prisma.$InboxKirimPayload>
 
 /**
  * Enums
@@ -1643,6 +1648,16 @@ export class PrismaClient<
     * ```
     */
   get posShift(): Prisma.PosShiftDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.inboxKirim`: Exposes CRUD operations for the **InboxKirim** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more InboxKirims
+    * const inboxKirims = await prisma.inboxKirim.findMany()
+    * ```
+    */
+  get inboxKirim(): Prisma.InboxKirimDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2175,7 +2190,8 @@ export namespace Prisma {
     PosApproval: 'PosApproval',
     PosQris: 'PosQris',
     PosPromo: 'PosPromo',
-    PosShift: 'PosShift'
+    PosShift: 'PosShift',
+    InboxKirim: 'InboxKirim'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2194,7 +2210,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -9006,6 +9022,80 @@ export namespace Prisma {
           }
         }
       }
+      InboxKirim: {
+        payload: Prisma.$InboxKirimPayload<ExtArgs>
+        fields: Prisma.InboxKirimFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.InboxKirimFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.InboxKirimFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>
+          }
+          findFirst: {
+            args: Prisma.InboxKirimFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.InboxKirimFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>
+          }
+          findMany: {
+            args: Prisma.InboxKirimFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>[]
+          }
+          create: {
+            args: Prisma.InboxKirimCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>
+          }
+          createMany: {
+            args: Prisma.InboxKirimCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.InboxKirimCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>[]
+          }
+          delete: {
+            args: Prisma.InboxKirimDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>
+          }
+          update: {
+            args: Prisma.InboxKirimUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>
+          }
+          deleteMany: {
+            args: Prisma.InboxKirimDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.InboxKirimUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.InboxKirimUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>[]
+          }
+          upsert: {
+            args: Prisma.InboxKirimUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboxKirimPayload>
+          }
+          aggregate: {
+            args: Prisma.InboxKirimAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateInboxKirim>
+          }
+          groupBy: {
+            args: Prisma.InboxKirimGroupByArgs<ExtArgs>
+            result: $Utils.Optional<InboxKirimGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.InboxKirimCountArgs<ExtArgs>
+            result: $Utils.Optional<InboxKirimCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -9194,6 +9284,7 @@ export namespace Prisma {
     posQris?: PosQrisOmit
     posPromo?: PosPromoOmit
     posShift?: PosShiftOmit
+    inboxKirim?: InboxKirimOmit
   }
 
   /* Types for Logging */
@@ -111181,6 +111272,1182 @@ export namespace Prisma {
 
 
   /**
+   * Model InboxKirim
+   */
+
+  export type AggregateInboxKirim = {
+    _count: InboxKirimCountAggregateOutputType | null
+    _avg: InboxKirimAvgAggregateOutputType | null
+    _sum: InboxKirimSumAggregateOutputType | null
+    _min: InboxKirimMinAggregateOutputType | null
+    _max: InboxKirimMaxAggregateOutputType | null
+  }
+
+  export type InboxKirimAvgAggregateOutputType = {
+    harga: number | null
+    omzet: number | null
+  }
+
+  export type InboxKirimSumAggregateOutputType = {
+    harga: number | null
+    omzet: number | null
+  }
+
+  export type InboxKirimMinAggregateOutputType = {
+    id: string | null
+    at: Date | null
+    userId: string | null
+    kanal: string | null
+    target: string | null
+    phone: string | null
+    nama: string | null
+    sku: string | null
+    produk: string | null
+    harga: number | null
+    aksi: string | null
+    closing: boolean | null
+    sumber: string | null
+    ref: string | null
+    omzet: number | null
+    closingAt: Date | null
+  }
+
+  export type InboxKirimMaxAggregateOutputType = {
+    id: string | null
+    at: Date | null
+    userId: string | null
+    kanal: string | null
+    target: string | null
+    phone: string | null
+    nama: string | null
+    sku: string | null
+    produk: string | null
+    harga: number | null
+    aksi: string | null
+    closing: boolean | null
+    sumber: string | null
+    ref: string | null
+    omzet: number | null
+    closingAt: Date | null
+  }
+
+  export type InboxKirimCountAggregateOutputType = {
+    id: number
+    at: number
+    userId: number
+    kanal: number
+    target: number
+    phone: number
+    nama: number
+    sku: number
+    produk: number
+    harga: number
+    aksi: number
+    closing: number
+    sumber: number
+    ref: number
+    omzet: number
+    closingAt: number
+    _all: number
+  }
+
+
+  export type InboxKirimAvgAggregateInputType = {
+    harga?: true
+    omzet?: true
+  }
+
+  export type InboxKirimSumAggregateInputType = {
+    harga?: true
+    omzet?: true
+  }
+
+  export type InboxKirimMinAggregateInputType = {
+    id?: true
+    at?: true
+    userId?: true
+    kanal?: true
+    target?: true
+    phone?: true
+    nama?: true
+    sku?: true
+    produk?: true
+    harga?: true
+    aksi?: true
+    closing?: true
+    sumber?: true
+    ref?: true
+    omzet?: true
+    closingAt?: true
+  }
+
+  export type InboxKirimMaxAggregateInputType = {
+    id?: true
+    at?: true
+    userId?: true
+    kanal?: true
+    target?: true
+    phone?: true
+    nama?: true
+    sku?: true
+    produk?: true
+    harga?: true
+    aksi?: true
+    closing?: true
+    sumber?: true
+    ref?: true
+    omzet?: true
+    closingAt?: true
+  }
+
+  export type InboxKirimCountAggregateInputType = {
+    id?: true
+    at?: true
+    userId?: true
+    kanal?: true
+    target?: true
+    phone?: true
+    nama?: true
+    sku?: true
+    produk?: true
+    harga?: true
+    aksi?: true
+    closing?: true
+    sumber?: true
+    ref?: true
+    omzet?: true
+    closingAt?: true
+    _all?: true
+  }
+
+  export type InboxKirimAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InboxKirim to aggregate.
+     */
+    where?: InboxKirimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxKirims to fetch.
+     */
+    orderBy?: InboxKirimOrderByWithRelationInput | InboxKirimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: InboxKirimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxKirims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxKirims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned InboxKirims
+    **/
+    _count?: true | InboxKirimCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: InboxKirimAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: InboxKirimSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: InboxKirimMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: InboxKirimMaxAggregateInputType
+  }
+
+  export type GetInboxKirimAggregateType<T extends InboxKirimAggregateArgs> = {
+        [P in keyof T & keyof AggregateInboxKirim]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateInboxKirim[P]>
+      : GetScalarType<T[P], AggregateInboxKirim[P]>
+  }
+
+
+
+
+  export type InboxKirimGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InboxKirimWhereInput
+    orderBy?: InboxKirimOrderByWithAggregationInput | InboxKirimOrderByWithAggregationInput[]
+    by: InboxKirimScalarFieldEnum[] | InboxKirimScalarFieldEnum
+    having?: InboxKirimScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: InboxKirimCountAggregateInputType | true
+    _avg?: InboxKirimAvgAggregateInputType
+    _sum?: InboxKirimSumAggregateInputType
+    _min?: InboxKirimMinAggregateInputType
+    _max?: InboxKirimMaxAggregateInputType
+  }
+
+  export type InboxKirimGroupByOutputType = {
+    id: string
+    at: Date
+    userId: string
+    kanal: string
+    target: string
+    phone: string | null
+    nama: string | null
+    sku: string
+    produk: string
+    harga: number
+    aksi: string
+    closing: boolean | null
+    sumber: string | null
+    ref: string | null
+    omzet: number | null
+    closingAt: Date | null
+    _count: InboxKirimCountAggregateOutputType | null
+    _avg: InboxKirimAvgAggregateOutputType | null
+    _sum: InboxKirimSumAggregateOutputType | null
+    _min: InboxKirimMinAggregateOutputType | null
+    _max: InboxKirimMaxAggregateOutputType | null
+  }
+
+  type GetInboxKirimGroupByPayload<T extends InboxKirimGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<InboxKirimGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof InboxKirimGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], InboxKirimGroupByOutputType[P]>
+            : GetScalarType<T[P], InboxKirimGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type InboxKirimSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    at?: boolean
+    userId?: boolean
+    kanal?: boolean
+    target?: boolean
+    phone?: boolean
+    nama?: boolean
+    sku?: boolean
+    produk?: boolean
+    harga?: boolean
+    aksi?: boolean
+    closing?: boolean
+    sumber?: boolean
+    ref?: boolean
+    omzet?: boolean
+    closingAt?: boolean
+  }, ExtArgs["result"]["inboxKirim"]>
+
+  export type InboxKirimSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    at?: boolean
+    userId?: boolean
+    kanal?: boolean
+    target?: boolean
+    phone?: boolean
+    nama?: boolean
+    sku?: boolean
+    produk?: boolean
+    harga?: boolean
+    aksi?: boolean
+    closing?: boolean
+    sumber?: boolean
+    ref?: boolean
+    omzet?: boolean
+    closingAt?: boolean
+  }, ExtArgs["result"]["inboxKirim"]>
+
+  export type InboxKirimSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    at?: boolean
+    userId?: boolean
+    kanal?: boolean
+    target?: boolean
+    phone?: boolean
+    nama?: boolean
+    sku?: boolean
+    produk?: boolean
+    harga?: boolean
+    aksi?: boolean
+    closing?: boolean
+    sumber?: boolean
+    ref?: boolean
+    omzet?: boolean
+    closingAt?: boolean
+  }, ExtArgs["result"]["inboxKirim"]>
+
+  export type InboxKirimSelectScalar = {
+    id?: boolean
+    at?: boolean
+    userId?: boolean
+    kanal?: boolean
+    target?: boolean
+    phone?: boolean
+    nama?: boolean
+    sku?: boolean
+    produk?: boolean
+    harga?: boolean
+    aksi?: boolean
+    closing?: boolean
+    sumber?: boolean
+    ref?: boolean
+    omzet?: boolean
+    closingAt?: boolean
+  }
+
+  export type InboxKirimOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "at" | "userId" | "kanal" | "target" | "phone" | "nama" | "sku" | "produk" | "harga" | "aksi" | "closing" | "sumber" | "ref" | "omzet" | "closingAt", ExtArgs["result"]["inboxKirim"]>
+
+  export type $InboxKirimPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "InboxKirim"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      at: Date
+      userId: string
+      kanal: string
+      target: string
+      phone: string | null
+      nama: string | null
+      sku: string
+      produk: string
+      harga: number
+      aksi: string
+      closing: boolean | null
+      sumber: string | null
+      ref: string | null
+      omzet: number | null
+      closingAt: Date | null
+    }, ExtArgs["result"]["inboxKirim"]>
+    composites: {}
+  }
+
+  type InboxKirimGetPayload<S extends boolean | null | undefined | InboxKirimDefaultArgs> = $Result.GetResult<Prisma.$InboxKirimPayload, S>
+
+  type InboxKirimCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<InboxKirimFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: InboxKirimCountAggregateInputType | true
+    }
+
+  export interface InboxKirimDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['InboxKirim'], meta: { name: 'InboxKirim' } }
+    /**
+     * Find zero or one InboxKirim that matches the filter.
+     * @param {InboxKirimFindUniqueArgs} args - Arguments to find a InboxKirim
+     * @example
+     * // Get one InboxKirim
+     * const inboxKirim = await prisma.inboxKirim.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends InboxKirimFindUniqueArgs>(args: SelectSubset<T, InboxKirimFindUniqueArgs<ExtArgs>>): Prisma__InboxKirimClient<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one InboxKirim that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {InboxKirimFindUniqueOrThrowArgs} args - Arguments to find a InboxKirim
+     * @example
+     * // Get one InboxKirim
+     * const inboxKirim = await prisma.inboxKirim.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends InboxKirimFindUniqueOrThrowArgs>(args: SelectSubset<T, InboxKirimFindUniqueOrThrowArgs<ExtArgs>>): Prisma__InboxKirimClient<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InboxKirim that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxKirimFindFirstArgs} args - Arguments to find a InboxKirim
+     * @example
+     * // Get one InboxKirim
+     * const inboxKirim = await prisma.inboxKirim.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends InboxKirimFindFirstArgs>(args?: SelectSubset<T, InboxKirimFindFirstArgs<ExtArgs>>): Prisma__InboxKirimClient<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InboxKirim that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxKirimFindFirstOrThrowArgs} args - Arguments to find a InboxKirim
+     * @example
+     * // Get one InboxKirim
+     * const inboxKirim = await prisma.inboxKirim.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends InboxKirimFindFirstOrThrowArgs>(args?: SelectSubset<T, InboxKirimFindFirstOrThrowArgs<ExtArgs>>): Prisma__InboxKirimClient<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more InboxKirims that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxKirimFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all InboxKirims
+     * const inboxKirims = await prisma.inboxKirim.findMany()
+     * 
+     * // Get first 10 InboxKirims
+     * const inboxKirims = await prisma.inboxKirim.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const inboxKirimWithIdOnly = await prisma.inboxKirim.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends InboxKirimFindManyArgs>(args?: SelectSubset<T, InboxKirimFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a InboxKirim.
+     * @param {InboxKirimCreateArgs} args - Arguments to create a InboxKirim.
+     * @example
+     * // Create one InboxKirim
+     * const InboxKirim = await prisma.inboxKirim.create({
+     *   data: {
+     *     // ... data to create a InboxKirim
+     *   }
+     * })
+     * 
+     */
+    create<T extends InboxKirimCreateArgs>(args: SelectSubset<T, InboxKirimCreateArgs<ExtArgs>>): Prisma__InboxKirimClient<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many InboxKirims.
+     * @param {InboxKirimCreateManyArgs} args - Arguments to create many InboxKirims.
+     * @example
+     * // Create many InboxKirims
+     * const inboxKirim = await prisma.inboxKirim.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends InboxKirimCreateManyArgs>(args?: SelectSubset<T, InboxKirimCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many InboxKirims and returns the data saved in the database.
+     * @param {InboxKirimCreateManyAndReturnArgs} args - Arguments to create many InboxKirims.
+     * @example
+     * // Create many InboxKirims
+     * const inboxKirim = await prisma.inboxKirim.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many InboxKirims and only return the `id`
+     * const inboxKirimWithIdOnly = await prisma.inboxKirim.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends InboxKirimCreateManyAndReturnArgs>(args?: SelectSubset<T, InboxKirimCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a InboxKirim.
+     * @param {InboxKirimDeleteArgs} args - Arguments to delete one InboxKirim.
+     * @example
+     * // Delete one InboxKirim
+     * const InboxKirim = await prisma.inboxKirim.delete({
+     *   where: {
+     *     // ... filter to delete one InboxKirim
+     *   }
+     * })
+     * 
+     */
+    delete<T extends InboxKirimDeleteArgs>(args: SelectSubset<T, InboxKirimDeleteArgs<ExtArgs>>): Prisma__InboxKirimClient<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one InboxKirim.
+     * @param {InboxKirimUpdateArgs} args - Arguments to update one InboxKirim.
+     * @example
+     * // Update one InboxKirim
+     * const inboxKirim = await prisma.inboxKirim.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends InboxKirimUpdateArgs>(args: SelectSubset<T, InboxKirimUpdateArgs<ExtArgs>>): Prisma__InboxKirimClient<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more InboxKirims.
+     * @param {InboxKirimDeleteManyArgs} args - Arguments to filter InboxKirims to delete.
+     * @example
+     * // Delete a few InboxKirims
+     * const { count } = await prisma.inboxKirim.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends InboxKirimDeleteManyArgs>(args?: SelectSubset<T, InboxKirimDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InboxKirims.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxKirimUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many InboxKirims
+     * const inboxKirim = await prisma.inboxKirim.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends InboxKirimUpdateManyArgs>(args: SelectSubset<T, InboxKirimUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InboxKirims and returns the data updated in the database.
+     * @param {InboxKirimUpdateManyAndReturnArgs} args - Arguments to update many InboxKirims.
+     * @example
+     * // Update many InboxKirims
+     * const inboxKirim = await prisma.inboxKirim.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more InboxKirims and only return the `id`
+     * const inboxKirimWithIdOnly = await prisma.inboxKirim.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends InboxKirimUpdateManyAndReturnArgs>(args: SelectSubset<T, InboxKirimUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one InboxKirim.
+     * @param {InboxKirimUpsertArgs} args - Arguments to update or create a InboxKirim.
+     * @example
+     * // Update or create a InboxKirim
+     * const inboxKirim = await prisma.inboxKirim.upsert({
+     *   create: {
+     *     // ... data to create a InboxKirim
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the InboxKirim we want to update
+     *   }
+     * })
+     */
+    upsert<T extends InboxKirimUpsertArgs>(args: SelectSubset<T, InboxKirimUpsertArgs<ExtArgs>>): Prisma__InboxKirimClient<$Result.GetResult<Prisma.$InboxKirimPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of InboxKirims.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxKirimCountArgs} args - Arguments to filter InboxKirims to count.
+     * @example
+     * // Count the number of InboxKirims
+     * const count = await prisma.inboxKirim.count({
+     *   where: {
+     *     // ... the filter for the InboxKirims we want to count
+     *   }
+     * })
+    **/
+    count<T extends InboxKirimCountArgs>(
+      args?: Subset<T, InboxKirimCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], InboxKirimCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a InboxKirim.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxKirimAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends InboxKirimAggregateArgs>(args: Subset<T, InboxKirimAggregateArgs>): Prisma.PrismaPromise<GetInboxKirimAggregateType<T>>
+
+    /**
+     * Group by InboxKirim.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboxKirimGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends InboxKirimGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: InboxKirimGroupByArgs['orderBy'] }
+        : { orderBy?: InboxKirimGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, InboxKirimGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetInboxKirimGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the InboxKirim model
+   */
+  readonly fields: InboxKirimFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for InboxKirim.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__InboxKirimClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the InboxKirim model
+   */
+  interface InboxKirimFieldRefs {
+    readonly id: FieldRef<"InboxKirim", 'String'>
+    readonly at: FieldRef<"InboxKirim", 'DateTime'>
+    readonly userId: FieldRef<"InboxKirim", 'String'>
+    readonly kanal: FieldRef<"InboxKirim", 'String'>
+    readonly target: FieldRef<"InboxKirim", 'String'>
+    readonly phone: FieldRef<"InboxKirim", 'String'>
+    readonly nama: FieldRef<"InboxKirim", 'String'>
+    readonly sku: FieldRef<"InboxKirim", 'String'>
+    readonly produk: FieldRef<"InboxKirim", 'String'>
+    readonly harga: FieldRef<"InboxKirim", 'Int'>
+    readonly aksi: FieldRef<"InboxKirim", 'String'>
+    readonly closing: FieldRef<"InboxKirim", 'Boolean'>
+    readonly sumber: FieldRef<"InboxKirim", 'String'>
+    readonly ref: FieldRef<"InboxKirim", 'String'>
+    readonly omzet: FieldRef<"InboxKirim", 'Int'>
+    readonly closingAt: FieldRef<"InboxKirim", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * InboxKirim findUnique
+   */
+  export type InboxKirimFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxKirim to fetch.
+     */
+    where: InboxKirimWhereUniqueInput
+  }
+
+  /**
+   * InboxKirim findUniqueOrThrow
+   */
+  export type InboxKirimFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxKirim to fetch.
+     */
+    where: InboxKirimWhereUniqueInput
+  }
+
+  /**
+   * InboxKirim findFirst
+   */
+  export type InboxKirimFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxKirim to fetch.
+     */
+    where?: InboxKirimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxKirims to fetch.
+     */
+    orderBy?: InboxKirimOrderByWithRelationInput | InboxKirimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InboxKirims.
+     */
+    cursor?: InboxKirimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxKirims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxKirims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboxKirims.
+     */
+    distinct?: InboxKirimScalarFieldEnum | InboxKirimScalarFieldEnum[]
+  }
+
+  /**
+   * InboxKirim findFirstOrThrow
+   */
+  export type InboxKirimFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxKirim to fetch.
+     */
+    where?: InboxKirimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxKirims to fetch.
+     */
+    orderBy?: InboxKirimOrderByWithRelationInput | InboxKirimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InboxKirims.
+     */
+    cursor?: InboxKirimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxKirims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxKirims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboxKirims.
+     */
+    distinct?: InboxKirimScalarFieldEnum | InboxKirimScalarFieldEnum[]
+  }
+
+  /**
+   * InboxKirim findMany
+   */
+  export type InboxKirimFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * Filter, which InboxKirims to fetch.
+     */
+    where?: InboxKirimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboxKirims to fetch.
+     */
+    orderBy?: InboxKirimOrderByWithRelationInput | InboxKirimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing InboxKirims.
+     */
+    cursor?: InboxKirimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboxKirims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboxKirims.
+     */
+    skip?: number
+    distinct?: InboxKirimScalarFieldEnum | InboxKirimScalarFieldEnum[]
+  }
+
+  /**
+   * InboxKirim create
+   */
+  export type InboxKirimCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * The data needed to create a InboxKirim.
+     */
+    data: XOR<InboxKirimCreateInput, InboxKirimUncheckedCreateInput>
+  }
+
+  /**
+   * InboxKirim createMany
+   */
+  export type InboxKirimCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many InboxKirims.
+     */
+    data: InboxKirimCreateManyInput | InboxKirimCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InboxKirim createManyAndReturn
+   */
+  export type InboxKirimCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * The data used to create many InboxKirims.
+     */
+    data: InboxKirimCreateManyInput | InboxKirimCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InboxKirim update
+   */
+  export type InboxKirimUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * The data needed to update a InboxKirim.
+     */
+    data: XOR<InboxKirimUpdateInput, InboxKirimUncheckedUpdateInput>
+    /**
+     * Choose, which InboxKirim to update.
+     */
+    where: InboxKirimWhereUniqueInput
+  }
+
+  /**
+   * InboxKirim updateMany
+   */
+  export type InboxKirimUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update InboxKirims.
+     */
+    data: XOR<InboxKirimUpdateManyMutationInput, InboxKirimUncheckedUpdateManyInput>
+    /**
+     * Filter which InboxKirims to update
+     */
+    where?: InboxKirimWhereInput
+    /**
+     * Limit how many InboxKirims to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxKirim updateManyAndReturn
+   */
+  export type InboxKirimUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * The data used to update InboxKirims.
+     */
+    data: XOR<InboxKirimUpdateManyMutationInput, InboxKirimUncheckedUpdateManyInput>
+    /**
+     * Filter which InboxKirims to update
+     */
+    where?: InboxKirimWhereInput
+    /**
+     * Limit how many InboxKirims to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxKirim upsert
+   */
+  export type InboxKirimUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * The filter to search for the InboxKirim to update in case it exists.
+     */
+    where: InboxKirimWhereUniqueInput
+    /**
+     * In case the InboxKirim found by the `where` argument doesn't exist, create a new InboxKirim with this data.
+     */
+    create: XOR<InboxKirimCreateInput, InboxKirimUncheckedCreateInput>
+    /**
+     * In case the InboxKirim was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<InboxKirimUpdateInput, InboxKirimUncheckedUpdateInput>
+  }
+
+  /**
+   * InboxKirim delete
+   */
+  export type InboxKirimDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+    /**
+     * Filter which InboxKirim to delete.
+     */
+    where: InboxKirimWhereUniqueInput
+  }
+
+  /**
+   * InboxKirim deleteMany
+   */
+  export type InboxKirimDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InboxKirims to delete
+     */
+    where?: InboxKirimWhereInput
+    /**
+     * Limit how many InboxKirims to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboxKirim without action
+   */
+  export type InboxKirimDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboxKirim
+     */
+    select?: InboxKirimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboxKirim
+     */
+    omit?: InboxKirimOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -112591,6 +113858,28 @@ export namespace Prisma {
   };
 
   export type PosShiftScalarFieldEnum = (typeof PosShiftScalarFieldEnum)[keyof typeof PosShiftScalarFieldEnum]
+
+
+  export const InboxKirimScalarFieldEnum: {
+    id: 'id',
+    at: 'at',
+    userId: 'userId',
+    kanal: 'kanal',
+    target: 'target',
+    phone: 'phone',
+    nama: 'nama',
+    sku: 'sku',
+    produk: 'produk',
+    harga: 'harga',
+    aksi: 'aksi',
+    closing: 'closing',
+    sumber: 'sumber',
+    ref: 'ref',
+    omzet: 'omzet',
+    closingAt: 'closingAt'
+  };
+
+  export type InboxKirimScalarFieldEnum = (typeof InboxKirimScalarFieldEnum)[keyof typeof InboxKirimScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -119875,6 +121164,115 @@ export namespace Prisma {
     selisih?: IntWithAggregatesFilter<"PosShift"> | number
     catatan?: StringNullableWithAggregatesFilter<"PosShift"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PosShift"> | Date | string
+  }
+
+  export type InboxKirimWhereInput = {
+    AND?: InboxKirimWhereInput | InboxKirimWhereInput[]
+    OR?: InboxKirimWhereInput[]
+    NOT?: InboxKirimWhereInput | InboxKirimWhereInput[]
+    id?: StringFilter<"InboxKirim"> | string
+    at?: DateTimeFilter<"InboxKirim"> | Date | string
+    userId?: StringFilter<"InboxKirim"> | string
+    kanal?: StringFilter<"InboxKirim"> | string
+    target?: StringFilter<"InboxKirim"> | string
+    phone?: StringNullableFilter<"InboxKirim"> | string | null
+    nama?: StringNullableFilter<"InboxKirim"> | string | null
+    sku?: StringFilter<"InboxKirim"> | string
+    produk?: StringFilter<"InboxKirim"> | string
+    harga?: IntFilter<"InboxKirim"> | number
+    aksi?: StringFilter<"InboxKirim"> | string
+    closing?: BoolNullableFilter<"InboxKirim"> | boolean | null
+    sumber?: StringNullableFilter<"InboxKirim"> | string | null
+    ref?: StringNullableFilter<"InboxKirim"> | string | null
+    omzet?: IntNullableFilter<"InboxKirim"> | number | null
+    closingAt?: DateTimeNullableFilter<"InboxKirim"> | Date | string | null
+  }
+
+  export type InboxKirimOrderByWithRelationInput = {
+    id?: SortOrder
+    at?: SortOrder
+    userId?: SortOrder
+    kanal?: SortOrder
+    target?: SortOrder
+    phone?: SortOrderInput | SortOrder
+    nama?: SortOrderInput | SortOrder
+    sku?: SortOrder
+    produk?: SortOrder
+    harga?: SortOrder
+    aksi?: SortOrder
+    closing?: SortOrderInput | SortOrder
+    sumber?: SortOrderInput | SortOrder
+    ref?: SortOrderInput | SortOrder
+    omzet?: SortOrderInput | SortOrder
+    closingAt?: SortOrderInput | SortOrder
+  }
+
+  export type InboxKirimWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: InboxKirimWhereInput | InboxKirimWhereInput[]
+    OR?: InboxKirimWhereInput[]
+    NOT?: InboxKirimWhereInput | InboxKirimWhereInput[]
+    at?: DateTimeFilter<"InboxKirim"> | Date | string
+    userId?: StringFilter<"InboxKirim"> | string
+    kanal?: StringFilter<"InboxKirim"> | string
+    target?: StringFilter<"InboxKirim"> | string
+    phone?: StringNullableFilter<"InboxKirim"> | string | null
+    nama?: StringNullableFilter<"InboxKirim"> | string | null
+    sku?: StringFilter<"InboxKirim"> | string
+    produk?: StringFilter<"InboxKirim"> | string
+    harga?: IntFilter<"InboxKirim"> | number
+    aksi?: StringFilter<"InboxKirim"> | string
+    closing?: BoolNullableFilter<"InboxKirim"> | boolean | null
+    sumber?: StringNullableFilter<"InboxKirim"> | string | null
+    ref?: StringNullableFilter<"InboxKirim"> | string | null
+    omzet?: IntNullableFilter<"InboxKirim"> | number | null
+    closingAt?: DateTimeNullableFilter<"InboxKirim"> | Date | string | null
+  }, "id">
+
+  export type InboxKirimOrderByWithAggregationInput = {
+    id?: SortOrder
+    at?: SortOrder
+    userId?: SortOrder
+    kanal?: SortOrder
+    target?: SortOrder
+    phone?: SortOrderInput | SortOrder
+    nama?: SortOrderInput | SortOrder
+    sku?: SortOrder
+    produk?: SortOrder
+    harga?: SortOrder
+    aksi?: SortOrder
+    closing?: SortOrderInput | SortOrder
+    sumber?: SortOrderInput | SortOrder
+    ref?: SortOrderInput | SortOrder
+    omzet?: SortOrderInput | SortOrder
+    closingAt?: SortOrderInput | SortOrder
+    _count?: InboxKirimCountOrderByAggregateInput
+    _avg?: InboxKirimAvgOrderByAggregateInput
+    _max?: InboxKirimMaxOrderByAggregateInput
+    _min?: InboxKirimMinOrderByAggregateInput
+    _sum?: InboxKirimSumOrderByAggregateInput
+  }
+
+  export type InboxKirimScalarWhereWithAggregatesInput = {
+    AND?: InboxKirimScalarWhereWithAggregatesInput | InboxKirimScalarWhereWithAggregatesInput[]
+    OR?: InboxKirimScalarWhereWithAggregatesInput[]
+    NOT?: InboxKirimScalarWhereWithAggregatesInput | InboxKirimScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"InboxKirim"> | string
+    at?: DateTimeWithAggregatesFilter<"InboxKirim"> | Date | string
+    userId?: StringWithAggregatesFilter<"InboxKirim"> | string
+    kanal?: StringWithAggregatesFilter<"InboxKirim"> | string
+    target?: StringWithAggregatesFilter<"InboxKirim"> | string
+    phone?: StringNullableWithAggregatesFilter<"InboxKirim"> | string | null
+    nama?: StringNullableWithAggregatesFilter<"InboxKirim"> | string | null
+    sku?: StringWithAggregatesFilter<"InboxKirim"> | string
+    produk?: StringWithAggregatesFilter<"InboxKirim"> | string
+    harga?: IntWithAggregatesFilter<"InboxKirim"> | number
+    aksi?: StringWithAggregatesFilter<"InboxKirim"> | string
+    closing?: BoolNullableWithAggregatesFilter<"InboxKirim"> | boolean | null
+    sumber?: StringNullableWithAggregatesFilter<"InboxKirim"> | string | null
+    ref?: StringNullableWithAggregatesFilter<"InboxKirim"> | string | null
+    omzet?: IntNullableWithAggregatesFilter<"InboxKirim"> | number | null
+    closingAt?: DateTimeNullableWithAggregatesFilter<"InboxKirim"> | Date | string | null
   }
 
   export type UserCreateInput = {
@@ -127849,6 +129247,139 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type InboxKirimCreateInput = {
+    id?: string
+    at?: Date | string
+    userId: string
+    kanal: string
+    target: string
+    phone?: string | null
+    nama?: string | null
+    sku: string
+    produk: string
+    harga: number
+    aksi: string
+    closing?: boolean | null
+    sumber?: string | null
+    ref?: string | null
+    omzet?: number | null
+    closingAt?: Date | string | null
+  }
+
+  export type InboxKirimUncheckedCreateInput = {
+    id?: string
+    at?: Date | string
+    userId: string
+    kanal: string
+    target: string
+    phone?: string | null
+    nama?: string | null
+    sku: string
+    produk: string
+    harga: number
+    aksi: string
+    closing?: boolean | null
+    sumber?: string | null
+    ref?: string | null
+    omzet?: number | null
+    closingAt?: Date | string | null
+  }
+
+  export type InboxKirimUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: StringFieldUpdateOperationsInput | string
+    kanal?: StringFieldUpdateOperationsInput | string
+    target?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: StringFieldUpdateOperationsInput | string
+    produk?: StringFieldUpdateOperationsInput | string
+    harga?: IntFieldUpdateOperationsInput | number
+    aksi?: StringFieldUpdateOperationsInput | string
+    closing?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    sumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ref?: NullableStringFieldUpdateOperationsInput | string | null
+    omzet?: NullableIntFieldUpdateOperationsInput | number | null
+    closingAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type InboxKirimUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: StringFieldUpdateOperationsInput | string
+    kanal?: StringFieldUpdateOperationsInput | string
+    target?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: StringFieldUpdateOperationsInput | string
+    produk?: StringFieldUpdateOperationsInput | string
+    harga?: IntFieldUpdateOperationsInput | number
+    aksi?: StringFieldUpdateOperationsInput | string
+    closing?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    sumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ref?: NullableStringFieldUpdateOperationsInput | string | null
+    omzet?: NullableIntFieldUpdateOperationsInput | number | null
+    closingAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type InboxKirimCreateManyInput = {
+    id?: string
+    at?: Date | string
+    userId: string
+    kanal: string
+    target: string
+    phone?: string | null
+    nama?: string | null
+    sku: string
+    produk: string
+    harga: number
+    aksi: string
+    closing?: boolean | null
+    sumber?: string | null
+    ref?: string | null
+    omzet?: number | null
+    closingAt?: Date | string | null
+  }
+
+  export type InboxKirimUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: StringFieldUpdateOperationsInput | string
+    kanal?: StringFieldUpdateOperationsInput | string
+    target?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: StringFieldUpdateOperationsInput | string
+    produk?: StringFieldUpdateOperationsInput | string
+    harga?: IntFieldUpdateOperationsInput | number
+    aksi?: StringFieldUpdateOperationsInput | string
+    closing?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    sumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ref?: NullableStringFieldUpdateOperationsInput | string | null
+    omzet?: NullableIntFieldUpdateOperationsInput | number | null
+    closingAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type InboxKirimUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+    userId?: StringFieldUpdateOperationsInput | string
+    kanal?: StringFieldUpdateOperationsInput | string
+    target?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: StringFieldUpdateOperationsInput | string
+    produk?: StringFieldUpdateOperationsInput | string
+    harga?: IntFieldUpdateOperationsInput | number
+    aksi?: StringFieldUpdateOperationsInput | string
+    closing?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    sumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ref?: NullableStringFieldUpdateOperationsInput | string | null
+    omzet?: NullableIntFieldUpdateOperationsInput | number | null
+    closingAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -132487,6 +134018,73 @@ export namespace Prisma {
     hitung?: SortOrder
     sistem?: SortOrder
     selisih?: SortOrder
+  }
+
+  export type InboxKirimCountOrderByAggregateInput = {
+    id?: SortOrder
+    at?: SortOrder
+    userId?: SortOrder
+    kanal?: SortOrder
+    target?: SortOrder
+    phone?: SortOrder
+    nama?: SortOrder
+    sku?: SortOrder
+    produk?: SortOrder
+    harga?: SortOrder
+    aksi?: SortOrder
+    closing?: SortOrder
+    sumber?: SortOrder
+    ref?: SortOrder
+    omzet?: SortOrder
+    closingAt?: SortOrder
+  }
+
+  export type InboxKirimAvgOrderByAggregateInput = {
+    harga?: SortOrder
+    omzet?: SortOrder
+  }
+
+  export type InboxKirimMaxOrderByAggregateInput = {
+    id?: SortOrder
+    at?: SortOrder
+    userId?: SortOrder
+    kanal?: SortOrder
+    target?: SortOrder
+    phone?: SortOrder
+    nama?: SortOrder
+    sku?: SortOrder
+    produk?: SortOrder
+    harga?: SortOrder
+    aksi?: SortOrder
+    closing?: SortOrder
+    sumber?: SortOrder
+    ref?: SortOrder
+    omzet?: SortOrder
+    closingAt?: SortOrder
+  }
+
+  export type InboxKirimMinOrderByAggregateInput = {
+    id?: SortOrder
+    at?: SortOrder
+    userId?: SortOrder
+    kanal?: SortOrder
+    target?: SortOrder
+    phone?: SortOrder
+    nama?: SortOrder
+    sku?: SortOrder
+    produk?: SortOrder
+    harga?: SortOrder
+    aksi?: SortOrder
+    closing?: SortOrder
+    sumber?: SortOrder
+    ref?: SortOrder
+    omzet?: SortOrder
+    closingAt?: SortOrder
+  }
+
+  export type InboxKirimSumOrderByAggregateInput = {
+    harga?: SortOrder
+    omzet?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {
