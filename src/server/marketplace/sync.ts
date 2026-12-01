@@ -26,10 +26,20 @@ export async function activeShop(platform: Platform): Promise<Shop | null> {
 
 /** Token masih segar? Kalau ≤5 menit lagi habis → refresh & simpan. */
 export async function fresh(shop: Shop): Promise<Shop> {
-  if (shop.shopId === DEMO || shop.platform === "WEBSITE" || shop.expiresAt.getTime() - Date.now() > 5 * 60_000) return shop;
-  const t =
-    shop.platform === "SHOPEE" ? await shopee.shopeeRefresh(shop.refreshToken, shop.shopId) : await tiktok.tiktokRefresh(shop.refreshToken);
-  return prisma.marketplaceShop.update({ where: { id: shop.id }, data: t });
+  const segar = (s: Shop) => s.expiresAt.getTime() - Date.now() > 5 * 60_000;
+  if (shop.shopId === DEMO || shop.platform === "WEBSITE" || segar(shop)) return shop;
+  // Refresh token sekali pakai: chat, iklan & sinkron bisa refresh bersamaan → token di DB tertimpa yang sudah hangus.
+  // Kunci per toko (advisory lock, berlaku lintas proses) lalu baca ulang: yang datang belakangan pakai token hasil refresh pertama.
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"mp-token:" + shop.id}))`;
+      const cur = await tx.marketplaceShop.findUniqueOrThrow({ where: { id: shop.id } });
+      if (segar(cur)) return cur;
+      const t = cur.platform === "SHOPEE" ? await shopee.shopeeRefresh(cur.refreshToken, cur.shopId) : await tiktok.tiktokRefresh(cur.refreshToken);
+      return tx.marketplaceShop.update({ where: { id: cur.id }, data: t });
+    },
+    { timeout: 30_000, maxWait: 30_000 },
+  );
 }
 
 export async function mustShop(platform: Platform): Promise<Shop> {
