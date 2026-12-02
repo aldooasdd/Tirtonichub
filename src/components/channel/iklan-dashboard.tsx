@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { prisma } from "@/server/db";
 import { userNames } from "@/server/user-names";
-import { ambilIklan, marginIklan, type DataKanal, type Hari } from "@/server/iklan";
+import { ambilIklan, marginIklan, periode, type DataKanal, type Hari } from "@/server/iklan";
 import { aksiSaran, perbaruiIklan, simpanMargin } from "@/server/actions/iklan";
 import { KANAL, SINYAL, URUT, alokasi, laba, saranIklan, sinyal, type Kanal, type Sinyal } from "@/lib/iklan";
 
@@ -207,6 +207,8 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
         })}
       </section>
 
+      <BiayaHarian K={K} ok={ok} n={n} />
+
       <nav className="flex gap-1 overflow-x-auto border-b" role="tablist">
         {TABS.map((t) => (
           <Link key={t.key} href={q({ t: t.key })} role="tab" aria-selected={tab === t.key} className={`-mb-px border-b-2 px-3 py-2 text-14 whitespace-nowrap ${tab === t.key ? "border-primary font-medium" : "border-transparent text-muted-foreground"}`}>
@@ -339,6 +341,77 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
 
       {tab === "log" && <Riwayat />}
     </div>
+  );
+}
+
+/** Biaya iklan per hari, ditumpuk per platform (semua tanggal periode, hari tanpa data = 0). */
+function BiayaHarian({ K, ok, n }: { K: Record<Kanal, DataKanal>; ok: Kanal[]; n: number }) {
+  const { from } = periode(n);
+  const tgl = Array.from({ length: n }, (_, i) => new Date(new Date(from + "T00:00:00Z").getTime() + i * 86_400_000).toISOString().slice(0, 10));
+  const per = new Map(tgl.map((d) => [d, {} as Partial<Record<Kanal, number>>]));
+  for (const k of ok) for (const d of K[k].hari) {
+    const v = per.get(d.date);
+    if (v) v[k] = (v[k] ?? 0) + d.biaya;
+  }
+  const kanal = ok.filter((k) => tgl.some((d) => per.get(d)![k]));
+  const sum = (d: string) => kanal.reduce((s, k) => s + (per.get(d)![k] ?? 0), 0);
+  const total = tgl.reduce((s, d) => s + sum(d), 0);
+  const W = 760, H = 220, L = 50, B = 28, T = 16;
+  const mx = Math.max(1, ...tgl.map(sum)) * 1.1;
+  const cw = (W - L - 10) / n;
+  const y = (v: number) => T + (H - T - B) * (1 - v / mx);
+  const bw = Math.max(cw * 0.6, 4);
+  const lbl = (d: string) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}`;
+
+  return (
+    <section className="space-y-2 rounded-lg border bg-card p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-16 font-semibold">Biaya iklan per hari</h2>
+        <span className="text-12 text-muted-foreground">Total {jt(total)} · rata-rata {jt(total / n)}/hari</span>
+      </div>
+      {kanal.length === 0 ? (
+        <p className="py-8 text-center text-14 text-muted-foreground">Belum ada biaya iklan di {n} hari ini.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[480px] text-12" role="img" aria-label="Grafik biaya iklan per hari per platform">
+            {[0, 0.5, 1].map((f) => (
+              <g key={f}>
+                <line x1={L} x2={W - 10} y1={y(mx * f)} y2={y(mx * f)} className="stroke-border" />
+                <text x={L - 6} y={y(mx * f) + 4} textAnchor="end" className="fill-muted-foreground">{jt(mx * f)}</text>
+              </g>
+            ))}
+            {tgl.map((d, i) => {
+              const cx = L + cw * i + cw / 2;
+              let atas = 0;
+              const tip = `${lbl(d)}: ${jt(sum(d))}\n` + kanal.map((k) => `${KANAL[k].nama} ${jt(per.get(d)![k] ?? 0)}`).join("\n");
+              return (
+                <g key={d}>
+                  <title>{tip}</title>
+                  {kanal.map((k) => {
+                    const v = per.get(d)![k] ?? 0;
+                    if (!v) return null;
+                    const r = <rect key={k} x={cx - bw / 2} y={y(atas + v)} width={bw} height={y(atas) - y(atas + v)} style={{ fill: KANAL[k].warna }} />;
+                    atas += v;
+                    return r;
+                  })}
+                  <rect x={cx - cw / 2} y={T} width={cw} height={H - T - B} fill="transparent" />
+                  {(n === 7 || i % 3 === 0 || i === n - 1) && <text x={cx} y={H - 8} textAnchor="middle" className="fill-muted-foreground">{lbl(d)}</text>}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-4 text-12 text-muted-foreground">
+        {kanal.map((k) => (
+          <span key={k} className="flex items-center gap-1">
+            <i className="size-2.5 rounded-sm" style={{ background: KANAL[k].warna }} />
+            {KANAL[k].nama} {jt(tgl.reduce((s, d) => s + (per.get(d)![k] ?? 0), 0))}
+          </span>
+        ))}
+        {URUT.filter((k) => !K[k].ok).map((k) => <span key={k} title={K[k].error}>{KANAL[k].nama}: data belum masuk</span>)}
+      </div>
+    </section>
   );
 }
 
