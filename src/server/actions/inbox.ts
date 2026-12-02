@@ -18,7 +18,7 @@ type Thread = { id: string; channel: string; accountId: string; contactId: strin
 type Media = { url: string; file?: { buf: Buffer; name: string; type: string } };
 
 /** Kirim ke 1 chat WA/IG/FB + simpan di riwayat. Pesan tersimpan dengan id Meta/GOWA, jadi echo webhook tidak dobel. */
-async function kirimKeThread(userId: string, t: Thread, text: string, media: Media | null, dm = false): Promise<{ ok: boolean; message?: string }> {
+async function kirimKeThread(userId: string, t: Thread, text: string, media: Media | null, dm = false, replyTo?: string): Promise<{ ok: boolean; message?: string }> {
   // komentar IG: balas komentar terakhir pelanggan di chat ini
   const commentId = t.channel === "IGK" ? (await prisma.inboxMessage.findFirst({ where: { threadId: t.id, dir: "in", metaId: { startsWith: "c:" } }, orderBy: { at: "desc" }, select: { metaId: true } }))?.metaId?.slice(2) : undefined;
   let file = media?.file;
@@ -29,13 +29,13 @@ async function kirimKeThread(userId: string, t: Thread, text: string, media: Med
     file = { buf: Buffer.from(await r.arrayBuffer()), name: "produk.jpg", type: r.headers.get("content-type") || "image/jpeg" };
   }
   const r = t.accountId.startsWith("gowa:")
-    ? await kirimGowa(t.accountId.slice(5), t.contactId, text, file)
+    ? await kirimGowa(t.accountId.slice(5), t.contactId, text, file, replyTo?.replace(/^gowa:/, ""))
     : media && text && t.channel !== "IGK"
       ? // IG/FB: foto & teks dikirim sebagai 2 pesan
         await kirimMeta(t.channel, t.accountId, t.contactId, "", { foto: media.url }).then(async (a) => (a.ok ? kirimMeta(t.channel, t.accountId, t.contactId, text) : a))
-      : await kirimMeta(t.channel, t.accountId, t.contactId, text, { foto: media?.url, commentId, dm });
+      : await kirimMeta(t.channel, t.accountId, t.contactId, text, { foto: media?.url, commentId, dm, replyTo });
   const label = `${t.channel === "IGK" ? (dm ? "[DM] " : "[Balasan komentar] ") : ""}${text || "[Foto]"}`;
-  await prisma.inboxMessage.create({ data: { threadId: t.id, dir: "out", text: label, mediaUrl: media?.url ?? null, userId, metaId: r.ok ? r.id : null, error: r.ok ? null : r.error } });
+  await prisma.inboxMessage.create({ data: { threadId: t.id, dir: "out", text: label, mediaUrl: media?.url ?? null, userId, metaId: r.ok ? r.id : null, error: r.ok ? null : r.error, replyTo: replyTo ?? null } });
   if (r.ok) await prisma.inboxThread.update({ where: { id: t.id }, data: { lastText: label, lastAt: new Date(), unread: 0 } });
   return r.ok ? { ok: true } : { ok: false, message: `Gagal terkirim: ${r.error}` };
 }
@@ -53,6 +53,9 @@ export async function balasChat(fd: FormData): Promise<{ ok: boolean; message?: 
   if (foto && (!FOTO.includes(foto.type) || foto.size > 8_000_000)) return { ok: false, message: "Foto harus JPG/PNG, maks 8 MB." };
   const t = await prisma.inboxThread.findUnique({ where: { id: threadId } });
   if (!t) return { ok: false, message: "Chat tidak ditemukan." };
+  // Balas (kutip) pesan tertentu: hanya WA, pesan di chat yang sama & punya id WA
+  const rid = String(fd.get("replyTo") ?? "");
+  const replyTo = rid && t.channel === "WA" ? (await prisma.inboxMessage.findFirst({ where: { id: rid, threadId: t.id }, select: { metaId: true } }))?.metaId ?? undefined : undefined;
 
   let media: Media | null = null;
   if (foto) {
@@ -61,8 +64,39 @@ export async function balasChat(fd: FormData): Promise<{ ok: boolean; message?: 
     await putObject(key, buf, foto.type);
     media = { url: `${base()}/api/file?key=${encodeURIComponent(key)}`, file: { buf, name: foto.name || "foto.jpg", type: foto.type } };
   }
-  const r = await kirimKeThread(ctx.userId, t, text, media, dm);
+  const r = await kirimKeThread(ctx.userId, t, text, media, dm, replyTo);
   await cekKeamanan({ channel: t.channel, threadKey: `t:${t.id}`, dir: "out", accountId: t.accountId, kontak: t.contactId, nama: t.name, text, userId: ctx.userId });
+  revalidatePath("/channel/inbox");
+  return r;
+}
+
+/** Pilihan chat tujuan "Teruskan": WA / DM IG / Messenger, cari nama atau nomor. */
+export async function cariChatTujuan(q: string): Promise<{ id: string; name: string; sub: string }[]> {
+  await requireInbox();
+  const k = q.trim().slice(0, 60);
+  const rows = await prisma.inboxThread.findMany({
+    where: { channel: { in: ["WA", "IG", "FB"] }, ...(k ? { OR: [{ name: { contains: k, mode: "insensitive" } }, { contactId: { contains: k.replace(/^0/, "62") } }] } : {}) },
+    orderBy: { lastAt: "desc" },
+    take: 20,
+    select: { id: true, name: true, contactId: true, channel: true },
+  });
+  return rows.map((r) => ({ id: r.id, name: r.name || r.contactId, sub: `${r.channel === "WA" ? "WhatsApp" : r.channel === "IG" ? "Instagram" : "Messenger"} · ${r.contactId}` }));
+}
+
+/** Teruskan 1 pesan (teks + foto) ke chat lain. Dikirim dari nomor/akun chat tujuan. */
+export async function teruskanPesan(msgId: string, keThreadId: string): Promise<{ ok: boolean; message?: string }> {
+  const ctx = await requireInbox();
+  const [m, t] = await Promise.all([
+    prisma.inboxMessage.findUnique({ where: { id: msgId }, select: { text: true, mediaUrl: true } }),
+    prisma.inboxThread.findUnique({ where: { id: keThreadId } }),
+  ]);
+  if (!m || !t) return { ok: false, message: "Pesan atau chat tujuan tidak ditemukan." };
+  if (t.channel === "IGK") return { ok: false, message: "Tidak bisa meneruskan ke komentar." };
+  // buang label tampilan ("[DM] ", "[Auto DM] ", "[Foto]") supaya pelanggan menerima isi aslinya
+  const text = m.text.replace(/^\[(DM|Auto DM|Balasan komentar)\] /, "").replace(/^\[Foto\]$/, "");
+  if (!text && !m.mediaUrl) return { ok: false, message: "Pesan kosong." };
+  const r = await kirimKeThread(ctx.userId, t, text, m.mediaUrl ? { url: m.mediaUrl } : null);
+  if (r.ok) await cekKeamanan({ channel: t.channel, threadKey: `t:${t.id}`, dir: "out", accountId: t.accountId, kontak: t.contactId, nama: t.name, text, userId: ctx.userId });
   revalidatePath("/channel/inbox");
   return r;
 }

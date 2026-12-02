@@ -36,7 +36,10 @@ export function parseGowa(p: Any, akun: string): MetaEvent | null {
   // foto/stiker: GOWA auto-download → path file di GOWA (format: string, {media_path}, {path} atau {url}); diunduh di webhook
   const m = media === "image" || media === "sticker" ? x[media] : null;
   const mediaPath: string | undefined = (typeof m === "string" ? m : m?.media_path ?? m?.path ?? m?.url) || undefined;
+  // pesan yang dikutip pelanggan (nama field beda antar versi GOWA)
+  const rep = x.message?.replied_id ?? x.replied_id ?? x.replied_to_id ?? x.quoted_message_id ?? x.context?.quoted_message_id;
   return {
+    ...(rep ? { replyTo: `gowa:${rep}` } : {}),
     ...(mediaPath ? { mediaUrl: mediaPath } : {}),
     channel: "WA",
     accountId: `gowa:${akun}`,
@@ -50,7 +53,7 @@ export function parseGowa(p: Any, akun: string): MetaEvent | null {
 }
 
 /** Kirim teks lewat GOWA instance nomor itu. id dikembalikan supaya echo webhook (from_me) tidak dobel. */
-export async function kirimGowa(akun: string, to: string, text: string, foto?: { buf: Buffer; name: string; type: string }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+export async function kirimGowa(akun: string, to: string, text: string, foto?: { buf: Buffer; name: string; type: string }, replyTo?: string): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const a = gowaAkun().find((x) => x.n === akun);
   if (!a) return { ok: false, error: `GOWA akun ${akun} belum diatur di GOWA_INBOX.` };
   const auth: Record<string, string> = a.auth ? { authorization: `Basic ${Buffer.from(a.auth).toString("base64")}` } : {};
@@ -61,9 +64,10 @@ export async function kirimGowa(akun: string, to: string, text: string, foto?: {
       const fd = new FormData();
       fd.append("phone", phone);
       fd.append("caption", text);
+      if (replyTo) fd.append("reply_message_id", replyTo);
       fd.append("image", new Blob([new Uint8Array(foto.buf)], { type: foto.type }), foto.name);
       body = fd;
-    } else body = JSON.stringify({ phone, message: text });
+    } else body = JSON.stringify({ phone, message: text, ...(replyTo ? { reply_message_id: replyTo } : {}) });
     const r = await fetch(`${a.base.replace(/\/$/, "")}/send/${foto ? "image" : "message"}`, {
       method: "POST",
       headers: foto ? auth : { "content-type": "application/json", ...auth },

@@ -6,7 +6,7 @@ import { prisma } from "@/server/db";
 import { cekKeamanan } from "@/server/keamanan-chat";
 
 /** channel: WA | IG (DM) | IGK (komentar IG) | FB (Messenger Page). metaId komentar = "c:<comment id>". */
-export type MetaEvent = { channel: "WA" | "IG" | "IGK" | "FB"; accountId: string; contactId: string; name?: string; dir: "in" | "out"; text: string; metaId: string; at: Date; riwayat?: boolean; mediaUrl?: string }; // riwayat = sinkron chat lama (coexistence), tidak menambah belum dibaca
+export type MetaEvent = { channel: "WA" | "IG" | "IGK" | "FB"; accountId: string; contactId: string; name?: string; dir: "in" | "out"; text: string; metaId: string; at: Date; riwayat?: boolean; mediaUrl?: string; replyTo?: string }; // riwayat = sinkron chat lama (coexistence), tidak menambah belum dibaca
 
 const GRAPH = "https://graph.facebook.com/v23.0";
 
@@ -49,7 +49,7 @@ export function parseMeta(p: Any): MetaEvent[] {
         const acc = v.metadata?.phone_number_id;
         if (!acc) continue;
         const nama = new Map<string, string>((v.contacts ?? []).map((x: Any) => [x.wa_id, x.profile?.name]));
-        for (const m of v.messages ?? []) out.push({ channel: "WA", accountId: acc, contactId: m.from, name: nama.get(m.from), dir: "in", text: isi(m), metaId: m.id, at: waktu(m.timestamp) });
+        for (const m of v.messages ?? []) out.push({ channel: "WA", accountId: acc, contactId: m.from, name: nama.get(m.from), dir: "in", text: isi(m), metaId: m.id, at: waktu(m.timestamp), ...(m.context?.id ? { replyTo: m.context.id } : {}) });
         for (const m of v.message_echoes ?? []) out.push({ channel: "WA", accountId: acc, contactId: m.to, dir: "out", text: isi(m), metaId: m.id, at: waktu(m.timestamp) });
         // sinkron riwayat chat lama (field "history"): thread.id = nomor pelanggan
         for (const h of v.history ?? [])
@@ -112,7 +112,7 @@ export async function simpanPesan(ev: MetaEvent[]): Promise<MetaEvent[]> {
       where: { id: t.id },
       data: { ...(m.at > t.lastAt ? { lastText: m.text, lastAt: m.at } : {}), ...(m.riwayat ? {} : m.dir === "in" ? { unread: { increment: 1 } } : { unread: 0 }) },
     });
-    const ok = await prisma.inboxMessage.create({ data: { threadId: t.id, dir: m.dir, text: m.text, metaId: m.metaId, at: m.at, mediaUrl: m.mediaUrl ?? null } }).catch(() => null); // dobel bersamaan → abaikan
+    const ok = await prisma.inboxMessage.create({ data: { threadId: t.id, dir: m.dir, text: m.text, metaId: m.metaId, at: m.at, mediaUrl: m.mediaUrl ?? null, replyTo: m.replyTo ?? null } }).catch(() => null); // dobel bersamaan → abaikan
     if (ok) {
       baru.push(m);
       if (!m.riwayat) await cekKeamanan({ channel: m.channel, threadKey: `t:${t.id}`, dir: m.dir, accountId: m.accountId, kontak: m.contactId, nama: m.name ?? t.name, text: m.text, metaId: m.metaId });
@@ -130,12 +130,12 @@ async function post(path: string, token: string, body: object): Promise<{ ok: bo
 const gagal = (j: Any, status: number) => j.error?.error_user_msg || j.error?.message || `HTTP ${status}`;
 
 /** Kirim ke pelanggan. WA: teks (24 jam). IG/FB: teks atau foto (24 jam). IGK: balas komentar publik, atau dm=true → DM (private reply, ≤7 hari). */
-export async function kirimMeta(channel: string, accountId: string, to: string, text: string, o: { foto?: string; commentId?: string; dm?: boolean } = {}): Promise<Kirim> {
+export async function kirimMeta(channel: string, accountId: string, to: string, text: string, o: { foto?: string; commentId?: string; dm?: boolean; replyTo?: string } = {}): Promise<Kirim> {
   try {
     if (channel === "WA") {
       const token = (await prisma.waNumber.findUnique({ where: { phoneNumberId: accountId }, select: { token: true } }))?.token ?? process.env.META_WA_TOKEN;
       if (!token) return { ok: false, error: "Token WhatsApp belum diisi di server." };
-      const r = await post(`${accountId}/messages`, token, { messaging_product: "whatsapp", to, type: "text", text: { body: text } });
+      const r = await post(`${accountId}/messages`, token, { messaging_product: "whatsapp", to, type: "text", text: { body: text }, ...(o.replyTo ? { context: { message_id: o.replyTo } } : {}) });
       return r.ok && r.j.messages?.[0]?.id ? { ok: true, id: r.j.messages[0].id } : { ok: false, error: gagal(r.j, r.status) };
     }
     const token = process.env.META_IG_TOKEN;
