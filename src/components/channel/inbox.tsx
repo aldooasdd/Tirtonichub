@@ -13,7 +13,7 @@ const EMOJI = "😊 😀 😁 😄 🤗 🙏 👍 👌 👏 🙌 💪 ✨ 🎾 �
 export type Pesan = { id: string; dir: "in" | "out" | "sys"; text: string; img: string | null; at: number; by: string | null; error: string | null; quote?: string | null; aksi?: "wa" | "dm" | null };
 
 /** Tombol per pesan: Balas (kutip, WA) & Teruskan ke chat lain. Balas dikirim ke Composer lewat event "inbox-balas". */
-export function AksiPesan({ id, text, balas }: { id: string; text: string; balas: boolean }) {
+export function AksiPesan({ id, text, balas, kiri }: { id: string; text: string; balas: boolean; kiri: boolean }) {
   const router = useRouter();
   const [buka, setBuka] = useState(false);
   const [q, setQ] = useState("");
@@ -46,7 +46,7 @@ export function AksiPesan({ id, text, balas }: { id: string; text: string; balas
         <ChevronDown className="size-4" />
       </button>
       {menu && (
-        <span role="menu" className="absolute top-7 right-0 z-30 block w-40 overflow-hidden rounded-lg border bg-popover py-1 text-popover-foreground shadow-lg">
+        <span role="menu" className={`absolute top-7 ${kiri ? "left-0" : "right-0"} z-30 block w-40 overflow-hidden rounded-lg border bg-popover py-1 text-popover-foreground shadow-lg`}>
           {balas && <button type="button" role="menuitem" className={item} onClick={() => window.dispatchEvent(new CustomEvent("inbox-balas", { detail: { id, text } }))}><Reply className="size-4" /> Balas</button>}
           <button type="button" role="menuitem" className={item} onClick={() => { setBuka(true); setMsg(null); }}><Forward className="size-4" /> Teruskan</button>
         </span>

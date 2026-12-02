@@ -228,7 +228,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                       )}
                       {m.quote && <span className={`mb-1 line-clamp-3 block rounded-md border-l-4 px-2 py-1 text-12 ${m.dir === "out" ? "border-primary-foreground/60 bg-primary-foreground/15" : "border-primary bg-muted"}`}>{m.quote}</span>}
                       {m.text}
-                      {m.aksi && <AksiPesan id={m.id} text={m.text || "[Foto]"} balas={m.aksi === "wa" && !m.error} />}
+                      {m.aksi && <AksiPesan id={m.id} text={m.text || "[Foto]"} balas={m.aksi === "wa" && !m.error} kiri={m.dir === "in"} />}
                       <span className={`mt-0.5 block text-right text-[11px] ${m.dir === "out" && !m.error ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                         {m.by ? `${m.by} · ` : ""}{jam(m.at)}
                       </span>
