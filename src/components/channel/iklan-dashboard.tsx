@@ -181,6 +181,7 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
                 {head}
                 <p className="text-muted-foreground">{d.error}</p>
                 {d.sambungGoogle && <a href="/api/google-ads/login" className="inline-flex h-9 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground">Sambungkan Google</a>}
+                {d.sambungTiktok && <a href="/api/tiktok-ads/login" className="inline-flex h-9 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground">Sambungkan TikTok</a>}
               </div>
             );
           return (
