@@ -219,7 +219,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   <p key={m.id} className="mx-auto max-w-[90%] text-center text-12 whitespace-pre-wrap text-muted-foreground">{m.by ? `${m.by}: ` : ""}{m.text}</p>
                 ) : (
                   <div key={m.id} className={`flex ${m.dir === "out" ? "justify-end" : "justify-start"}`}>
-                    <div className={`max-w-[78%] rounded-xl px-3 py-2 text-14 whitespace-pre-wrap ${m.dir === "out" ? (m.error ? "bg-destructive/10" : "bg-primary text-primary-foreground") : "border bg-background"}`}>
+                    <div className={`group relative max-w-[78%] rounded-xl px-3 py-2 text-14 whitespace-pre-wrap ${m.aksi ? "pr-8" : ""} ${m.dir === "out" ? (m.error ? "bg-destructive/10" : "bg-primary text-primary-foreground") : "border bg-background"}`}>
                       {m.img && (
                         <a href={m.img} target="_blank" rel="noreferrer">
                           {/* eslint-disable-next-line @next/next/no-img-element -- foto chat (CDN Meta / marketplace / storage) */}

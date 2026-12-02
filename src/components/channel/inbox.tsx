@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Forward, ImagePlus, Package, Reply, Send, Smile, X } from "lucide-react";
+import { ChevronDown, Forward, ImagePlus, Package, Reply, Send, Smile, X } from "lucide-react";
 import { balasChat, cariChatTujuan, cariProdukInbox, kirimProduk, simpanCatatan, tandaiDibaca, teruskanPesan } from "@/server/actions/inbox";
 import { sendChat, sendChatImage } from "@/server/actions/marketplace-chat";
 import type { ProdukChat } from "@/server/inbox-satu";
@@ -31,11 +31,26 @@ export function AksiPesan({ id, text, balas }: { id: string; text: string; balas
       setMsg(r.ok ? { ok: true, t: `Diteruskan ke ${ke.name}.` } : { ok: false, t: r.message ?? "Gagal." });
       if (r.ok) router.refresh();
     });
-  const btn = "inline-flex items-center gap-1 rounded px-1 text-[11px] opacity-70 hover:opacity-100";
+  // Gaya WhatsApp: panah kecil di pojok kanan atas bubble (muncul saat kursor di atas bubble; di HP selalu tampil) → menu Balas / Teruskan.
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const tutup = () => setMenu(false);
+    window.addEventListener("click", tutup);
+    return () => window.removeEventListener("click", tutup);
+  }, [menu]);
+  const item = "flex w-full items-center gap-2 px-3 py-2 text-left text-14 hover:bg-muted";
   return (
-    <span className="mt-1 flex gap-2">
-      {balas && <button type="button" className={btn} onClick={() => window.dispatchEvent(new CustomEvent("inbox-balas", { detail: { id, text } }))}><Reply className="size-3" /> Balas</button>}
-      <button type="button" className={btn} onClick={() => { setBuka(true); setMsg(null); }}><Forward className="size-3" /> Teruskan</button>
+    <span className="absolute top-1 right-1 whitespace-normal">
+      <button type="button" aria-label="Menu pesan" aria-haspopup="menu" aria-expanded={menu} onClick={(e) => { e.stopPropagation(); setMenu((v) => !v); }} className={`flex size-6 items-center justify-center rounded-full bg-inherit shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 ${menu ? "opacity-100" : "opacity-100 md:opacity-0"}`}>
+        <ChevronDown className="size-4" />
+      </button>
+      {menu && (
+        <span role="menu" className="absolute top-7 right-0 z-30 block w-40 overflow-hidden rounded-lg border bg-popover py-1 text-popover-foreground shadow-lg">
+          {balas && <button type="button" role="menuitem" className={item} onClick={() => window.dispatchEvent(new CustomEvent("inbox-balas", { detail: { id, text } }))}><Reply className="size-4" /> Balas</button>}
+          <button type="button" role="menuitem" className={item} onClick={() => { setBuka(true); setMsg(null); }}><Forward className="size-4" /> Teruskan</button>
+        </span>
+      )}
       {buka && (
         <span role="dialog" aria-label="Teruskan pesan" className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 whitespace-normal text-foreground sm:items-center sm:p-4" onClick={(e) => { if (e.target === e.currentTarget) setBuka(false); }}>
           <span className="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-xl border bg-card shadow-lg sm:max-w-md sm:rounded-xl">
