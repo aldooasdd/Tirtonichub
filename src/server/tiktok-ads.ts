@@ -70,7 +70,12 @@ const num = (v: unknown) => Math.round(Number(v) || 0);
 
 /** Per hari (WIB, yyyy-mm-dd). */
 export async function tiktokHarian(from: string, to: string): Promise<{ date: string; biaya: number; omzet: number; order: number }[]> {
-  const rows = await laporan(from, to, ["advertiser_id", "stat_time_day"]);
+  // TikTok: per hari maksimal 30 hari per permintaan → pecah rentang
+  const DAY = 86_400_000;
+  const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const potong: [string, string][] = [];
+  for (let a = Date.parse(from); a <= Date.parse(to); a += 30 * DAY) potong.push([iso(a), iso(Math.min(a + 29 * DAY, Date.parse(to)))]);
+  const rows = (await Promise.all(potong.map(([a, b]) => laporan(a, b, ["advertiser_id", "stat_time_day"])))).flat();
   return rows
     .map((r) => ({ date: String(r.dimensions?.stat_time_day ?? "").slice(0, 10), biaya: num(r.metrics?.cost), omzet: num(r.metrics?.gross_revenue), order: num(r.metrics?.orders) }))
     .filter((d) => d.date)
