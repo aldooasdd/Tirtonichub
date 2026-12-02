@@ -9,7 +9,7 @@ import { cached, muatInbox, type Baris, type Sumber, type Warna } from "@/server
 import { chatMessages } from "@/server/actions/marketplace-chat";
 import { statusLabel } from "@/lib/channel-status";
 import { sisa24, sla } from "@/lib/inbox-satu";
-import { Catatan, Composer, InboxLive, KeBawah, type Pesan } from "@/components/channel/inbox";
+import { AksiPesan, Catatan, Composer, InboxLive, KeBawah, type Pesan } from "@/components/channel/inbox";
 
 type SP = { s?: string; f?: string; q?: string; c?: string };
 const sekarang = () => Date.now();
@@ -101,7 +101,11 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       const t = await prisma.inboxThread.findUnique({ where: { id } });
       const msgs = (await prisma.inboxMessage.findMany({ where: { threadId: id }, orderBy: { at: "desc" }, take: 300 })).reverse();
       const names = await userNames(msgs.map((m) => m.userId));
+      // kutipan: teks pesan yang dibalas (cari di 300 pesan terakhir, cukup untuk chat aktif)
+      const byMeta = new Map(msgs.filter((m) => m.metaId).map((m) => [m.metaId!, m.text]));
       pesan = msgs.map((m) => ({
+        quote: m.replyTo ? byMeta.get(m.replyTo) ?? "Pesan sebelumnya" : null,
+        aksi: t?.channel === "IGK" ? null : t?.channel === "WA" ? "wa" : "dm",
         id: m.id,
         dir: m.dir === "out" ? "out" : "in",
         text: m.text === "[Foto]" && m.mediaUrl ? "" : m.text,
@@ -222,7 +226,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                           <img src={m.img} alt="" className="mb-1 max-h-60 rounded-md" />
                         </a>
                       )}
+                      {m.quote && <span className={`mb-1 line-clamp-3 block rounded-md border-l-4 px-2 py-1 text-12 ${m.dir === "out" ? "border-primary-foreground/60 bg-primary-foreground/15" : "border-primary bg-muted"}`}>{m.quote}</span>}
                       {m.text}
+                      {m.aksi && <AksiPesan id={m.id} text={m.text || "[Foto]"} balas={m.aksi === "wa" && !m.error} />}
                       <span className={`mt-0.5 block text-right text-[11px] ${m.dir === "out" && !m.error ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                         {m.by ? `${m.by} · ` : ""}{jam(m.at)}
                       </span>

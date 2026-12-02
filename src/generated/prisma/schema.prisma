@@ -1289,6 +1289,7 @@ model InboxMessage {
   userId   String? // admin Tirtonichub yang membalas; null = dari HP / pelanggan
   error    String?
   mediaUrl String? // foto masuk (URL CDN Meta) / foto terkirim (URL /api/file)
+  replyTo  String? // metaId pesan yang dikutip (balas/reply WA)
   at       DateTime    @default(now())
 
   @@index([threadId, at])

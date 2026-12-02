@@ -27,3 +27,8 @@ test("gowa: path foto ikut terbaca", () => {
   assert.equal(b?.mediaUrl, "statics/media/y.jpg");
   assert.equal(b?.text, "[Foto]");
 });
+
+test("parseGowa: pesan yang membalas (kutip) → replyTo", () => {
+  const e = parseGowa({ from: "6281234@s.whatsapp.net", message: { id: "B2", text: "iya kak", replied_id: "A1" } }, "1");
+  assert.equal(e?.replyTo, "gowa:A1");
+});

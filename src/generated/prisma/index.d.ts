@@ -87981,6 +87981,7 @@ export namespace Prisma {
     userId: string | null
     error: string | null
     mediaUrl: string | null
+    replyTo: string | null
     at: Date | null
   }
 
@@ -87993,6 +87994,7 @@ export namespace Prisma {
     userId: string | null
     error: string | null
     mediaUrl: string | null
+    replyTo: string | null
     at: Date | null
   }
 
@@ -88005,6 +88007,7 @@ export namespace Prisma {
     userId: number
     error: number
     mediaUrl: number
+    replyTo: number
     at: number
     _all: number
   }
@@ -88019,6 +88022,7 @@ export namespace Prisma {
     userId?: true
     error?: true
     mediaUrl?: true
+    replyTo?: true
     at?: true
   }
 
@@ -88031,6 +88035,7 @@ export namespace Prisma {
     userId?: true
     error?: true
     mediaUrl?: true
+    replyTo?: true
     at?: true
   }
 
@@ -88043,6 +88048,7 @@ export namespace Prisma {
     userId?: true
     error?: true
     mediaUrl?: true
+    replyTo?: true
     at?: true
     _all?: true
   }
@@ -88128,6 +88134,7 @@ export namespace Prisma {
     userId: string | null
     error: string | null
     mediaUrl: string | null
+    replyTo: string | null
     at: Date
     _count: InboxMessageCountAggregateOutputType | null
     _min: InboxMessageMinAggregateOutputType | null
@@ -88157,6 +88164,7 @@ export namespace Prisma {
     userId?: boolean
     error?: boolean
     mediaUrl?: boolean
+    replyTo?: boolean
     at?: boolean
     thread?: boolean | InboxThreadDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["inboxMessage"]>
@@ -88170,6 +88178,7 @@ export namespace Prisma {
     userId?: boolean
     error?: boolean
     mediaUrl?: boolean
+    replyTo?: boolean
     at?: boolean
     thread?: boolean | InboxThreadDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["inboxMessage"]>
@@ -88183,6 +88192,7 @@ export namespace Prisma {
     userId?: boolean
     error?: boolean
     mediaUrl?: boolean
+    replyTo?: boolean
     at?: boolean
     thread?: boolean | InboxThreadDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["inboxMessage"]>
@@ -88196,10 +88206,11 @@ export namespace Prisma {
     userId?: boolean
     error?: boolean
     mediaUrl?: boolean
+    replyTo?: boolean
     at?: boolean
   }
 
-  export type InboxMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "threadId" | "dir" | "text" | "metaId" | "userId" | "error" | "mediaUrl" | "at", ExtArgs["result"]["inboxMessage"]>
+  export type InboxMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "threadId" | "dir" | "text" | "metaId" | "userId" | "error" | "mediaUrl" | "replyTo" | "at", ExtArgs["result"]["inboxMessage"]>
   export type InboxMessageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     thread?: boolean | InboxThreadDefaultArgs<ExtArgs>
   }
@@ -88224,6 +88235,7 @@ export namespace Prisma {
       userId: string | null
       error: string | null
       mediaUrl: string | null
+      replyTo: string | null
       at: Date
     }, ExtArgs["result"]["inboxMessage"]>
     composites: {}
@@ -88657,6 +88669,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"InboxMessage", 'String'>
     readonly error: FieldRef<"InboxMessage", 'String'>
     readonly mediaUrl: FieldRef<"InboxMessage", 'String'>
+    readonly replyTo: FieldRef<"InboxMessage", 'String'>
     readonly at: FieldRef<"InboxMessage", 'DateTime'>
   }
     
@@ -113559,6 +113572,7 @@ export namespace Prisma {
     userId: 'userId',
     error: 'error',
     mediaUrl: 'mediaUrl',
+    replyTo: 'replyTo',
     at: 'at'
   };
 
@@ -119665,6 +119679,7 @@ export namespace Prisma {
     userId?: StringNullableFilter<"InboxMessage"> | string | null
     error?: StringNullableFilter<"InboxMessage"> | string | null
     mediaUrl?: StringNullableFilter<"InboxMessage"> | string | null
+    replyTo?: StringNullableFilter<"InboxMessage"> | string | null
     at?: DateTimeFilter<"InboxMessage"> | Date | string
     thread?: XOR<InboxThreadScalarRelationFilter, InboxThreadWhereInput>
   }
@@ -119678,6 +119693,7 @@ export namespace Prisma {
     userId?: SortOrderInput | SortOrder
     error?: SortOrderInput | SortOrder
     mediaUrl?: SortOrderInput | SortOrder
+    replyTo?: SortOrderInput | SortOrder
     at?: SortOrder
     thread?: InboxThreadOrderByWithRelationInput
   }
@@ -119694,6 +119710,7 @@ export namespace Prisma {
     userId?: StringNullableFilter<"InboxMessage"> | string | null
     error?: StringNullableFilter<"InboxMessage"> | string | null
     mediaUrl?: StringNullableFilter<"InboxMessage"> | string | null
+    replyTo?: StringNullableFilter<"InboxMessage"> | string | null
     at?: DateTimeFilter<"InboxMessage"> | Date | string
     thread?: XOR<InboxThreadScalarRelationFilter, InboxThreadWhereInput>
   }, "id" | "metaId">
@@ -119707,6 +119724,7 @@ export namespace Prisma {
     userId?: SortOrderInput | SortOrder
     error?: SortOrderInput | SortOrder
     mediaUrl?: SortOrderInput | SortOrder
+    replyTo?: SortOrderInput | SortOrder
     at?: SortOrder
     _count?: InboxMessageCountOrderByAggregateInput
     _max?: InboxMessageMaxOrderByAggregateInput
@@ -119725,6 +119743,7 @@ export namespace Prisma {
     userId?: StringNullableWithAggregatesFilter<"InboxMessage"> | string | null
     error?: StringNullableWithAggregatesFilter<"InboxMessage"> | string | null
     mediaUrl?: StringNullableWithAggregatesFilter<"InboxMessage"> | string | null
+    replyTo?: StringNullableWithAggregatesFilter<"InboxMessage"> | string | null
     at?: DateTimeWithAggregatesFilter<"InboxMessage"> | Date | string
   }
 
@@ -127542,6 +127561,7 @@ export namespace Prisma {
     userId?: string | null
     error?: string | null
     mediaUrl?: string | null
+    replyTo?: string | null
     at?: Date | string
     thread: InboxThreadCreateNestedOneWithoutMessagesInput
   }
@@ -127555,6 +127575,7 @@ export namespace Prisma {
     userId?: string | null
     error?: string | null
     mediaUrl?: string | null
+    replyTo?: string | null
     at?: Date | string
   }
 
@@ -127566,6 +127587,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     error?: NullableStringFieldUpdateOperationsInput | string | null
     mediaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    replyTo?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
     thread?: InboxThreadUpdateOneRequiredWithoutMessagesNestedInput
   }
@@ -127579,6 +127601,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     error?: NullableStringFieldUpdateOperationsInput | string | null
     mediaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    replyTo?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -127591,6 +127614,7 @@ export namespace Prisma {
     userId?: string | null
     error?: string | null
     mediaUrl?: string | null
+    replyTo?: string | null
     at?: Date | string
   }
 
@@ -127602,6 +127626,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     error?: NullableStringFieldUpdateOperationsInput | string | null
     mediaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    replyTo?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -127614,6 +127639,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     error?: NullableStringFieldUpdateOperationsInput | string | null
     mediaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    replyTo?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -133213,6 +133239,7 @@ export namespace Prisma {
     userId?: SortOrder
     error?: SortOrder
     mediaUrl?: SortOrder
+    replyTo?: SortOrder
     at?: SortOrder
   }
 
@@ -133225,6 +133252,7 @@ export namespace Prisma {
     userId?: SortOrder
     error?: SortOrder
     mediaUrl?: SortOrder
+    replyTo?: SortOrder
     at?: SortOrder
   }
 
@@ -133237,6 +133265,7 @@ export namespace Prisma {
     userId?: SortOrder
     error?: SortOrder
     mediaUrl?: SortOrder
+    replyTo?: SortOrder
     at?: SortOrder
   }
 
@@ -144176,6 +144205,7 @@ export namespace Prisma {
     userId?: string | null
     error?: string | null
     mediaUrl?: string | null
+    replyTo?: string | null
     at?: Date | string
   }
 
@@ -144187,6 +144217,7 @@ export namespace Prisma {
     userId?: string | null
     error?: string | null
     mediaUrl?: string | null
+    replyTo?: string | null
     at?: Date | string
   }
 
@@ -144228,6 +144259,7 @@ export namespace Prisma {
     userId?: StringNullableFilter<"InboxMessage"> | string | null
     error?: StringNullableFilter<"InboxMessage"> | string | null
     mediaUrl?: StringNullableFilter<"InboxMessage"> | string | null
+    replyTo?: StringNullableFilter<"InboxMessage"> | string | null
     at?: DateTimeFilter<"InboxMessage"> | Date | string
   }
 
@@ -146386,6 +146418,7 @@ export namespace Prisma {
     userId?: string | null
     error?: string | null
     mediaUrl?: string | null
+    replyTo?: string | null
     at?: Date | string
   }
 
@@ -146397,6 +146430,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     error?: NullableStringFieldUpdateOperationsInput | string | null
     mediaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    replyTo?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -146408,6 +146442,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     error?: NullableStringFieldUpdateOperationsInput | string | null
     mediaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    replyTo?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -146419,6 +146454,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     error?: NullableStringFieldUpdateOperationsInput | string | null
     mediaUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    replyTo?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

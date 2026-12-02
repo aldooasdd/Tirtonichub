@@ -1009,6 +1009,7 @@ exports.Prisma.InboxMessageScalarFieldEnum = {
   userId: 'userId',
   error: 'error',
   mediaUrl: 'mediaUrl',
+  replyTo: 'replyTo',
   at: 'at'
 };
 

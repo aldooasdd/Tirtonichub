@@ -2,15 +2,64 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Package, Send, Smile, X } from "lucide-react";
-import { balasChat, cariProdukInbox, kirimProduk, simpanCatatan, tandaiDibaca } from "@/server/actions/inbox";
+import { Forward, ImagePlus, Package, Reply, Send, Smile, X } from "lucide-react";
+import { balasChat, cariChatTujuan, cariProdukInbox, kirimProduk, simpanCatatan, tandaiDibaca, teruskanPesan } from "@/server/actions/inbox";
 import { sendChat, sendChatImage } from "@/server/actions/marketplace-chat";
 import type { ProdukChat } from "@/server/inbox-satu";
 
 // ponytail: daftar emoji tetap (teks biasa, aman untuk WA/IG/Shopee/Tokopedia); pakai library picker kalau butuh pencarian.
 const EMOJI = "😊 😀 😁 😄 🤗 🙏 👍 👌 👏 🙌 💪 ✨ 🎾 🏆 🔥 ❤️ 💯 ✅ 📦 🚚 🛍️ 🎁 💰 🤔 😅 😂 🥰 😍 😉 🙂 😔 😢 😮 👋 🤝 ⏰ 📍 ☺️ 🙏🏻 😁🙌".split(" ");
 
-export type Pesan = { id: string; dir: "in" | "out" | "sys"; text: string; img: string | null; at: number; by: string | null; error: string | null };
+export type Pesan = { id: string; dir: "in" | "out" | "sys"; text: string; img: string | null; at: number; by: string | null; error: string | null; quote?: string | null; aksi?: "wa" | "dm" | null };
+
+/** Tombol per pesan: Balas (kutip, WA) & Teruskan ke chat lain. Balas dikirim ke Composer lewat event "inbox-balas". */
+export function AksiPesan({ id, text, balas }: { id: string; text: string; balas: boolean }) {
+  const router = useRouter();
+  const [buka, setBuka] = useState(false);
+  const [q, setQ] = useState("");
+  const [hasil, setHasil] = useState<{ id: string; name: string; sub: string }[]>([]);
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [busy, start] = useTransition();
+  useEffect(() => {
+    if (!buka) return;
+    const t = setTimeout(() => { void cariChatTujuan(q).then(setHasil); }, 250);
+    return () => clearTimeout(t);
+  }, [buka, q]);
+  const kirim = (ke: { id: string; name: string }) =>
+    start(async () => {
+      const r = await teruskanPesan(id, ke.id);
+      setMsg(r.ok ? { ok: true, t: `Diteruskan ke ${ke.name}.` } : { ok: false, t: r.message ?? "Gagal." });
+      if (r.ok) router.refresh();
+    });
+  const btn = "inline-flex items-center gap-1 rounded px-1 text-[11px] opacity-70 hover:opacity-100";
+  return (
+    <span className="mt-1 flex gap-2">
+      {balas && <button type="button" className={btn} onClick={() => window.dispatchEvent(new CustomEvent("inbox-balas", { detail: { id, text } }))}><Reply className="size-3" /> Balas</button>}
+      <button type="button" className={btn} onClick={() => { setBuka(true); setMsg(null); }}><Forward className="size-3" /> Teruskan</button>
+      {buka && (
+        <span role="dialog" aria-label="Teruskan pesan" className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 whitespace-normal text-foreground sm:items-center sm:p-4" onClick={(e) => { if (e.target === e.currentTarget) setBuka(false); }}>
+          <span className="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-xl border bg-card shadow-lg sm:max-w-md sm:rounded-xl">
+            <span className="block border-b p-3 text-12 text-muted-foreground"><b className="text-foreground">Teruskan:</b> <span className="line-clamp-2">{text}</span></span>
+            <span className="flex gap-2 border-b p-2">
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setBuka(false); }} placeholder="Cari nama / nomor" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-14" />
+              <button type="button" onClick={() => setBuka(false)} className="h-9 rounded-md border px-3 text-12">Tutup</button>
+            </span>
+            <span className="block min-h-0 flex-1 overflow-y-auto">
+              {hasil.length === 0 && <span className="block p-3 text-12 text-muted-foreground">Chat tidak ditemukan.</span>}
+              {hasil.map((h) => (
+                <button key={h.id} type="button" disabled={busy} onClick={() => kirim(h)} className="block w-full border-b px-3 py-2 text-left text-14 hover:bg-muted disabled:opacity-40">
+                  <span className="block truncate font-medium">{h.name}</span>
+                  <span className="block truncate text-12 text-muted-foreground">{h.sub}</span>
+                </button>
+              ))}
+            </span>
+            {msg && <span role="status" className={`block p-2 text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.t}</span>}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
 const rupiah = (n: number) => "Rp" + new Intl.NumberFormat("id-ID").format(n);
 
 /** Segarkan halaman berkala (hanya saat tab terlihat) + tandai chat terbuka sudah dibaca. */
@@ -47,6 +96,12 @@ export function Composer({ target, toId, nama, kanal, templates, info }: { targe
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(a + e.length, a + e.length); });
   };
   const [foto, setFoto] = useState<File | null>(null);
+  const [balas, setBalas] = useState<{ id: string; text: string } | null>(null);
+  useEffect(() => {
+    const f = (e: Event) => { setBalas((e as CustomEvent<{ id: string; text: string }>).detail); ta.current?.focus(); };
+    window.addEventListener("inbox-balas", f);
+    return () => window.removeEventListener("inbox-balas", f);
+  }, []);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [cari, setCari] = useState<string | null>(null); // null = pemilih produk tertutup
   const [hasil, setHasil] = useState<ProdukChat[]>([]);
@@ -86,9 +141,10 @@ export function Composer({ target, toId, nama, kanal, templates, info }: { targe
         fd.set("threadId", convId);
         fd.set("text", text);
         if (foto) fd.set("foto", foto);
+        if (balas) fd.set("replyTo", balas.id);
         r = await balasChat(fd);
       }
-      if (selesai(r, "Terkirim.")) { setText(""); setFoto(null); }
+      if (selesai(r, "Terkirim.")) { setText(""); setFoto(null); setBalas(null); }
     });
   };
   const produk = (key: string, aksi: "foto" | "harga" | "link") =>
@@ -137,6 +193,12 @@ export function Composer({ target, toId, nama, kanal, templates, info }: { targe
           <button key={i} type="button" onClick={() => setText((v) => (v ? `${v}\n${t.teks}` : t.teks))} className="h-7 rounded-md border px-2 text-12 font-medium hover:bg-muted">{t.judul}</button>
         ))}
       </div>
+      {balas && (
+        <div className="flex items-start gap-2 rounded-md border-l-4 border-primary bg-muted px-2 py-1 text-12">
+          <span className="min-w-0 flex-1"><b>Membalas:</b> <span className="line-clamp-2 whitespace-pre-wrap">{balas.text}</span></span>
+          <button type="button" aria-label="Batal balas" onClick={() => setBalas(null)}><X className="size-3.5" /></button>
+        </div>
+      )}
       {foto && <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-12">{foto.name}<button type="button" aria-label="Batal foto" onClick={() => setFoto(null)}><X className="size-3" /></button></span>}
       {emo && (
         <div className="flex max-h-32 flex-wrap gap-0.5 overflow-y-auto rounded-md border bg-background p-1">
