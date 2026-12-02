@@ -5,6 +5,7 @@ import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { shopeeAdsCampaigns, shopeeAdsDaily } from "@/server/marketplace/shopee";
 import { metaAds, metaHarian } from "@/server/meta-ads";
 import { googleAds, googleAdsSiap, googleHarian, googleIstilah } from "@/server/google-ads";
+import { tiktokAdsSiap, tiktokHarian, tiktokKampanye } from "@/server/tiktok-ads";
 import { MARGIN_AWAL, type Istilah, type Kamp, type Kanal, type Margin } from "@/lib/iklan";
 
 export type Hari = { date: string; biaya: number; omzet: number; order: number };
@@ -13,6 +14,7 @@ export type DataKanal = {
   ok: boolean;
   error?: string;
   sambungGoogle?: boolean; // tampilkan tombol Sambungkan Google
+  sambungTiktok?: boolean; // tampilkan tombol Sambungkan TikTok
   hari: Hari[]; // periode ini
   lalu: { biaya: number; omzet: number } | null; // periode sebelumnya
   kampanye: Kamp[];
@@ -99,20 +101,40 @@ async function shopee(n: number): Promise<DataKanal> {
   }
 }
 
+async function tokped(n: number): Promise<DataKanal> {
+  const base = { kanal: "tokped" as const, link: "https://ads.tiktok.com", hari: [], lalu: null, kampanye: [] };
+  const siap = tiktokAdsSiap();
+  if (siap) return { ...base, ok: false, error: siap };
+  const p = periode(n);
+  try {
+    const [hari, kamp] = await Promise.all([tiktokHarian(p.prevFrom, p.to), tiktokKampanye(p.from, p.to)]);
+    return {
+      ...base,
+      ok: true,
+      hari: hari.filter((d) => d.date >= p.from),
+      lalu: jumlah(hari.filter((d) => d.date < p.from)),
+      kampanye: kamp.map((k) => ({ kanal: "tokped", ...k })),
+    };
+  } catch (e) {
+    const m = errMsg(e);
+    return { ...base, ok: false, error: m === "BELUM_SAMBUNG" ? "Akun TikTok for Business belum disambungkan." : m, sambungTiktok: m === "BELUM_SAMBUNG" || /token|auth/i.test(m) };
+  }
+}
+
 export type DataIklan = { n: number; kanal: Record<Kanal, DataKanal>; istilah: Istilah[]; istilahError?: string };
 
 /** Semua platform untuk periode n hari (7/30). Cache 10 menit. */
 export function ambilIklan(n: number): Promise<DataIklan> {
   return cached(`iklan:${n}`, 10 * 60_000, async () => {
     const p = periode(n);
-    const [g, m, s, ist] = await Promise.all([
+    const [g, m, s, t, ist] = await Promise.all([
       google(n),
       meta(n),
       shopee(n),
+      tokped(n),
       googleAdsSiap() ? Promise.resolve({ v: [] as Istilah[], e: undefined }) : googleIstilah(p.from, p.to).then((v) => ({ v, e: undefined }), (e) => ({ v: [] as Istilah[], e: errMsg(e) })),
     ]);
-    const tokped: DataKanal = { kanal: "tokped", ok: false, error: "Belum tersambung (perlu TikTok API for Business).", hari: [], lalu: null, kampanye: [], link: "https://seller-id.tokopedia.com" };
-    return { n, kanal: { google: g, meta: m, shopee: s, tokped }, istilah: ist.v, istilahError: ist.e };
+    return { n, kanal: { google: g, meta: m, shopee: s, tokped: t }, istilah: ist.v, istilahError: ist.e };
   });
 }
 
