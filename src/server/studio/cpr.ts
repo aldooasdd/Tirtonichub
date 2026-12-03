@@ -203,8 +203,11 @@ const briefOkV = (b: unknown) => {
 
 /**
  * Perintah QA dari klien:
- * - `{act:'submit'}` ajukan QA (anggota kartu / admin): hanya Editing/Ready, file final sudah ada, brief wajib sudah disetujui.
+ * - `{act:'submit'}` ajukan QA (anggota kartu / admin): hanya Editing/Ready dan file final sudah ada. Brief yang belum disetujui
+ *   tidak lagi menahan pengajuan (keputusan Zaki 3 Des 2026, lanjutan gerbang brief dilepas 29 Nov); kesesuaian dengan brief
+ *   dinilai reviewer lewat critical check "brief".
  * - `{act:'review', scores:{k:1..5}, checks:{k:bool}, note, decision:'approve'|'revise', exc?}` admin / Admin 2.
+ *   Admin penuh (Zaki) boleh langsung menilai kartu Editing/Ready yang belum diajukan atau dibuka ulang: pengajuan dicatat otomatis.
  *   Approve hanya bila skor ≥60 dan semua critical Pass. Admin 2 tidak menyetujui kontennya sendiri; admin penuh (Zaki)
  *   boleh tanpa alasan (keputusan 23 Nov 2026; `exc` opsional tetap dicatat bila dikirim). Revisi wajib catatan.
  * Mengembalikan QA baru, atau string alasan ditolak.
@@ -213,13 +216,9 @@ export function nextQa(prev: unknown, act: unknown, task: Doc, who: Who, cfg: Qa
   const a = obj(act);
   if (!needsCpr(task.type) || !task.cprId) return "kartu ini tidak memakai Creative Review";
   if (!QA_STAGES.includes(s(task.status))) return "Creative Review hanya saat Editing atau Ready";
-  const p = qaOf(prev);
+  let p = qaOf(prev);
   const by = who.name || "?";
-  if (a.act === "submit") {
-    if (!s(task.driveUrl)) return "unggah dulu file final (hasil produksi) sebelum mengajukan Creative Review";
-    if (task.briefReq === true && !briefOkV(task.brief)) return "Content Brief belum disetujui Creative Lead";
-    if (p.st === "submitted") return "Creative Review sudah diajukan, tunggu review";
-    if (p.st === "approved") return "Creative Review sudah Approved";
+  const submit = (): Qa => {
     const ty = s(task.type), from = QA_BORROW[ty] ?? ty;
     const inds = cfg.types[ty] ?? cfg.types[from] ?? QA_DEFAULT.types[from];
     const must = needsBrief(ty) ? cfg.checks : cfg.checks.filter((c) => c.k !== "brief"); // Foto IDCC tanpa brief
@@ -236,10 +235,22 @@ export function nextQa(prev: unknown, act: unknown, task: Doc, who: Who, cfg: Qa
       appAt: 0,
       log: [...p.log, { at, by, act: "submit" as const, ver, st: "submitted" as const }].slice(-QA_LOG_MAX),
     };
+  };
+  if (a.act === "submit") {
+    if (!s(task.driveUrl)) return "unggah dulu file final (hasil produksi) sebelum mengajukan Creative Review";
+    if (p.st === "submitted") return "Creative Review sudah diajukan, tunggu review";
+    if (p.st === "approved") return "Creative Review sudah Approved";
+    return submit();
   }
   if (a.act !== "review") return "perintah Creative Review tidak valid";
   if (!who.staff) return "keputusan Creative Review hanya untuk admin / Admin 2";
-  if (p.st !== "submitted") return "Creative Review belum diajukan atau sudah direview";
+  if (p.st === "approved") return "Creative Review sudah Approved";
+  if (p.st !== "submitted") {
+    // hanya kartu yang belum pernah diajukan / dibuka ulang; hasil revisi tidak ditimpa diam-diam (ajukan ulang dulu)
+    if (!who.full || (p.st !== "none" && p.st !== "reopened")) return "Creative Review belum diajukan atau sudah direview";
+    if (!s(task.driveUrl)) return "unggah dulu file final (hasil produksi) sebelum menilai Creative Review";
+    p = submit(); // admin penuh menilai langsung: pengajuan dicatat dulu (indikator & critical check dari standar saat ini)
+  }
   const S0 = obj(a.scores), C0 = obj(a.checks);
   const scores: Record<string, number> = {};
   for (const i of p.inds) {
@@ -276,7 +287,7 @@ export function nextQa(prev: unknown, act: unknown, task: Doc, who: Who, cfg: Qa
 }
 
 /** Ajukan Creative Review otomatis (keputusan Zaki 23 Nov 2026): kartu masuk Ready, atau file final diganti saat Ready,
- *  langsung diajukan bila syaratnya lengkap (file final, brief disetujui). Status Approved/sudah diajukan tidak disentuh;
+ *  langsung diajukan bila file final ada (brief tidak lagi disyaratkan sejak 3 Des 2026). Status Approved/sudah diajukan tidak disentuh;
  *  syarat belum lengkap = diam (kartu tetap boleh Ready, tombol Ajukan manual tetap ada). null = tidak ada perubahan. */
 export function qaAutoSubmit(before: Doc | null, after: Doc, by: string, cfg: QaCfg = QA_DEFAULT, at = Date.now()): Qa | null {
   if (!before || s(after.status) !== "Ready" || !needsCpr(after.type) || !after.cprId) return null;
