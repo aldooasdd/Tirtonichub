@@ -164,13 +164,17 @@ function nextDayWith(people: string[], from: string) {
   return from;
 }
 
-// kuota tayang per hari: 2 foto IG (09/15) + 2 video apa pun (12/18). Event & IDCC pakai slot video.
+// kuota tayang per hari (keputusan Zaki 3 Des 2026): 3 slot 09.00 · 15.00 · 18.00, setiap slot boleh foto atau video.
+// Event & IDCC memakai salah satu slot hari itu.
 export type KindKey = "foto" | "video";
 export function kindOf(type: string): KindKey {
   return type === "igf" || type === "cmp" || type === "idf" ? "foto" : "video";
 }
-export const CAP: Record<string, number> = { foto: 2, video: 2 };
-export const SLOT_TIMES: Record<string, string[]> = { foto: ["09:00", "15:00"], video: ["12:00", "18:00"] };
+export const SLOTS = ["09:00", "15:00", "18:00"];
+export const DAY_CAP = SLOTS.length;
+/** jam pilihan per jenis (foto & video sama sejak 3 Des 2026); tetap ada untuk pemanggil lama */
+export const SLOT_TIMES: Record<string, string[]> = { foto: SLOTS, video: SLOTS };
+export type DayPlan = { slots: (Task | null)[]; extra: Task[] };
 const BULAN_FULL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 // event tetap: video payday diunggah tgl 23 (untuk tgl 25); video tanggal kembar diunggah H-2
 export function eventOn(d: string) {
@@ -220,7 +224,7 @@ type Sched = {
   rankOfTask: (t: Task) => number;
   slotUse: (skip?: (t: Task) => boolean) => Record<string, Use>;
   isIdccDay: (d: string) => boolean;
-  dayPlan: (d: string, depth?: number) => { foto: (Task | null)[]; video: (Task | null)[]; extra: Task[] };
+  dayPlan: (d: string, depth?: number) => DayPlan;
   timeOf: (t: Task) => string;
   job: (type: string) => { prod: string[]; tal: string[]; edit: string[] };
   capState: (skip?: (t: Task) => boolean) => CapState;
@@ -276,7 +280,7 @@ export function makeScheduler(ctx: Ctx): Sched {
     });
     return m;
   }
-  const capOf = (kind: KindKey, d: string) => CAP[kind] - (kind === "video" ? unfilled(d) : 0);
+  const capDay = (d: string) => DAY_CAP - unfilled(d);
   function findSlot(kind: KindKey, from: string, key: string | undefined, cat: string | undefined, use: Record<string, Use>, strict: boolean, isOld: boolean, type?: string) {
     for (let i = 0; i < 240; i++) {
       const d = addDays(from, i);
@@ -288,7 +292,7 @@ export function makeScheduler(ctx: Ctx): Sched {
         if (u.vt.includes(type) || (pv && pv.vt.length >= 2 && pv.vt.every((x) => x === type))) continue;
       }
       if (isOld && u.old >= OLD_PER_DAY) continue;
-      if (u[kind] < capOf(kind, d)) return d;
+      if (u.foto + u.video < capDay(d)) return d;
     }
     return "";
   }
@@ -310,7 +314,7 @@ export function makeScheduler(ctx: Ctx): Sched {
     return d;
   }
 
-  let PLAN_MEMO: Record<string, { foto: (Task | null)[]; video: (Task | null)[]; extra: Task[] }> = {};
+  let PLAN_MEMO: Record<string, DayPlan> = {};
   const hashS = (x: string) => {
     let h = 2166136261;
     for (let i = 0; i < x.length; i++) {
@@ -319,59 +323,48 @@ export function makeScheduler(ctx: Ctx): Sched {
     }
     return h >>> 0;
   };
-  function dayPlan(d: string, depth?: number): { foto: (Task | null)[]; video: (Task | null)[]; extra: Task[] } {
+  // jam tayang: 3 slot bersama (foto/video). Jam terkunci (postTime) dipakai dulu; sisanya disusun supaya jam yang sama
+  // tidak diisi jenis video / kategori foto yang sama seperti 1–2 hari sebelumnya; seri diputus acakan tetap per tanggal.
+  const slotKey = (t: Task | null) => (t ? (kindOf(t.type) === "video" ? "v:" + t.type : "f:" + (t.cat || t.type)) : "#");
+  function dayPlan(d: string, depth?: number): DayPlan {
     if (PLAN_MEMO[d]) return PLAN_MEMO[d];
     depth = depth || 0;
     const ts = S.tasks.filter((t) => t.postAt === d && POSTED.includes(t.type));
-    const out: { foto: (Task | null)[]; video: (Task | null)[]; extra: Task[] } = { foto: [null, null], video: [null, null], extra: [] };
+    const out: DayPlan = { slots: SLOTS.map(() => null), extra: [] };
     if (!ts.length || depth > 60) {
       PLAN_MEMO[d] = out;
       return out;
     }
     const prev = dayPlan(addDays(d, -1), depth + 1),
       prev2 = dayPlan(addDays(d, -2), depth + 1);
-    (["foto", "video"] as const).forEach((k) => {
-      const times = SLOT_TIMES[k];
-      const slots: (Task | null)[] = [null, null];
-      const rest: Task[] = [];
-      ts.filter((t) => kindOf(t.type) === k)
-        .sort((a, b) => hashS(d + a.id) - hashS(d + b.id))
-        .forEach((t) => {
-          const i = times.indexOf(t.postTime || "");
-          if (i >= 0 && !slots[i]) slots[i] = t;
-          else rest.push(t);
-        });
-      const key = (t: Task | null) => (t ? (k === "video" ? t.type : t.cat || t.type) : "#");
-      const pen = (t: Task | null, i: number) => (key(prev[k][i]) === key(t) ? 2 : 0) + (key(prev2[k][i]) === key(t) ? 1 : 0);
-      const free = [0, 1].filter((i) => !slots[i]);
-      if (free.length === 2 && rest.length >= 2) {
-        const a = rest[0],
-          b = rest[1];
-        if (pen(b, 0) + pen(a, 1) < pen(a, 0) + pen(b, 1)) {
-          slots[0] = b;
-          slots[1] = a;
-        } else {
-          slots[0] = a;
-          slots[1] = b;
-        }
-        rest.splice(0, 2);
-      } else if (free.length === 2 && rest.length === 1) {
-        const t = rest.shift()!;
-        const p0 = pen(t, 0),
-          p1 = pen(t, 1);
-        slots[p0 < p1 ? 0 : p1 < p0 ? 1 : hashS(d + t.id) % 2] = t;
-      } else if (free.length === 1 && rest.length) slots[free[0]] = rest.shift()!;
-      out[k] = slots;
-      out.extra.push(...rest);
+    const rest: Task[] = [];
+    ts.sort((a, b) => hashS(d + a.id) - hashS(d + b.id)).forEach((t) => {
+      const i = SLOTS.indexOf(t.postTime || "");
+      if (i >= 0 && !out.slots[i]) out.slots[i] = t;
+      else rest.push(t);
     });
+    const free = SLOTS.map((_, i) => i).filter((i) => !out.slots[i]);
+    const take = rest.splice(0, Math.min(free.length, rest.length));
+    const pen = (t: Task, i: number) => (slotKey(prev.slots[i]) === slotKey(t) ? 2 : 0) + (slotKey(prev2.slots[i]) === slotKey(t) ? 1 : 0);
+    let best: number[] = [], bestS = Infinity;
+    const walk = (k: number, used: number[]) => {
+      if (k === take.length) {
+        const sc = used.reduce((a, i, n) => a + pen(take[n], i), 0) * 1000 + (hashS(d + used.join(",")) % 1000);
+        if (sc < bestS) (bestS = sc), (best = used.slice());
+        return;
+      }
+      for (const i of free) if (!used.includes(i)) walk(k + 1, [...used, i]);
+    };
+    walk(0, []);
+    best.forEach((i, n) => (out.slots[i] = take[n]));
+    out.extra.push(...rest);
     PLAN_MEMO[d] = out;
     return out;
   }
   function timeOf(t: Task) {
     if (!t || !t.postAt || !POSTED.includes(t.type)) return "";
-    const k = kindOf(t.type);
-    const i = dayPlan(t.postAt)[k].findIndex((x) => x && x.id === t.id);
-    return i >= 0 ? SLOT_TIMES[k][i] : "";
+    const i = dayPlan(t.postAt).slots.findIndex((x) => x && x.id === t.id);
+    return i >= 0 ? SLOTS[i] : "";
   }
   function pickIdcc(from: string, key: string | undefined, use: Record<string, Use>) {
     for (let i = 0; i < 400; i++) {
@@ -555,24 +548,22 @@ export function makeScheduler(ctx: Ctx): Sched {
         if (t.postTime) get(t).postTime = "";
       }
     });
-    // 4. Louis1: hari kelebihan slot karena EX/LS → konten JP paling bawah digeser
+    // 4. Louis1: hari kelebihan slot karena EX/LS → konten JP paling bawah digeser (kuota bersama 3 slot)
     Object.keys(use)
       .sort()
-      .forEach((d) =>
-        (["foto", "video"] as const).forEach((k) => {
-          let over = use[d][k] - capOf(k, d);
-          if (over <= 0) return;
-          if (!S.tasks.some((x) => cur(x, "postAt") === d && kindOf(x.type) === k && POSTED.includes(x.type) && rankOfTask(x) <= 1)) return;
-          const cand = openT.filter((t) => cur(t, "postAt") === d && kindOf(t.type) === k && POSTED.includes(t.type) && bumpable(t, 1, d)).sort((a, b) => rankOfTask(b) - rankOfTask(a) || (b.createdAt || 0) - (a.createdAt || 0));
-          for (const t of cand) {
-            if (over <= 0) break;
-            releaseSlot(use, Object.assign({}, t, { postAt: d }));
-            get(t).postAt = pickPost(k, addDays(d, 1), t.itemId || undefined, use, t.cat || undefined, false, t.type);
-            if (t.postTime) get(t).postTime = "";
-            over--;
-          }
-        }),
-      );
+      .forEach((d) => {
+        let over = use[d].foto + use[d].video - capDay(d);
+        if (over <= 0) return;
+        if (!S.tasks.some((x) => cur(x, "postAt") === d && POSTED.includes(x.type) && rankOfTask(x) <= 1)) return;
+        const cand = openT.filter((t) => cur(t, "postAt") === d && POSTED.includes(t.type) && bumpable(t, 1, d)).sort((a, b) => rankOfTask(b) - rankOfTask(a) || (b.createdAt || 0) - (a.createdAt || 0));
+        for (const t of cand) {
+          if (over <= 0) break;
+          releaseSlot(use, Object.assign({}, t, { postAt: d }));
+          get(t).postAt = pickPost(kindOf(t.type), addDays(d, 1), t.itemId || undefined, use, t.cat || undefined, false, t.type);
+          if (t.postTime) get(t).postTime = "";
+          over--;
+        }
+      });
     return Object.keys(P)
       .map((id) => {
         const t = S.tasks.find((x) => x.id === id)!;

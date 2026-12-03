@@ -39,3 +39,24 @@ test("computeBalance memindah syuting yang tanggalnya lewat ke hari kerja >= sta
   assert.ok(c!.patch.shootPlan && c!.patch.shootPlan >= "2026-02-02", "shoot digeser ke >= start");
   assert.ok(!isOff(toT(c!.patch.shootPlan as string)), "shoot baru bukan Kamis");
 });
+
+test("3 slot tayang bersama (09.00 · 15.00 · 18.00): foto & video boleh di jam mana pun, maks 3 per hari", () => {
+  const ctx = emptyCtx();
+  const d = "2026-12-07"; // Senin, bukan hari IDCC/event
+  ctx.tasks = [
+    { id: "a", type: "vpr", status: "Ready", postAt: d, title: "A" },
+    { id: "b", type: "vrv", status: "Ready", postAt: d, title: "B" },
+    { id: "c", type: "igf", status: "Ready", postAt: d, title: "C", postTime: "18:00" },
+    { id: "e", type: "igf", status: "Ready", postAt: d, title: "E" },
+  ];
+  const sch = makeScheduler(ctx);
+  const p = sch.dayPlan(d);
+  assert.equal(p.slots.length, 3);
+  assert.equal(p.slots[2]?.id, "c"); // jam terkunci dipakai
+  assert.equal(p.extra.length, 1); // konten ke-4 = lebih
+  const times = ctx.tasks.map((t) => sch.timeOf(t)).filter(Boolean).sort();
+  assert.deepEqual(times, ["09:00", "15:00", "18:00"]);
+  // kuota: hari itu sudah 4 konten → konten baru tidak dijadwalkan di hari yang sama
+  const it = sch.planBatch([{ id: "x", cat: "tas", tier: "JP", qty: 20, arrived: "2026-12-07" }], "2026-12-07")[0];
+  for (const t of it.tasks) if (t.postAt) assert.notEqual(t.postAt, d);
+});
