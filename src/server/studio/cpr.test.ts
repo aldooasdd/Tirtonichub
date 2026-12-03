@@ -58,7 +58,7 @@ test("ajukan QA: hanya Editing/Ready, file final ada, brief wajib sudah disetuju
   assert.equal(q.sub?.file, card.driveUrl);
   assert.equal(typeof nextQa(undefined, { act: "submit" }, { ...card, status: "Terdata" }, rayhan, QA_DEFAULT, AT), "string");
   assert.equal(typeof nextQa(undefined, { act: "submit" }, { ...card, driveUrl: "" }, rayhan, QA_DEFAULT, AT), "string");
-  assert.equal(typeof nextQa(undefined, { act: "submit" }, { ...card, brief: {} }, rayhan, QA_DEFAULT, AT), "string");
+  assert.equal(typeof nextQa(undefined, { act: "submit" }, { ...card, brief: {} }, rayhan, QA_DEFAULT, AT), "object"); // brief belum disetujui tidak menahan (3 Des 2026)
   assert.equal(typeof nextQa(undefined, { act: "submit" }, { ...card, briefReq: undefined, brief: {} }, rayhan, QA_DEFAULT, AT), "object"); // kartu lama: brief opsional
   assert.equal(typeof nextQa(undefined, { act: "submit" }, { ...card, cprId: "" }, rayhan, QA_DEFAULT, AT), "string");
   assert.equal(typeof nextQa(q, { act: "submit" }, card, rayhan, QA_DEFAULT, AT), "string"); // sudah diajukan
@@ -151,7 +151,7 @@ test("masuk Ready / ganti file saat Ready = Creative Review diajukan otomatis; s
   assert.equal(qaAutoSubmit(card, card, "Rayhan"), null); // tetap Ready, file sama
   assert.equal(qaAutoSubmit(edit, { ...card, qa: q }, "Rayhan"), null); // sudah diajukan
   assert.equal(qaAutoSubmit(edit, { ...card, driveUrl: "" }, "Rayhan"), null); // file final belum ada
-  assert.equal(qaAutoSubmit(edit, { ...card, brief: {} }, "Rayhan"), null); // brief belum disetujui
+  assert.equal(qaAutoSubmit(edit, { ...card, brief: {} }, "Rayhan", QA_DEFAULT, AT)?.st, "submitted"); // brief belum disetujui tetap diajukan (3 Des 2026)
   assert.equal(qaAutoSubmit(edit, { ...card, cprId: "" }, "Rayhan"), null); // tanpa Content ID
   assert.equal(qaAutoSubmit(edit, { ...card, type: "ktl" }, "Rayhan"), null);
   assert.equal(qaAutoSubmit(null, card, "Rayhan"), null); // kartu baru
@@ -180,7 +180,7 @@ test("IDCC: Content ID, pinjam standar, Foto IDCC tanpa brief, stok awal", () =>
   const c = { type: "idf", cprId: "X", status: "Ready", driveUrl: "/f" };
   const q = nextQa(undefined, { act: "submit" }, c, who, cfg);
   assert.ok(typeof q !== "string" && q.inds[0].k === "acc" && !q.checks.some((x) => x.k === "brief"));
-  assert.equal(typeof nextQa(undefined, { act: "submit" }, { ...c, type: "idc", briefReq: true }, who, cfg), "string");
+  assert.equal(typeof nextQa(undefined, { act: "submit" }, { ...c, type: "idc", briefReq: true }, who, cfg), "object");
   assert.ok(qaBlocks({ status: "Ready" }, { type: "idf", qaReq: true, status: "Tayang" }));
   const pub = { type: "idc", cprId: "X", status: "Tayang" };
   assert.deepEqual(stockAtPublish({ status: "Ready" }, pub, 12, 1), { n: 12, at: 1 });
@@ -188,4 +188,23 @@ test("IDCC: Content ID, pinjam standar, Foto IDCC tanpa brief, stok awal", () =>
   assert.equal(stockAtPublish({ status: "Tayang" }, pub, 12), undefined);
   assert.equal(stockAtPublish({ status: "Ready" }, { ...pub, stock0: { n: 1, at: 1 } }, 12), undefined);
   assert.equal(stockAtPublish({ status: "Ready" }, { ...pub, type: "vrv" }, 12), undefined);
+});
+
+test("Zaki (admin penuh) menilai langsung kartu Editing/Ready yang belum diajukan; Admin 2 tetap menunggu pengajuan", () => {
+  const fresh = { ...card, brief: {} }; // brief belum disetujui, belum diajukan
+  const ok = nextQa(undefined, { act: "review", decision: "approve", scores: all(4), checks: pass }, fresh, zaki, QA_DEFAULT, AT) as Qa;
+  assert.equal(ok.st, "approved");
+  assert.equal(ok.ver, 1);
+  assert.deepEqual(ok.log.map((e) => e.act), ["submit", "approve"]);
+  const ed = nextQa(undefined, { act: "review", decision: "revise", scores: all(2), checks: pass, note: "audio pecah" }, { ...fresh, status: "Editing" }, zaki, QA_DEFAULT, AT) as Qa;
+  assert.equal(ed.st, "major");
+  assert.match(String(nextQa(undefined, { act: "review", decision: "approve", scores: all(4), checks: pass }, fresh, aulia, QA_DEFAULT, AT)), /belum diajukan/);
+  assert.match(String(nextQa(undefined, { act: "review", decision: "approve", scores: all(4), checks: pass }, { ...fresh, driveUrl: "" }, zaki, QA_DEFAULT, AT)), /file final/);
+  assert.match(String(nextQa(undefined, { act: "review", decision: "approve", scores: all(4), checks: pass }, { ...fresh, status: "Terdata" }, zaki, QA_DEFAULT, AT)), /Editing atau Ready/);
+  // hasil revisi tidak ditimpa langsung: harus diajukan ulang
+  assert.match(String(nextQa(ed, { act: "review", decision: "approve", scores: all(4), checks: pass }, fresh, zaki, QA_DEFAULT, AT)), /belum diajukan/);
+  // dibuka ulang (file berubah setelah Approved) → Zaki boleh menilai lagi, versi naik
+  const re = nextQa({ ...ok, st: "reopened" }, { act: "review", decision: "approve", scores: all(4), checks: pass }, fresh, zaki, QA_DEFAULT, AT) as Qa;
+  assert.equal(re.st, "approved");
+  assert.equal(re.ver, 2);
 });

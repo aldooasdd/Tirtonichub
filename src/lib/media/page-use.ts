@@ -4,7 +4,6 @@ export const USE_PAGES: Record<string, string> = {
   masuk: "Barang",
   idcc: "IDCC",
   pipeline: "FlowSpace",
-  fsnew: "FlowSpace baru",
   "card:det": "Detail kartu",
   "card:brief": "Content Brief",
   "card:qa": "Creative Review",
