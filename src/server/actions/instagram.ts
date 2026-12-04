@@ -63,7 +63,7 @@ export async function aksiKomentar(fd: FormData): Promise<{ ok: boolean; message
     }
     const { ip } = await clientMeta();
     await logActivity({ ...ctx, ip }, { action: `ig_komentar_${aksi}`, entity: "IgComment", entityId: id, after: text ? { text } : {} });
-    revalidatePath("/channel/instagram/komentar");
+    revalidatePath("/channel/inbox");
     return { ok: true, message: aksi === "dm" ? "DM terkirim." : aksi === "balas" ? "Balasan terkirim." : "Tersimpan." };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Gagal." };

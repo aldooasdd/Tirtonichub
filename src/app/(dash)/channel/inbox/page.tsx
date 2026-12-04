@@ -9,9 +9,10 @@ import { cached, muatInbox, type Baris, type Sumber, type Warna } from "@/server
 import { chatMessages } from "@/server/actions/marketplace-chat";
 import { statusLabel } from "@/lib/channel-status";
 import { sisa24, sla } from "@/lib/inbox-satu";
+import { KomentarIg } from "@/components/channel/komentar-ig";
 import { AksiPesan, Catatan, Composer, InboxLive, KeBawah, type Pesan } from "@/components/channel/inbox";
 
-type SP = { s?: string; f?: string; q?: string; c?: string };
+type SP = { s?: string; f?: string; q?: string; c?: string; m?: string };
 const sekarang = () => Date.now();
 const TZ = "Asia/Jakarta";
 const jam = (ms: number) => {
@@ -38,7 +39,7 @@ const TABS = [
 const GRUP = ["WHATSAPP", "MARKETPLACE", "SOSIAL"] as const;
 const inisial = (n: string) => (n.replace(/[^A-Za-z0-9]/g, "").slice(0, 2) || "?").toUpperCase();
 
-/** Inbox gabungan: WA (GOWA/Meta), DM IG, Messenger, Shopee, Tokopedia dalam satu daftar. Komentar IG di menu Komentar IG. */
+/** Inbox gabungan: WA (GOWA/Meta), DM IG, Messenger, Shopee, Tokopedia dalam satu daftar. Komentar IG di sumber Sosial Media (s=IGK, Channel saja). */
 export default async function InboxPage({ searchParams }: { searchParams: Promise<SP> }) {
   const ctx = await requireInbox();
   const sp = await searchParams;
@@ -140,6 +141,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     </Link>
   );
   const canTpl = ctx.allRoles.some(can.manageChannel);
+  const KOM = { id: "IGK", label: "Komentar IG", warna: "pink" as Warna };
+  const komentar = canTpl && sp.s === "IGK";
 
   return (
     <div className="space-y-3">
@@ -163,11 +166,21 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               <div key={g} className="space-y-0.5">
                 <p className="px-2 pt-3 pb-1 text-12 text-muted-foreground">{g === "SOSIAL" ? "SOSIAL MEDIA" : g}</p>
                 {xs.map((s) => railBtn(s, belum(s.id)))}
+                {g === "SOSIAL" && canTpl && railBtn(KOM, 0)}
               </div>
             ) : null;
           })}
         </nav>
 
+        {komentar && (
+          <div className="min-h-0 min-w-0 overflow-y-auto p-3 md:col-span-2 xl:col-span-3">
+            <div className="mb-2 flex gap-1 overflow-x-auto md:hidden">
+              <Link href={href({ s: undefined, m: undefined })} className="shrink-0 rounded-md border px-2 py-1 text-12 font-medium">← Semua chat</Link>
+            </div>
+            <KomentarIg m={sp.m} postHref={(id) => href({ m: id })} />
+          </div>
+        )}
+        {!komentar && <>
         {/* Daftar chat */}
         <div className={`min-h-0 flex-col border-r ${aktif ? "hidden md:flex" : "flex"}`}>
           <form className="space-y-2 border-b p-2">
@@ -176,7 +189,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             <input name="q" defaultValue={sp.q} placeholder="Cari nama, nomor HP, atau isi chat" className="h-9 w-full rounded-md border bg-background px-3 text-14" />
           </form>
           <div className="flex gap-1 overflow-x-auto border-b p-2 md:hidden">
-            {[{ id: "", label: "Semua" }, ...sumber].map((s) => (
+            {[{ id: "", label: "Semua" }, ...sumber, ...(canTpl ? [KOM] : [])].map((s) => (
               <Link key={s.id || "all"} href={href({ s: s.id || undefined })} className={`shrink-0 rounded-md px-2 py-1 text-12 font-medium ${(sp.s ?? "") === s.id ? "bg-primary text-primary-foreground" : "border"}`}>
                 {s.label}
               </Link>
@@ -287,6 +300,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             <p className="text-12 text-muted-foreground">Pilih percakapan untuk melihat profil pelanggan.</p>
           )}
         </aside>
+        </>}
       </div>
     </div>
   );
