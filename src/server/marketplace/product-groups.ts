@@ -47,7 +47,11 @@ export type ProductGroup = {
   brand: string | null;
   listings: Listing[];
   skus: string;
+  dibuat: number; // ms; tanggal produk dibuat di toko (Tokopedia), selain itu pertama kali tersinkron
 };
+
+// cuid v1: 8 karakter setelah "c" = waktu dibuat (base36 ms). ponytail: cukup untuk urutan kasar produk tanpa createdAtMp.
+const waktuId = (id: string) => parseInt(id.slice(1, 9), 36) || 0;
 
 const ORDER: Record<string, number> = { TOKOPEDIA: 0, SHOPEE: 1, WEBSITE: 2 };
 
@@ -86,6 +90,7 @@ export async function loadProductGroups(trash = false): Promise<ProductGroup[]> 
     const gk = productKey(title) || k;
     const g = groups.get(gk);
     const image = ((d?.images as string[] | undefined) ?? [])[0] ?? vs.find((v) => v.image)?.image ?? null;
+    const dibuat = d?.createdAtMp?.getTime() ?? Math.min(...vs.map((v) => waktuId(v.id)));
     if (!g) {
       groups.set(gk, {
         key: gk,
@@ -95,6 +100,7 @@ export async function loadProductGroups(trash = false): Promise<ProductGroup[]> 
         brand: d?.brand ?? null,
         listings: [listing],
         skus: vs.map((v) => v.localSku ?? v.sku ?? "").join(" "),
+        dibuat,
       });
     } else {
       g.listings.push(listing);
@@ -102,6 +108,7 @@ export async function loadProductGroups(trash = false): Promise<ProductGroup[]> 
       g.category ??= d?.category?.split(" › ").pop() ?? null;
       g.brand ??= d?.brand ?? null;
       g.skus += " " + vs.map((v) => v.localSku ?? v.sku ?? "").join(" ");
+      g.dibuat = Math.min(g.dibuat, dibuat);
     }
   }
   for (const g of groups.values()) g.listings.sort((a, b) => (ORDER[a.platform] ?? 9) - (ORDER[b.platform] ?? 9));
