@@ -614,6 +614,7 @@ model MarketplaceItem {
   // Editan Produk Master (lokal, tidak ditimpa sinkron & tidak dikirim ke marketplace).
   localName   String? // nama produk pengganti (sama di semua varian produk ini)
   localSku    String? // SKU pengganti varian ini
+  induk       String? // Tirtonic.com: raket pecahan per varian → listing asal ("TOKOPEDIA:<itemId>"), digabung ke produk itu di Produk Master
   deletedAt   DateTime? // masuk Sampah Produk Master; null = tampil
   purgedAt    DateTime? // dihapus permanen dari Sampah: tetap disimpan agar sinkron tidak memunculkannya lagi
   syncedAt    DateTime  @updatedAt

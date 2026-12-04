@@ -70,7 +70,10 @@ export async function loadProductGroups(trash = false): Promise<ProductGroup[]> 
   }
 
   const groups = new Map<string, ProductGroup>();
-  for (const [k, vs] of byProduct) {
+  const gkOf = new Map<string, string>(); // "PLATFORM:itemId" → kunci grup
+  // Raket pecahan web (induk) diproses terakhir → nempel ke grup produk asalnya, judul grup tetap nama asal.
+  const urut = [...byProduct].sort(([, a], [, b]) => Number(!!a[0].induk) - Number(!!b[0].induk));
+  for (const [k, vs] of urut) {
     const d = det.get(k);
     const title = vs.find((v) => v.localName)?.localName ?? d?.title ?? baseTitle(vs);
     const prices = vs.map((v) => v.price);
@@ -87,7 +90,8 @@ export async function loadProductGroups(trash = false): Promise<ProductGroup[]> 
       active: d ? d.status === "ACTIVATE" : vs.some((v) => v.skuStatus !== "DEACTIVATED"),
       status: d?.status ?? null,
     };
-    const gk = productKey(title) || k;
+    const gk = (vs[0].induk && gkOf.get(vs[0].induk)) || productKey(title) || k;
+    gkOf.set(k, gk);
     const g = groups.get(gk);
     const image = ((d?.images as string[] | undefined) ?? [])[0] ?? vs.find((v) => v.image)?.image ?? null;
     const dibuat = d?.createdAtMp?.getTime() ?? Math.min(...vs.map((v) => waktuId(v.id)));

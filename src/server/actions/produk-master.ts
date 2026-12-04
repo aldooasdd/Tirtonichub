@@ -38,7 +38,8 @@ export async function renameProduct(platform: string, itemId: string, name: stri
   if (n.length > 255) return { ok: false, message: "Nama maksimal 255 huruf." };
   const where = await groupWhere(platform, itemId, false);
   // Kirim nama ke tiap toko yang boleh diubah (Tirtonic.com / Shopee / Tokopedia sesuai saklar).
-  const listings = await prisma.marketplaceItem.findMany({ where: { AND: [where, { shopId: { not: DEMO } }] }, select: { platform: true, itemId: true }, distinct: ["platform", "itemId"] });
+  // Raket pecahan web (induk) punya nama per varian sendiri → tidak ikut diganti.
+  const listings = await prisma.marketplaceItem.findMany({ where: { AND: [where, { shopId: { not: DEMO }, induk: null }] }, select: { platform: true, itemId: true }, distinct: ["platform", "itemId"] });
   const sent: string[] = [];
   const fail: string[] = [];
   for (const l of listings.filter((x) => bolehUbah(x.platform))) {
@@ -54,7 +55,7 @@ export async function renameProduct(platform: string, itemId: string, name: stri
       fail.push(`${PLATFORM_LABEL[l.platform as keyof typeof PLATFORM_LABEL] ?? l.platform}: ${e instanceof Error ? e.message : "gagal"}`);
     }
   }
-  await prisma.marketplaceItem.updateMany({ where, data: { localName: n } });
+  await prisma.marketplaceItem.updateMany({ where: { AND: [where, { induk: null }] }, data: { localName: n } });
   await log("produk_rename", `${platform}:${itemId}`, { name: n, sent, fail });
   revalidatePath("/channel/produk");
   if (fail.length) return { ok: false, message: `Nama tersimpan${sent.length ? `, terkirim ke ${sent.join(", ")}` : ""}. Gagal: ${fail.join(" · ")}` };

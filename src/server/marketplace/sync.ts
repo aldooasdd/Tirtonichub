@@ -309,7 +309,7 @@ export async function syncItems(platform: Platform): Promise<number> {
   if (platform === "WEBSITE") {
     const items = await website.websiteItems();
     for (const it of items) {
-      const data = { shopId: shop.shopId, name: it.name, sku: it.sku, price: it.price, stock: it.stock, image: it.image, variant: it.variant, skuStatus: it.active ? "NORMAL" : "DEACTIVATED" };
+      const data = { shopId: shop.shopId, name: it.name, sku: it.sku, price: it.price, stock: it.stock, image: it.image, variant: it.variant, induk: it.induk, skuStatus: it.active ? "NORMAL" : "DEACTIVATED" };
       await prisma.marketplaceItem.upsert({
         where: { platform_itemId_modelId: { platform, itemId: it.itemId, modelId: it.modelId } },
         create: { platform, itemId: it.itemId, modelId: it.modelId, ...data },
