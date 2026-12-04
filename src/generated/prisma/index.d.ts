@@ -40165,6 +40165,7 @@ export namespace Prisma {
     packageId: string | null
     deliveryOptionId: string | null
     shippingType: string | null
+    ga4At: Date | null
     orderedAt: Date | null
     updatedAtMp: Date | null
     syncedAt: Date | null
@@ -40190,6 +40191,7 @@ export namespace Prisma {
     packageId: string | null
     deliveryOptionId: string | null
     shippingType: string | null
+    ga4At: Date | null
     orderedAt: Date | null
     updatedAtMp: Date | null
     syncedAt: Date | null
@@ -40217,6 +40219,7 @@ export namespace Prisma {
     packageId: number
     deliveryOptionId: number
     shippingType: number
+    ga4At: number
     orderedAt: number
     updatedAtMp: number
     syncedAt: number
@@ -40254,6 +40257,7 @@ export namespace Prisma {
     packageId?: true
     deliveryOptionId?: true
     shippingType?: true
+    ga4At?: true
     orderedAt?: true
     updatedAtMp?: true
     syncedAt?: true
@@ -40279,6 +40283,7 @@ export namespace Prisma {
     packageId?: true
     deliveryOptionId?: true
     shippingType?: true
+    ga4At?: true
     orderedAt?: true
     updatedAtMp?: true
     syncedAt?: true
@@ -40306,6 +40311,7 @@ export namespace Prisma {
     packageId?: true
     deliveryOptionId?: true
     shippingType?: true
+    ga4At?: true
     orderedAt?: true
     updatedAtMp?: true
     syncedAt?: true
@@ -40420,6 +40426,7 @@ export namespace Prisma {
     packageId: string | null
     deliveryOptionId: string | null
     shippingType: string | null
+    ga4At: Date | null
     orderedAt: Date
     updatedAtMp: Date
     syncedAt: Date
@@ -40466,6 +40473,7 @@ export namespace Prisma {
     packageId?: boolean
     deliveryOptionId?: boolean
     shippingType?: boolean
+    ga4At?: boolean
     orderedAt?: boolean
     updatedAtMp?: boolean
     syncedAt?: boolean
@@ -40493,6 +40501,7 @@ export namespace Prisma {
     packageId?: boolean
     deliveryOptionId?: boolean
     shippingType?: boolean
+    ga4At?: boolean
     orderedAt?: boolean
     updatedAtMp?: boolean
     syncedAt?: boolean
@@ -40520,6 +40529,7 @@ export namespace Prisma {
     packageId?: boolean
     deliveryOptionId?: boolean
     shippingType?: boolean
+    ga4At?: boolean
     orderedAt?: boolean
     updatedAtMp?: boolean
     syncedAt?: boolean
@@ -40547,12 +40557,13 @@ export namespace Prisma {
     packageId?: boolean
     deliveryOptionId?: boolean
     shippingType?: boolean
+    ga4At?: boolean
     orderedAt?: boolean
     updatedAtMp?: boolean
     syncedAt?: boolean
   }
 
-  export type MarketplaceOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "platform" | "shopId" | "orderSn" | "status" | "buyer" | "items" | "total" | "netAmount" | "trackingNo" | "recipient" | "phone" | "address" | "courier" | "buyerNote" | "payment" | "finance" | "financeAt" | "packageId" | "deliveryOptionId" | "shippingType" | "orderedAt" | "updatedAtMp" | "syncedAt", ExtArgs["result"]["marketplaceOrder"]>
+  export type MarketplaceOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "platform" | "shopId" | "orderSn" | "status" | "buyer" | "items" | "total" | "netAmount" | "trackingNo" | "recipient" | "phone" | "address" | "courier" | "buyerNote" | "payment" | "finance" | "financeAt" | "packageId" | "deliveryOptionId" | "shippingType" | "ga4At" | "orderedAt" | "updatedAtMp" | "syncedAt", ExtArgs["result"]["marketplaceOrder"]>
 
   export type $MarketplaceOrderPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "MarketplaceOrder"
@@ -40579,6 +40590,7 @@ export namespace Prisma {
       packageId: string | null
       deliveryOptionId: string | null
       shippingType: string | null
+      ga4At: Date | null
       orderedAt: Date
       updatedAtMp: Date
       syncedAt: Date
@@ -41026,6 +41038,7 @@ export namespace Prisma {
     readonly packageId: FieldRef<"MarketplaceOrder", 'String'>
     readonly deliveryOptionId: FieldRef<"MarketplaceOrder", 'String'>
     readonly shippingType: FieldRef<"MarketplaceOrder", 'String'>
+    readonly ga4At: FieldRef<"MarketplaceOrder", 'DateTime'>
     readonly orderedAt: FieldRef<"MarketplaceOrder", 'DateTime'>
     readonly updatedAtMp: FieldRef<"MarketplaceOrder", 'DateTime'>
     readonly syncedAt: FieldRef<"MarketplaceOrder", 'DateTime'>
@@ -112912,6 +112925,7 @@ export namespace Prisma {
     packageId: 'packageId',
     deliveryOptionId: 'deliveryOptionId',
     shippingType: 'shippingType',
+    ga4At: 'ga4At',
     orderedAt: 'orderedAt',
     updatedAtMp: 'updatedAtMp',
     syncedAt: 'syncedAt'
@@ -116359,6 +116373,7 @@ export namespace Prisma {
     packageId?: StringNullableFilter<"MarketplaceOrder"> | string | null
     deliveryOptionId?: StringNullableFilter<"MarketplaceOrder"> | string | null
     shippingType?: StringNullableFilter<"MarketplaceOrder"> | string | null
+    ga4At?: DateTimeNullableFilter<"MarketplaceOrder"> | Date | string | null
     orderedAt?: DateTimeFilter<"MarketplaceOrder"> | Date | string
     updatedAtMp?: DateTimeFilter<"MarketplaceOrder"> | Date | string
     syncedAt?: DateTimeFilter<"MarketplaceOrder"> | Date | string
@@ -116386,6 +116401,7 @@ export namespace Prisma {
     packageId?: SortOrderInput | SortOrder
     deliveryOptionId?: SortOrderInput | SortOrder
     shippingType?: SortOrderInput | SortOrder
+    ga4At?: SortOrderInput | SortOrder
     orderedAt?: SortOrder
     updatedAtMp?: SortOrder
     syncedAt?: SortOrder
@@ -116417,6 +116433,7 @@ export namespace Prisma {
     packageId?: StringNullableFilter<"MarketplaceOrder"> | string | null
     deliveryOptionId?: StringNullableFilter<"MarketplaceOrder"> | string | null
     shippingType?: StringNullableFilter<"MarketplaceOrder"> | string | null
+    ga4At?: DateTimeNullableFilter<"MarketplaceOrder"> | Date | string | null
     orderedAt?: DateTimeFilter<"MarketplaceOrder"> | Date | string
     updatedAtMp?: DateTimeFilter<"MarketplaceOrder"> | Date | string
     syncedAt?: DateTimeFilter<"MarketplaceOrder"> | Date | string
@@ -116444,6 +116461,7 @@ export namespace Prisma {
     packageId?: SortOrderInput | SortOrder
     deliveryOptionId?: SortOrderInput | SortOrder
     shippingType?: SortOrderInput | SortOrder
+    ga4At?: SortOrderInput | SortOrder
     orderedAt?: SortOrder
     updatedAtMp?: SortOrder
     syncedAt?: SortOrder
@@ -116479,6 +116497,7 @@ export namespace Prisma {
     packageId?: StringNullableWithAggregatesFilter<"MarketplaceOrder"> | string | null
     deliveryOptionId?: StringNullableWithAggregatesFilter<"MarketplaceOrder"> | string | null
     shippingType?: StringNullableWithAggregatesFilter<"MarketplaceOrder"> | string | null
+    ga4At?: DateTimeNullableWithAggregatesFilter<"MarketplaceOrder"> | Date | string | null
     orderedAt?: DateTimeWithAggregatesFilter<"MarketplaceOrder"> | Date | string
     updatedAtMp?: DateTimeWithAggregatesFilter<"MarketplaceOrder"> | Date | string
     syncedAt?: DateTimeWithAggregatesFilter<"MarketplaceOrder"> | Date | string
@@ -123777,6 +123796,7 @@ export namespace Prisma {
     packageId?: string | null
     deliveryOptionId?: string | null
     shippingType?: string | null
+    ga4At?: Date | string | null
     orderedAt: Date | string
     updatedAtMp: Date | string
     syncedAt?: Date | string
@@ -123804,6 +123824,7 @@ export namespace Prisma {
     packageId?: string | null
     deliveryOptionId?: string | null
     shippingType?: string | null
+    ga4At?: Date | string | null
     orderedAt: Date | string
     updatedAtMp: Date | string
     syncedAt?: Date | string
@@ -123831,6 +123852,7 @@ export namespace Prisma {
     packageId?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryOptionId?: NullableStringFieldUpdateOperationsInput | string | null
     shippingType?: NullableStringFieldUpdateOperationsInput | string | null
+    ga4At?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     orderedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAtMp?: DateTimeFieldUpdateOperationsInput | Date | string
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -123858,6 +123880,7 @@ export namespace Prisma {
     packageId?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryOptionId?: NullableStringFieldUpdateOperationsInput | string | null
     shippingType?: NullableStringFieldUpdateOperationsInput | string | null
+    ga4At?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     orderedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAtMp?: DateTimeFieldUpdateOperationsInput | Date | string
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -123885,6 +123908,7 @@ export namespace Prisma {
     packageId?: string | null
     deliveryOptionId?: string | null
     shippingType?: string | null
+    ga4At?: Date | string | null
     orderedAt: Date | string
     updatedAtMp: Date | string
     syncedAt?: Date | string
@@ -123912,6 +123936,7 @@ export namespace Prisma {
     packageId?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryOptionId?: NullableStringFieldUpdateOperationsInput | string | null
     shippingType?: NullableStringFieldUpdateOperationsInput | string | null
+    ga4At?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     orderedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAtMp?: DateTimeFieldUpdateOperationsInput | Date | string
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -123939,6 +123964,7 @@ export namespace Prisma {
     packageId?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryOptionId?: NullableStringFieldUpdateOperationsInput | string | null
     shippingType?: NullableStringFieldUpdateOperationsInput | string | null
+    ga4At?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     orderedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAtMp?: DateTimeFieldUpdateOperationsInput | Date | string
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -131303,6 +131329,7 @@ export namespace Prisma {
     packageId?: SortOrder
     deliveryOptionId?: SortOrder
     shippingType?: SortOrder
+    ga4At?: SortOrder
     orderedAt?: SortOrder
     updatedAtMp?: SortOrder
     syncedAt?: SortOrder
@@ -131333,6 +131360,7 @@ export namespace Prisma {
     packageId?: SortOrder
     deliveryOptionId?: SortOrder
     shippingType?: SortOrder
+    ga4At?: SortOrder
     orderedAt?: SortOrder
     updatedAtMp?: SortOrder
     syncedAt?: SortOrder
@@ -131358,6 +131386,7 @@ export namespace Prisma {
     packageId?: SortOrder
     deliveryOptionId?: SortOrder
     shippingType?: SortOrder
+    ga4At?: SortOrder
     orderedAt?: SortOrder
     updatedAtMp?: SortOrder
     syncedAt?: SortOrder

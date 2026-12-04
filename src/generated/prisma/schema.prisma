@@ -587,6 +587,7 @@ model MarketplaceOrder {
   packageId        String? // TikTok package id (kirim, label, lacak)
   deliveryOptionId String?
   shippingType     String? // TIKTOK (kurir platform) | SELLER (kirim sendiri)
+  ga4At            DateTime? // tirtonic.com: purchase terkirim ke GA4 (Measurement Protocol), cegah dobel
   orderedAt        DateTime
   updatedAtMp      DateTime
   syncedAt         DateTime  @updatedAt

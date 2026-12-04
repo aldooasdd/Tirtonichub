@@ -481,6 +481,7 @@ exports.Prisma.MarketplaceOrderScalarFieldEnum = {
   packageId: 'packageId',
   deliveryOptionId: 'deliveryOptionId',
   shippingType: 'shippingType',
+  ga4At: 'ga4At',
   orderedAt: 'orderedAt',
   updatedAtMp: 'updatedAtMp',
   syncedAt: 'syncedAt'

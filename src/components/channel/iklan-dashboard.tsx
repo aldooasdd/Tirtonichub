@@ -169,6 +169,15 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
           const r = t.biaya ? t.omzet / t.biaya : 0;
           const s = sinyal(t.omzet, t.biaya, m[k]);
           const pf = laba(t.omzet, t.biaya, m[k]);
+          const w = data.web;
+          const webInfo = k === "google" && (
+            <p className="border-t pt-2 text-12 text-muted-foreground">
+              Tirtonic.com: <b className="text-foreground">{w.order}</b> order lunas · {jt(w.omzet)}
+              {d.ok && t.biaya > 0 && <> · ROAS web <b className="text-foreground">{x(w.omzet / t.biaya)}</b></>}
+              <br />
+              {w.siap ? `Terkirim ke GA4/Ads: ${w.ga4}/${w.order}` : "GA4_API_SECRET belum diisi di server: konversi belum dikirim."}
+            </p>
+          );
           const head = (
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2 font-semibold"><i className="size-2.5 rounded-full" style={{ background: KANAL[k].warna }} />{KANAL[k].nama}</span>
@@ -182,6 +191,7 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
                 <p className="text-muted-foreground">{d.error}</p>
                 {d.sambungGoogle && <a href="/api/google-ads/login" className="inline-flex h-9 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground">Sambungkan Google</a>}
                 {d.sambungTiktok && <a href="/api/tiktok-ads/login" className="inline-flex h-9 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground">Sambungkan TikTok</a>}
+                {webInfo}
               </div>
             );
           return (
@@ -202,6 +212,7 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
                 <span className="text-muted-foreground">Order</span><b className="text-right tabular-nums">{Math.round(t.order)}</b>
                 <span className="text-muted-foreground">Laba</span><b className={`text-right tabular-nums ${pf >= 0 ? "text-emerald-600" : "text-red-600"}`}>{jt(pf)}</b>
               </div>
+              {webInfo}
             </Link>
           );
         })}
