@@ -75,6 +75,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
   umum.push({ label: "Pengajuan", href: "/pengajuan", icon: FileText });
   // Kalender pindah ke Beranda (tidak ada menu terpisah).
   umum.push({ label: "Notifikasi", href: "/notifikasi", icon: Bell });
+  umum.push({ label: "File Master", href: "/file-master", icon: Camera }); // foto ril produk; sementara semua role bantu input
   umum.push({ label: "Lapor", href: "/lapor", icon: AlertCircle });
   umum.push({ label: "Profil", href: "/profil", icon: User });
 
