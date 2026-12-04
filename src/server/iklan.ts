@@ -6,6 +6,7 @@ import { shopeeAdsCampaigns, shopeeAdsDaily } from "@/server/marketplace/shopee"
 import { metaAds, metaHarian } from "@/server/meta-ads";
 import { googleAds, googleAdsSiap, googleHarian, googleIstilah } from "@/server/google-ads";
 import { tiktokAdsSiap, tiktokHarian, tiktokKampanye } from "@/server/tiktok-ads";
+import { ga4Siap } from "@/server/ga4";
 import { MARGIN_AWAL, type Istilah, type Kamp, type Kanal, type Margin } from "@/lib/iklan";
 
 export type Hari = { date: string; biaya: number; omzet: number; order: number };
@@ -121,20 +122,32 @@ async function tokped(n: number): Promise<DataKanal> {
   }
 }
 
-export type DataIklan = { n: number; kanal: Record<Kanal, DataKanal>; istilah: Istilah[]; istilahError?: string };
+/** Order tirtonic.com lunas di periode ini + berapa yang sudah terkirim ke GA4 → Google Ads. */
+export type DataWeb = { order: number; omzet: number; ga4: number; siap: boolean };
+
+async function web(n: number): Promise<DataWeb> {
+  const rows = await prisma.marketplaceOrder.findMany({
+    where: { platform: "WEBSITE", orderedAt: { gte: new Date(`${periode(n).from}T00:00:00+07:00`) }, status: { in: ["AWAITING_SHIPMENT", "IN_TRANSIT", "COMPLETED"] } },
+    select: { total: true, ga4At: true },
+  });
+  return { order: rows.length, omzet: rows.reduce((t, r) => t + r.total, 0), ga4: rows.filter((r) => r.ga4At).length, siap: ga4Siap() };
+}
+
+export type DataIklan = { n: number; kanal: Record<Kanal, DataKanal>; istilah: Istilah[]; istilahError?: string; web: DataWeb };
 
 /** Semua platform untuk periode n hari (7/30). Cache 10 menit. */
 export function ambilIklan(n: number): Promise<DataIklan> {
   return cached(`iklan:${n}`, 10 * 60_000, async () => {
     const p = periode(n);
-    const [g, m, s, t, ist] = await Promise.all([
+    const [g, m, s, t, ist, w] = await Promise.all([
       google(n),
       meta(n),
       shopee(n),
       tokped(n),
       googleAdsSiap() ? Promise.resolve({ v: [] as Istilah[], e: undefined }) : googleIstilah(p.from, p.to).then((v) => ({ v, e: undefined }), (e) => ({ v: [] as Istilah[], e: errMsg(e) })),
+      web(n),
     ]);
-    return { n, kanal: { google: g, meta: m, shopee: s, tokped: t }, istilah: ist.v, istilahError: ist.e };
+    return { n, kanal: { google: g, meta: m, shopee: s, tokped: t }, istilah: ist.v, istilahError: ist.e, web: w };
   });
 }
 

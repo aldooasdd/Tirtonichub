@@ -1,6 +1,7 @@
 // Tirtonic.com (web toko sendiri) sebagai toko ketiga di Tirtonic Channel.
 // Lewat API /api/hub di tirtonic.com; kunci = POINTS_API_SECRET (sama dengan integrasi Ace Points).
 import type { MpItem, MpOrder } from "./shopee";
+import type { Purchase } from "@/lib/ga4";
 
 const base = () => (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "");
 const secret = () => process.env.POINTS_API_SECRET ?? "";
@@ -37,12 +38,15 @@ type WebOrder = {
   note: string | null;
   payment: string | null;
   total: number;
-  items: { name: string; qty: number; price: number; image: string | null }[];
+  ongkir?: number; // hanya kind "order"
+  paidAt?: string | null;
+  ga?: { clientId: string | null; sessionId: string | null };
+  items: { id?: string | null; name: string; qty: number; price: number; image: string | null }[];
   createdAt: string;
   updatedAt: string;
 };
 
-export async function websiteOrders(from: Date): Promise<MpOrder[]> {
+export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?: Purchase })[]> {
   const { orders } = await hub<{ orders: WebOrder[] }>({ query: { type: "orders", since: from.toISOString() } });
   return orders.map((o) => {
     const pickup = /^AMBIL DI TOKO/i.test(o.address);
@@ -59,6 +63,19 @@ export async function websiteOrders(from: Date): Promise<MpOrder[]> {
       courier: pickup ? "Ambil di toko" : o.courier,
       buyerNote: o.note,
       payment: o.payment,
+      // order biasa yang lunas → purchase GA4 (pre-order belum: tak ada ID GA di pesanannya)
+      purchase:
+        o.kind === "order" && o.paidAt && o.status !== "CANCELLED"
+          ? {
+              sn: o.sn,
+              value: o.total - (o.ongkir ?? 0),
+              shipping: o.ongkir ?? 0,
+              paidAt: o.paidAt,
+              clientId: o.ga?.clientId ?? null,
+              sessionId: o.ga?.sessionId ?? null,
+              items: o.items.map((i) => ({ item_id: i.id || i.name, item_name: i.name, price: i.price, quantity: i.qty })),
+            }
+          : undefined,
       orderedAt: new Date(o.createdAt),
       updatedAt: new Date(o.updatedAt),
     };

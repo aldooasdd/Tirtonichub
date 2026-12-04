@@ -5,6 +5,8 @@ import { notifyRole } from "@/server/notify";
 import * as shopee from "./shopee";
 import * as tiktok from "./tiktok";
 import * as website from "./website";
+import { kirimPurchase } from "@/server/ga4";
+import type { Purchase } from "@/lib/ga4";
 import { PRODUK_OFF_MSG, WEB_HARGA, bolehUbah } from "@/lib/flags";
 import type { MpItem, MpOrder } from "./shopee";
 
@@ -176,16 +178,20 @@ export async function syncOrders(platform: Platform, days = 7): Promise<{ total:
   let settlement: string | undefined;
   const from = new Date(Date.now() - days * 86400_000);
   let orders: MpOrder[];
+  let beli: Purchase[] = [];
   if (shop.shopId === DEMO) {
     orders = Array.from({ length: 1 + Math.floor(Math.random() * 2) }, () => demoOrder(platform, new Date()));
   } else if (platform === "SHOPEE") {
     orders = await shopee.shopeeOrders(shop.accessToken, shop.shopId, from);
   } else if (platform === "WEBSITE") {
-    orders = await website.websiteOrders(from);
+    const w = await website.websiteOrders(from);
+    orders = w;
+    beli = w.flatMap((o) => (o.purchase ? [o.purchase] : []));
   } else {
     orders = await tiktok.tiktokOrders(shop.accessToken, shop.cipher ?? "", from);
   }
   const baru = await upsertOrders(platform, shop.shopId, orders, true);
+  if (beli.length) await kirimPurchase(beli).catch((e) => console.error("[ga4]", e));
 
   if (shop.shopId !== DEMO && platform === "SHOPEE") {
     // Settlement per order: batch 20/panggilan (get_escrow_detail_batch), maks 200 per sinkron; gagal batch → satu-satu.
