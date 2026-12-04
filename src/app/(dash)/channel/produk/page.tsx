@@ -13,7 +13,7 @@ import { trashPicked } from "@/server/actions/produk-master";
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const TAG: Record<string, string> = { SHOPEE: "bg-orange-500/15 text-orange-600", TOKOPEDIA: "bg-emerald-500/15 text-emerald-600", WEBSITE: "bg-sky-500/15 text-sky-600" };
 const label = (p: string) => PLATFORM_LABEL[p as keyof typeof PLATFORM_LABEL] ?? p;
-type SP = { q?: string; status?: string; p?: string };
+type SP = { q?: string; status?: string; p?: string; urut?: string };
 
 /** Produk Master: semua produk, yang bernama sama di beberapa marketplace digabung jadi 1 baris + badge tempat jualnya. */
 export default async function ProdukMasterPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -45,7 +45,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
               : g.listings.some((l) => l.status === sp.status),
     )
     .filter((g) => !q || g.title.toLowerCase().includes(q) || g.skus.toLowerCase().includes(q) || (g.brand ?? "").toLowerCase().includes(q))
-    .sort((a, b) => a.title.localeCompare(b.title, "id"));
+    .sort((a, b) => (sp.urut === "baru" ? b.dibuat - a.dibuat : sp.urut === "lama" ? a.dibuat - b.dibuat : 0) || a.title.localeCompare(b.title, "id"));
   const tanpaSku = all.filter((g) => noSkuOf(g) > 0).length;
   const varianTanpaSku = all.reduce((n, g) => n + noSkuOf(g), 0);
   const habis = all.filter((g) => stockOf(g) === 0).length;
@@ -119,6 +119,14 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
             <option value="TOKOPEDIA">Tokopedia</option>
             <option value="SHOPEE">Shopee</option>
             <option value="WEBSITE">Tirtonic.com</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-12 text-muted-foreground">
+          Urutkan
+          <select name="urut" defaultValue={sp.urut ?? ""} className={field}>
+            <option value="">Semua (A–Z)</option>
+            <option value="baru">Terbaru</option>
+            <option value="lama">Terlama</option>
           </select>
         </label>
         <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
