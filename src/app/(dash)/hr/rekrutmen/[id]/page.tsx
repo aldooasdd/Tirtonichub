@@ -1,0 +1,14 @@
+import { notFound } from "next/navigation";
+import { requireHr } from "@/server/auth/rbac";
+import { webPelamar, type Pelamar, type Rincian } from "@/server/rekrutmen";
+import { PelamarDetail } from "@/components/hr/pelamar-detail";
+
+export const dynamic = "force-dynamic";
+
+export default async function PelamarPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireHr();
+  const { id } = await params;
+  const d = await webPelamar<{ pelamar: Pelamar; cvUrl: string | null; rincian: Rincian[] | null }>({ query: { id } }).catch(() => null);
+  if (!d) notFound();
+  return <PelamarDetail p={d.pelamar} cvUrl={d.cvUrl} rincian={d.rincian} />;
+}
