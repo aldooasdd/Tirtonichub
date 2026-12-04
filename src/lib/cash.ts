@@ -228,7 +228,7 @@ export async function loadBranchSalesTrends(now = new Date()): Promise<SalesTren
   for (let i = 4; i >= 0; i--) yrKeys.push({ k: String(y0 - i), label: String(y0 - i) });
 
   const from = new Date(Date.UTC(y0 - 5, 0, 1) - 7 * 3600_000); // 5 th lalu (WIB), paling lebar
-  const [branchRows, rows] = await Promise.all([
+  const [branchRows, rows, mpRows] = await Promise.all([
     prisma.branch.findMany({
       where: { NOT: { name: { contains: "office", mode: "insensitive" } } },
       orderBy: { name: "asc" },
@@ -239,15 +239,24 @@ export async function loadBranchSalesTrends(now = new Date()): Promise<SalesTren
       where: { soldAt: { gte: from } },
       select: { branchId: true, channel: true, soldAt: true, grandTotal: true },
     }),
+    // Online per marketplace dari order API (Shopee/Tokopedia/tirtonic.com). Batal & belum bayar tak dihitung.
+    prisma.marketplaceOrder.findMany({
+      where: { orderedAt: { gte: from }, shopId: { not: "demo" }, NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }] },
+      select: { platform: true, orderedAt: true, total: true },
+    }),
   ]);
-  // Online/website tak punya cabang → bucket sendiri biar ikut Total Penjualan Semua Cabang.
-  const ONLINE_ID = "__online__";
-  const branches = [...branchRows, { id: ONLINE_ID, name: "Online / Website" }];
-  const sales: SaleLite[] = rows.map((s) => ({
-    branchId: s.channel === "online" ? ONLINE_ID : s.branchId,
-    wib: new Date(s.soldAt.getTime() + 7 * 3600_000),
-    grandTotal: s.grandTotal,
-  }));
+  // Online tak punya cabang → bucket sendiri per marketplace biar ikut Total Penjualan Semua Cabang.
+  // Input manual Admin (SalesReport online) tetap tampil terpisah.
+  const MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
+  const MANUAL_ID = "__online__";
+  const online = [...Object.entries(MP).map(([id, name]) => ({ id, name })), { id: MANUAL_ID, name: "Online (input Admin)" }];
+  const sales: SaleLite[] = [
+    ...rows.map((s) => ({ branchId: s.channel === "online" ? MANUAL_ID : s.branchId, wib: new Date(s.soldAt.getTime() + 7 * 3600_000), grandTotal: s.grandTotal })),
+    ...mpRows.map((o) => ({ branchId: o.platform, wib: new Date(o.orderedAt.getTime() + 7 * 3600_000), grandTotal: o.total })),
+  ];
+  // Seri yang selalu 0 (mis. input manual sudah tak dipakai) disembunyikan.
+  const ada = new Set(sales.filter((s) => s.grandTotal > 0).map((s) => s.branchId));
+  const branches = [...branchRows, ...online.filter((b) => ada.has(b.id))];
 
   return {
     harian: trendFrom(branches, sales, dayKeys, (w) => `${w.getUTCFullYear()}-${w.getUTCMonth()}-${w.getUTCDate()}`),
