@@ -67,7 +67,7 @@ export async function acePoints(phone: string, opt: { coach?: boolean; prive?: b
   const pv = phoneVariants(phone);
   const rows = await prisma.salesReport.findMany({
     where: { OR: [{ phone: { in: pv } }, { customer: { in: pv } }], approvedAt: { not: null }, soldAt: { gte: SINCE } },
-    select: { soldAt: true, grandTotal: true },
+    select: { soldAt: true, grandTotal: true, notaNo: true }, // notaNo: tirtonic.com lewati order web yang sudah dicatat jadi nota
     orderBy: { soldAt: "asc" },
   });
 
