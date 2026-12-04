@@ -89,12 +89,14 @@ type WebProduct = {
   image: string | null;
   price: number;
   stock: number | null;
+  ref?: string | null;
+  pecahan?: boolean;
   variants: { id: string; label: string; price: number; stock: number; image: string | null }[];
 };
 
 export const UNLIMITED = 999; // ponytail: stok produk web "tak terbatas" (null) ditampilkan 999
 
-export async function websiteItems(): Promise<(MpItem & { image: string | null; variant: string | null; active: boolean })[]> {
+export async function websiteItems(): Promise<(MpItem & { image: string | null; variant: string | null; active: boolean; induk: string | null })[]> {
   const { products } = await hub<{ products: WebProduct[] }>({ query: { type: "products" } });
   return products.flatMap((p) =>
     p.variants.length
@@ -109,8 +111,9 @@ export async function websiteItems(): Promise<(MpItem & { image: string | null; 
           image: v.image ?? p.image,
           variant: v.label || null,
           active: p.status === "READY",
+          induk: p.pecahan ? p.ref ?? null : null,
         }))
-      : [{ itemId: p.id, modelId: "", name: p.name, sku: null, price: p.price, stock: p.stock ?? UNLIMITED, warehouseId: null, image: p.image, variant: null, active: p.status === "READY" }],
+      : [{ itemId: p.id, modelId: "", name: p.name, sku: null, price: p.price, stock: p.stock ?? UNLIMITED, warehouseId: null, image: p.image, variant: null, active: p.status === "READY", induk: p.pecahan ? p.ref ?? null : null }],
   );
 }
 

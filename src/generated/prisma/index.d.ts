@@ -41446,6 +41446,7 @@ export namespace Prisma {
     skuStatus: string | null
     localName: string | null
     localSku: string | null
+    induk: string | null
     deletedAt: Date | null
     purgedAt: Date | null
     syncedAt: Date | null
@@ -41467,6 +41468,7 @@ export namespace Prisma {
     skuStatus: string | null
     localName: string | null
     localSku: string | null
+    induk: string | null
     deletedAt: Date | null
     purgedAt: Date | null
     syncedAt: Date | null
@@ -41489,6 +41491,7 @@ export namespace Prisma {
     skuStatus: number
     localName: number
     localSku: number
+    induk: number
     deletedAt: number
     purgedAt: number
     syncedAt: number
@@ -41522,6 +41525,7 @@ export namespace Prisma {
     skuStatus?: true
     localName?: true
     localSku?: true
+    induk?: true
     deletedAt?: true
     purgedAt?: true
     syncedAt?: true
@@ -41543,6 +41547,7 @@ export namespace Prisma {
     skuStatus?: true
     localName?: true
     localSku?: true
+    induk?: true
     deletedAt?: true
     purgedAt?: true
     syncedAt?: true
@@ -41565,6 +41570,7 @@ export namespace Prisma {
     skuStatus?: true
     localName?: true
     localSku?: true
+    induk?: true
     deletedAt?: true
     purgedAt?: true
     syncedAt?: true
@@ -41674,6 +41680,7 @@ export namespace Prisma {
     skuStatus: string | null
     localName: string | null
     localSku: string | null
+    induk: string | null
     deletedAt: Date | null
     purgedAt: Date | null
     syncedAt: Date
@@ -41715,6 +41722,7 @@ export namespace Prisma {
     skuStatus?: boolean
     localName?: boolean
     localSku?: boolean
+    induk?: boolean
     deletedAt?: boolean
     purgedAt?: boolean
     syncedAt?: boolean
@@ -41737,6 +41745,7 @@ export namespace Prisma {
     skuStatus?: boolean
     localName?: boolean
     localSku?: boolean
+    induk?: boolean
     deletedAt?: boolean
     purgedAt?: boolean
     syncedAt?: boolean
@@ -41759,6 +41768,7 @@ export namespace Prisma {
     skuStatus?: boolean
     localName?: boolean
     localSku?: boolean
+    induk?: boolean
     deletedAt?: boolean
     purgedAt?: boolean
     syncedAt?: boolean
@@ -41781,12 +41791,13 @@ export namespace Prisma {
     skuStatus?: boolean
     localName?: boolean
     localSku?: boolean
+    induk?: boolean
     deletedAt?: boolean
     purgedAt?: boolean
     syncedAt?: boolean
   }
 
-  export type MarketplaceItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "platform" | "shopId" | "itemId" | "modelId" | "name" | "sku" | "price" | "stock" | "warehouseId" | "whStock" | "variant" | "image" | "skuStatus" | "localName" | "localSku" | "deletedAt" | "purgedAt" | "syncedAt", ExtArgs["result"]["marketplaceItem"]>
+  export type MarketplaceItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "platform" | "shopId" | "itemId" | "modelId" | "name" | "sku" | "price" | "stock" | "warehouseId" | "whStock" | "variant" | "image" | "skuStatus" | "localName" | "localSku" | "induk" | "deletedAt" | "purgedAt" | "syncedAt", ExtArgs["result"]["marketplaceItem"]>
 
   export type $MarketplaceItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "MarketplaceItem"
@@ -41808,6 +41819,7 @@ export namespace Prisma {
       skuStatus: string | null
       localName: string | null
       localSku: string | null
+      induk: string | null
       deletedAt: Date | null
       purgedAt: Date | null
       syncedAt: Date
@@ -42250,6 +42262,7 @@ export namespace Prisma {
     readonly skuStatus: FieldRef<"MarketplaceItem", 'String'>
     readonly localName: FieldRef<"MarketplaceItem", 'String'>
     readonly localSku: FieldRef<"MarketplaceItem", 'String'>
+    readonly induk: FieldRef<"MarketplaceItem", 'String'>
     readonly deletedAt: FieldRef<"MarketplaceItem", 'DateTime'>
     readonly purgedAt: FieldRef<"MarketplaceItem", 'DateTime'>
     readonly syncedAt: FieldRef<"MarketplaceItem", 'DateTime'>
@@ -112951,6 +112964,7 @@ export namespace Prisma {
     skuStatus: 'skuStatus',
     localName: 'localName',
     localSku: 'localSku',
+    induk: 'induk',
     deletedAt: 'deletedAt',
     purgedAt: 'purgedAt',
     syncedAt: 'syncedAt'
@@ -116523,6 +116537,7 @@ export namespace Prisma {
     skuStatus?: StringNullableFilter<"MarketplaceItem"> | string | null
     localName?: StringNullableFilter<"MarketplaceItem"> | string | null
     localSku?: StringNullableFilter<"MarketplaceItem"> | string | null
+    induk?: StringNullableFilter<"MarketplaceItem"> | string | null
     deletedAt?: DateTimeNullableFilter<"MarketplaceItem"> | Date | string | null
     purgedAt?: DateTimeNullableFilter<"MarketplaceItem"> | Date | string | null
     syncedAt?: DateTimeFilter<"MarketplaceItem"> | Date | string
@@ -116545,6 +116560,7 @@ export namespace Prisma {
     skuStatus?: SortOrderInput | SortOrder
     localName?: SortOrderInput | SortOrder
     localSku?: SortOrderInput | SortOrder
+    induk?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
     purgedAt?: SortOrderInput | SortOrder
     syncedAt?: SortOrder
@@ -116571,6 +116587,7 @@ export namespace Prisma {
     skuStatus?: StringNullableFilter<"MarketplaceItem"> | string | null
     localName?: StringNullableFilter<"MarketplaceItem"> | string | null
     localSku?: StringNullableFilter<"MarketplaceItem"> | string | null
+    induk?: StringNullableFilter<"MarketplaceItem"> | string | null
     deletedAt?: DateTimeNullableFilter<"MarketplaceItem"> | Date | string | null
     purgedAt?: DateTimeNullableFilter<"MarketplaceItem"> | Date | string | null
     syncedAt?: DateTimeFilter<"MarketplaceItem"> | Date | string
@@ -116593,6 +116610,7 @@ export namespace Prisma {
     skuStatus?: SortOrderInput | SortOrder
     localName?: SortOrderInput | SortOrder
     localSku?: SortOrderInput | SortOrder
+    induk?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
     purgedAt?: SortOrderInput | SortOrder
     syncedAt?: SortOrder
@@ -116623,6 +116641,7 @@ export namespace Prisma {
     skuStatus?: StringNullableWithAggregatesFilter<"MarketplaceItem"> | string | null
     localName?: StringNullableWithAggregatesFilter<"MarketplaceItem"> | string | null
     localSku?: StringNullableWithAggregatesFilter<"MarketplaceItem"> | string | null
+    induk?: StringNullableWithAggregatesFilter<"MarketplaceItem"> | string | null
     deletedAt?: DateTimeNullableWithAggregatesFilter<"MarketplaceItem"> | Date | string | null
     purgedAt?: DateTimeNullableWithAggregatesFilter<"MarketplaceItem"> | Date | string | null
     syncedAt?: DateTimeWithAggregatesFilter<"MarketplaceItem"> | Date | string
@@ -123987,6 +124006,7 @@ export namespace Prisma {
     skuStatus?: string | null
     localName?: string | null
     localSku?: string | null
+    induk?: string | null
     deletedAt?: Date | string | null
     purgedAt?: Date | string | null
     syncedAt?: Date | string
@@ -124009,6 +124029,7 @@ export namespace Prisma {
     skuStatus?: string | null
     localName?: string | null
     localSku?: string | null
+    induk?: string | null
     deletedAt?: Date | string | null
     purgedAt?: Date | string | null
     syncedAt?: Date | string
@@ -124031,6 +124052,7 @@ export namespace Prisma {
     skuStatus?: NullableStringFieldUpdateOperationsInput | string | null
     localName?: NullableStringFieldUpdateOperationsInput | string | null
     localSku?: NullableStringFieldUpdateOperationsInput | string | null
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     purgedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -124053,6 +124075,7 @@ export namespace Prisma {
     skuStatus?: NullableStringFieldUpdateOperationsInput | string | null
     localName?: NullableStringFieldUpdateOperationsInput | string | null
     localSku?: NullableStringFieldUpdateOperationsInput | string | null
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     purgedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -124075,6 +124098,7 @@ export namespace Prisma {
     skuStatus?: string | null
     localName?: string | null
     localSku?: string | null
+    induk?: string | null
     deletedAt?: Date | string | null
     purgedAt?: Date | string | null
     syncedAt?: Date | string
@@ -124097,6 +124121,7 @@ export namespace Prisma {
     skuStatus?: NullableStringFieldUpdateOperationsInput | string | null
     localName?: NullableStringFieldUpdateOperationsInput | string | null
     localSku?: NullableStringFieldUpdateOperationsInput | string | null
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     purgedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -124119,6 +124144,7 @@ export namespace Prisma {
     skuStatus?: NullableStringFieldUpdateOperationsInput | string | null
     localName?: NullableStringFieldUpdateOperationsInput | string | null
     localSku?: NullableStringFieldUpdateOperationsInput | string | null
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     purgedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -131420,6 +131446,7 @@ export namespace Prisma {
     skuStatus?: SortOrder
     localName?: SortOrder
     localSku?: SortOrder
+    induk?: SortOrder
     deletedAt?: SortOrder
     purgedAt?: SortOrder
     syncedAt?: SortOrder
@@ -131446,6 +131473,7 @@ export namespace Prisma {
     skuStatus?: SortOrder
     localName?: SortOrder
     localSku?: SortOrder
+    induk?: SortOrder
     deletedAt?: SortOrder
     purgedAt?: SortOrder
     syncedAt?: SortOrder
@@ -131467,6 +131495,7 @@ export namespace Prisma {
     skuStatus?: SortOrder
     localName?: SortOrder
     localSku?: SortOrder
+    induk?: SortOrder
     deletedAt?: SortOrder
     purgedAt?: SortOrder
     syncedAt?: SortOrder

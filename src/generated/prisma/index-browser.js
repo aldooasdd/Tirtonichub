@@ -504,6 +504,7 @@ exports.Prisma.MarketplaceItemScalarFieldEnum = {
   skuStatus: 'skuStatus',
   localName: 'localName',
   localSku: 'localSku',
+  induk: 'induk',
   deletedAt: 'deletedAt',
   purgedAt: 'purgedAt',
   syncedAt: 'syncedAt'
