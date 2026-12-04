@@ -19,5 +19,5 @@ export type Rincian = {
   jawab: string | number | null; poin: number | null; max: number | null; isian: boolean; balik?: boolean;
 };
 
-export const POSISI_LABEL: Record<string, string> = { sales: "Sales Associate", media: "Content Creator", finance: "Finance Staff", talent: "Talent pool" };
+export const POSISI_LABEL: Record<string, string> = { sales: "Sales Associate", stringer: "Stringer", order: "Order Specialist", media: "Content Creator", finance: "Finance Staff", talent: "Talent pool" };
 export const STATUS_PELAMAR = ["BARU", "DISELEKSI", "INTERVIEW", "DITERIMA", "DITOLAK"] as const;
