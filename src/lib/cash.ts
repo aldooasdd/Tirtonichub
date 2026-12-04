@@ -1,5 +1,6 @@
 import { prisma } from "@/server/db";
 import { SETOR_AKUN } from "@/lib/rekening";
+import { asalOnline } from "@/lib/online-asal";
 import { effectiveShiftCode } from "@/server/attendance/shift-schedule";
 
 export type Buckets = { cash: number; mandiri: number; bca: number; bri: number };
@@ -234,27 +235,39 @@ export async function loadBranchSalesTrends(now = new Date()): Promise<SalesTren
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
-    // Semua penjualan (offline per cabang + online/website), dihitung real-time saat transaksi.
+    // Semua penjualan (offline per cabang + online input Admin), dihitung real-time saat transaksi.
     prisma.salesReport.findMany({
       where: { soldAt: { gte: from } },
-      select: { branchId: true, channel: true, soldAt: true, grandTotal: true },
+      select: { branchId: true, channel: true, soldAt: true, grandTotal: true, notaNo: true, payments: true, customer: true },
     }),
-    // Online per marketplace dari order API (Shopee/Tokopedia/tirtonic.com). Batal & belum bayar tak dihitung.
+    // Order API Shopee/Tokopedia/tirtonic.com. Batal & belum bayar tak dihitung.
     prisma.marketplaceOrder.findMany({
       where: { orderedAt: { gte: from }, shopId: { not: "demo" }, NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }] },
-      select: { platform: true, orderedAt: true, total: true },
+      select: { platform: true, orderSn: true, orderedAt: true, total: true },
     }),
   ]);
-  // Online tak punya cabang → bucket sendiri per marketplace biar ikut Total Penjualan Semua Cabang.
-  // Input manual Admin (SalesReport online) tetap tampil terpisah.
-  const MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
-  const MANUAL_ID = "__online__";
-  const online = [...Object.entries(MP).map(([id, name]) => ({ id, name })), { id: MANUAL_ID, name: "Online (input Admin)" }];
-  const sales: SaleLite[] = [
-    ...rows.map((s) => ({ branchId: s.channel === "online" ? MANUAL_ID : s.branchId, wib: new Date(s.soldAt.getTime() + 7 * 3600_000), grandTotal: s.grandTotal })),
-    ...mpRows.map((o) => ({ branchId: o.platform, wib: new Date(o.orderedAt.getTime() + 7 * 3600_000), grandTotal: o.total })),
+  // Online tak punya cabang → bucket per marketplace biar ikut Total Penjualan Semua Cabang.
+  // Input Admin ditebak asalnya dari no. pesanan; yang sudah masuk lewat API tak dihitung dobel.
+  const LAIN = "__online__";
+  const online = [
+    { id: "SHOPEE", name: "Shopee" },
+    { id: "TOKOPEDIA", name: "Tokopedia" },
+    { id: "WEBSITE", name: "Website" },
+    { id: LAIN, name: "Online lainnya" },
   ];
-  // Seri yang selalu 0 (mis. input manual sudah tak dipakai) disembunyikan.
+  const sudahApi = new Set(mpRows.map((o) => o.orderSn.trim().toUpperCase()));
+  const wibOf = (d: Date) => new Date(d.getTime() + 7 * 3600_000);
+  const sales: SaleLite[] = [
+    ...rows
+      .filter((s) => s.channel !== "online" || !sudahApi.has((s.notaNo ?? "").trim().toUpperCase()))
+      .map((s) => ({
+        branchId: s.channel === "online" ? asalOnline(s.notaNo, `${s.customer ?? ""} ${JSON.stringify(s.payments)}`) ?? LAIN : s.branchId,
+        wib: wibOf(s.soldAt),
+        grandTotal: s.grandTotal,
+      })),
+    ...mpRows.map((o) => ({ branchId: o.platform, wib: wibOf(o.orderedAt), grandTotal: o.total })),
+  ];
+  // Seri online yang selalu 0 disembunyikan.
   const ada = new Set(sales.filter((s) => s.grandTotal > 0).map((s) => s.branchId));
   const branches = [...branchRows, ...online.filter((b) => ada.has(b.id))];
 
