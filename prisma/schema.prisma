@@ -1603,3 +1603,15 @@ model InboxKirim {
   @@index([at])
   @@index([target])
 }
+
+/// File Master: foto ril produk (jepretan HP) per produk Produk Master. Nanti dipakai Inbox "Kirim foto".
+model FotoRil {
+  id          String   @id @default(cuid())
+  produkKey   String // ProductGroup.key (productKey nama produk di Produk Master)
+  produkNama  String // nama saat upload (cadangan kalau nama produk diganti)
+  key         String // kunci file di storage (/api/file?key=)
+  createdById String
+  createdAt   DateTime @default(now())
+
+  @@index([produkKey])
+}

@@ -1266,6 +1266,15 @@ exports.Prisma.InboxKirimScalarFieldEnum = {
   closingAt: 'closingAt'
 };
 
+exports.Prisma.FotoRilScalarFieldEnum = {
+  id: 'id',
+  produkKey: 'produkKey',
+  produkNama: 'produkNama',
+  key: 'key',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1451,7 +1460,8 @@ exports.Prisma.ModelName = {
   PosQris: 'PosQris',
   PosPromo: 'PosPromo',
   PosShift: 'PosShift',
-  InboxKirim: 'InboxKirim'
+  InboxKirim: 'InboxKirim',
+  FotoRil: 'FotoRil'
 };
 
 /**

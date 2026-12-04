@@ -486,6 +486,11 @@ export type PosShift = $Result.DefaultSelection<Prisma.$PosShiftPayload>
  * Inquiry: setiap produk yang dikirim admin di Inbox. Closing = pelanggan belanja ≤7 hari (otomatis) atau ditandai admin.
  */
 export type InboxKirim = $Result.DefaultSelection<Prisma.$InboxKirimPayload>
+/**
+ * Model FotoRil
+ * File Master: foto ril produk (jepretan HP) per produk Produk Master. Nanti dipakai Inbox "Kirim foto".
+ */
+export type FotoRil = $Result.DefaultSelection<Prisma.$FotoRilPayload>
 
 /**
  * Enums
@@ -1658,6 +1663,16 @@ export class PrismaClient<
     * ```
     */
   get inboxKirim(): Prisma.InboxKirimDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fotoRil`: Exposes CRUD operations for the **FotoRil** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FotoRils
+    * const fotoRils = await prisma.fotoRil.findMany()
+    * ```
+    */
+  get fotoRil(): Prisma.FotoRilDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2191,7 +2206,8 @@ export namespace Prisma {
     PosQris: 'PosQris',
     PosPromo: 'PosPromo',
     PosShift: 'PosShift',
-    InboxKirim: 'InboxKirim'
+    InboxKirim: 'InboxKirim',
+    FotoRil: 'FotoRil'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2210,7 +2226,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -9096,6 +9112,80 @@ export namespace Prisma {
           }
         }
       }
+      FotoRil: {
+        payload: Prisma.$FotoRilPayload<ExtArgs>
+        fields: Prisma.FotoRilFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FotoRilFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FotoRilFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>
+          }
+          findFirst: {
+            args: Prisma.FotoRilFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FotoRilFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>
+          }
+          findMany: {
+            args: Prisma.FotoRilFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>[]
+          }
+          create: {
+            args: Prisma.FotoRilCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>
+          }
+          createMany: {
+            args: Prisma.FotoRilCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FotoRilCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>[]
+          }
+          delete: {
+            args: Prisma.FotoRilDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>
+          }
+          update: {
+            args: Prisma.FotoRilUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>
+          }
+          deleteMany: {
+            args: Prisma.FotoRilDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FotoRilUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FotoRilUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>[]
+          }
+          upsert: {
+            args: Prisma.FotoRilUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FotoRilPayload>
+          }
+          aggregate: {
+            args: Prisma.FotoRilAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFotoRil>
+          }
+          groupBy: {
+            args: Prisma.FotoRilGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FotoRilGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FotoRilCountArgs<ExtArgs>
+            result: $Utils.Optional<FotoRilCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -9285,6 +9375,7 @@ export namespace Prisma {
     posPromo?: PosPromoOmit
     posShift?: PosShiftOmit
     inboxKirim?: InboxKirimOmit
+    fotoRil?: FotoRilOmit
   }
 
   /* Types for Logging */
@@ -112487,6 +112578,1014 @@ export namespace Prisma {
 
 
   /**
+   * Model FotoRil
+   */
+
+  export type AggregateFotoRil = {
+    _count: FotoRilCountAggregateOutputType | null
+    _min: FotoRilMinAggregateOutputType | null
+    _max: FotoRilMaxAggregateOutputType | null
+  }
+
+  export type FotoRilMinAggregateOutputType = {
+    id: string | null
+    produkKey: string | null
+    produkNama: string | null
+    key: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type FotoRilMaxAggregateOutputType = {
+    id: string | null
+    produkKey: string | null
+    produkNama: string | null
+    key: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type FotoRilCountAggregateOutputType = {
+    id: number
+    produkKey: number
+    produkNama: number
+    key: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type FotoRilMinAggregateInputType = {
+    id?: true
+    produkKey?: true
+    produkNama?: true
+    key?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type FotoRilMaxAggregateInputType = {
+    id?: true
+    produkKey?: true
+    produkNama?: true
+    key?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type FotoRilCountAggregateInputType = {
+    id?: true
+    produkKey?: true
+    produkNama?: true
+    key?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type FotoRilAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FotoRil to aggregate.
+     */
+    where?: FotoRilWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FotoRils to fetch.
+     */
+    orderBy?: FotoRilOrderByWithRelationInput | FotoRilOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FotoRilWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FotoRils from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FotoRils.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FotoRils
+    **/
+    _count?: true | FotoRilCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FotoRilMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FotoRilMaxAggregateInputType
+  }
+
+  export type GetFotoRilAggregateType<T extends FotoRilAggregateArgs> = {
+        [P in keyof T & keyof AggregateFotoRil]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFotoRil[P]>
+      : GetScalarType<T[P], AggregateFotoRil[P]>
+  }
+
+
+
+
+  export type FotoRilGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FotoRilWhereInput
+    orderBy?: FotoRilOrderByWithAggregationInput | FotoRilOrderByWithAggregationInput[]
+    by: FotoRilScalarFieldEnum[] | FotoRilScalarFieldEnum
+    having?: FotoRilScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FotoRilCountAggregateInputType | true
+    _min?: FotoRilMinAggregateInputType
+    _max?: FotoRilMaxAggregateInputType
+  }
+
+  export type FotoRilGroupByOutputType = {
+    id: string
+    produkKey: string
+    produkNama: string
+    key: string
+    createdById: string
+    createdAt: Date
+    _count: FotoRilCountAggregateOutputType | null
+    _min: FotoRilMinAggregateOutputType | null
+    _max: FotoRilMaxAggregateOutputType | null
+  }
+
+  type GetFotoRilGroupByPayload<T extends FotoRilGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FotoRilGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FotoRilGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FotoRilGroupByOutputType[P]>
+            : GetScalarType<T[P], FotoRilGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FotoRilSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    produkKey?: boolean
+    produkNama?: boolean
+    key?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["fotoRil"]>
+
+  export type FotoRilSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    produkKey?: boolean
+    produkNama?: boolean
+    key?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["fotoRil"]>
+
+  export type FotoRilSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    produkKey?: boolean
+    produkNama?: boolean
+    key?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["fotoRil"]>
+
+  export type FotoRilSelectScalar = {
+    id?: boolean
+    produkKey?: boolean
+    produkNama?: boolean
+    key?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type FotoRilOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "produkKey" | "produkNama" | "key" | "createdById" | "createdAt", ExtArgs["result"]["fotoRil"]>
+
+  export type $FotoRilPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FotoRil"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      produkKey: string
+      produkNama: string
+      key: string
+      createdById: string
+      createdAt: Date
+    }, ExtArgs["result"]["fotoRil"]>
+    composites: {}
+  }
+
+  type FotoRilGetPayload<S extends boolean | null | undefined | FotoRilDefaultArgs> = $Result.GetResult<Prisma.$FotoRilPayload, S>
+
+  type FotoRilCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FotoRilFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FotoRilCountAggregateInputType | true
+    }
+
+  export interface FotoRilDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FotoRil'], meta: { name: 'FotoRil' } }
+    /**
+     * Find zero or one FotoRil that matches the filter.
+     * @param {FotoRilFindUniqueArgs} args - Arguments to find a FotoRil
+     * @example
+     * // Get one FotoRil
+     * const fotoRil = await prisma.fotoRil.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FotoRilFindUniqueArgs>(args: SelectSubset<T, FotoRilFindUniqueArgs<ExtArgs>>): Prisma__FotoRilClient<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FotoRil that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FotoRilFindUniqueOrThrowArgs} args - Arguments to find a FotoRil
+     * @example
+     * // Get one FotoRil
+     * const fotoRil = await prisma.fotoRil.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FotoRilFindUniqueOrThrowArgs>(args: SelectSubset<T, FotoRilFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FotoRilClient<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FotoRil that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FotoRilFindFirstArgs} args - Arguments to find a FotoRil
+     * @example
+     * // Get one FotoRil
+     * const fotoRil = await prisma.fotoRil.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FotoRilFindFirstArgs>(args?: SelectSubset<T, FotoRilFindFirstArgs<ExtArgs>>): Prisma__FotoRilClient<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FotoRil that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FotoRilFindFirstOrThrowArgs} args - Arguments to find a FotoRil
+     * @example
+     * // Get one FotoRil
+     * const fotoRil = await prisma.fotoRil.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FotoRilFindFirstOrThrowArgs>(args?: SelectSubset<T, FotoRilFindFirstOrThrowArgs<ExtArgs>>): Prisma__FotoRilClient<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FotoRils that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FotoRilFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FotoRils
+     * const fotoRils = await prisma.fotoRil.findMany()
+     * 
+     * // Get first 10 FotoRils
+     * const fotoRils = await prisma.fotoRil.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fotoRilWithIdOnly = await prisma.fotoRil.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FotoRilFindManyArgs>(args?: SelectSubset<T, FotoRilFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FotoRil.
+     * @param {FotoRilCreateArgs} args - Arguments to create a FotoRil.
+     * @example
+     * // Create one FotoRil
+     * const FotoRil = await prisma.fotoRil.create({
+     *   data: {
+     *     // ... data to create a FotoRil
+     *   }
+     * })
+     * 
+     */
+    create<T extends FotoRilCreateArgs>(args: SelectSubset<T, FotoRilCreateArgs<ExtArgs>>): Prisma__FotoRilClient<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FotoRils.
+     * @param {FotoRilCreateManyArgs} args - Arguments to create many FotoRils.
+     * @example
+     * // Create many FotoRils
+     * const fotoRil = await prisma.fotoRil.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FotoRilCreateManyArgs>(args?: SelectSubset<T, FotoRilCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FotoRils and returns the data saved in the database.
+     * @param {FotoRilCreateManyAndReturnArgs} args - Arguments to create many FotoRils.
+     * @example
+     * // Create many FotoRils
+     * const fotoRil = await prisma.fotoRil.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FotoRils and only return the `id`
+     * const fotoRilWithIdOnly = await prisma.fotoRil.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FotoRilCreateManyAndReturnArgs>(args?: SelectSubset<T, FotoRilCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FotoRil.
+     * @param {FotoRilDeleteArgs} args - Arguments to delete one FotoRil.
+     * @example
+     * // Delete one FotoRil
+     * const FotoRil = await prisma.fotoRil.delete({
+     *   where: {
+     *     // ... filter to delete one FotoRil
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FotoRilDeleteArgs>(args: SelectSubset<T, FotoRilDeleteArgs<ExtArgs>>): Prisma__FotoRilClient<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FotoRil.
+     * @param {FotoRilUpdateArgs} args - Arguments to update one FotoRil.
+     * @example
+     * // Update one FotoRil
+     * const fotoRil = await prisma.fotoRil.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FotoRilUpdateArgs>(args: SelectSubset<T, FotoRilUpdateArgs<ExtArgs>>): Prisma__FotoRilClient<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FotoRils.
+     * @param {FotoRilDeleteManyArgs} args - Arguments to filter FotoRils to delete.
+     * @example
+     * // Delete a few FotoRils
+     * const { count } = await prisma.fotoRil.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FotoRilDeleteManyArgs>(args?: SelectSubset<T, FotoRilDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FotoRils.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FotoRilUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FotoRils
+     * const fotoRil = await prisma.fotoRil.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FotoRilUpdateManyArgs>(args: SelectSubset<T, FotoRilUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FotoRils and returns the data updated in the database.
+     * @param {FotoRilUpdateManyAndReturnArgs} args - Arguments to update many FotoRils.
+     * @example
+     * // Update many FotoRils
+     * const fotoRil = await prisma.fotoRil.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FotoRils and only return the `id`
+     * const fotoRilWithIdOnly = await prisma.fotoRil.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FotoRilUpdateManyAndReturnArgs>(args: SelectSubset<T, FotoRilUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FotoRil.
+     * @param {FotoRilUpsertArgs} args - Arguments to update or create a FotoRil.
+     * @example
+     * // Update or create a FotoRil
+     * const fotoRil = await prisma.fotoRil.upsert({
+     *   create: {
+     *     // ... data to create a FotoRil
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FotoRil we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FotoRilUpsertArgs>(args: SelectSubset<T, FotoRilUpsertArgs<ExtArgs>>): Prisma__FotoRilClient<$Result.GetResult<Prisma.$FotoRilPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FotoRils.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FotoRilCountArgs} args - Arguments to filter FotoRils to count.
+     * @example
+     * // Count the number of FotoRils
+     * const count = await prisma.fotoRil.count({
+     *   where: {
+     *     // ... the filter for the FotoRils we want to count
+     *   }
+     * })
+    **/
+    count<T extends FotoRilCountArgs>(
+      args?: Subset<T, FotoRilCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FotoRilCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FotoRil.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FotoRilAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FotoRilAggregateArgs>(args: Subset<T, FotoRilAggregateArgs>): Prisma.PrismaPromise<GetFotoRilAggregateType<T>>
+
+    /**
+     * Group by FotoRil.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FotoRilGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FotoRilGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FotoRilGroupByArgs['orderBy'] }
+        : { orderBy?: FotoRilGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FotoRilGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFotoRilGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FotoRil model
+   */
+  readonly fields: FotoRilFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FotoRil.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FotoRilClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FotoRil model
+   */
+  interface FotoRilFieldRefs {
+    readonly id: FieldRef<"FotoRil", 'String'>
+    readonly produkKey: FieldRef<"FotoRil", 'String'>
+    readonly produkNama: FieldRef<"FotoRil", 'String'>
+    readonly key: FieldRef<"FotoRil", 'String'>
+    readonly createdById: FieldRef<"FotoRil", 'String'>
+    readonly createdAt: FieldRef<"FotoRil", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FotoRil findUnique
+   */
+  export type FotoRilFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * Filter, which FotoRil to fetch.
+     */
+    where: FotoRilWhereUniqueInput
+  }
+
+  /**
+   * FotoRil findUniqueOrThrow
+   */
+  export type FotoRilFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * Filter, which FotoRil to fetch.
+     */
+    where: FotoRilWhereUniqueInput
+  }
+
+  /**
+   * FotoRil findFirst
+   */
+  export type FotoRilFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * Filter, which FotoRil to fetch.
+     */
+    where?: FotoRilWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FotoRils to fetch.
+     */
+    orderBy?: FotoRilOrderByWithRelationInput | FotoRilOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FotoRils.
+     */
+    cursor?: FotoRilWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FotoRils from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FotoRils.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FotoRils.
+     */
+    distinct?: FotoRilScalarFieldEnum | FotoRilScalarFieldEnum[]
+  }
+
+  /**
+   * FotoRil findFirstOrThrow
+   */
+  export type FotoRilFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * Filter, which FotoRil to fetch.
+     */
+    where?: FotoRilWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FotoRils to fetch.
+     */
+    orderBy?: FotoRilOrderByWithRelationInput | FotoRilOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FotoRils.
+     */
+    cursor?: FotoRilWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FotoRils from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FotoRils.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FotoRils.
+     */
+    distinct?: FotoRilScalarFieldEnum | FotoRilScalarFieldEnum[]
+  }
+
+  /**
+   * FotoRil findMany
+   */
+  export type FotoRilFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * Filter, which FotoRils to fetch.
+     */
+    where?: FotoRilWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FotoRils to fetch.
+     */
+    orderBy?: FotoRilOrderByWithRelationInput | FotoRilOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FotoRils.
+     */
+    cursor?: FotoRilWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FotoRils from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FotoRils.
+     */
+    skip?: number
+    distinct?: FotoRilScalarFieldEnum | FotoRilScalarFieldEnum[]
+  }
+
+  /**
+   * FotoRil create
+   */
+  export type FotoRilCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FotoRil.
+     */
+    data: XOR<FotoRilCreateInput, FotoRilUncheckedCreateInput>
+  }
+
+  /**
+   * FotoRil createMany
+   */
+  export type FotoRilCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FotoRils.
+     */
+    data: FotoRilCreateManyInput | FotoRilCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FotoRil createManyAndReturn
+   */
+  export type FotoRilCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * The data used to create many FotoRils.
+     */
+    data: FotoRilCreateManyInput | FotoRilCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FotoRil update
+   */
+  export type FotoRilUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FotoRil.
+     */
+    data: XOR<FotoRilUpdateInput, FotoRilUncheckedUpdateInput>
+    /**
+     * Choose, which FotoRil to update.
+     */
+    where: FotoRilWhereUniqueInput
+  }
+
+  /**
+   * FotoRil updateMany
+   */
+  export type FotoRilUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FotoRils.
+     */
+    data: XOR<FotoRilUpdateManyMutationInput, FotoRilUncheckedUpdateManyInput>
+    /**
+     * Filter which FotoRils to update
+     */
+    where?: FotoRilWhereInput
+    /**
+     * Limit how many FotoRils to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FotoRil updateManyAndReturn
+   */
+  export type FotoRilUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * The data used to update FotoRils.
+     */
+    data: XOR<FotoRilUpdateManyMutationInput, FotoRilUncheckedUpdateManyInput>
+    /**
+     * Filter which FotoRils to update
+     */
+    where?: FotoRilWhereInput
+    /**
+     * Limit how many FotoRils to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FotoRil upsert
+   */
+  export type FotoRilUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FotoRil to update in case it exists.
+     */
+    where: FotoRilWhereUniqueInput
+    /**
+     * In case the FotoRil found by the `where` argument doesn't exist, create a new FotoRil with this data.
+     */
+    create: XOR<FotoRilCreateInput, FotoRilUncheckedCreateInput>
+    /**
+     * In case the FotoRil was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FotoRilUpdateInput, FotoRilUncheckedUpdateInput>
+  }
+
+  /**
+   * FotoRil delete
+   */
+  export type FotoRilDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+    /**
+     * Filter which FotoRil to delete.
+     */
+    where: FotoRilWhereUniqueInput
+  }
+
+  /**
+   * FotoRil deleteMany
+   */
+  export type FotoRilDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FotoRils to delete
+     */
+    where?: FotoRilWhereInput
+    /**
+     * Limit how many FotoRils to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FotoRil without action
+   */
+  export type FotoRilDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FotoRil
+     */
+    select?: FotoRilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FotoRil
+     */
+    omit?: FotoRilOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -113922,6 +115021,18 @@ export namespace Prisma {
   };
 
   export type InboxKirimScalarFieldEnum = (typeof InboxKirimScalarFieldEnum)[keyof typeof InboxKirimScalarFieldEnum]
+
+
+  export const FotoRilScalarFieldEnum: {
+    id: 'id',
+    produkKey: 'produkKey',
+    produkNama: 'produkNama',
+    key: 'key',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type FotoRilScalarFieldEnum = (typeof FotoRilScalarFieldEnum)[keyof typeof FotoRilScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -121330,6 +122441,63 @@ export namespace Prisma {
     ref?: StringNullableWithAggregatesFilter<"InboxKirim"> | string | null
     omzet?: IntNullableWithAggregatesFilter<"InboxKirim"> | number | null
     closingAt?: DateTimeNullableWithAggregatesFilter<"InboxKirim"> | Date | string | null
+  }
+
+  export type FotoRilWhereInput = {
+    AND?: FotoRilWhereInput | FotoRilWhereInput[]
+    OR?: FotoRilWhereInput[]
+    NOT?: FotoRilWhereInput | FotoRilWhereInput[]
+    id?: StringFilter<"FotoRil"> | string
+    produkKey?: StringFilter<"FotoRil"> | string
+    produkNama?: StringFilter<"FotoRil"> | string
+    key?: StringFilter<"FotoRil"> | string
+    createdById?: StringFilter<"FotoRil"> | string
+    createdAt?: DateTimeFilter<"FotoRil"> | Date | string
+  }
+
+  export type FotoRilOrderByWithRelationInput = {
+    id?: SortOrder
+    produkKey?: SortOrder
+    produkNama?: SortOrder
+    key?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FotoRilWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FotoRilWhereInput | FotoRilWhereInput[]
+    OR?: FotoRilWhereInput[]
+    NOT?: FotoRilWhereInput | FotoRilWhereInput[]
+    produkKey?: StringFilter<"FotoRil"> | string
+    produkNama?: StringFilter<"FotoRil"> | string
+    key?: StringFilter<"FotoRil"> | string
+    createdById?: StringFilter<"FotoRil"> | string
+    createdAt?: DateTimeFilter<"FotoRil"> | Date | string
+  }, "id">
+
+  export type FotoRilOrderByWithAggregationInput = {
+    id?: SortOrder
+    produkKey?: SortOrder
+    produkNama?: SortOrder
+    key?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    _count?: FotoRilCountOrderByAggregateInput
+    _max?: FotoRilMaxOrderByAggregateInput
+    _min?: FotoRilMinOrderByAggregateInput
+  }
+
+  export type FotoRilScalarWhereWithAggregatesInput = {
+    AND?: FotoRilScalarWhereWithAggregatesInput | FotoRilScalarWhereWithAggregatesInput[]
+    OR?: FotoRilScalarWhereWithAggregatesInput[]
+    NOT?: FotoRilScalarWhereWithAggregatesInput | FotoRilScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FotoRil"> | string
+    produkKey?: StringWithAggregatesFilter<"FotoRil"> | string
+    produkNama?: StringWithAggregatesFilter<"FotoRil"> | string
+    key?: StringWithAggregatesFilter<"FotoRil"> | string
+    createdById?: StringWithAggregatesFilter<"FotoRil"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"FotoRil"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -129458,6 +130626,69 @@ export namespace Prisma {
     closingAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type FotoRilCreateInput = {
+    id?: string
+    produkKey: string
+    produkNama: string
+    key: string
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type FotoRilUncheckedCreateInput = {
+    id?: string
+    produkKey: string
+    produkNama: string
+    key: string
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type FotoRilUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    produkKey?: StringFieldUpdateOperationsInput | string
+    produkNama?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FotoRilUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    produkKey?: StringFieldUpdateOperationsInput | string
+    produkNama?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FotoRilCreateManyInput = {
+    id?: string
+    produkKey: string
+    produkNama: string
+    key: string
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type FotoRilUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    produkKey?: StringFieldUpdateOperationsInput | string
+    produkNama?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FotoRilUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    produkKey?: StringFieldUpdateOperationsInput | string
+    produkNama?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -134172,6 +135403,33 @@ export namespace Prisma {
   export type InboxKirimSumOrderByAggregateInput = {
     harga?: SortOrder
     omzet?: SortOrder
+  }
+
+  export type FotoRilCountOrderByAggregateInput = {
+    id?: SortOrder
+    produkKey?: SortOrder
+    produkNama?: SortOrder
+    key?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FotoRilMaxOrderByAggregateInput = {
+    id?: SortOrder
+    produkKey?: SortOrder
+    produkNama?: SortOrder
+    key?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FotoRilMinOrderByAggregateInput = {
+    id?: SortOrder
+    produkKey?: SortOrder
+    produkNama?: SortOrder
+    key?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {
