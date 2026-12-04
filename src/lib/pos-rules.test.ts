@@ -32,3 +32,10 @@ test("kategori", () => {
   assert.equal(kategori("Jasa pasang senar"), "Jasa");
   assert.equal(kategori("Kaus kaki tenis Asics"), "Aksesoris");
 });
+
+test("kategori: seri Mizuno 'Racket Sport' tetap Apparel", () => {
+  assert.equal(kategori("Baju Tenis Mizuno Insignia Blue Racket Sport Graphic SS Tee Men Tennis"), "Apparel");
+  assert.equal(kategori("Rok Tenis Mizuno Putih Racket Sport Skirt Tennis Womens"), "Apparel");
+  assert.equal(kategori("Raket Tenis Yonex Ezone 98"), "Raket");
+  assert.equal(kategori("Kaos Kaki Babolat"), "Aksesoris");
+});

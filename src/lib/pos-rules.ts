@@ -32,14 +32,24 @@ export function hitung(lines: BarisHitung[], promos: Promo[], pct: number) {
 
 /** Kategori dari nama barang (katalog marketplace belum punya kategori). */
 export const KATEGORI = ["Semua", "Raket", "Sepatu", "Senar", "Apparel", "Aksesoris", "Jasa"] as const;
+// Jenis barang = kata kunci yang muncul PALING AWAL di nama: "Baju Tenis Mizuno … Racket Sport …" → Apparel,
+// bukan Raket. Seri (posisi sama) → urutan aturan.
+const ATURAN: [RegExp, (typeof KATEGORI)[number]][] = [
+  [/jasa|pasang senar|stringing/, "Jasa"],
+  [/kaus kaki|kaos kaki|sock/, "Aksesoris"],
+  [/baju|kaos|polo|shirt|short|skirt|skort|\brok\b|celana|jaket|jacket|hoodie|dress|topi|\bcap\b|visor|apparel|\btee\b|tank/, "Apparel"],
+  [/senar|string|reel|rpm |poly tour|hyper-g|alu power|gut|\b1[.,][1-3][0-9]\b/, "Senar"],
+  [/sepatu|shoe|gel-|court ff|barricade|vapor|zoom/, "Sepatu"],
+  [/raket|racket|racquet|pure |blade|speed |ezone|pro staff|radical|gravity|vcore|clash/, "Raket"],
+];
 export function kategori(name: string): (typeof KATEGORI)[number] {
   const n = name.toLowerCase();
-  if (/jasa|pasang senar|stringing/.test(n)) return "Jasa";
-  if (/senar|string|reel|rpm |poly tour|hyper-g|alu power|gut|\b1[.,][1-3][0-9]\b/.test(n)) return "Senar";
-  if (/sepatu|shoe|gel-|court ff|barricade|vapor|zoom/.test(n)) return "Sepatu";
-  if (/raket|racket|racquet|pure |blade|speed |ezone|pro staff|radical|gravity|vcore|clash/.test(n)) return "Raket";
-  if (/kaos|kaus kaki|sock|polo|shirt|short|skirt|celana|jaket|jacket|dress|topi|cap|visor|apparel|tee/.test(n)) return n.includes("sock") || n.includes("kaus kaki") ? "Aksesoris" : "Apparel";
-  return "Aksesoris";
+  let best: { i: number; k: (typeof KATEGORI)[number] } | null = null;
+  for (const [re, k] of ATURAN) {
+    const i = n.search(re);
+    if (i >= 0 && (!best || i < best.i)) best = { i, k };
+  }
+  return best?.k ?? "Aksesoris";
 }
 
 /** Saran tambahan per kategori: kata kunci barang yang ditawarkan. */
