@@ -1,5 +1,5 @@
 import { prisma } from "@/server/db";
-import { sendWa } from "@/server/wa";
+import { studioWaSend } from "@/server/push/wa"; // jalur WA yang sama dengan notifikasi Studio (n8n / GOWA sesuai .env)
 import { ROLE_CODES, type RoleCode } from "@/lib/roles";
 
 /** Role yang boleh mengumumkan event kalender lewat WA. */
@@ -32,7 +32,7 @@ export async function kabariEvent(ev: Ev, jenis: "baru" | "besok"): Promise<numb
     `\nDari ${pembuat?.fullName ?? "Tirtonic Hub"} · lihat di Tirtonic Hub → Kalender`,
   ].filter(Boolean).join("\n");
   const nomor = [...new Set(users.map((u) => u.waNumber).filter(Boolean))];
-  const hasil = await Promise.all(nomor.map((n) => sendWa(n, pesan)));
+  const hasil = await Promise.all(nomor.map((n) => studioWaSend(n, pesan)));
   return hasil.filter(Boolean).length;
 }
 
