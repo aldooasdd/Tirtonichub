@@ -4,7 +4,7 @@ import { prisma } from "@/server/db";
 import { requireAuth, requireReports } from "@/server/auth/rbac";
 import { makeKey, putObject } from "@/server/storage";
 import { notifyAdmins } from "@/server/notify";
-import { sendWa } from "@/server/wa";
+import { sendGowa } from "@/server/wa"; // WA Tirtonichub, bukan Customer Care
 
 export type ActionResult = { ok: boolean; message?: string };
 
@@ -47,7 +47,7 @@ export async function submitReport(input: SubmitInput): Promise<ActionResult> {
   if (to) {
     const me = await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true, waNumber: true } });
     const waLink = me?.waNumber ? `\n\nBalas pengirim: https://wa.me/${waId(me.waNumber)}` : "";
-    await sendWa(to, `Laporan baru di Tirtonichub dari ${me?.fullName ?? "karyawan"}:\n\n${message}${waLink}`);
+    await sendGowa(to, `Laporan baru di Tirtonichub dari ${me?.fullName ?? "karyawan"}:\n\n${message}${waLink}`);
   }
   return { ok: true };
 }
