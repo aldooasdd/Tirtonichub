@@ -46,7 +46,7 @@ export function RekrutmenClient({ rows, error }: { rows: Pelamar[]; error: strin
     <div className="space-y-4">
       <div>
         <h1 className="text-24 font-semibold">Rekrutmen</h1>
-        <p className="text-14 text-muted-foreground">Pelamar dari tirtonic.com/karier. Skor = situasi kerja + hitungan + soal posisi. ≥75% prioritas interview, 60–74% bila kuota ada, &lt;60% talent pool.</p>
+        <p className="text-14 text-muted-foreground">Pelamar dari tirtonic.com/career. Skor = situasi kerja + hitungan + soal posisi. ≥75% prioritas interview, 60–74% bila kuota ada, &lt;60% talent pool.</p>
       </div>
       {error && <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-14 text-destructive">Gagal memuat pelamar: {error}</p>}
 

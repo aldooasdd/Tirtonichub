@@ -2,7 +2,7 @@ import "server-only";
 
 export * from "@/lib/rekrutmen";
 
-// Pelamar dari tirtonic.com/karier. Data tetap di DB website (form publik harus jalan walau PC hub mati);
+// Pelamar dari tirtonic.com/career. Data tetap di DB website (form publik harus jalan walau PC hub mati);
 // HR baca & ubah lewat /api/hub/pelamar (kunci POINTS_API_SECRET, sama dengan integrasi website lain).
 
 const base = () => (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "");
