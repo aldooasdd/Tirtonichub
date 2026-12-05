@@ -10,6 +10,7 @@ import { dateKeyWIB, wibMinutesOfDay, parseHHMM } from "@/server/attendance/logi
 import { shiftScheduleFor, effectiveShiftCode } from "@/server/attendance/shift-schedule";
 import { loadCalendarEvents } from "@/server/calendar-events";
 import { KalenderClient } from "@/components/kalender/kalender-client";
+import { PENGUMUM } from "@/server/kalender-wa";
 import { computeBranchCash, zeroBuckets, loadBranchCashBoards, loadBranchSalesTrends, loadCashMovements, loadCashSessions, kasirShift, mustCloseCash, type Buckets } from "@/lib/cash";
 import { CashOpenForm, CashCloseForm } from "@/components/cash/cash-forms";
 import { BranchCashBoard } from "@/components/cash/branch-cash-board";
@@ -54,7 +55,7 @@ export default async function BerandaPage() {
           moves={await loadCashMovements(today)}
           sessions={await loadCashSessions()}
         />
-        <KalenderClient events={await loadCalendarEvents()} />
+        <KalenderClient events={await loadCalendarEvents()} umumkan={ctx.allRoles.some((r) => PENGUMUM.includes(r))} />
       </div>
     );
   }
@@ -215,7 +216,7 @@ export default async function BerandaPage() {
         />
       )}
 
-      <KalenderClient events={await loadCalendarEvents({ userId: ctx.userId, fullName: user.fullName, branchId: user.branchId })} />
+      <KalenderClient events={await loadCalendarEvents({ userId: ctx.userId, fullName: user.fullName, branchId: user.branchId })} umumkan={ctx.allRoles.some((r) => PENGUMUM.includes(r))} />
     </div>
   );
 }

@@ -81,13 +81,19 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender]) {
     try {
       await job(now);
     } catch (e) {
       console.error("[push]", job.name, e);
     }
   }
+}
+
+/** Pengingat WA H-1 event kalender. */
+async function runKalender(now: Date) {
+  const { kalenderTick } = await import("@/server/kalender-wa");
+  await kalenderTick(now);
 }
 
 /** Posting Instagram terjadwal (Channel/Media → Instagram). */

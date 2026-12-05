@@ -8,6 +8,9 @@ import {
   deleteCalendarEvent,
 } from "@/server/actions/calendar";
 import { coverRequest } from "@/server/actions/requests";
+import { ROLE_CODES, ROLE_LABELS } from "@/lib/roles";
+
+const NOTIFY_ROLES = ROLE_CODES.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
 
 const CATEGORIES = ["Agenda", "Rapat", "Deadline", "Pengingat", "Libur", "Cuti", "Izin", "Sakit", "Pengajuan"];
 const TAGS = ["Penting", "Mendesak", "Kantor", "Tim", "Pribadi"];
@@ -20,7 +23,8 @@ function openStudioCard(id: string) {
 }
 
 /** studio = tampil di Tirtonic Studio: ada filter jadwal konten & tombol Buka Detail kartu. */
-export function KalenderClient({ events, studio = false }: { events: Event[]; studio?: boolean }) {
+/** umumkan = Direksi/Admin/Media: bisa pilih role penerima WA saat buat event. */
+export function KalenderClient({ events, studio = false, umumkan = false }: { events: Event[]; studio?: boolean; umumkan?: boolean }) {
   const router = useRouter();
   // key = sidik data server; berubah setelah refresh → remount, buang state optimistik.
   const key = events.map((e) => e.id).join("|");
@@ -35,8 +39,9 @@ export function KalenderClient({ events, studio = false }: { events: Event[]; st
         availableTags={TAGS}
         filterCategories={studio ? STUDIO_CATS : undefined}
         onOpenCard={studio ? openStudioCard : undefined}
+        notifyRoles={umumkan ? NOTIFY_ROLES : undefined}
         onEventCreate={async (ev) => {
-          await createCalendarEvent({
+          const r = await createCalendarEvent({
             title: ev.title,
             description: ev.description ?? null,
             startTime: ev.startTime.toISOString(),
@@ -44,7 +49,9 @@ export function KalenderClient({ events, studio = false }: { events: Event[]; st
             color: ev.color,
             category: ev.category ?? null,
             tags: ev.tags ?? [],
+            notify: ev.notify ?? [],
           });
+          if (r.message) alert(r.message);
           router.refresh();
         }}
         onEventUpdate={async (id, ev) => {

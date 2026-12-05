@@ -476,6 +476,8 @@ model CalendarEvent {
   color       String   @default("blue")
   category    String?
   tags        String[] @default([])
+  notifyRoles String[] @default([]) // role yang dikabari WA saat dibuat + pengingat H-1 (Direksi/Admin/Media yang bisa isi)
+  remindedAt  DateTime? // pengingat H-1 sudah terkirim
   createdById String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
