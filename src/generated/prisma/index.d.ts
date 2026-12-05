@@ -34569,6 +34569,7 @@ export namespace Prisma {
     endTime: Date | null
     color: string | null
     category: string | null
+    remindedAt: Date | null
     createdById: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -34582,6 +34583,7 @@ export namespace Prisma {
     endTime: Date | null
     color: string | null
     category: string | null
+    remindedAt: Date | null
     createdById: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -34596,6 +34598,8 @@ export namespace Prisma {
     color: number
     category: number
     tags: number
+    notifyRoles: number
+    remindedAt: number
     createdById: number
     createdAt: number
     updatedAt: number
@@ -34611,6 +34615,7 @@ export namespace Prisma {
     endTime?: true
     color?: true
     category?: true
+    remindedAt?: true
     createdById?: true
     createdAt?: true
     updatedAt?: true
@@ -34624,6 +34629,7 @@ export namespace Prisma {
     endTime?: true
     color?: true
     category?: true
+    remindedAt?: true
     createdById?: true
     createdAt?: true
     updatedAt?: true
@@ -34638,6 +34644,8 @@ export namespace Prisma {
     color?: true
     category?: true
     tags?: true
+    notifyRoles?: true
+    remindedAt?: true
     createdById?: true
     createdAt?: true
     updatedAt?: true
@@ -34725,6 +34733,8 @@ export namespace Prisma {
     color: string
     category: string | null
     tags: string[]
+    notifyRoles: string[]
+    remindedAt: Date | null
     createdById: string
     createdAt: Date
     updatedAt: Date
@@ -34756,6 +34766,8 @@ export namespace Prisma {
     color?: boolean
     category?: boolean
     tags?: boolean
+    notifyRoles?: boolean
+    remindedAt?: boolean
     createdById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -34771,6 +34783,8 @@ export namespace Prisma {
     color?: boolean
     category?: boolean
     tags?: boolean
+    notifyRoles?: boolean
+    remindedAt?: boolean
     createdById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -34786,6 +34800,8 @@ export namespace Prisma {
     color?: boolean
     category?: boolean
     tags?: boolean
+    notifyRoles?: boolean
+    remindedAt?: boolean
     createdById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -34801,12 +34817,14 @@ export namespace Prisma {
     color?: boolean
     category?: boolean
     tags?: boolean
+    notifyRoles?: boolean
+    remindedAt?: boolean
     createdById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type CalendarEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "description" | "startTime" | "endTime" | "color" | "category" | "tags" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["calendarEvent"]>
+  export type CalendarEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "description" | "startTime" | "endTime" | "color" | "category" | "tags" | "notifyRoles" | "remindedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["calendarEvent"]>
   export type CalendarEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -34831,6 +34849,8 @@ export namespace Prisma {
       color: string
       category: string | null
       tags: string[]
+      notifyRoles: string[]
+      remindedAt: Date | null
       createdById: string
       createdAt: Date
       updatedAt: Date
@@ -35266,6 +35286,8 @@ export namespace Prisma {
     readonly color: FieldRef<"CalendarEvent", 'String'>
     readonly category: FieldRef<"CalendarEvent", 'String'>
     readonly tags: FieldRef<"CalendarEvent", 'String[]'>
+    readonly notifyRoles: FieldRef<"CalendarEvent", 'String[]'>
+    readonly remindedAt: FieldRef<"CalendarEvent", 'DateTime'>
     readonly createdById: FieldRef<"CalendarEvent", 'String'>
     readonly createdAt: FieldRef<"CalendarEvent", 'DateTime'>
     readonly updatedAt: FieldRef<"CalendarEvent", 'DateTime'>
@@ -113934,6 +113956,8 @@ export namespace Prisma {
     color: 'color',
     category: 'category',
     tags: 'tags',
+    notifyRoles: 'notifyRoles',
+    remindedAt: 'remindedAt',
     createdById: 'createdById',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -117036,6 +117060,8 @@ export namespace Prisma {
     color?: StringFilter<"CalendarEvent"> | string
     category?: StringNullableFilter<"CalendarEvent"> | string | null
     tags?: StringNullableListFilter<"CalendarEvent">
+    notifyRoles?: StringNullableListFilter<"CalendarEvent">
+    remindedAt?: DateTimeNullableFilter<"CalendarEvent"> | Date | string | null
     createdById?: StringFilter<"CalendarEvent"> | string
     createdAt?: DateTimeFilter<"CalendarEvent"> | Date | string
     updatedAt?: DateTimeFilter<"CalendarEvent"> | Date | string
@@ -117051,6 +117077,8 @@ export namespace Prisma {
     color?: SortOrder
     category?: SortOrderInput | SortOrder
     tags?: SortOrder
+    notifyRoles?: SortOrder
+    remindedAt?: SortOrderInput | SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -117069,6 +117097,8 @@ export namespace Prisma {
     color?: StringFilter<"CalendarEvent"> | string
     category?: StringNullableFilter<"CalendarEvent"> | string | null
     tags?: StringNullableListFilter<"CalendarEvent">
+    notifyRoles?: StringNullableListFilter<"CalendarEvent">
+    remindedAt?: DateTimeNullableFilter<"CalendarEvent"> | Date | string | null
     createdById?: StringFilter<"CalendarEvent"> | string
     createdAt?: DateTimeFilter<"CalendarEvent"> | Date | string
     updatedAt?: DateTimeFilter<"CalendarEvent"> | Date | string
@@ -117084,6 +117114,8 @@ export namespace Prisma {
     color?: SortOrder
     category?: SortOrderInput | SortOrder
     tags?: SortOrder
+    notifyRoles?: SortOrder
+    remindedAt?: SortOrderInput | SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -117104,6 +117136,8 @@ export namespace Prisma {
     color?: StringWithAggregatesFilter<"CalendarEvent"> | string
     category?: StringNullableWithAggregatesFilter<"CalendarEvent"> | string | null
     tags?: StringNullableListFilter<"CalendarEvent">
+    notifyRoles?: StringNullableListFilter<"CalendarEvent">
+    remindedAt?: DateTimeNullableWithAggregatesFilter<"CalendarEvent"> | Date | string | null
     createdById?: StringWithAggregatesFilter<"CalendarEvent"> | string
     createdAt?: DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
@@ -124448,6 +124482,8 @@ export namespace Prisma {
     color?: string
     category?: string | null
     tags?: CalendarEventCreatetagsInput | string[]
+    notifyRoles?: CalendarEventCreatenotifyRolesInput | string[]
+    remindedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutCalendarEventsInput
@@ -124462,6 +124498,8 @@ export namespace Prisma {
     color?: string
     category?: string | null
     tags?: CalendarEventCreatetagsInput | string[]
+    notifyRoles?: CalendarEventCreatenotifyRolesInput | string[]
+    remindedAt?: Date | string | null
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -124476,6 +124514,8 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     category?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: CalendarEventUpdatetagsInput | string[]
+    notifyRoles?: CalendarEventUpdatenotifyRolesInput | string[]
+    remindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutCalendarEventsNestedInput
@@ -124490,6 +124530,8 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     category?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: CalendarEventUpdatetagsInput | string[]
+    notifyRoles?: CalendarEventUpdatenotifyRolesInput | string[]
+    remindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -124504,6 +124546,8 @@ export namespace Prisma {
     color?: string
     category?: string | null
     tags?: CalendarEventCreatetagsInput | string[]
+    notifyRoles?: CalendarEventCreatenotifyRolesInput | string[]
+    remindedAt?: Date | string | null
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -124518,6 +124562,8 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     category?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: CalendarEventUpdatetagsInput | string[]
+    notifyRoles?: CalendarEventUpdatenotifyRolesInput | string[]
+    remindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -124531,6 +124577,8 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     category?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: CalendarEventUpdatetagsInput | string[]
+    notifyRoles?: CalendarEventUpdatenotifyRolesInput | string[]
+    remindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -132272,6 +132320,8 @@ export namespace Prisma {
     color?: SortOrder
     category?: SortOrder
     tags?: SortOrder
+    notifyRoles?: SortOrder
+    remindedAt?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -132285,6 +132335,7 @@ export namespace Prisma {
     endTime?: SortOrder
     color?: SortOrder
     category?: SortOrder
+    remindedAt?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -132298,6 +132349,7 @@ export namespace Prisma {
     endTime?: SortOrder
     color?: SortOrder
     category?: SortOrder
+    remindedAt?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -137087,6 +137139,10 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type CalendarEventCreatenotifyRolesInput = {
+    set: string[]
+  }
+
   export type UserCreateNestedOneWithoutCalendarEventsInput = {
     create?: XOR<UserCreateWithoutCalendarEventsInput, UserUncheckedCreateWithoutCalendarEventsInput>
     connectOrCreate?: UserCreateOrConnectWithoutCalendarEventsInput
@@ -137094,6 +137150,11 @@ export namespace Prisma {
   }
 
   export type CalendarEventUpdatetagsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type CalendarEventUpdatenotifyRolesInput = {
     set?: string[]
     push?: string | string[]
   }
@@ -138645,6 +138706,8 @@ export namespace Prisma {
     color?: string
     category?: string | null
     tags?: CalendarEventCreatetagsInput | string[]
+    notifyRoles?: CalendarEventCreatenotifyRolesInput | string[]
+    remindedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -138658,6 +138721,8 @@ export namespace Prisma {
     color?: string
     category?: string | null
     tags?: CalendarEventCreatetagsInput | string[]
+    notifyRoles?: CalendarEventCreatenotifyRolesInput | string[]
+    remindedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -139447,6 +139512,8 @@ export namespace Prisma {
     color?: StringFilter<"CalendarEvent"> | string
     category?: StringNullableFilter<"CalendarEvent"> | string | null
     tags?: StringNullableListFilter<"CalendarEvent">
+    notifyRoles?: StringNullableListFilter<"CalendarEvent">
+    remindedAt?: DateTimeNullableFilter<"CalendarEvent"> | Date | string | null
     createdById?: StringFilter<"CalendarEvent"> | string
     createdAt?: DateTimeFilter<"CalendarEvent"> | Date | string
     updatedAt?: DateTimeFilter<"CalendarEvent"> | Date | string
@@ -146097,6 +146164,8 @@ export namespace Prisma {
     color?: string
     category?: string | null
     tags?: CalendarEventCreatetagsInput | string[]
+    notifyRoles?: CalendarEventCreatenotifyRolesInput | string[]
+    remindedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -146747,6 +146816,8 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     category?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: CalendarEventUpdatetagsInput | string[]
+    notifyRoles?: CalendarEventUpdatenotifyRolesInput | string[]
+    remindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -146760,6 +146831,8 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     category?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: CalendarEventUpdatetagsInput | string[]
+    notifyRoles?: CalendarEventUpdatenotifyRolesInput | string[]
+    remindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -146773,6 +146846,8 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     category?: NullableStringFieldUpdateOperationsInput | string | null
     tags?: CalendarEventUpdatetagsInput | string[]
+    notifyRoles?: CalendarEventUpdatenotifyRolesInput | string[]
+    remindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

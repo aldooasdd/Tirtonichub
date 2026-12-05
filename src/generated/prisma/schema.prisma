@@ -468,17 +468,19 @@ model ChatMessage {
 
 // Event manual kalender (hari libur & cuti/izin diturunkan dari model lain, tak disimpan di sini).
 model CalendarEvent {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   title       String
   description String?
   startTime   DateTime
   endTime     DateTime
-  color       String   @default("blue")
+  color       String    @default("blue")
   category    String?
-  tags        String[] @default([])
+  tags        String[]  @default([])
+  notifyRoles String[]  @default([]) // role yang dikabari WA saat dibuat + pengingat H-1 (Direksi/Admin/Media yang bisa isi)
+  remindedAt  DateTime? // pengingat H-1 sudah terkirim
   createdById String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   createdBy User @relation("CalendarCreator", fields: [createdById], references: [id])
 

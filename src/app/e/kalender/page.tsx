@@ -16,7 +16,7 @@ export default async function KalenderEmbed() {
   ]);
   return (
     <div className="p-4 sm:p-6">
-      <KalenderClient events={[...events, ...studio]} studio />
+      <KalenderClient events={[...events, ...studio]} studio umumkan />
     </div>
   );
 }

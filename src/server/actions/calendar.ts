@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { requireAuth, can } from "@/server/auth/rbac";
 import { clientMeta } from "@/server/request-meta";
 import { logActivity } from "@/server/activity-log";
+import { PENGUMUM, bersihkanRole, kabariEvent, sudahDekat } from "@/server/kalender-wa";
 
 export type ActionResult = { ok: boolean; message?: string };
 
@@ -15,6 +16,7 @@ type Input = {
   color?: string;
   category?: string | null;
   tags?: string[];
+  notify?: string[]; // role penerima WA (hanya Direksi/Admin/Media)
 };
 
 export async function createCalendarEvent(input: Input): Promise<ActionResult> {
@@ -25,8 +27,11 @@ export async function createCalendarEvent(input: Input): Promise<ActionResult> {
   if (isNaN(start.getTime()) || isNaN(end.getTime()))
     return { ok: false, message: "Tanggal tidak valid." };
 
-  await prisma.calendarEvent.create({
+  const notifyRoles = ctx.allRoles.some((r) => PENGUMUM.includes(r)) ? bersihkanRole(input.notify) : [];
+  const ev = await prisma.calendarEvent.create({
     data: {
+      notifyRoles,
+      remindedAt: notifyRoles.length && sudahDekat(start) ? new Date() : null,
       title: input.title.trim().slice(0, 200),
       description: input.description?.trim() || null,
       startTime: start,
@@ -39,6 +44,10 @@ export async function createCalendarEvent(input: Input): Promise<ActionResult> {
   });
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "create", entity: "CalendarEvent" });
+  if (notifyRoles.length) {
+    const n = await kabariEvent(ev, "baru");
+    return { ok: true, message: `Event dibuat. WA terkirim ke ${n} orang.` };
+  }
   return { ok: true };
 }
 
@@ -59,7 +68,8 @@ export async function updateCalendarEvent(
       ...(patch.description !== undefined
         ? { description: patch.description ? String(patch.description) : null }
         : {}),
-      ...(patch.startTime ? { startTime: new Date(patch.startTime) } : {}),
+      // jadwal digeser → pengingat H-1 dikirim ulang sesuai waktu baru
+      ...(patch.startTime ? { startTime: new Date(patch.startTime), remindedAt: sudahDekat(new Date(patch.startTime)) ? ev.remindedAt : null } : {}),
       ...(patch.endTime ? { endTime: new Date(patch.endTime) } : {}),
       ...(patch.color ? { color: patch.color } : {}),
       ...(patch.category !== undefined

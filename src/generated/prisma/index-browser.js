@@ -393,6 +393,8 @@ exports.Prisma.CalendarEventScalarFieldEnum = {
   color: 'color',
   category: 'category',
   tags: 'tags',
+  notifyRoles: 'notifyRoles',
+  remindedAt: 'remindedAt',
   createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

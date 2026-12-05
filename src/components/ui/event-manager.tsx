@@ -40,6 +40,7 @@ export interface Event {
   requestId?: string // pengajuan terkait (buat ACC pengganti dari kalender)
   canRespond?: boolean // viewer = pengganti yang bisa setuju
   cardId?: string // jadwal kartu FlowSpace Studio (id ts_…)
+  notify?: string[] // role penerima WA (saat dibuat + H-1)
 }
 
 export interface EventManagerProps {
@@ -55,6 +56,7 @@ export interface EventManagerProps {
   availableTags?: string[]
   filterCategories?: string[] // kategori tambahan khusus filter (event turunan), tidak muncul di formulir
   onOpenCard?: (cardId: string) => void
+  notifyRoles?: { value: string; label: string }[] // ada = boleh pilih penerima WA saat buat event
 }
 
 const defaultColors = [
@@ -79,6 +81,7 @@ export function EventManager({
   availableTags = ["Important", "Urgent", "Work", "Personal", "Team", "Client"],
   filterCategories,
   onOpenCard,
+  notifyRoles,
 }: EventManagerProps) {
   const [events, setEvents] = useState<Event[]>(initialEvents)
   const [currentDate, setCurrentDate] = useState(new Date())
@@ -154,6 +157,7 @@ export function EventManager({
       category: newEvent.category,
       attendees: newEvent.attendees,
       tags: newEvent.tags || [],
+      notify: newEvent.notify || [],
     }
 
     setEvents((prev) => [...prev, event])
@@ -778,6 +782,33 @@ export function EventManager({
               </div>
             </div>
           </div>
+
+          {isCreating && notifyRoles && notifyRoles.length > 0 && (
+            <div className="space-y-2">
+              <Label>Informasikan via WA ke</Label>
+              <div className="flex flex-wrap gap-2">
+                {notifyRoles.map((r) => {
+                  const on = newEvent.notify?.includes(r.value)
+                  return (
+                    <Badge
+                      key={r.value}
+                      variant={on ? "default" : "outline"}
+                      className="cursor-pointer"
+                      onClick={() =>
+                        setNewEvent((prev) => ({
+                          ...prev,
+                          notify: on ? (prev.notify ?? []).filter((x) => x !== r.value) : [...(prev.notify ?? []), r.value],
+                        }))
+                      }
+                    >
+                      {r.label}
+                    </Badge>
+                  )
+                })}
+              </div>
+              <p className="text-12 text-muted-foreground">WA masuk saat event dibuat + pengingat sehari sebelum mulai, lengkap dengan deskripsi kegiatannya.</p>
+            </div>
+          )}
 
           <DialogFooter>
             {!isCreating && (
