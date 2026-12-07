@@ -1,7 +1,7 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink, Pencil } from "lucide-react";
-import { requireProduk } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
 import { productStatus } from "@/lib/channel-status";
@@ -47,7 +47,7 @@ function Info({ label, children }: { label: string; children: React.ReactNode })
 
 /** Detail Produk Master: semua data produk dari marketplace + varian (ubah stok/harga). */
 export default async function ProdukDetailPage({ params }: { params: Promise<{ platform: string; itemId: string }> }) {
-  await requireProduk();
+  await requireMenu("produk", "view");
   const { platform, itemId } = await params;
   const [items, d, group] = await Promise.all([
     prisma.marketplaceItem.findMany({ where: { platform, itemId }, orderBy: [{ variant: "asc" }, { name: "asc" }] }),

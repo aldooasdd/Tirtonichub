@@ -1,9 +1,9 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
-import { requireProduk } from "@/server/auth/rbac";
 import { SkuImport } from "@/components/channel/sku-import";
 
 export default async function SkuPage() {
-  await requireProduk();
+  await requireMenu("produk", "view");
   return (
     <div className="max-w-5xl space-y-4">
       <div>

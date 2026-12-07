@@ -1,5 +1,5 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
 import { PosPassword } from "@/components/pos/pos-password";
@@ -57,7 +57,7 @@ function Table({ title, head, rows, empty }: { title: string; head: string[]; ro
 
 /** Ringkasan penjualan kasir /pos (Tirtonic POS) semua cabang. Nota POS = photoKey "". */
 export default async function PosDashboardPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
-  await requireChannel();
+  await requireMenu("pos", "view");
   const { p } = await searchParams;
   const period = PERIODS.find((x) => x.key === p) ?? PERIODS[0];
   const from = startOf(period.days);

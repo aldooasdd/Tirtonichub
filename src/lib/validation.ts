@@ -26,7 +26,7 @@ export const passwordSchema = z.string().min(6, "Password minimal 6 karakter").m
 
 const e164 = z.string().trim().regex(/^\+[1-9]\d{7,14}$/, "Nomor WA harus format +62…");
 
-export const roleCodeSchema = z.enum(ROLE_CODES);
+export const roleCodeSchema = z.enum(ROLE_CODES).refine((r): boolean => r !== "CHANNEL", "Role Tirtonic Channel sudah dihapus.");
 
 export const employeeSchema = z.object({
   fullName: z.string().trim().min(2, "Nama minimal 2 karakter"),

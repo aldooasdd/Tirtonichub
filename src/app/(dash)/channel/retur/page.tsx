@@ -1,5 +1,5 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { returnList, type ReturnRow } from "@/server/marketplace/shopee-returns";
 import { fmtWIB } from "@/lib/datetime";
@@ -24,7 +24,7 @@ function range(sp: SP) {
 
 /** Retur Shopee: daftar pengembalian barang/dana. */
 export default async function ReturPage({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireChannel();
+  await requireMenu("retur", "view");
   const sp = await searchParams;
   const { today, from, to } = range(sp);
   const head = (

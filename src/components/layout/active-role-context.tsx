@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, useTransition } from "react";
 import type { RoleCode } from "@/generated/prisma";
 import { selectRoleAction } from "@/server/actions/auth";
+import type { Level } from "@/lib/akses";
 
 export type SessionUser = { fullName: string; email: string };
 
@@ -10,6 +11,7 @@ type Ctx = {
   user: SessionUser;
   role: RoleCode;
   roles: RoleCode[];
+  akses: Record<string, Level>;
   setRole: (r: RoleCode) => void;
   switching: boolean;
 };
@@ -21,11 +23,13 @@ export function SessionProvider({
   user,
   role,
   roles,
+  akses,
 }: {
   children: React.ReactNode;
   user: SessionUser;
   role: RoleCode;
   roles: RoleCode[];
+  akses: Record<string, Level>;
 }) {
   const [switching, start] = useTransition();
   const value = useMemo<Ctx>(
@@ -33,10 +37,11 @@ export function SessionProvider({
       user,
       role,
       roles,
+      akses,
       switching,
       setRole: (r) => start(() => selectRoleAction(r).then(() => {})),
     }),
-    [user, role, roles, switching],
+    [user, role, roles, akses, switching],
   );
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }
@@ -48,8 +53,8 @@ function useSession() {
 }
 
 export function useActiveRole() {
-  const { role, roles, setRole } = useSession();
-  return { role, roles, setRole };
+  const { role, roles, akses, setRole } = useSession();
+  return { role, roles, akses, setRole };
 }
 
 export function useSessionUser() {

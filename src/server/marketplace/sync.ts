@@ -155,7 +155,7 @@ async function upsertOrders(platform: Platform, shopId: string, orders: MpOrder[
   const fresh = orders.filter((o) => !known.has(o.orderSn));
   if (notify && fresh.length) {
     const sum = fresh.reduce((s, o) => s + o.total, 0);
-    await notifyRole("CHANNEL", {
+    await notifyRole("ORDER_SPECIALIST", {
       type: "channel_order",
       title: `${fresh.length} order baru ${PLATFORM_LABEL[platform]} · Rp ${new Intl.NumberFormat("id-ID").format(sum)}`,
       link: "/channel",

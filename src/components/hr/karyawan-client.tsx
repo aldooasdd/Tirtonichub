@@ -32,7 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ROLE_CODES, ROLE_LABELS, type RoleCode } from "@/lib/roles";
+import { ROLE_PILIHAN, ROLE_LABELS, type RoleCode } from "@/lib/roles";
 import { createEmployee, updateEmployee, setEmployeeActive, deleteEmployee } from "@/server/actions/employees";
 
 type Row = {
@@ -345,7 +345,7 @@ function EmployeeDialog({
           <div className="space-y-2">
             <Label>Role</Label>
             <div className="grid grid-cols-2 gap-2">
-              {ROLE_CODES.map((code) => (
+              {ROLE_PILIHAN.map((code) => (
                 <label
                   key={code}
                   className="flex items-center gap-2 text-14 data-[locked=true]:opacity-50"

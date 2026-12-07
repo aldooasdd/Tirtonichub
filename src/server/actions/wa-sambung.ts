@@ -3,7 +3,7 @@
 // Sambungkan nomor WA Business (aplikasi HP) ke Inbox lewat Embedded Signup coexistence.
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { META_APP_ID } from "@/lib/meta";
@@ -23,7 +23,7 @@ async function graph(path: string, token: string, init?: { method: "POST"; body:
 }
 
 export async function sambungWa(i: { code: string; phoneNumberId: string; wabaId: string; label: string }): Promise<{ ok: boolean; message: string }> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("inbox");
   const label = i.label.trim() || "Admin";
   const secret = process.env.META_APP_SECRET;
   if (!secret) return { ok: false, message: "META_APP_SECRET belum diisi di server." };
@@ -57,7 +57,7 @@ export async function sambungWa(i: { code: string; phoneNumberId: string; wabaId
 }
 
 export async function ubahLabelWa(phoneNumberId: string, label: string): Promise<void> {
-  await requireChannel();
+  await requireMenu("inbox");
   if (label.trim()) await prisma.waNumber.update({ where: { phoneNumberId }, data: { label: label.trim() } });
   revalidatePath("/channel/inbox", "layout");
 }

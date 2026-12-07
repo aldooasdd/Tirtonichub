@@ -1,5 +1,5 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
 import { ORDER_TABS, statusLabel, statusTone } from "@/lib/channel-status";
@@ -45,7 +45,7 @@ type SP = { pesan?: string; tab?: string; q?: string; dari?: string; sampai?: st
 
 /** Tirtonic Channel: koneksi toko + Kelola Pesanan (tab status, cari, filter tanggal & toko). */
 export default async function ChannelPage({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireChannel();
+  await requireMenu("pesanan", "view");
   const sp = await searchParams;
   const tab = ORDER_TABS.find((t) => t.key === sp.tab) ?? ORDER_TABS[0];
   const platform = CHANNELS.find((x) => x === sp.p);

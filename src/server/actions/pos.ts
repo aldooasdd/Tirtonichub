@@ -2,7 +2,7 @@
 
 import { prisma } from "@/server/db";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { rateLimit } from "@/server/rate-limit";
@@ -44,7 +44,7 @@ export async function posLogout(): Promise<Res> {
 
 /** Tirtonic Channel: atur password kasir cabang. Ditolak bila sama dengan password cabang lain. */
 export async function setBranchPosPassword(branchId: string, password: string): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("pos");
   const pw = password.trim();
   if (pw.length < 6) return { ok: false, message: "Password kasir minimal 6 karakter." };
   const others = await prisma.branch.findMany({ where: { id: { not: branchId }, posPasswordHash: { not: null } }, select: { posPasswordHash: true } });
@@ -59,7 +59,7 @@ export async function setBranchPosPassword(branchId: string, password: string): 
 
 /** Tirtonic Channel: matikan kasir cabang (hapus password → semua mesin cabang itu keluar). */
 export async function clearBranchPosPassword(branchId: string): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("pos");
   await prisma.branch.update({ where: { id: branchId }, data: { posPasswordHash: null } });
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "pos_password_clear", entity: "Branch", entityId: branchId });
@@ -103,7 +103,7 @@ export async function posCatalog(): Promise<PosCatalog> {
 
 /** Tirtonic Channel: gudang marketplace milik cabang (dasar stok cabang di kasir). */
 export async function setBranchWarehouses(branchId: string, keys: string[]): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("pos");
   const clean = [...new Set(keys.filter((k) => /^(SHOPEE|TOKOPEDIA):/.test(k)))].slice(0, 50);
   await prisma.branch.update({ where: { id: branchId }, data: { warehouseIds: clean } });
   const { ip } = await clientMeta();
@@ -497,7 +497,7 @@ export async function posAmbilSerah(input: { cashierId: string; kind: "preorder"
 // ---------- Promo otomatis (Tirtonic Channel) ----------
 
 export async function simpanPromo(input: { sku: string; nama: string; beli: number; pct: number }): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("pos");
   const beli = int(input.beli), pct = int(input.pct);
   if (!input.sku.trim() || !input.nama.trim() || beli < 1 || pct < 1 || pct > 100) return { ok: false, message: "Isi SKU, nama, beli ≥ 1 dan diskon 1–100%." };
   if (!(await hargaResmi([input.sku])).size) return { ok: false, message: "SKU tidak ada di Produk Master." };
@@ -508,7 +508,7 @@ export async function simpanPromo(input: { sku: string; nama: string; beli: numb
 }
 
 export async function hapusPromo(id: string): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("pos");
   await prisma.posPromo.delete({ where: { id } });
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "pos_promo_hapus", entity: "PosPromo", entityId: id });
@@ -527,7 +527,7 @@ const CAMPAIGN_MIME: Record<string, { ext: string; video: boolean; max: number }
 
 /** Tirtonic Channel: upload campaign (gambar/video) untuk layar pembeli. branchId kosong = semua cabang. */
 export async function uploadPosCampaign(input: { title: string; base64: string; mime: string; branchId: string | null }): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("pos");
   const t = CAMPAIGN_MIME[input.mime];
   if (!t) return { ok: false, message: "Format harus JPG, PNG, WebP, GIF, atau MP4." };
   const body = Buffer.from(input.base64, "base64");
@@ -544,13 +544,13 @@ export async function uploadPosCampaign(input: { title: string; base64: string; 
 }
 
 export async function togglePosCampaign(id: string, active: boolean): Promise<Res> {
-  await requireChannel();
+  await requireMenu("pos");
   await prisma.posCampaign.update({ where: { id }, data: { active } });
   return { ok: true };
 }
 
 export async function deletePosCampaign(id: string): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("pos");
   await prisma.posCampaign.delete({ where: { id } });
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "pos_campaign_delete", entity: "PosCampaign", entityId: id });

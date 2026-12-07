@@ -4,13 +4,13 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
 import type { Prisma } from "@/generated/prisma";
-import { requireProduk } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import type { DraftData } from "@/lib/product-draft";
 
 export async function simpanDraft(id: string | null, data: DraftData): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
-  const ctx = await requireProduk();
+  const ctx = await requireMenu("produk");
   const title = data.d.title.trim() || "(tanpa nama)";
   const json = data as unknown as Prisma.InputJsonValue;
   const r = id
@@ -24,7 +24,7 @@ export async function simpanDraft(id: string | null, data: DraftData): Promise<{
 }
 
 export async function hapusDraft(id: string): Promise<void> {
-  const ctx = await requireProduk();
+  const ctx = await requireMenu("produk");
   const r = await prisma.draftProduk.deleteMany({ where: { id } });
   if (!r.count) return;
   const { ip } = await clientMeta();

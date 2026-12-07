@@ -1,6 +1,6 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
 import { tandaiSelesai } from "@/server/actions/inbox";
-import { requireInbox } from "@/server/auth/rbac";
 import { can } from "@/server/auth/permissions";
 import { prisma } from "@/server/db";
 import { userNames } from "@/server/user-names";
@@ -41,7 +41,7 @@ const inisial = (n: string) => (n.replace(/[^A-Za-z0-9]/g, "").slice(0, 2) || "?
 
 /** Inbox gabungan: WA (GOWA/Meta), DM IG, Messenger, Shopee, Tokopedia dalam satu daftar. Komentar IG di sumber Sosial Media (s=IGK, Channel saja). */
 export default async function InboxPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox", "view");
   const sp = await searchParams;
   await isiNamaIg(); // chat IG lama yang belum punya nama
   const { sumber, baris, errors } = await muatInbox(ctx.userId);

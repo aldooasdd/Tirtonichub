@@ -29,9 +29,9 @@ function initials(name: string) {
 
 export function Sidebar({ notifCount, notifications }: { notifCount: number; notifications: RightNotif[] }) {
   const pathname = usePathname();
-  const { roles } = useActiveRole();
+  const { roles, akses } = useActiveRole();
   const user = useSessionUser();
-  const groups = navForRoles(roles);
+  const groups = navForRoles(roles, akses);
   // item aktif = href cocok DAN paling spesifik (prefix terpanjang).
   const matches = (href: string) => pathname === href || pathname.startsWith(href + "/");
   let activeHref = "";

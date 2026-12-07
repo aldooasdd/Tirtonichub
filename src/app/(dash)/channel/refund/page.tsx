@@ -1,4 +1,4 @@
-import { requireChannel } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { isSuperRole } from "@/lib/roles";
 import { webRefund, type WebOrder, type WebRefund } from "@/server/refund-web";
 import { RefundClient } from "@/components/channel/refund-client";
@@ -6,7 +6,7 @@ import { RefundClient } from "@/components/channel/refund-client";
 export const dynamic = "force-dynamic";
 
 export default async function RefundWebPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("refund", "view");
   const { q = "" } = await searchParams;
   let refunds: WebRefund[] = [];
   let orders: (WebOrder & { refund: { status: string } | null })[] = [];

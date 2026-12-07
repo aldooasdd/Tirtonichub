@@ -4,7 +4,7 @@
 // jadi stok terbaru dibaca dulu, ditambah/dikurangi, lalu jumlah barunya dikirim.
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireProduk } from "@/server/auth/rbac";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { DEMO, mustShop } from "@/server/marketplace/sync";
@@ -59,7 +59,9 @@ async function read(platform: MP, productId: string): Promise<GudangRow[]> {
 }
 
 export async function stokGudang(platform: MP, productId: string): Promise<Res<GudangRow[]>> {
-  await requireProduk();
+  // baca stok per gudang: boleh dari Stok Gudang atau Produk Master (minimal Lihat)
+  const a = await aksesSaya();
+  if (a["stok-gudang"] === "none" && a.produk === "none") return { ok: false, message: "Tidak ada akses." };
   try {
     return { ok: true, data: await read(platform, productId) };
   } catch (e) {
@@ -69,7 +71,7 @@ export async function stokGudang(platform: MP, productId: string): Promise<Res<G
 
 /** Tambah (delta > 0) / kurangi (delta < 0) stok 1 varian di 1 gudang. */
 export async function ubahStokGudang(platform: MP, productId: string, skuId: string, warehouseId: string, delta: number): Promise<Res<GudangRow[]>> {
-  const ctx = await requireProduk();
+  const ctx = await requireMenu("stok-gudang");
   if (!bolehUbah(platform)) return { ok: false, message: PRODUK_OFF_MSG };
   const d = Math.round(delta);
   if (!d) return { ok: false, message: "Isi jumlah." };

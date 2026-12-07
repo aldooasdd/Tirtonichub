@@ -1,6 +1,6 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { requireGudang } from "@/server/auth/rbac";
 import { fmtWIB } from "@/lib/datetime";
 import { loadTagData, selisih } from "@/server/rfid-data";
 import { LepasTag, TagSearch } from "@/components/channel/data-tag";
@@ -11,7 +11,7 @@ type SP = { q?: string; st?: string; page?: string };
 
 /** Data Tag: barang yang sudah dipasangi stiker RFID, lengkap sampai kode stikernya. */
 export default async function DataTagPage({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireGudang();
+  await requireMenu("data-tag", "view");
   const sp = await searchParams;
   const { all, rows } = await loadTagData(sp);
   const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));

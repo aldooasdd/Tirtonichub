@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { isSuperRole } from "@/lib/roles";
 import { logActivity } from "@/server/activity-log";
 import { webRefund } from "@/server/refund-web";
@@ -10,7 +10,7 @@ import { webRefund } from "@/server/refund-web";
 type Hasil = { ok: boolean; message?: string };
 
 async function jalankan(aksi: string, body: Record<string, string>, hanyaBos = false): Promise<Hasil> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("refund");
   if (hanyaBos && !ctx.allRoles.some(isSuperRole)) return { ok: false, message: "Hanya Direksi/Admin yang bisa ACC atau menolak refund." };
   const u = await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true } });
   try {
@@ -32,7 +32,7 @@ export async function setujuiRefund(id: string) { return jalankan("setujui", { i
 export async function tolakRefund(id: string, catatan: string) { return jalankan("tolak", { id, catatan }, true); }
 /** Transfer manual selesai: fd berisi id, catatan, bukti (file). Bukti wajib (dicek juga di website). */
 export async function selesaiRefund(fd: FormData): Promise<Hasil> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("refund");
   const id = String(fd.get("id") ?? "");
   const bukti = fd.get("bukti");
   if (!(bukti instanceof File) || !bukti.size) return { ok: false, message: "Unggah bukti transfer." };

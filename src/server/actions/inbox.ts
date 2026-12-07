@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireChannel, requireInbox } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { cariProduk, produk, type ProdukChat } from "@/server/inbox-satu";
 import { sendChat, sendChatCard } from "@/server/actions/marketplace-chat";
 import { kirimMeta } from "@/server/meta-inbox";
@@ -42,7 +42,7 @@ async function kirimKeThread(userId: string, t: Thread, text: string, media: Med
 
 /** Balas chat dari Inbox (FormData: threadId, text, dm=1, foto). */
 export async function balasChat(fd: FormData): Promise<{ ok: boolean; message?: string }> {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox");
   const threadId = String(fd.get("threadId") ?? "");
   const text = String(fd.get("text") ?? "").trim();
   const dm = fd.get("dm") === "1";
@@ -72,7 +72,7 @@ export async function balasChat(fd: FormData): Promise<{ ok: boolean; message?: 
 
 /** Pilihan chat tujuan "Teruskan": WA / DM IG / Messenger, cari nama atau nomor. */
 export async function cariChatTujuan(q: string): Promise<{ id: string; name: string; sub: string }[]> {
-  await requireInbox();
+  await requireMenu("inbox");
   const k = q.trim().slice(0, 60);
   const rows = await prisma.inboxThread.findMany({
     where: { channel: { in: ["WA", "IG", "FB"] }, ...(k ? { OR: [{ name: { contains: k, mode: "insensitive" } }, { contactId: { contains: k.replace(/^0/, "62") } }] } : {}) },
@@ -85,7 +85,7 @@ export async function cariChatTujuan(q: string): Promise<{ id: string; name: str
 
 /** Teruskan 1 pesan (teks + foto) ke chat lain. Dikirim dari nomor/akun chat tujuan. */
 export async function teruskanPesan(msgId: string, keThreadId: string): Promise<{ ok: boolean; message?: string }> {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox");
   const [m, t] = await Promise.all([
     prisma.inboxMessage.findUnique({ where: { id: msgId }, select: { text: true, mediaUrl: true } }),
     prisma.inboxThread.findUnique({ where: { id: keThreadId } }),
@@ -105,14 +105,14 @@ const rupiah = (n: number) => "Rp" + new Intl.NumberFormat("id-ID").format(n);
 
 /** Cari produk untuk dikirim di chat (harga sesuai kanal). */
 export async function cariProdukInbox(q: string, kanal: string): Promise<ProdukChat[]> {
-  await requireInbox();
+  await requireMenu("inbox");
   return cariProduk(q.slice(0, 80), kanal);
 }
 
 /** Kirim produk ke chat. target = "t:<threadId>" atau "SHOPEE:<convId>" / "TOKOPEDIA:<convId>". aksi: foto | harga | link.
  *  Setiap kiriman sukses dicatat di InboxKirim (halaman Inquiry di Studio). nama = nama kontak (pembeli marketplace). */
 export async function kirimProduk(target: string, toId: string, key: string, aksi: "foto" | "harga" | "link", nama?: string): Promise<{ ok: boolean; message?: string }> {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox");
   const [kanalRaw, id] = [target.slice(0, target.indexOf(":")), target.slice(target.indexOf(":") + 1)];
   const mp = kanalRaw === "SHOPEE" || kanalRaw === "TOKOPEDIA" ? kanalRaw : null;
   const p = await produk(key, mp ?? "WEB");
@@ -149,7 +149,7 @@ export async function kirimProduk(target: string, toId: string, key: string, aks
 
 /** Catatan admin per chat (key = "t:<threadId>" / "SHOPEE:<convId>" / "TOKOPEDIA:<convId>"). */
 export async function simpanCatatan(key: string, teks: string): Promise<void> {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox");
   if (!/^(t|SHOPEE|TOKOPEDIA):.+/.test(key)) return;
   const isi = teks.trim().slice(0, 2000);
   if (isi) await prisma.inboxNote.upsert({ where: { key }, create: { key, teks: isi, updatedBy: ctx.userId }, update: { teks: isi, updatedBy: ctx.userId } });
@@ -159,7 +159,7 @@ export async function simpanCatatan(key: string, teks: string): Promise<void> {
 
 /** Tombol "Selesai": chat tidak perlu dibalas → keluar dari Belum dibalas sampai pelanggan kirim pesan baru. */
 export async function tandaiSelesai(fd: FormData): Promise<void> {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox");
   const key = String(fd.get("key") ?? "");
   if (!/^(t|SHOPEE|TOKOPEDIA):.+/.test(key)) return;
   const at = new Date();
@@ -169,13 +169,13 @@ export async function tandaiSelesai(fd: FormData): Promise<void> {
 }
 
 export async function tandaiDibaca(threadId: string): Promise<void> {
-  await requireInbox();
+  await requireMenu("inbox");
   await prisma.inboxThread.updateMany({ where: { id: threadId, unread: { gt: 0 } }, data: { unread: 0 } });
 }
 
 // --- Template balasan & Auto DM komentar (halaman Inbox → Otomatis) ---
 export async function simpanTemplate(fd: FormData): Promise<void> {
-  await requireChannel();
+  await requireMenu("inbox");
   const judul = String(fd.get("judul") ?? "").trim();
   const teks = String(fd.get("teks") ?? "").trim();
   if (judul && teks) await prisma.inboxTemplate.create({ data: { judul: judul.slice(0, 60), teks: teks.slice(0, 2000) } });
@@ -183,13 +183,13 @@ export async function simpanTemplate(fd: FormData): Promise<void> {
 }
 
 export async function hapusTemplate(fd: FormData): Promise<void> {
-  await requireChannel();
+  await requireMenu("inbox");
   await prisma.inboxTemplate.deleteMany({ where: { id: String(fd.get("id")) } });
   revalidatePath("/channel/inbox", "layout");
 }
 
 export async function simpanAuto(fd: FormData): Promise<void> {
-  await requireChannel();
+  await requireMenu("inbox");
   const keyword = String(fd.get("keyword") ?? "").trim();
   const balasan = String(fd.get("balasan") ?? "").trim();
   if (keyword && balasan) await prisma.inboxAuto.create({ data: { keyword: keyword.slice(0, 200), balasan: balasan.slice(0, 1000) } });
@@ -197,7 +197,7 @@ export async function simpanAuto(fd: FormData): Promise<void> {
 }
 
 export async function aturAuto(fd: FormData): Promise<void> {
-  await requireChannel();
+  await requireMenu("inbox");
   const id = String(fd.get("id"));
   if (fd.get("hapus")) await prisma.inboxAuto.deleteMany({ where: { id } });
   else await prisma.inboxAuto.updateMany({ where: { id }, data: { aktif: fd.get("aktif") === "1" } });

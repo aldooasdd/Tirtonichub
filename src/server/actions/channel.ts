@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/server/db";
-import { requireChannel, requireProduk } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { shopeeAuthUrl } from "@/server/marketplace/shopee";
@@ -17,7 +17,7 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Gagal.");
 
 /** Link izin toko. State acak disimpan di cookie → dicek di callback (anti CSRF). */
 export async function connectShop(platform: string): Promise<Res> {
-  await requireChannel();
+  await requireMenu("lain");
   if (!isChannel(platform)) return { ok: false, message: "Platform tidak dikenal." };
   if (!apiReady(platform))
     return { ok: false, message: `Kunci API ${PLATFORM_LABEL[platform]} belum diisi di server. Daftar developer dulu, atau coba Mode Contoh.` };
@@ -39,7 +39,7 @@ export async function connectShop(platform: string): Promise<Res> {
 }
 
 export async function disconnectShop(platform: string): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("lain");
   if (!isChannel(platform)) return { ok: false, message: "Platform tidak dikenal." };
   await prisma.marketplaceShop.deleteMany({ where: { platform } });
   const { ip } = await clientMeta();
@@ -48,7 +48,7 @@ export async function disconnectShop(platform: string): Promise<Res> {
 }
 
 export async function syncNow(platform: string): Promise<Res> {
-  await requireChannel();
+  await requireMenu("pesanan");
   if (!isChannel(platform)) return { ok: false, message: "Platform tidak dikenal." };
   try {
     const o = await syncOrders(platform, 90); // manual: tarik 90 hari supaya pesanan lama ikut masuk
@@ -60,7 +60,7 @@ export async function syncNow(platform: string): Promise<Res> {
 }
 
 export async function updateChannelItem(id: string, stock: number, price: number): Promise<Res> {
-  const ctx = await requireProduk();
+  const ctx = await requireMenu("produk");
   const it = await prisma.marketplaceItem.findUnique({ where: { id } });
   if (!it) return { ok: false, message: "Produk tidak ditemukan." };
   const s = Math.max(0, Math.round(stock) || 0);
@@ -79,20 +79,20 @@ export async function updateChannelItem(id: string, stock: number, price: number
 }
 
 export async function demoOn(): Promise<Res> {
-  await requireChannel();
+  await requireMenu("lain");
   await startDemo();
   return { ok: true };
 }
 
 export async function demoOff(): Promise<Res> {
-  await requireChannel();
+  await requireMenu("lain");
   await clearDemo();
   return { ok: true };
 }
 
 /** Tirtonic.com: isi resi → pesanan web jadi Dikirim (WA resi ke pembeli dikirim oleh tirtonic.com). */
 export async function shipWebsiteOrder(id: string, resi: string, kurir: string): Promise<Res> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("pesanan");
   const o = await prisma.marketplaceOrder.findUnique({ where: { id } });
   if (!o || o.platform !== "WEBSITE") return { ok: false, message: "Pesanan Tirtonic.com tidak ditemukan." };
   const r = resi.trim();

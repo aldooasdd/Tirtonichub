@@ -84,7 +84,7 @@ export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; 
     await logActivity({ userId: ctx.userId, activeRole: ctx.role }, { action: "pos_stok", entity: "SalesReport", entityId: ctx.notaNo, after: { results } }).catch(() => {});
   const bad = results.filter((r) => r.error);
   if (bad.length)
-    await notifyRole("CHANNEL", {
+    await notifyRole("ORDER_SPECIALIST", {
       type: "pos_stock",
       title: `Potong stok kasir ${ctx.notaNo}: ${bad.length} perlu dicek`,
       body: bad.map((r) => `${r.sku} (${r.platform === "SHOPEE" ? "Shopee" : "Tokopedia"}): ${r.error}`).join("\n").slice(0, 900),

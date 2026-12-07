@@ -1,4 +1,4 @@
-import { requireIg } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { prisma } from "@/server/db";
 import { igInsight, igMedia, igProfil } from "@/server/instagram";
 import { aturPostIg } from "@/server/actions/instagram";
@@ -12,7 +12,7 @@ const METRIK: [string, string][] = [["reach", "Jangkauan"], ["views", "Tayangan"
 
 /** Instagram @tirtonic.id: insight 30 hari, posting sekarang / terjadwal, postingan terbaru. */
 export default async function InstagramPage() {
-  await requireIg();
+  await requireMenu("instagram", "view");
   const [profil, insight, media, posts] = await Promise.all([
     igProfil().catch((e) => err(e)),
     igInsight().catch(() => null),

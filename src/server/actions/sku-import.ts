@@ -5,7 +5,7 @@
 import ExcelJS from "exceljs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireProduk } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 
@@ -17,7 +17,7 @@ const cell = (v: ExcelJS.CellValue) => (v == null ? "" : typeof v === "object" &
 
 /** Baca file, bandingkan dengan SKU sekarang. Tidak menyimpan apa pun. */
 export async function previewSkuImport(base64: string): Promise<Res<{ changes: SkuChange[]; same: number; unknown: number }>> {
-  await requireProduk();
+  await requireMenu("produk");
   const wb = new ExcelJS.Workbook();
   try {
     await wb.xlsx.load(Buffer.from(base64, "base64") as unknown as ArrayBuffer);
@@ -52,7 +52,7 @@ export async function previewSkuImport(base64: string): Promise<Res<{ changes: S
 /** Simpan hasil pratinjau. Kosong / sama dengan SKU marketplace → kembali ke SKU marketplace.
  *  Excel menang: SKU kembar (mis. listing dobel barang yang sama) tetap disimpan. Cek kembar hanya di edit manual & Cek SKU. */
 export async function applySkuImport(list: { id: string; to: string }[]): Promise<Res> {
-  const ctx = await requireProduk();
+  const ctx = await requireMenu("produk");
   const items = await prisma.marketplaceItem.findMany({ where: { id: { in: list.slice(0, 20000).map((x) => x.id) } }, select: { id: true, sku: true } });
   const to = new Map(list.map((x) => [x.id, x.to.trim().slice(0, 100)]));
   await prisma.$transaction(

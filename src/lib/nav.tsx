@@ -35,8 +35,9 @@ import {
   PackagePlus,
   type LucideIcon,
 } from "lucide-react";
-import { HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, CHANNEL_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
+import { HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
 import { ABSEN_ON } from "./flags";
+import { MENU, type Level } from "./akses";
 
 export type NavItem = {
   label: string;
@@ -89,6 +90,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       items: [
         { label: "Laporan Masuk", href: "/admin/laporan", icon: Inbox },
         ...(role === "BOSS" ? [{ label: "Keamanan Chat", href: "/admin/keamanan-chat", icon: ShieldAlert }] : []),
+        { label: "Hak Akses Peran", href: "/admin/peran", icon: ShieldAlert },
       ],
     });
   }
@@ -147,32 +149,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       items: [
         { label: "Approval Online", href: "/penjualan-online", icon: ClipboardCheck },
         { label: "Riwayat Penjualan", href: "/penjualan-online/riwayat", icon: Receipt },
-        ...(CHANNEL_ROLES.includes(role) ? [] : [{ label: "Inbox", href: "/channel/inbox", icon: MessageSquare }]),
-      ],
-    });
-  }
-
-  if (CHANNEL_ROLES.includes(role)) {
-    groups.push({
-      title: "Tirtonic Channel",
-      icon: Store,
-      items: [
-        { label: "Kelola Pesanan", href: "/channel", icon: Store },
-        { label: "Refund Website", href: "/channel/refund", icon: Undo2 },
         { label: "Inbox", href: "/channel/inbox", icon: MessageSquare },
-        { label: "Instagram", href: "/channel/instagram", icon: Camera },
-        { label: "Tirtonic POS", href: "/channel/pos", icon: ShoppingCart },
-        { label: "Produk Master", href: "/channel/produk", icon: Boxes },
-        { label: "Cek SKU", href: "/channel/produk/cek-sku", icon: ClipboardCheck },
-        { label: "Pasangkan Tag", href: "/channel/produk/tag", icon: Tag },
-        { label: "Data Tag", href: "/channel/produk/tag/data", icon: ScrollText },
-        { label: "Stok Gudang", href: "/channel/produk-quantity", icon: Warehouse },
-        { label: "Settlement Marketplace", href: "/channel/dana", icon: Wallet },
-        { label: "Saldo Shopee", href: "/channel/saldo-shopee", icon: Wallet },
-        { label: "Gudang & Pengiriman", href: "/channel/gudang", icon: Warehouse },
-        { label: "Retur Shopee", href: "/channel/retur", icon: Undo2 },
-        { label: "Ulasan Shopee", href: "/channel/ulasan", icon: Star },
-        { label: "Iklan", href: "/channel/iklan", icon: Megaphone },
       ],
     });
   }
@@ -220,7 +197,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Quality Control", href: "/stok/qc", icon: ClipboardCheck },
         { label: "Report Penjualan", href: "/stok/report-penjualan", icon: AlertCircle },
         { label: "Stok", href: "/stok", icon: Boxes },
-        ...(CHANNEL_ROLES.includes(role) ? [] : [{ label: "Produk Master", href: "/channel/produk", icon: Boxes }]),
+        { label: "Produk Master", href: "/channel/produk", icon: Boxes },
         ...(role === "STOCK_ROOM" ? [{ label: "Retur Kasir", href: "/cabang/kontrol-kasir", icon: Undo2 }] : []),
       ],
     });
@@ -232,28 +209,17 @@ export function navForRole(role: RoleCode): NavGroup[] {
       icon: MonitorSmartphone,
       items: [
         { label: "Tirtonic Studio", href: "/studio", icon: MonitorSmartphone, external: true },
-        ...(CHANNEL_ROLES.includes(role)
-          ? []
-          : [
-              { label: "Instagram", href: "/channel/instagram", icon: Camera },
-              { label: "Iklan", href: "/channel/iklan", icon: Megaphone },
-            ]),
+        { label: "Instagram", href: "/channel/instagram", icon: Camera },
+        { label: "Iklan", href: "/channel/iklan", icon: Megaphone },
       ],
     });
   }
 
-  // File Master tampil tepat di bawah Inbox (role yang punya Inbox); role lain tetap di menu umum.
-  const fm = umum.findIndex((i) => i.href === "/file-master");
-  const gi = groups.find((g) => g.items.some((i) => i.href === "/channel/inbox"));
-  if (gi && fm >= 0) {
-    const [item] = umum.splice(fm, 1);
-    gi.items.splice(gi.items.findIndex((i) => i.href === "/channel/inbox") + 1, 0, { ...item, sub: true });
-  }
   return groups;
 }
 
 /** Gabung menu semua role user (tanpa pilih role): grup dedup per judul, item dedup per href. */
-export function navForRoles(roles: RoleCode[]): NavGroup[] {
+export function navForRoles(roles: RoleCode[], akses?: Record<string, Level>): NavGroup[] {
   const out: NavGroup[] = [];
   const byKey = new Map<string, NavGroup>();
   for (const role of roles) {
@@ -268,8 +234,36 @@ export function navForRoles(roles: RoleCode[]): NavGroup[] {
       for (const it of g.items) if (!grp.items.some((x) => x.href === it.href)) grp.items.push(it);
     }
   }
+  if (akses) {
+    // Menu Channel mengikuti matriks hak akses (src/lib/akses.ts): tanpa akses → hilang dari semua grup.
+    // Grup "Tirtonic Channel" berisi menu yang boleh diakses; WMS tetap punya daftar gudangnya sendiri.
+    const keyOf = new Map(MENU.map((m) => [m.href, m.key]));
+    const boleh = (href: string) => {
+      const k = keyOf.get(href);
+      return !k || (akses[k] ?? "none") !== "none";
+    };
+    for (const g of out) g.items = g.items.filter((i) => boleh(i.href) && (g.title === "WMS" || !keyOf.has(i.href) || i.href === "/admin/peran"));
+    const diWms = new Set(out.find((g) => g.title === "WMS")?.items.map((i) => i.href) ?? []);
+    const ch = MENU.filter((m) => m.key !== "peran" && boleh(m.href) && !diWms.has(m.href)).map((m) => ({ label: m.label, href: m.href, icon: MENU_ICON[m.key] ?? Store }));
+    if (ch.length) out.push({ title: "Tirtonic Channel", icon: Store, items: ch });
+    for (let i = out.length - 1; i > 0; i--) if (!out[i].items.length) out.splice(i, 1);
+  }
+  // File Master tampil tepat di bawah Inbox (yang punya Inbox); lainnya tetap di menu umum.
+  const umum = out.find((g) => !g.title);
+  const gi = out.find((g) => g.items.some((i) => i.href === "/channel/inbox"));
+  const fm = umum?.items.findIndex((i) => i.href === "/file-master") ?? -1;
+  if (umum && gi && fm >= 0) {
+    const [item] = umum.items.splice(fm, 1);
+    gi.items.splice(gi.items.findIndex((i) => i.href === "/channel/inbox") + 1, 0, { ...item, sub: true });
+  }
   return out;
 }
+
+const MENU_ICON: Record<string, LucideIcon> = {
+  pesanan: Store, inbox: MessageSquare, instagram: Camera, ulasan: Star, retur: Undo2, refund: Undo2, pos: ShoppingCart,
+  produk: Boxes, "cek-sku": ClipboardCheck, tag: Tag, "data-tag": ScrollText, "stok-gudang": Warehouse, gudang: Warehouse,
+  settlement: Wallet, saldo: Wallet, iklan: Megaphone,
+};
 
 /** Bottom nav HP gabungan: Beranda, maks 3 item unik, Profil (≤5). */
 export function bottomNavForRoles(roles: RoleCode[]): NavItem[] {
