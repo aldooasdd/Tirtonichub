@@ -13,7 +13,15 @@ export type Pelamar = {
   portofolio: string | null; pesan: string | null; status: string; catatan: string | null;
   createdAt: string; mulaiAt: string | null; selesaiAt: string | null;
   tesSelesai: boolean | null; skor: SkorRingkas | null; nilaiIsian: Record<string, number> | null;
+  judul?: string | null; // judul lowongan (posisi baru yang dibuat HR)
 };
+export type Lowongan = {
+  slug: string; jalur: string; judul: string; divisi: string; tipe: string; cabang: string[]; intro: string;
+  tugas: string[]; syarat: string[]; plus: string[]; portofolio?: boolean; batas?: string; aktif: boolean; urut: number;
+};
+// Set soal assessment yang tersedia (soal masih di kode website).
+export const JALUR_LABEL: Record<string, string> = { sales: "Sales", stringer: "Stringer", order: "Order Specialist", media: "Media / Content", finance: "Finance" };
+export const CABANG_WEB = ["Jogja", "Solo", "Semarang"];
 export type Rincian = {
   id: string; bagian: string; q: string; opsi: Record<string, string> | null; kunci: string | null; panduan: string | null;
   jawab: string | number | null; poin: number | null; max: number | null; isian: boolean; balik?: boolean;
