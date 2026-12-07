@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireHr } from "@/server/auth/rbac";
 import { logActivity } from "@/server/activity-log";
-import { webPelamar, STATUS_PELAMAR } from "@/server/rekrutmen";
+import { webPelamar, webLowongan, STATUS_PELAMAR, type Lowongan } from "@/server/rekrutmen";
 
 type Hasil = { ok: boolean; message?: string };
 
@@ -31,4 +31,18 @@ export async function hapusPelamar(id: string): Promise<Hasil> {
   await logActivity(ctx, { action: "DELETE", entity: "Pelamar", entityId: id }).catch(() => null);
   revalidatePath("/hr/rekrutmen");
   return { ok: true };
+}
+
+/** Simpan lowongan /career (tanpa slug = baru). Halaman career website langsung diperbarui. */
+export async function simpanLowongan(l: Partial<Lowongan>): Promise<Hasil & { slug?: string }> {
+  const ctx = await requireHr();
+  let slug: string;
+  try {
+    slug = (await webLowongan<{ slug: string }>({ body: l })).slug;
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
+  await logActivity(ctx, { action: l.slug ? "UPDATE" : "CREATE", entity: "Lowongan", entityId: slug, after: l as object }).catch(() => null);
+  revalidatePath("/hr/rekrutmen/lowongan");
+  return { ok: true, slug };
 }

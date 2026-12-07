@@ -7,8 +7,11 @@ export * from "@/lib/rekrutmen";
 
 const base = () => (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "");
 
-export async function webPelamar<T>(init: { query?: Record<string, string>; body?: unknown } = {}): Promise<T> {
-  const res = await fetch(`${base()}/api/hub/pelamar${init.query ? `?${new URLSearchParams(init.query)}` : ""}`, {
+export const webPelamar = <T,>(init: { query?: Record<string, string>; body?: unknown } = {}) => webHub<T>("pelamar", init);
+export const webLowongan = <T,>(init: { body?: unknown } = {}) => webHub<T>("lowongan", init);
+
+async function webHub<T>(path: string, init: { query?: Record<string, string>; body?: unknown }): Promise<T> {
+  const res = await fetch(`${base()}/api/hub/${path}${init.query ? `?${new URLSearchParams(init.query)}` : ""}`, {
     method: init.body ? "POST" : "GET",
     headers: { "x-hub-secret": process.env.POINTS_API_SECRET ?? "", ...(init.body ? { "content-type": "application/json" } : {}) },
     body: init.body ? JSON.stringify(init.body) : undefined,

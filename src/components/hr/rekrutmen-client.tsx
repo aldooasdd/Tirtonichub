@@ -45,14 +45,17 @@ export function RekrutmenClient({ rows, error }: { rows: Pelamar[]; error: strin
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-24 font-semibold">Rekrutmen</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-24 font-semibold">Rekrutmen</h1>
+          <Link href="/hr/rekrutmen/lowongan" className="rounded-md border px-3 py-1.5 text-14 font-medium hover:bg-muted">Kelola lowongan</Link>
+        </div>
         <p className="text-14 text-muted-foreground">Pelamar dari tirtonic.com/career. Skor = situasi kerja + hitungan + soal posisi. ≥75% prioritas interview, 60–74% bila kuota ada, &lt;60% talent pool.</p>
       </div>
       {error && <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-14 text-destructive">Gagal memuat pelamar: {error}</p>}
 
       <div className="flex flex-wrap gap-1.5">
         <Pill on={!posisi} onClick={() => setPosisi("")}>Semua posisi</Pill>
-        {Object.entries(POSISI_LABEL).map(([k, l]) => <Pill key={k} on={posisi === k} onClick={() => setPosisi(k)}>{l} <span className="tabular-nums opacity-60">{hitung("posisi", k)}</span></Pill>)}
+        {Object.entries({ ...POSISI_LABEL, ...Object.fromEntries(rows.filter((r) => r.judul).map((r) => [r.posisi, r.judul!])) }).map(([k, l]) => <Pill key={k} on={posisi === k} onClick={() => setPosisi(k)}>{l} <span className="tabular-nums opacity-60">{hitung("posisi", k)}</span></Pill>)}
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5">
@@ -67,7 +70,7 @@ export function RekrutmenClient({ rows, error }: { rows: Pelamar[]; error: strin
           <Link key={r.id} href={`/hr/rekrutmen/${r.id}`} className="flex items-center gap-4 p-4 transition hover:bg-muted/50">
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{r.nama}</p>
-              <p className="truncate text-14 text-muted-foreground">{POSISI_LABEL[r.posisi] ?? r.posisi} · {r.cabang} · {tgl(r.createdAt)}</p>
+              <p className="truncate text-14 text-muted-foreground">{r.judul ?? POSISI_LABEL[r.posisi] ?? r.posisi} · {r.cabang} · {tgl(r.createdAt)}</p>
             </div>
             <div className="hidden text-right sm:block">
               {r.skor ? (
