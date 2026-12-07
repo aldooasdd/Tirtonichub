@@ -156,6 +156,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       icon: Store,
       items: [
         { label: "Kelola Pesanan", href: "/channel", icon: Store },
+        { label: "Refund Website", href: "/channel/refund", icon: Undo2 },
         { label: "Inbox", href: "/channel/inbox", icon: MessageSquare },
         { label: "Instagram", href: "/channel/instagram", icon: Camera },
         { label: "Tirtonic POS", href: "/channel/pos", icon: ShoppingCart },
