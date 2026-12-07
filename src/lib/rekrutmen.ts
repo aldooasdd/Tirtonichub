@@ -14,6 +14,21 @@ export type Pelamar = {
   createdAt: string; mulaiAt: string | null; selesaiAt: string | null;
   tesSelesai: boolean | null; skor: SkorRingkas | null; nilaiIsian: Record<string, number> | null;
   judul?: string | null; // judul lowongan (posisi baru yang dibuat HR)
+  karakter?: boolean; // assessment karakter (AI), bukan bank soal lama
+  ai?: AiRingkas | null;
+  interview?: Interview | null;
+};
+export type AiRingkas = {
+  ringkasan: string; sifat: string[]; kekuatan: string[]; perhatian: string[];
+  skor: { posisi: string; nilai: number; alasan: string }[]; rekomendasi: string; saranInterview: string[]; dibuat: string;
+};
+export type Interview = { tanggal: string; jam: string; cabang: string; catatan?: string; dikirimAt: string; oleh?: string };
+export type Karakter = { id: string; bagian: string; q: string; jawab: string | null; sifat: string | null; opsi: string[] };
+// Alamat cabang untuk undangan interview (sama dengan tirtonic.com).
+export const ALAMAT_CABANG: Record<string, string> = {
+  Jogja: "Jl. Sedan Asri No.84, Waras, Sariharjo, Ngaglik, Sleman (area Palagan)",
+  Solo: "Jl. Samratulangi No.20, Kerten, Laweyan, Surakarta (dekat Manahan)",
+  Semarang: "Jl. Pekunden Dalam No.19C, Pekunden, Semarang Tengah (dekat Simpang Lima)",
 };
 export type Lowongan = {
   slug: string; jalur: string; judul: string; divisi: string; tipe: string; cabang: string[]; intro: string;

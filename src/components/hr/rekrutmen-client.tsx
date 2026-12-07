@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { POSISI_LABEL, STATUS_PELAMAR, type Pelamar } from "@/lib/rekrutmen";
+import { POSISI_LABEL, STATUS_PELAMAR, JALUR_LABEL, type Pelamar } from "@/lib/rekrutmen";
 
 const tgl = (s: string) => new Date(s).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
@@ -37,7 +37,7 @@ export function RekrutmenClient({ rows, error }: { rows: Pelamar[]; error: strin
     () =>
       rows
         .filter((r) => (!posisi || r.posisi === posisi) && (!status || r.status === status) && (!q || `${r.nama} ${r.telepon} ${r.email}`.toLowerCase().includes(q.toLowerCase())))
-        .sort((a, b) => (b.skor?.pct ?? -1) - (a.skor?.pct ?? -1) || b.createdAt.localeCompare(a.createdAt)),
+        .sort((a, b) => (b.ai?.skor[0]?.nilai ?? b.skor?.pct ?? -1) - (a.ai?.skor[0]?.nilai ?? a.skor?.pct ?? -1) || b.createdAt.localeCompare(a.createdAt)),
     [rows, posisi, status, q],
   );
   const hitung = (k: string, v: string) => rows.filter((r) => (r as Record<string, unknown>)[k] === v).length;
@@ -49,7 +49,7 @@ export function RekrutmenClient({ rows, error }: { rows: Pelamar[]; error: strin
           <h1 className="text-24 font-semibold">Rekrutmen</h1>
           <Link href="/hr/rekrutmen/lowongan" className="rounded-md border px-3 py-1.5 text-14 font-medium hover:bg-muted">Kelola lowongan</Link>
         </div>
-        <p className="text-14 text-muted-foreground">Pelamar dari tirtonic.com/career. Skor = situasi kerja + hitungan + soal posisi. ≥75% prioritas interview, 60–74% bila kuota ada, &lt;60% talent pool.</p>
+        <p className="text-14 text-muted-foreground">Pelamar dari tirtonic.com/career. Skor AI = kecocokan karakter dengan posisi (0–100), dari assessment pilihan situasi tanpa jawaban benar. Pelamar lama: skor % bank soal.</p>
       </div>
       {error && <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-14 text-destructive">Gagal memuat pelamar: {error}</p>}
 
@@ -73,13 +73,18 @@ export function RekrutmenClient({ rows, error }: { rows: Pelamar[]; error: strin
               <p className="truncate text-14 text-muted-foreground">{r.judul ?? POSISI_LABEL[r.posisi] ?? r.posisi} · {r.cabang} · {tgl(r.createdAt)}</p>
             </div>
             <div className="hidden text-right sm:block">
-              {r.skor ? (
+              {r.ai ? (
+                <>
+                  <p className="text-18 font-semibold tabular-nums">{r.ai.skor[0]?.nilai ?? 0}<span className="text-12 font-normal text-muted-foreground">/100</span></p>
+                  <p className="text-12 text-muted-foreground">AI: {JALUR_LABEL[r.ai.rekomendasi] ?? r.ai.rekomendasi}</p>
+                </>
+              ) : r.skor ? (
                 <>
                   <p className="text-18 font-semibold tabular-nums">{r.skor.pct}%{!r.skor.lengkap && <span className="ml-1 text-12 font-normal text-muted-foreground">sementara</span>}</p>
                   <span className={`rounded-full px-2 py-0.5 text-12 ${SARAN_WARNA[r.skor.saran] ?? ""}`}>{r.skor.saran}</span>
                 </>
               ) : (
-                <p className="text-14 text-muted-foreground">{r.tesSelesai === false ? "Tes belum selesai" : "Tanpa tes"}</p>
+                <p className="text-14 text-muted-foreground">{r.tesSelesai === false ? "Tes belum selesai" : r.karakter ? "Menunggu analisis AI" : "Tanpa tes"}</p>
               )}
             </div>
             <span className={`shrink-0 rounded-full px-2.5 py-1 text-12 font-medium ${STATUS_WARNA[r.status] ?? ""}`}>{r.status}</span>
