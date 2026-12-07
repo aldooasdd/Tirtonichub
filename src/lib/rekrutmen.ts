@@ -18,6 +18,7 @@ export type Pelamar = {
 export type Lowongan = {
   slug: string; jalur: string; judul: string; divisi: string; tipe: string; cabang: string[]; intro: string;
   tugas: string[]; syarat: string[]; plus: string[]; portofolio?: boolean; batas?: string; aktif: boolean; urut: number;
+  kuota?: number | null; pelamar?: number; // kuota pelamar (null = tanpa batas), jumlah lamaran masuk
 };
 // Set soal assessment yang tersedia (soal masih di kode website).
 export const JALUR_LABEL: Record<string, string> = { sales: "Sales", stringer: "Stringer", order: "Order Specialist", media: "Media / Content", finance: "Finance" };

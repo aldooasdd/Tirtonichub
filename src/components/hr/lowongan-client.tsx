@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CABANG_WEB, JALUR_LABEL, type Lowongan } from "@/lib/rekrutmen";
 import { simpanLowongan } from "@/server/actions/rekrutmen";
 
-const KOSONG: Lowongan = { slug: "", jalur: "sales", judul: "", divisi: "", tipe: "Penuh waktu", cabang: [...CABANG_WEB], intro: "", tugas: [], syarat: [], plus: [], portofolio: false, batas: "", aktif: true, urut: 0 };
+const KOSONG: Lowongan = { slug: "", jalur: "sales", judul: "", divisi: "", tipe: "Penuh waktu", cabang: [...CABANG_WEB], intro: "", tugas: [], syarat: [], plus: [], portofolio: false, batas: "", aktif: true, urut: 0, kuota: null };
 const baris = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 const Label = ({ t, children, hint }: { t: string; children: React.ReactNode; hint?: string }) => (
   <label className="block space-y-1">
@@ -45,6 +45,9 @@ function Form({ awal, tutup }: { awal: Lowongan; tutup: () => void }) {
         <Label t="Tipe"><Input value={l.tipe} onChange={(e) => set("tipe", e.target.value)} placeholder="Penuh waktu" /></Label>
         <Label t="Batas lamar" hint="Kosongkan = sampai posisi terisi.">
           <Input type="date" value={l.batas} onChange={(e) => set("batas", e.target.value)} />
+        </Label>
+        <Label t="Kuota pelamar" hint="Kosongkan = tanpa batas. Penuh → tombol Lamar di website mati.">
+          <Input type="number" min={1} value={l.kuota ?? ""} onChange={(e) => set("kuota", e.target.value ? Number(e.target.value) : null)} placeholder="Tanpa batas" />
         </Label>
         <Label t="Urutan tampil" hint="Angka kecil tampil duluan."><Input type="number" value={l.urut} onChange={(e) => set("urut", Number(e.target.value))} /></Label>
       </div>
@@ -103,7 +106,7 @@ export function LowonganClient({ rows, error }: { rows: Lowongan[]; error: strin
             <div key={l.slug} className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4 ${l.aktif ? "" : "opacity-60"}`}>
               <div className="min-w-0">
                 <p className="font-medium">{l.judul} {!l.aktif && <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-12">Tidak tampil</span>}</p>
-                <p className="text-14 text-muted-foreground">{l.divisi} · {l.tipe} · {l.cabang.join(", ")} · batas {tglBatas(l.batas)} · tes {JALUR_LABEL[l.jalur] ?? l.jalur}</p>
+                <p className="text-14 text-muted-foreground">{l.divisi} · {l.tipe} · {l.cabang.join(", ")} · batas {tglBatas(l.batas)} · pelamar {l.pelamar ?? 0}{l.kuota != null ? `/${l.kuota}` : ""}{l.kuota != null && (l.pelamar ?? 0) >= l.kuota ? " (penuh)" : ""} · tes {JALUR_LABEL[l.jalur] ?? l.jalur}</p>
               </div>
               <div className="flex gap-2">
                 <a href={`https://www.tirtonic.com/career/${l.slug}`} target="_blank" rel="noreferrer" className="rounded-md px-3 py-1.5 text-14 text-muted-foreground hover:bg-muted">Lihat</a>
