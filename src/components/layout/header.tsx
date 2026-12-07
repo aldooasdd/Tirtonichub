@@ -93,7 +93,7 @@ export function Header() {
                   {open && (
                     <nav className="ml-[21px] mt-0.5 flex flex-col gap-0.5 border-l pl-2">
                       {group.items.map((item) => (
-                        <NavLink key={item.href} href={item.href} external={item.external} className={linkCls(isActive(item.href))}>
+                        <NavLink key={item.href} href={item.href} external={item.external} className={cn(linkCls(isActive(item.href)), item.sub && "ml-4 border-l")}>
                           {item.label}
                         </NavLink>
                       ))}

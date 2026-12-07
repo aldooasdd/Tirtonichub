@@ -192,6 +192,7 @@ function ItemLink({ item, active, withIcon }: { item: NavItem; active: boolean; 
       className={cn(
         "flex items-center gap-3 rounded-md py-2 text-14 transition-colors",
         "px-3",
+        item.sub && "ml-4 border-l py-1.5 text-12",
         active ? "bg-accent font-semibold text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
       )}
     >
