@@ -40,7 +40,7 @@ function Kartu({ r, children }: { r: WebRefund; children?: React.ReactNode }) {
   );
 }
 
-export function RefundClient({ refunds, orders, q, bos, error }: { refunds: WebRefund[]; orders: (WebOrder & { refund: { status: string } | null })[]; q: string; bos: boolean; error: string | null }) {
+export function RefundClient({ refunds, orders, q, bos, error, beranda = false }: { refunds: WebRefund[]; orders: (WebOrder & { refund: { status: string } | null })[]; q: string; bos: boolean; error: string | null; beranda?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [catatan, setCatatan] = useState<Record<string, string>>({});
@@ -59,6 +59,34 @@ export function RefundClient({ refunds, orders, q, bos, error }: { refunds: WebR
   const riwayat = by("SELESAI", "DITOLAK");
   const note = (id: string, ph: string) => <Input value={catatan[id] ?? ""} onChange={(e) => setCatatan((c) => ({ ...c, [id]: e.target.value }))} placeholder={ph} className="sm:flex-1" />;
 
+  const accList = acc.map((r) => (
+    <Kartu key={r.id} r={r}>
+      {bos && r.status !== "PROSES" ? (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {note(r.id, "Alasan jika ditolak")}
+          <Button variant="outline" disabled={pending} onClick={() => run(() => tolakRefund(r.id, catatan[r.id] ?? ""))}>Tolak</Button>
+          <Button disabled={pending} onClick={() => run(() => setujuiRefund(r.id), r.otomatis ? `ACC refund ${rp(r.jumlah)}? Dana langsung dikembalikan lewat Midtrans dan tidak bisa dibatalkan.` : `ACC refund ${rp(r.jumlah)}? Setelah ini admin transfer manual ke ${r.tujuanNama} ${r.tujuanNomor}.`)}>
+            {r.status === "GAGAL" ? "Coba lagi" : "ACC refund"}
+          </Button>
+        </div>
+      ) : (
+        !bos && <p className="text-12 text-muted-foreground">Menunggu ACC Direksi/Admin.</p>
+      )}
+    </Kartu>
+  ));
+
+  // Beranda Direksi: hanya antrean ACC (tidak tampil kalau kosong).
+  if (beranda)
+    return acc.length ? (
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">Refund menunggu ACC <span className="tabular-nums text-muted-foreground">{acc.length}</span></h2>
+          <Link href="/channel/refund" className="text-14 text-muted-foreground underline">Semua refund</Link>
+        </div>
+        {accList}
+      </section>
+    ) : null;
+
   return (
     <div className="space-y-6">
       <div>
@@ -70,21 +98,7 @@ export function RefundClient({ refunds, orders, q, bos, error }: { refunds: WebR
       <section className="space-y-3">
         <h2 className="font-semibold">Menunggu ACC Direksi <span className="tabular-nums text-muted-foreground">{acc.length}</span></h2>
         {!acc.length && <p className="text-14 text-muted-foreground">Tidak ada.</p>}
-        {acc.map((r) => (
-          <Kartu key={r.id} r={r}>
-            {bos && r.status !== "PROSES" ? (
-              <div className="flex flex-col gap-2 sm:flex-row">
-                {note(r.id, "Alasan jika ditolak")}
-                <Button variant="outline" disabled={pending} onClick={() => run(() => tolakRefund(r.id, catatan[r.id] ?? ""))}>Tolak</Button>
-                <Button disabled={pending} onClick={() => run(() => setujuiRefund(r.id), r.otomatis ? `ACC refund ${rp(r.jumlah)}? Dana langsung dikembalikan lewat Midtrans dan tidak bisa dibatalkan.` : `ACC refund ${rp(r.jumlah)}? Setelah ini admin transfer manual ke ${r.tujuanNama} ${r.tujuanNomor}.`)}>
-                  {r.status === "GAGAL" ? "Coba lagi" : "ACC refund"}
-                </Button>
-              </div>
-            ) : (
-              !bos && <p className="text-12 text-muted-foreground">Menunggu ACC Direksi/Admin.</p>
-            )}
-          </Kartu>
-        ))}
+        {accList}
       </section>
 
       {transfer.length > 0 && (
