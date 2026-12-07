@@ -3,7 +3,9 @@
 import { prisma } from "@/server/db";
 import { sendGowa } from "@/server/wa";
 import { kirimKeThread } from "@/server/inbox-kirim";
-import { webChatOrders, websiteReady, type WebChatOrder } from "@/server/marketplace/website";
+import { webChatOrders, webSetujuiTransfer, websiteReady, type WebChatOrder } from "@/server/marketplace/website";
+import { normPhone } from "@/lib/pos-rules";
+import { parseBalasTransfer } from "@/lib/balas-transfer";
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const WEB = () => (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "");
@@ -70,7 +72,7 @@ async function kabariCek(o: WebChatOrder) {
   const no = await nomorYupi();
   if (!no) return console.error("[chat-order] nomor Direksi Yupi tidak ditemukan (CEK_TRANSFER_WA)");
   const base = (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
-  await sendGowa(no, `🧾 Perlu cek transfer\n${o.invoice} · ${o.nama}\nTotal ${rp(o.total)} (kode unik ${o.kodeUnik})\n${o.bukti ? "Bukti sudah diunggah." : "Nominal mutasi tidak cocok."}\nCek: ${base}/channel/cek-transfer`).catch(() => false);
+  await sendGowa(no, `🧾 Perlu cek transfer\n${o.invoice} · ${o.nama}\nTotal ${rp(o.total)} (kode unik ${o.kodeUnik})\n${o.bukti ? "Bukti sudah diunggah." : "Nominal mutasi tidak cocok."}\nKode: ${o.kode}\nUang sudah masuk? Balas *masuk* (atau *masuk ${o.kode}* kalau ada beberapa) → otomatis disetujui.\nCek: ${base}/channel/cek-transfer`).catch(() => false);
 }
 
 /** Penanda cek dihapus saat ditolak → bukti ulang memicu WA cek lagi. */
@@ -96,4 +98,28 @@ export async function chatOrderTick(now = new Date()) {
       if (o.status === "DELIVERED" && o.deliveredAt && now.getTime() - new Date(o.deliveredAt).getTime() >= 86_400_000) await kirimOtomatis(o, "diterima");
     }
   }
+}
+
+/** Balasan WA Direksi Yupi ke nomor Tirtonichub: "masuk" → transfer disetujui otomatis (pesanan lunas). */
+export async function balasanTransfer(phone: string, text: string): Promise<boolean> {
+  const b = parseBalasTransfer(text);
+  const p = normPhone(phone);
+  if (!b || !p) return false;
+  const yupi = await nomorYupi();
+  if (!yupi || normPhone(yupi) !== p) return false; // hanya nomor Direksi Yupi
+  const perlu = (await webChatOrders().catch(() => [])).filter((o) => o.statusCek === "PERLU_CEK" && !o.paidAt);
+  const o = b.kode ? perlu.find((x) => x.kode === b.kode) : perlu.length === 1 ? perlu[0] : null;
+  if (!o) {
+    await sendGowa(p, perlu.length
+      ? `Ada ${perlu.length} pesanan perlu cek. Balas *masuk KODE*:\n${perlu.map((x) => `${x.kode} · ${x.nama} · ${rp(x.total)}`).join("\n")}`
+      : "Tidak ada pesanan yang menunggu cek transfer.").catch(() => false);
+    return true;
+  }
+  try {
+    await webSetujuiTransfer(o.kode, "Transfer (dikonfirmasi WA Direksi)");
+    await sendGowa(p, `✓ Disetujui: ${o.invoice} · ${o.nama} · ${rp(o.total)}. Pesanan lunas, pelanggan dikabari otomatis.`).catch(() => false);
+  } catch (e) {
+    await sendGowa(p, `Gagal setujui ${o.kode}: ${e instanceof Error ? e.message : "error"}`).catch(() => false);
+  }
+  return true;
 }
