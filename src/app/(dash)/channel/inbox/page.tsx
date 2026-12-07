@@ -10,6 +10,7 @@ import { chatMessages } from "@/server/actions/marketplace-chat";
 import { statusLabel } from "@/lib/channel-status";
 import { sisa24, sla } from "@/lib/inbox-satu";
 import { KomentarIg } from "@/components/channel/komentar-ig";
+import { BuatPesanan } from "@/components/channel/buat-pesanan";
 import { AksiPesan, Catatan, Composer, InboxLive, KeBawah, type Pesan } from "@/components/channel/inbox";
 
 type SP = { s?: string; f?: string; q?: string; c?: string; m?: string };
@@ -112,7 +113,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         text: m.text === "[Foto]" && m.mediaUrl ? "" : m.text,
         img: m.mediaUrl,
         at: m.at.getTime(),
-        by: m.userId ? names(m.userId) : m.dir === "out" ? (m.text.startsWith("[Auto DM]") ? "Otomatis" : "HP") : null,
+        by: m.userId ? names(m.userId) : m.dir === "out" ? (/^\[(Auto DM|Otomatis)\]/.test(m.text) ? "Otomatis" : "HP") : null,
         error: m.error,
       }));
       const lastIn = [...msgs].reverse().find((m) => m.dir === "in")?.at.getTime() ?? null;
@@ -218,6 +219,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 <p className="truncate text-12 text-muted-foreground">{src.get(aktif.src)?.label ?? aktif.contact} · {aktif.contact}</p>
               </div>
               <span className={`rounded-full px-2 py-0.5 text-12 font-semibold ${warna(aktif).chip}`}>{src.get(aktif.src)?.label ?? aktif.contact}</span>
+              {aktif.key.startsWith("t:") && <BuatPesanan threadId={aktif.key.slice(2)} />}
               {aktif.perluBalas && (
                 <form action={tandaiSelesai}>
                   <input type="hidden" name="key" value={aktif.key} />
