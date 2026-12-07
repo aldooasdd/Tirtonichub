@@ -72,7 +72,7 @@ async function kabariCek(o: WebChatOrder) {
   const no = await nomorYupi();
   if (!no) return console.error("[chat-order] nomor Direksi Yupi tidak ditemukan (CEK_TRANSFER_WA)");
   const base = (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
-  await sendGowa(no, `🧾 Perlu cek transfer\n${o.invoice} · ${o.nama}\nTotal ${rp(o.total)} (kode unik ${o.kodeUnik})\n${o.bukti ? "Bukti sudah diunggah." : "Nominal mutasi tidak cocok."}\nKode: ${o.kode}\nUang sudah masuk? Balas *masuk* (atau *masuk ${o.kode}* kalau ada beberapa) → otomatis disetujui.\nCek: ${base}/channel/cek-transfer`).catch(() => false);
+  await sendGowa(no, `🧾 Perlu cek transfer\n${o.invoice} · ${o.nama}\nTotal ${rp(o.total)} (kode unik ${o.kodeUnik})\n${o.bukti ? "Bukti sudah diunggah." : "Nominal mutasi tidak cocok."}\nKode: ${o.kode}\nUang sudah masuk? Balas *masuk* (atau *masuk ${o.kode}* kalau ada beberapa) → otomatis disetujui. Balasan lain diabaikan.\nCek: ${base}/channel/cek-transfer`).catch(() => false);
 }
 
 /** Penanda cek dihapus saat ditolak → bukti ulang memicu WA cek lagi. */
