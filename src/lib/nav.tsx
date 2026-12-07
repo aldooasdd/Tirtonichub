@@ -44,6 +44,8 @@ export type NavItem = {
   icon: LucideIcon;
   /** halaman di luar app Next (mis. UI statis /studio) → <a> biasa, muat ulang penuh */
   external?: boolean;
+  /** sub-menu: tampil menjorok di bawah item sebelumnya (mis. File Master di bawah Inbox) */
+  sub?: boolean;
 };
 
 export type NavGroup = {
@@ -240,6 +242,13 @@ export function navForRole(role: RoleCode): NavGroup[] {
     });
   }
 
+  // File Master tampil tepat di bawah Inbox (role yang punya Inbox); role lain tetap di menu umum.
+  const fm = umum.findIndex((i) => i.href === "/file-master");
+  const gi = groups.find((g) => g.items.some((i) => i.href === "/channel/inbox"));
+  if (gi && fm >= 0) {
+    const [item] = umum.splice(fm, 1);
+    gi.items.splice(gi.items.findIndex((i) => i.href === "/channel/inbox") + 1, 0, { ...item, sub: true });
+  }
   return groups;
 }
 
