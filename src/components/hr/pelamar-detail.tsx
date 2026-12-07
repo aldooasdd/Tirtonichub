@@ -5,18 +5,28 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { POSISI_LABEL, STATUS_PELAMAR, type Pelamar, type Rincian } from "@/lib/rekrutmen";
-import { ubahPelamar, hapusPelamar } from "@/server/actions/rekrutmen";
+import { Input } from "@/components/ui/input";
+import { POSISI_LABEL, STATUS_PELAMAR, JALUR_LABEL, ALAMAT_CABANG, type Pelamar, type Rincian, type Karakter } from "@/lib/rekrutmen";
+import { ubahPelamar, hapusPelamar, analisisUlang, kirimInterview } from "@/server/actions/rekrutmen";
 import { SARAN_WARNA, STATUS_WARNA } from "./rekrutmen-client";
 
 const BAGIAN: Record<string, string> = { A: "A. Situasi kerja", B: "B. Hitungan dasar", C: "C. Pengetahuan tenis (nilai tambah)", D: "D. Soal khusus posisi", E: "E. Gaya kerja (bahan interview)" };
 const waktu = (s: string | null) => (s ? new Date(s).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
 
-export function PelamarDetail({ p, cvUrl, rincian }: { p: Pelamar; cvUrl: string | null; rincian: Rincian[] | null }) {
+export function PelamarDetail({ p, cvUrl, rincian, karakter }: { p: Pelamar; cvUrl: string | null; rincian: Rincian[] | null; karakter: Karakter[] | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [catatan, setCatatan] = useState(p.catatan ?? "");
   const [nilai, setNilai] = useState<Record<string, number>>(p.nilaiIsian ?? {});
+  const [iv, setIv] = useState({ tanggal: "", jam: "10:00", cabang: ALAMAT_CABANG[p.cabang] ? p.cabang : "Jogja", catatan: "" });
+  const aksi = (f: () => Promise<{ ok: boolean; message?: string }>, konfirmasi?: string) => {
+    if (konfirmasi && !confirm(konfirmasi)) return;
+    start(async () => {
+      const r = await f();
+      if (!r.ok) alert(r.message);
+      router.refresh();
+    });
+  };
 
   const simpan = (patch: Parameters<typeof ubahPelamar>[1]) =>
     start(async () => {
@@ -43,7 +53,7 @@ export function PelamarDetail({ p, cvUrl, rincian }: { p: Pelamar; cvUrl: string
       <div className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-24 font-semibold">{p.nama}</h1>
-          <p className="text-14 text-muted-foreground">{POSISI_LABEL[p.posisi] ?? p.posisi} · {p.cabang} · melamar {waktu(p.createdAt)}</p>
+          <p className="text-14 text-muted-foreground">{p.judul ?? POSISI_LABEL[p.posisi] ?? p.posisi} · {p.cabang} · melamar {waktu(p.createdAt)}</p>
           <p className="text-14">
             <a href={`https://wa.me/${p.telepon}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">+{p.telepon}</a>
             {" · "}
@@ -70,6 +80,67 @@ export function PelamarDetail({ p, cvUrl, rincian }: { p: Pelamar; cvUrl: string
         )}
         {p.tesSelesai === false && <p className="rounded-lg bg-amber-50 p-4 text-14 text-amber-800">Pelamar belum menyelesaikan assessment.</p>}
       </div>
+
+      {karakter && (
+        <section className="space-y-4 rounded-lg border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">Analisis AI</h2>
+            <Button size="sm" variant="outline" disabled={pending} onClick={() => aksi(() => analisisUlang(p.id), p.ai ? "Analisis ulang dengan AI?" : undefined)}>
+              {pending ? "Memproses…" : p.ai ? "Analisis ulang" : "Analisis AI"}
+            </Button>
+          </div>
+          {!p.ai ? (
+            <p className="text-14 text-muted-foreground">Belum ada analisis. Biasanya otomatis 1 menit setelah pelamar selesai tes.</p>
+          ) : (
+            <>
+              <div className="space-y-2">
+                {p.ai.skor.map((s) => (
+                  <div key={s.posisi} className="grid grid-cols-[120px_1fr_44px] items-center gap-3 text-14">
+                    <span className={s.posisi === p.ai!.rekomendasi ? "font-semibold" : "text-muted-foreground"}>{JALUR_LABEL[s.posisi] ?? s.posisi}</span>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted" title={s.alasan}>
+                      <div className={`h-full rounded-full ${s.nilai >= 80 ? "bg-emerald-500" : s.nilai >= 60 ? "bg-amber-500" : "bg-muted-foreground/40"}`} style={{ width: `${s.nilai}%` }} />
+                    </div>
+                    <span className="text-right font-semibold tabular-nums">{s.nilai}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-14"><span className="font-medium">Rekomendasi: {JALUR_LABEL[p.ai.rekomendasi] ?? p.ai.rekomendasi}.</span> {p.ai.skor.find((s) => s.posisi === p.ai!.rekomendasi)?.alasan}</p>
+              <p className="text-14">{p.ai.ringkasan}</p>
+              <div className="flex flex-wrap gap-1.5">{p.ai.sifat.map((s) => <span key={s} className="rounded-full bg-muted px-2.5 py-1 text-12">{s}</span>)}</div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div><p className="text-14 font-medium">Kekuatan</p><ul className="mt-1 list-disc space-y-1 pl-5 text-14">{p.ai.kekuatan.map((x) => <li key={x}>{x}</li>)}</ul></div>
+                <div><p className="text-14 font-medium">Perlu digali</p><ul className="mt-1 list-disc space-y-1 pl-5 text-14">{p.ai.perhatian.map((x) => <li key={x}>{x}</li>)}</ul></div>
+              </div>
+              <div><p className="text-14 font-medium">Saran pertanyaan interview</p><ol className="mt-1 list-decimal space-y-1 pl-5 text-14">{p.ai.saranInterview.map((x) => <li key={x}>{x}</li>)}</ol></div>
+              <p className="text-12 text-muted-foreground">Skor AI adalah bahan pertimbangan, bukan keputusan. Dianalisis {waktu(p.ai.dibuat)}.</p>
+            </>
+          )}
+        </section>
+      )}
+
+      <section className="space-y-3 rounded-lg border bg-card p-5">
+        <h2 className="font-semibold">Jadwal interview</h2>
+        {p.interview && (
+          <p className="rounded-md bg-emerald-50 p-3 text-14 text-emerald-800">
+            Terkirim {waktu(p.interview.dikirimAt)}{p.interview.oleh ? ` oleh ${p.interview.oleh}` : ""}: {p.interview.tanggal} jam {p.interview.jam}, cabang {p.interview.cabang}.
+          </p>
+        )}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="space-y-1 text-14"><span>Tanggal</span><Input type="date" value={iv.tanggal} onChange={(e) => setIv({ ...iv, tanggal: e.target.value })} /></label>
+          <label className="space-y-1 text-14"><span>Jam</span><Input type="time" value={iv.jam} onChange={(e) => setIv({ ...iv, jam: e.target.value })} /></label>
+          <label className="space-y-1 text-14">
+            <span>Cabang</span>
+            <select value={iv.cabang} onChange={(e) => setIv({ ...iv, cabang: e.target.value })} className="h-9 w-full rounded-md border bg-transparent px-3 text-14">
+              {Object.keys(ALAMAT_CABANG).map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+        </div>
+        <Input value={iv.catatan} onChange={(e) => setIv({ ...iv, catatan: e.target.value })} placeholder="Catatan untuk pelamar (opsional), mis. bawa CV cetak" />
+        <Button disabled={pending || !iv.tanggal} onClick={() => aksi(() => kirimInterview(p.id, iv), `Kirim undangan interview ke WA +${p.telepon} dari nomor Tirtonichub?`)}>
+          {p.interview ? "Kirim ulang jadwal" : "Kirim jadwal via WhatsApp"}
+        </Button>
+        <p className="text-12 text-muted-foreground">Dikirim dari nomor WhatsApp Tirtonichub. Status pelamar otomatis jadi Interview.</p>
+      </section>
 
       <section className="space-y-2 rounded-lg border bg-card p-5">
         <h2 className="font-semibold">Status</h2>
@@ -100,6 +171,22 @@ export function PelamarDetail({ p, cvUrl, rincian }: { p: Pelamar; cvUrl: string
             </div>
           ))}
           <Button size="sm" disabled={pending} onClick={() => simpan({ nilaiIsian: nilai })}>Simpan nilai</Button>
+        </section>
+      )}
+
+      {karakter && (
+        <section className="rounded-lg border bg-card p-5">
+          <details>
+            <summary className="cursor-pointer font-semibold">Jawaban assessment karakter</summary>
+            <ol className="mt-3 space-y-3">
+              {karakter.map((r) => (
+                <li key={r.id} className="text-14">
+                  <p>{r.q}</p>
+                  <p className="text-muted-foreground">{r.jawab ? <><span className="text-foreground">{r.jawab}</span> · {r.sifat}</> : "Tidak dijawab"}</p>
+                </li>
+              ))}
+            </ol>
+          </details>
         </section>
       )}
 
