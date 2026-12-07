@@ -1,5 +1,5 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { aturAuto, hapusTemplate, simpanAuto, simpanTemplate } from "@/server/actions/inbox";
 
@@ -8,7 +8,7 @@ const btn = "h-9 rounded-md border px-3 text-14 font-medium hover:bg-muted";
 
 /** Inbox → Template balasan cepat & Auto DM komentar Instagram. */
 export default async function InboxOtomatisPage() {
-  await requireChannel();
+  await requireMenu("inbox", "view");
   const [templates, autos] = await Promise.all([prisma.inboxTemplate.findMany({ orderBy: { judul: "asc" } }), prisma.inboxAuto.findMany({ orderBy: { createdAt: "asc" } })]);
   return (
     <div className="max-w-3xl space-y-6">

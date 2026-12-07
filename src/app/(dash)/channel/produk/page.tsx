@@ -1,6 +1,6 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
 import { Barcode, FilePen, PackagePlus, Plus, Trash2 } from "lucide-react";
-import { requireProduk } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { PLATFORM_LABEL } from "@/server/marketplace/sync";
 import { loadProductGroups } from "@/server/marketplace/product-groups";
@@ -17,7 +17,7 @@ type SP = { q?: string; status?: string; p?: string; urut?: string };
 
 /** Produk Master: semua produk, yang bernama sama di beberapa marketplace digabung jadi 1 baris + badge tempat jualnya. */
 export default async function ProdukMasterPage({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireProduk();
+  await requireMenu("produk", "view");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().toLowerCase();
 

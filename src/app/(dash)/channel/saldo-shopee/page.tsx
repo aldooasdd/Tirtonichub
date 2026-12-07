@@ -1,5 +1,5 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import * as fin from "@/server/marketplace/shopee-finance";
 import { ShopeeReport } from "@/components/channel/shopee-report";
@@ -66,7 +66,7 @@ const Card = ({ k, v, tone }: { k: string; v: string; tone?: string }) => (
 
 /** Saldo Shopee: data keuangan resmi Shopee (modul Payment), langsung dari Shopee. */
 export default async function SaldoShopeePage({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireChannel();
+  await requireMenu("saldo", "view");
   const sp = await searchParams;
   const tab: Tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "ringkasan") as Tab;
   const { today, from, to } = range(sp);

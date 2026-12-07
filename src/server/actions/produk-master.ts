@@ -4,7 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
 import { freeSku } from "@/server/sku-unique";
-import { requireProduk } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { loadProductGroupOf } from "@/server/marketplace/product-groups";
@@ -26,13 +26,13 @@ async function groupWhere(platform: string, itemId: string, trash: boolean) {
 }
 
 async function log(action: string, entityId: string, after: object) {
-  const ctx = await requireProduk();
+  const ctx = await requireMenu("produk");
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action, entity: "MarketplaceItem", entityId, after });
 }
 
 export async function renameProduct(platform: string, itemId: string, name: string): Promise<Res> {
-  await requireProduk();
+  await requireMenu("produk");
   const n = name.replace(/\s+/g, " ").trim();
   if (n.length < 3) return { ok: false, message: "Nama minimal 3 huruf." };
   if (n.length > 255) return { ok: false, message: "Nama maksimal 255 huruf." };
@@ -63,7 +63,7 @@ export async function renameProduct(platform: string, itemId: string, name: stri
 }
 
 export async function setItemSku(id: string, sku: string): Promise<Res & { sku?: string }> {
-  await requireProduk();
+  await requireMenu("produk");
   const it = await prisma.marketplaceItem.findUnique({ where: { id } });
   if (!it) return { ok: false, message: "Varian tidak ditemukan." };
   const want = sku.trim().slice(0, 99);
@@ -79,7 +79,7 @@ export async function setItemSku(id: string, sku: string): Promise<Res & { sku?:
 
 /** Tombol "Live ke marketplace" per produk: kirim SKU Tirtonichub yang belum sama ke Shopee & Tokopedia. */
 export async function pushProductSku(platform: string, itemId: string): Promise<Res> {
-  await requireProduk();
+  await requireMenu("produk");
   const where = await groupWhere(platform, itemId, false);
   const items = await prisma.marketplaceItem.findMany({
     where: { AND: [where, { deletedAt: null, localSku: { not: null }, platform: { in: ["SHOPEE", "TOKOPEDIA"] } }] },
@@ -94,7 +94,7 @@ export async function pushProductSku(platform: string, itemId: string): Promise<
 }
 
 export async function trashProduct(platform: string, itemId: string): Promise<Res> {
-  await requireProduk();
+  await requireMenu("produk");
   const where = await groupWhere(platform, itemId, false);
   await prisma.marketplaceItem.updateMany({ where, data: { deletedAt: new Date() } });
   await log("produk_trash", `${platform}:${itemId}`, {});
@@ -104,7 +104,7 @@ export async function trashProduct(platform: string, itemId: string): Promise<Re
 
 /** Hapus 1 varian dobel dari Tirtonichub saja (marketplace tak diubah). Sync tak memulihkan; pulihkan lewat Sampah. */
 export async function trashVariant(id: string): Promise<Res> {
-  await requireProduk();
+  await requireMenu("produk");
   const it = await prisma.marketplaceItem.update({ where: { id }, data: { deletedAt: new Date() } }).catch(() => null);
   if (!it) return { ok: false, message: "Varian tidak ditemukan." };
   await log("produk_trash_varian", id, { platform: it.platform, itemId: it.itemId, variant: it.variant ?? it.name });
@@ -114,7 +114,7 @@ export async function trashVariant(id: string): Promise<Res> {
 
 /** Hapus semua varian 1 listing (mis. listing lama dobel) dari Tirtonichub saja. Pulihkan lewat Sampah. */
 export async function trashListing(platform: string, itemId: string): Promise<Res> {
-  await requireProduk();
+  await requireMenu("produk");
   const { count } = await prisma.marketplaceItem.updateMany({ where: { platform, itemId, deletedAt: null }, data: { deletedAt: new Date() } });
   await log("produk_trash_listing", `${platform}:${itemId}`, { count });
   revalidatePath("/channel/produk");
@@ -122,7 +122,7 @@ export async function trashListing(platform: string, itemId: string): Promise<Re
 }
 
 export async function restoreProduct(platform: string, itemId: string): Promise<Res> {
-  await requireProduk();
+  await requireMenu("produk");
   const where = await groupWhere(platform, itemId, true);
   await prisma.marketplaceItem.updateMany({ where: { AND: [where, { purgedAt: null }] }, data: { deletedAt: null } });
   await log("produk_restore", `${platform}:${itemId}`, {});
@@ -132,7 +132,7 @@ export async function restoreProduct(platform: string, itemId: string): Promise<
 
 /** Tombol "Export ke Web" per produk di Produk Master: kirim 1 produk Tokopedia ke tirtonic.com. */
 export async function pushProductToWeb(itemId: string): Promise<Res> {
-  await requireProduk();
+  await requireMenu("produk");
   const r = await pushTokopediaToWebCore([itemId]);
   if (r.total === 0) return { ok: false, message: "Produk Tokopedia tidak ditemukan / nonaktif." };
   if (r.total > 0) await log("produk_ke_web", `TOKOPEDIA:${itemId}`, { created: r.created, updated: r.updated });
@@ -148,7 +148,7 @@ function pickedWhere(fd: FormData) {
 }
 
 export async function trashPicked(fd: FormData): Promise<void> {
-  await requireProduk();
+  await requireMenu("produk");
   const { n, where } = pickedWhere(fd);
   if (!n) return;
   await prisma.marketplaceItem.updateMany({ where: { AND: [where, { deletedAt: null }] }, data: { deletedAt: new Date() } });
@@ -157,7 +157,7 @@ export async function trashPicked(fd: FormData): Promise<void> {
 }
 
 export async function restorePicked(fd: FormData): Promise<void> {
-  await requireProduk();
+  await requireMenu("produk");
   const { n, where } = pickedWhere(fd);
   if (!n) return;
   await prisma.marketplaceItem.updateMany({ where: { AND: [where, { purgedAt: null }] }, data: { deletedAt: null } });
@@ -167,7 +167,7 @@ export async function restorePicked(fd: FormData): Promise<void> {
 
 /** Hapus permanen dari Sampah: hilang dari Tirtonichub. Baris tetap disimpan (purgedAt) supaya sinkron marketplace tidak memunculkannya lagi. */
 export async function purgePicked(fd: FormData): Promise<void> {
-  await requireProduk();
+  await requireMenu("produk");
   const { n, where } = pickedWhere(fd);
   if (!n) return;
   await prisma.marketplaceItem.updateMany({ where: { AND: [where, { deletedAt: { not: null } }] }, data: { purgedAt: new Date() } });

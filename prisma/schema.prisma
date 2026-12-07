@@ -1617,3 +1617,25 @@ model FotoRil {
 
   @@index([produkKey])
 }
+
+/// Hak akses menu Channel: timpa matriks bawaan (src/lib/akses.ts) per peran. role = kunci PERAN (os/studio/stock/finance).
+model AksesPeran {
+  id        String   @id @default(cuid())
+  role      String
+  menuKey   String
+  level     String // none | view | manage
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([role, menuKey])
+}
+
+/// Izin khusus per orang (mis. Inbox untuk Zaki). Menang atas izin peran.
+model AksesUser {
+  id        String   @id @default(cuid())
+  userId    String
+  menuKey   String
+  level     String // none | view | manage
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([userId, menuKey])
+}

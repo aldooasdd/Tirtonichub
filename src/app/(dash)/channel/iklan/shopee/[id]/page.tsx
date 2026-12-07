@@ -1,6 +1,6 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { requireChannel } from "@/server/auth/rbac";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import * as ads from "@/server/marketplace/shopee-ads";
 import { AdActions, KeywordEditor } from "@/components/channel/shopee-ads-ui";
@@ -21,7 +21,7 @@ function dates(sp: { d?: string }) {
 
 /** Detail 1 iklan produk Shopee: pengaturan, keyword, performa harian & per jam, aksi. */
 export default async function IklanShopeeDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ d?: string }> }) {
-  await requireChannel();
+  await requireMenu("iklan", "view");
   const { id } = await params;
   const { today, day, from } = dates(await searchParams);
   const back = (

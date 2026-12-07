@@ -1,7 +1,7 @@
+import { requireMenu } from "@/server/auth/akses";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { requireProduk } from "@/server/auth/rbac";
 import { PRODUK_KE_MARKETPLACE } from "@/lib/flags";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { listingPrerequisites } from "@/server/marketplace/tiktok-product";
@@ -24,7 +24,7 @@ const CHECK_LABEL: Record<string, string> = {
 
 /** Tambah produk baru ke Tokopedia (Create Product). Syarat toko dicek dulu (Check Listing Prerequisites). */
 export default async function TambahProdukPage({ searchParams }: { searchParams: Promise<{ draft?: string }> }) {
-  await requireProduk();
+  await requireMenu("produk", "view");
   const draftId = (await searchParams).draft;
   const row = draftId ? await prisma.draftProduk.findUnique({ where: { id: draftId } }) : null;
   if (draftId && !row) redirect("/channel/produk/draft");

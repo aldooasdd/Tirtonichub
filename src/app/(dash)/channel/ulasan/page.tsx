@@ -1,5 +1,5 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { reviews, type Review } from "@/server/marketplace/shopee-product";
 import { ReviewReply } from "@/components/channel/shopee-product-ui";
@@ -12,7 +12,7 @@ type SP = { r?: string; balas?: string; q?: string };
 
 /** Ulasan Shopee: semua ulasan pembeli + balas. */
 export default async function UlasanPage({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireChannel();
+  await requireMenu("ulasan", "view");
   const sp = await searchParams;
   const head = (
     <div>

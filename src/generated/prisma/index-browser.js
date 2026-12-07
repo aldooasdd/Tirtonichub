@@ -1277,6 +1277,22 @@ exports.Prisma.FotoRilScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.AksesPeranScalarFieldEnum = {
+  id: 'id',
+  role: 'role',
+  menuKey: 'menuKey',
+  level: 'level',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AksesUserScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  menuKey: 'menuKey',
+  level: 'level',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1463,7 +1479,9 @@ exports.Prisma.ModelName = {
   PosPromo: 'PosPromo',
   PosShift: 'PosShift',
   InboxKirim: 'InboxKirim',
-  FotoRil: 'FotoRil'
+  FotoRil: 'FotoRil',
+  AksesPeran: 'AksesPeran',
+  AksesUser: 'AksesUser'
 };
 
 /**

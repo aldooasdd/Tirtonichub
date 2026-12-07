@@ -1,7 +1,7 @@
+import { requireMenu } from "@/server/auth/akses";
 import { GoogleAdsView } from "@/components/channel/google-ads-view";
 import { MetaAdsView } from "@/components/channel/meta-ads-view";
 import Link from "next/link";
-import { requireChannel, requireIklan } from "@/server/auth/rbac";
 import { can } from "@/server/auth/permissions";
 import { IklanDashboard } from "@/components/channel/iklan-dashboard";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
@@ -53,10 +53,10 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   // Tanpa p/v = dashboard gabungan (Channel, Media, Owner). Detail per platform lama tetap untuk Channel.
   if (!sp.p && !sp.v) {
-    const ctx = await requireIklan();
+    const ctx = await requireMenu("iklan", "view");
     return <IklanDashboard sp={sp} owner={ctx.allRoles.some(can.manageReports)} />;
   }
-  await requireChannel();
+  await requireMenu("iklan", "view");
   const { today, from, to } = range(sp);
   const tab = sp.p === "TOKOPEDIA" || sp.p === "META" || sp.p === "GOOGLE" ? sp.p : "SHOPEE";
   const v = SUB.some((x) => x.key === sp.v) ? sp.v! : "ringkasan";

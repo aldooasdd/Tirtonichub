@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireChannel, requireIg } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { makeKey, putObject } from "@/server/storage";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
@@ -10,7 +10,7 @@ import { igBalasKomentar, igSembunyikan, terbitkan } from "@/server/instagram";
 
 /** Posting IG: 1 foto, 2–10 foto (carousel), atau 1 video (Reels). jadwal kosong = terbit sekarang. Foto harus JPG (syarat Instagram). */
 export async function buatPostIg(fd: FormData): Promise<{ ok: boolean; message: string }> {
-  const ctx = await requireIg();
+  const ctx = await requireMenu("instagram");
   const caption = String(fd.get("caption") ?? "").trim();
   const jadwalRaw = String(fd.get("jadwal") ?? "").trim();
   const files = fd.getAll("file").filter((f): f is File => f instanceof File && f.size > 0);
@@ -40,7 +40,7 @@ export async function buatPostIg(fd: FormData): Promise<{ ok: boolean; message: 
 }
 
 export async function aturPostIg(fd: FormData): Promise<void> {
-  await requireIg();
+  await requireMenu("instagram");
   const id = String(fd.get("id"));
   if (fd.get("ulang")) {
     await prisma.igPost.updateMany({ where: { id, status: "GAGAL" }, data: { status: "TERJADWAL", jadwal: null, containerId: null, error: null } });
@@ -51,7 +51,7 @@ export async function aturPostIg(fd: FormData): Promise<void> {
 
 /** Komentar IG (menu Komentar IG): balas publik / DM, sembunyikan / tampilkan. */
 export async function aksiKomentar(fd: FormData): Promise<{ ok: boolean; message: string }> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("inbox");
   const id = String(fd.get("id") ?? "");
   const text = String(fd.get("text") ?? "").trim();
   const aksi = String(fd.get("aksi") ?? "balas");

@@ -6,13 +6,14 @@ import { RouteReveal } from "@/components/route-reveal";
 import { Presence } from "@/components/presence";
 import { prisma } from "@/server/db";
 import { timeAgo } from "@/lib/datetime";
+import { aksesUntuk } from "@/server/auth/akses";
 
 export default async function DashLayout({ children }: LayoutProps<"/">) {
   const s = await getSession();
   if (!s) redirect("/login");
   if (!s.activeRole) redirect("/login"); // tak punya role → tak bisa masuk dashboard
 
-  const [notifRows, unreadCount] = await Promise.all([
+  const [notifRows, unreadCount, akses] = await Promise.all([
     prisma.notification.findMany({
       where: { userId: s.user.id },
       orderBy: { createdAt: "desc" },
@@ -20,6 +21,7 @@ export default async function DashLayout({ children }: LayoutProps<"/">) {
       select: { id: true, title: true, link: true, createdAt: true },
     }),
     prisma.notification.count({ where: { userId: s.user.id, readAt: null } }),
+    aksesUntuk(s.user.id, s.roles),
   ]);
 
   const notifications = notifRows.map((n) => ({
@@ -34,6 +36,7 @@ export default async function DashLayout({ children }: LayoutProps<"/">) {
       user={{ fullName: s.user.fullName, email: s.user.email }}
       role={s.activeRole}
       roles={s.roles}
+      akses={akses}
     >
       <AppShell
         notifications={notifications}

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireIklan } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { can } from "@/server/auth/permissions";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
@@ -15,7 +15,7 @@ const LAMA: Record<string, number> = { selesai: 7, tunda: 3, abaikan: 30 }; // h
 
 /** Saran Tindakan: Tandai selesai (7 hari) / Tunda (3 hari) / Abaikan (30 hari). Muncul lagi kalau datanya masih sama. */
 export async function aksiSaran(fd: FormData): Promise<void> {
-  const ctx = await requireIklan();
+  const ctx = await requireMenu("iklan");
   const key = String(fd.get("key") ?? "").slice(0, 300);
   const aksi = String(fd.get("aksi") ?? "");
   if (!key || !LAMA[aksi]) return;
@@ -29,7 +29,7 @@ export async function aksiSaran(fd: FormData): Promise<void> {
 
 /** Margin per kanal (persen) — hanya Owner (Boss/Admin). */
 export async function simpanMargin(fd: FormData): Promise<void> {
-  const ctx = await requireIklan();
+  const ctx = await requireMenu("iklan");
   if (!ctx.allRoles.some(can.manageReports)) return;
   const before = await marginIklan();
   const margin = { ...before };
@@ -45,7 +45,7 @@ export async function simpanMargin(fd: FormData): Promise<void> {
 
 /** Tarik ulang data platform (lewati cache 10 menit). */
 export async function perbaruiIklan(): Promise<void> {
-  await requireIklan();
+  await requireMenu("iklan");
   lupa("iklan:");
   revalidatePath("/channel/iklan");
 }

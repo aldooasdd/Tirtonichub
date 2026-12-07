@@ -34,9 +34,9 @@ function initials(name: string) {
 
 export function Header() {
   const pathname = usePathname();
-  const { roles } = useActiveRole();
+  const { roles, akses } = useActiveRole();
   const user = useSessionUser();
-  const groups = navForRoles(roles);
+  const groups = navForRoles(roles, akses);
   const umum = groups.find((g) => !g.title);
   const roleGroups = groups.filter((g) => g.title);
   // item aktif = prefix terpanjang (sama dgn sidebar).

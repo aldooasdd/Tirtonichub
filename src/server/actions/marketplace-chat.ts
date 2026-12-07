@@ -1,6 +1,6 @@
 "use server";
 
-import { requireInbox } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { cekKeamanan } from "@/server/keamanan-chat";
 import { lupa } from "@/server/inbox-satu";
 import { logActivity } from "@/server/activity-log";
@@ -15,7 +15,7 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Gagal.");
 
 /** Daftar chat semua toko tersambung, terbaru di atas. Error per toko dikembalikan, tidak menggagalkan yang lain. */
 export async function listChats(): Promise<{ convs: ChatConv[]; errors: string[] }> {
-  await requireInbox();
+  await requireMenu("inbox");
   const convs: ChatConv[] = [];
   const errors: string[] = [];
   for (const p of PLATFORMS) {
@@ -34,7 +34,7 @@ export async function listChats(): Promise<{ convs: ChatConv[]; errors: string[]
 }
 
 export async function chatMessages(platform: string, convId: string): Promise<{ ok: boolean; messages?: MpMsg[]; message?: string }> {
-  await requireInbox();
+  await requireMenu("inbox");
   if (!isPlatform(platform) || !convId) return { ok: false, message: "Chat tidak dikenal." };
   try {
     const shop = await mustShop(platform);
@@ -47,7 +47,7 @@ export async function chatMessages(platform: string, convId: string): Promise<{ 
 }
 
 export async function sendChat(platform: string, convId: string, toId: string, text: string): Promise<{ ok: boolean; message?: string }> {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox");
   const body = text.trim().slice(0, 1000);
   if (!isPlatform(platform) || !convId || !body) return { ok: false, message: "Pesan kosong." };
   try {
@@ -73,7 +73,7 @@ async function ttShop() {
 
 /** Kirim kartu produk / pesanan ke pembeli Tokopedia. */
 export async function sendChatCard(platform: string, convId: string, kind: "PRODUCT_CARD" | "ORDER_CARD", id: string): Promise<{ ok: boolean; message?: string }> {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox");
   if (platform !== "TOKOPEDIA") return { ok: false, message: "Kartu hanya untuk Tokopedia." };
   if (!convId || !/^\d+$/.test(id)) return { ok: false, message: "Data kartu tidak valid." };
   try {
@@ -90,7 +90,7 @@ export async function sendChatCard(platform: string, convId: string, kind: "PROD
 
 /** Upload & kirim gambar (jpg/png/webp/gif, maks 10MB) ke pembeli Tokopedia. */
 export async function sendChatImage(fd: FormData): Promise<{ ok: boolean; message?: string }> {
-  const ctx = await requireInbox();
+  const ctx = await requireMenu("inbox");
   const platform = String(fd.get("platform") ?? "");
   const convId = String(fd.get("convId") ?? "");
   const file = fd.get("file");

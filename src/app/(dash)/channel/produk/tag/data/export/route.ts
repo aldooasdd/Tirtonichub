@@ -1,12 +1,12 @@
 import { NextRequest } from "next/server";
 import ExcelJS from "exceljs";
-import { requireGudang } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { fmtWIB } from "@/lib/datetime";
 import { loadTagData, selisih } from "@/server/rfid-data";
 
 /** Data Tag → Excel: ringkasan per SKU + 1 baris per stiker. Mengikuti pencarian/filter halaman. */
 export async function GET(req: NextRequest) {
-  await requireGudang();
+  await requireMenu("data-tag"); // ekspor = aksi Kelola
   const sp = req.nextUrl.searchParams;
   const { rows } = await loadTagData({ q: sp.get("q") ?? undefined, st: sp.get("st") ?? undefined });
   const wb = new ExcelJS.Workbook();

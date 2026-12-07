@@ -1,6 +1,6 @@
 "use server";
 
-import { requireProduk } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { websiteReady, websiteSimpan, websiteUpload, type WebProdukBaru } from "@/server/marketplace/website";
@@ -11,7 +11,7 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Gagal.");
 const base = () => (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "");
 
 export async function uploadFotoWeb(foto: { nama: string; tipe: string; data: string }): Promise<Res<string>> {
-  await requireProduk();
+  await requireMenu("produk");
   if (!websiteReady()) return { ok: false, message: "POINTS_API_SECRET belum diset." };
   try {
     return { ok: true, data: await websiteUpload(foto) };
@@ -21,7 +21,7 @@ export async function uploadFotoWeb(foto: { nama: string; tipe: string; data: st
 }
 
 export async function simpanProdukWeb(p: WebProdukBaru): Promise<Res<{ url: string; created: boolean }>> {
-  const auth = await requireProduk();
+  const auth = await requireMenu("produk");
   if (!websiteReady()) return { ok: false, message: "POINTS_API_SECRET belum diset." };
   try {
     const r = await websiteSimpan(p);

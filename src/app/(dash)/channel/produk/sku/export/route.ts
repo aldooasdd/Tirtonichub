@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { requireProduk } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { prisma } from "@/server/db";
 import { DEMO } from "@/server/marketplace/sync";
 import { SKU_COLS } from "@/lib/sku-cols";
@@ -8,7 +8,7 @@ const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia",
 
 /** Semua varian marketplace → Excel. Isi kolom "SKU Tirtonichub", lalu upload lagi di halaman Import SKU. */
 export async function GET() {
-  await requireProduk();
+  await requireMenu("produk"); // ekspor = aksi Kelola
   const items = await prisma.marketplaceItem.findMany({
     where: { deletedAt: null, shopId: { not: DEMO } },
     orderBy: [{ name: "asc" }, { variant: "asc" }],

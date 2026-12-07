@@ -2,7 +2,7 @@
 
 // Ubah iklan Shopee dari dashboard. Semua butuh role Channel; dicatat di log aktivitas.
 import { revalidatePath } from "next/cache";
-import { requireChannel } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { activeShop, fresh, DEMO } from "@/server/marketplace/sync";
@@ -14,7 +14,7 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Gagal.");
 const sd = (iso?: string) => (iso ? iso.split("-").reverse().join("-") : undefined);
 
 async function run<T>(action: string, entityId: string, after: object, fn: (c: { token: string; shopId: string }) => Promise<T>, okMsg: string): Promise<Res<T>> {
-  const ctx = await requireChannel();
+  const ctx = await requireMenu("iklan");
   try {
     const shop = await activeShop("SHOPEE");
     if (!shop || shop.shopId === DEMO) throw new Error("Toko Shopee belum tersambung.");

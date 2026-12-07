@@ -491,6 +491,16 @@ export type InboxKirim = $Result.DefaultSelection<Prisma.$InboxKirimPayload>
  * File Master: foto ril produk (jepretan HP) per produk Produk Master. Nanti dipakai Inbox "Kirim foto".
  */
 export type FotoRil = $Result.DefaultSelection<Prisma.$FotoRilPayload>
+/**
+ * Model AksesPeran
+ * Hak akses menu Channel: timpa matriks bawaan (src/lib/akses.ts) per peran. role = kunci PERAN (os/studio/stock/finance).
+ */
+export type AksesPeran = $Result.DefaultSelection<Prisma.$AksesPeranPayload>
+/**
+ * Model AksesUser
+ * Izin khusus per orang (mis. Inbox untuk Zaki). Menang atas izin peran.
+ */
+export type AksesUser = $Result.DefaultSelection<Prisma.$AksesUserPayload>
 
 /**
  * Enums
@@ -1673,6 +1683,26 @@ export class PrismaClient<
     * ```
     */
   get fotoRil(): Prisma.FotoRilDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.aksesPeran`: Exposes CRUD operations for the **AksesPeran** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AksesPerans
+    * const aksesPerans = await prisma.aksesPeran.findMany()
+    * ```
+    */
+  get aksesPeran(): Prisma.AksesPeranDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.aksesUser`: Exposes CRUD operations for the **AksesUser** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AksesUsers
+    * const aksesUsers = await prisma.aksesUser.findMany()
+    * ```
+    */
+  get aksesUser(): Prisma.AksesUserDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2207,7 +2237,9 @@ export namespace Prisma {
     PosPromo: 'PosPromo',
     PosShift: 'PosShift',
     InboxKirim: 'InboxKirim',
-    FotoRil: 'FotoRil'
+    FotoRil: 'FotoRil',
+    AksesPeran: 'AksesPeran',
+    AksesUser: 'AksesUser'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2226,7 +2258,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -9186,6 +9218,154 @@ export namespace Prisma {
           }
         }
       }
+      AksesPeran: {
+        payload: Prisma.$AksesPeranPayload<ExtArgs>
+        fields: Prisma.AksesPeranFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AksesPeranFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AksesPeranFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>
+          }
+          findFirst: {
+            args: Prisma.AksesPeranFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AksesPeranFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>
+          }
+          findMany: {
+            args: Prisma.AksesPeranFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>[]
+          }
+          create: {
+            args: Prisma.AksesPeranCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>
+          }
+          createMany: {
+            args: Prisma.AksesPeranCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AksesPeranCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>[]
+          }
+          delete: {
+            args: Prisma.AksesPeranDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>
+          }
+          update: {
+            args: Prisma.AksesPeranUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>
+          }
+          deleteMany: {
+            args: Prisma.AksesPeranDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AksesPeranUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AksesPeranUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>[]
+          }
+          upsert: {
+            args: Prisma.AksesPeranUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesPeranPayload>
+          }
+          aggregate: {
+            args: Prisma.AksesPeranAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAksesPeran>
+          }
+          groupBy: {
+            args: Prisma.AksesPeranGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AksesPeranGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AksesPeranCountArgs<ExtArgs>
+            result: $Utils.Optional<AksesPeranCountAggregateOutputType> | number
+          }
+        }
+      }
+      AksesUser: {
+        payload: Prisma.$AksesUserPayload<ExtArgs>
+        fields: Prisma.AksesUserFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AksesUserFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AksesUserFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>
+          }
+          findFirst: {
+            args: Prisma.AksesUserFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AksesUserFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>
+          }
+          findMany: {
+            args: Prisma.AksesUserFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>[]
+          }
+          create: {
+            args: Prisma.AksesUserCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>
+          }
+          createMany: {
+            args: Prisma.AksesUserCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AksesUserCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>[]
+          }
+          delete: {
+            args: Prisma.AksesUserDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>
+          }
+          update: {
+            args: Prisma.AksesUserUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>
+          }
+          deleteMany: {
+            args: Prisma.AksesUserDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AksesUserUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AksesUserUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>[]
+          }
+          upsert: {
+            args: Prisma.AksesUserUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AksesUserPayload>
+          }
+          aggregate: {
+            args: Prisma.AksesUserAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAksesUser>
+          }
+          groupBy: {
+            args: Prisma.AksesUserGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AksesUserGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AksesUserCountArgs<ExtArgs>
+            result: $Utils.Optional<AksesUserCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -9376,6 +9556,8 @@ export namespace Prisma {
     posShift?: PosShiftOmit
     inboxKirim?: InboxKirimOmit
     fotoRil?: FotoRilOmit
+    aksesPeran?: AksesPeranOmit
+    aksesUser?: AksesUserOmit
   }
 
   /* Types for Logging */
@@ -113608,6 +113790,1996 @@ export namespace Prisma {
 
 
   /**
+   * Model AksesPeran
+   */
+
+  export type AggregateAksesPeran = {
+    _count: AksesPeranCountAggregateOutputType | null
+    _min: AksesPeranMinAggregateOutputType | null
+    _max: AksesPeranMaxAggregateOutputType | null
+  }
+
+  export type AksesPeranMinAggregateOutputType = {
+    id: string | null
+    role: string | null
+    menuKey: string | null
+    level: string | null
+    updatedAt: Date | null
+  }
+
+  export type AksesPeranMaxAggregateOutputType = {
+    id: string | null
+    role: string | null
+    menuKey: string | null
+    level: string | null
+    updatedAt: Date | null
+  }
+
+  export type AksesPeranCountAggregateOutputType = {
+    id: number
+    role: number
+    menuKey: number
+    level: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AksesPeranMinAggregateInputType = {
+    id?: true
+    role?: true
+    menuKey?: true
+    level?: true
+    updatedAt?: true
+  }
+
+  export type AksesPeranMaxAggregateInputType = {
+    id?: true
+    role?: true
+    menuKey?: true
+    level?: true
+    updatedAt?: true
+  }
+
+  export type AksesPeranCountAggregateInputType = {
+    id?: true
+    role?: true
+    menuKey?: true
+    level?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AksesPeranAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AksesPeran to aggregate.
+     */
+    where?: AksesPeranWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AksesPerans to fetch.
+     */
+    orderBy?: AksesPeranOrderByWithRelationInput | AksesPeranOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AksesPeranWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AksesPerans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AksesPerans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AksesPerans
+    **/
+    _count?: true | AksesPeranCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AksesPeranMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AksesPeranMaxAggregateInputType
+  }
+
+  export type GetAksesPeranAggregateType<T extends AksesPeranAggregateArgs> = {
+        [P in keyof T & keyof AggregateAksesPeran]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAksesPeran[P]>
+      : GetScalarType<T[P], AggregateAksesPeran[P]>
+  }
+
+
+
+
+  export type AksesPeranGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AksesPeranWhereInput
+    orderBy?: AksesPeranOrderByWithAggregationInput | AksesPeranOrderByWithAggregationInput[]
+    by: AksesPeranScalarFieldEnum[] | AksesPeranScalarFieldEnum
+    having?: AksesPeranScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AksesPeranCountAggregateInputType | true
+    _min?: AksesPeranMinAggregateInputType
+    _max?: AksesPeranMaxAggregateInputType
+  }
+
+  export type AksesPeranGroupByOutputType = {
+    id: string
+    role: string
+    menuKey: string
+    level: string
+    updatedAt: Date
+    _count: AksesPeranCountAggregateOutputType | null
+    _min: AksesPeranMinAggregateOutputType | null
+    _max: AksesPeranMaxAggregateOutputType | null
+  }
+
+  type GetAksesPeranGroupByPayload<T extends AksesPeranGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AksesPeranGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AksesPeranGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AksesPeranGroupByOutputType[P]>
+            : GetScalarType<T[P], AksesPeranGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AksesPeranSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    role?: boolean
+    menuKey?: boolean
+    level?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aksesPeran"]>
+
+  export type AksesPeranSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    role?: boolean
+    menuKey?: boolean
+    level?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aksesPeran"]>
+
+  export type AksesPeranSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    role?: boolean
+    menuKey?: boolean
+    level?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aksesPeran"]>
+
+  export type AksesPeranSelectScalar = {
+    id?: boolean
+    role?: boolean
+    menuKey?: boolean
+    level?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AksesPeranOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "role" | "menuKey" | "level" | "updatedAt", ExtArgs["result"]["aksesPeran"]>
+
+  export type $AksesPeranPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AksesPeran"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      role: string
+      menuKey: string
+      level: string
+      updatedAt: Date
+    }, ExtArgs["result"]["aksesPeran"]>
+    composites: {}
+  }
+
+  type AksesPeranGetPayload<S extends boolean | null | undefined | AksesPeranDefaultArgs> = $Result.GetResult<Prisma.$AksesPeranPayload, S>
+
+  type AksesPeranCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AksesPeranFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AksesPeranCountAggregateInputType | true
+    }
+
+  export interface AksesPeranDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AksesPeran'], meta: { name: 'AksesPeran' } }
+    /**
+     * Find zero or one AksesPeran that matches the filter.
+     * @param {AksesPeranFindUniqueArgs} args - Arguments to find a AksesPeran
+     * @example
+     * // Get one AksesPeran
+     * const aksesPeran = await prisma.aksesPeran.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AksesPeranFindUniqueArgs>(args: SelectSubset<T, AksesPeranFindUniqueArgs<ExtArgs>>): Prisma__AksesPeranClient<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AksesPeran that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AksesPeranFindUniqueOrThrowArgs} args - Arguments to find a AksesPeran
+     * @example
+     * // Get one AksesPeran
+     * const aksesPeran = await prisma.aksesPeran.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AksesPeranFindUniqueOrThrowArgs>(args: SelectSubset<T, AksesPeranFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AksesPeranClient<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AksesPeran that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesPeranFindFirstArgs} args - Arguments to find a AksesPeran
+     * @example
+     * // Get one AksesPeran
+     * const aksesPeran = await prisma.aksesPeran.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AksesPeranFindFirstArgs>(args?: SelectSubset<T, AksesPeranFindFirstArgs<ExtArgs>>): Prisma__AksesPeranClient<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AksesPeran that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesPeranFindFirstOrThrowArgs} args - Arguments to find a AksesPeran
+     * @example
+     * // Get one AksesPeran
+     * const aksesPeran = await prisma.aksesPeran.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AksesPeranFindFirstOrThrowArgs>(args?: SelectSubset<T, AksesPeranFindFirstOrThrowArgs<ExtArgs>>): Prisma__AksesPeranClient<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AksesPerans that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesPeranFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AksesPerans
+     * const aksesPerans = await prisma.aksesPeran.findMany()
+     * 
+     * // Get first 10 AksesPerans
+     * const aksesPerans = await prisma.aksesPeran.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const aksesPeranWithIdOnly = await prisma.aksesPeran.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AksesPeranFindManyArgs>(args?: SelectSubset<T, AksesPeranFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AksesPeran.
+     * @param {AksesPeranCreateArgs} args - Arguments to create a AksesPeran.
+     * @example
+     * // Create one AksesPeran
+     * const AksesPeran = await prisma.aksesPeran.create({
+     *   data: {
+     *     // ... data to create a AksesPeran
+     *   }
+     * })
+     * 
+     */
+    create<T extends AksesPeranCreateArgs>(args: SelectSubset<T, AksesPeranCreateArgs<ExtArgs>>): Prisma__AksesPeranClient<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AksesPerans.
+     * @param {AksesPeranCreateManyArgs} args - Arguments to create many AksesPerans.
+     * @example
+     * // Create many AksesPerans
+     * const aksesPeran = await prisma.aksesPeran.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AksesPeranCreateManyArgs>(args?: SelectSubset<T, AksesPeranCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AksesPerans and returns the data saved in the database.
+     * @param {AksesPeranCreateManyAndReturnArgs} args - Arguments to create many AksesPerans.
+     * @example
+     * // Create many AksesPerans
+     * const aksesPeran = await prisma.aksesPeran.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AksesPerans and only return the `id`
+     * const aksesPeranWithIdOnly = await prisma.aksesPeran.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AksesPeranCreateManyAndReturnArgs>(args?: SelectSubset<T, AksesPeranCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AksesPeran.
+     * @param {AksesPeranDeleteArgs} args - Arguments to delete one AksesPeran.
+     * @example
+     * // Delete one AksesPeran
+     * const AksesPeran = await prisma.aksesPeran.delete({
+     *   where: {
+     *     // ... filter to delete one AksesPeran
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AksesPeranDeleteArgs>(args: SelectSubset<T, AksesPeranDeleteArgs<ExtArgs>>): Prisma__AksesPeranClient<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AksesPeran.
+     * @param {AksesPeranUpdateArgs} args - Arguments to update one AksesPeran.
+     * @example
+     * // Update one AksesPeran
+     * const aksesPeran = await prisma.aksesPeran.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AksesPeranUpdateArgs>(args: SelectSubset<T, AksesPeranUpdateArgs<ExtArgs>>): Prisma__AksesPeranClient<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AksesPerans.
+     * @param {AksesPeranDeleteManyArgs} args - Arguments to filter AksesPerans to delete.
+     * @example
+     * // Delete a few AksesPerans
+     * const { count } = await prisma.aksesPeran.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AksesPeranDeleteManyArgs>(args?: SelectSubset<T, AksesPeranDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AksesPerans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesPeranUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AksesPerans
+     * const aksesPeran = await prisma.aksesPeran.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AksesPeranUpdateManyArgs>(args: SelectSubset<T, AksesPeranUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AksesPerans and returns the data updated in the database.
+     * @param {AksesPeranUpdateManyAndReturnArgs} args - Arguments to update many AksesPerans.
+     * @example
+     * // Update many AksesPerans
+     * const aksesPeran = await prisma.aksesPeran.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AksesPerans and only return the `id`
+     * const aksesPeranWithIdOnly = await prisma.aksesPeran.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AksesPeranUpdateManyAndReturnArgs>(args: SelectSubset<T, AksesPeranUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AksesPeran.
+     * @param {AksesPeranUpsertArgs} args - Arguments to update or create a AksesPeran.
+     * @example
+     * // Update or create a AksesPeran
+     * const aksesPeran = await prisma.aksesPeran.upsert({
+     *   create: {
+     *     // ... data to create a AksesPeran
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AksesPeran we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AksesPeranUpsertArgs>(args: SelectSubset<T, AksesPeranUpsertArgs<ExtArgs>>): Prisma__AksesPeranClient<$Result.GetResult<Prisma.$AksesPeranPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AksesPerans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesPeranCountArgs} args - Arguments to filter AksesPerans to count.
+     * @example
+     * // Count the number of AksesPerans
+     * const count = await prisma.aksesPeran.count({
+     *   where: {
+     *     // ... the filter for the AksesPerans we want to count
+     *   }
+     * })
+    **/
+    count<T extends AksesPeranCountArgs>(
+      args?: Subset<T, AksesPeranCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AksesPeranCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AksesPeran.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesPeranAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AksesPeranAggregateArgs>(args: Subset<T, AksesPeranAggregateArgs>): Prisma.PrismaPromise<GetAksesPeranAggregateType<T>>
+
+    /**
+     * Group by AksesPeran.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesPeranGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AksesPeranGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AksesPeranGroupByArgs['orderBy'] }
+        : { orderBy?: AksesPeranGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AksesPeranGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAksesPeranGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AksesPeran model
+   */
+  readonly fields: AksesPeranFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AksesPeran.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AksesPeranClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AksesPeran model
+   */
+  interface AksesPeranFieldRefs {
+    readonly id: FieldRef<"AksesPeran", 'String'>
+    readonly role: FieldRef<"AksesPeran", 'String'>
+    readonly menuKey: FieldRef<"AksesPeran", 'String'>
+    readonly level: FieldRef<"AksesPeran", 'String'>
+    readonly updatedAt: FieldRef<"AksesPeran", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AksesPeran findUnique
+   */
+  export type AksesPeranFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesPeran to fetch.
+     */
+    where: AksesPeranWhereUniqueInput
+  }
+
+  /**
+   * AksesPeran findUniqueOrThrow
+   */
+  export type AksesPeranFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesPeran to fetch.
+     */
+    where: AksesPeranWhereUniqueInput
+  }
+
+  /**
+   * AksesPeran findFirst
+   */
+  export type AksesPeranFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesPeran to fetch.
+     */
+    where?: AksesPeranWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AksesPerans to fetch.
+     */
+    orderBy?: AksesPeranOrderByWithRelationInput | AksesPeranOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AksesPerans.
+     */
+    cursor?: AksesPeranWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AksesPerans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AksesPerans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AksesPerans.
+     */
+    distinct?: AksesPeranScalarFieldEnum | AksesPeranScalarFieldEnum[]
+  }
+
+  /**
+   * AksesPeran findFirstOrThrow
+   */
+  export type AksesPeranFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesPeran to fetch.
+     */
+    where?: AksesPeranWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AksesPerans to fetch.
+     */
+    orderBy?: AksesPeranOrderByWithRelationInput | AksesPeranOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AksesPerans.
+     */
+    cursor?: AksesPeranWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AksesPerans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AksesPerans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AksesPerans.
+     */
+    distinct?: AksesPeranScalarFieldEnum | AksesPeranScalarFieldEnum[]
+  }
+
+  /**
+   * AksesPeran findMany
+   */
+  export type AksesPeranFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesPerans to fetch.
+     */
+    where?: AksesPeranWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AksesPerans to fetch.
+     */
+    orderBy?: AksesPeranOrderByWithRelationInput | AksesPeranOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AksesPerans.
+     */
+    cursor?: AksesPeranWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AksesPerans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AksesPerans.
+     */
+    skip?: number
+    distinct?: AksesPeranScalarFieldEnum | AksesPeranScalarFieldEnum[]
+  }
+
+  /**
+   * AksesPeran create
+   */
+  export type AksesPeranCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AksesPeran.
+     */
+    data: XOR<AksesPeranCreateInput, AksesPeranUncheckedCreateInput>
+  }
+
+  /**
+   * AksesPeran createMany
+   */
+  export type AksesPeranCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AksesPerans.
+     */
+    data: AksesPeranCreateManyInput | AksesPeranCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AksesPeran createManyAndReturn
+   */
+  export type AksesPeranCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * The data used to create many AksesPerans.
+     */
+    data: AksesPeranCreateManyInput | AksesPeranCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AksesPeran update
+   */
+  export type AksesPeranUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AksesPeran.
+     */
+    data: XOR<AksesPeranUpdateInput, AksesPeranUncheckedUpdateInput>
+    /**
+     * Choose, which AksesPeran to update.
+     */
+    where: AksesPeranWhereUniqueInput
+  }
+
+  /**
+   * AksesPeran updateMany
+   */
+  export type AksesPeranUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AksesPerans.
+     */
+    data: XOR<AksesPeranUpdateManyMutationInput, AksesPeranUncheckedUpdateManyInput>
+    /**
+     * Filter which AksesPerans to update
+     */
+    where?: AksesPeranWhereInput
+    /**
+     * Limit how many AksesPerans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AksesPeran updateManyAndReturn
+   */
+  export type AksesPeranUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * The data used to update AksesPerans.
+     */
+    data: XOR<AksesPeranUpdateManyMutationInput, AksesPeranUncheckedUpdateManyInput>
+    /**
+     * Filter which AksesPerans to update
+     */
+    where?: AksesPeranWhereInput
+    /**
+     * Limit how many AksesPerans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AksesPeran upsert
+   */
+  export type AksesPeranUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AksesPeran to update in case it exists.
+     */
+    where: AksesPeranWhereUniqueInput
+    /**
+     * In case the AksesPeran found by the `where` argument doesn't exist, create a new AksesPeran with this data.
+     */
+    create: XOR<AksesPeranCreateInput, AksesPeranUncheckedCreateInput>
+    /**
+     * In case the AksesPeran was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AksesPeranUpdateInput, AksesPeranUncheckedUpdateInput>
+  }
+
+  /**
+   * AksesPeran delete
+   */
+  export type AksesPeranDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+    /**
+     * Filter which AksesPeran to delete.
+     */
+    where: AksesPeranWhereUniqueInput
+  }
+
+  /**
+   * AksesPeran deleteMany
+   */
+  export type AksesPeranDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AksesPerans to delete
+     */
+    where?: AksesPeranWhereInput
+    /**
+     * Limit how many AksesPerans to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AksesPeran without action
+   */
+  export type AksesPeranDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesPeran
+     */
+    select?: AksesPeranSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesPeran
+     */
+    omit?: AksesPeranOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AksesUser
+   */
+
+  export type AggregateAksesUser = {
+    _count: AksesUserCountAggregateOutputType | null
+    _min: AksesUserMinAggregateOutputType | null
+    _max: AksesUserMaxAggregateOutputType | null
+  }
+
+  export type AksesUserMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    menuKey: string | null
+    level: string | null
+    updatedAt: Date | null
+  }
+
+  export type AksesUserMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    menuKey: string | null
+    level: string | null
+    updatedAt: Date | null
+  }
+
+  export type AksesUserCountAggregateOutputType = {
+    id: number
+    userId: number
+    menuKey: number
+    level: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AksesUserMinAggregateInputType = {
+    id?: true
+    userId?: true
+    menuKey?: true
+    level?: true
+    updatedAt?: true
+  }
+
+  export type AksesUserMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    menuKey?: true
+    level?: true
+    updatedAt?: true
+  }
+
+  export type AksesUserCountAggregateInputType = {
+    id?: true
+    userId?: true
+    menuKey?: true
+    level?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AksesUserAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AksesUser to aggregate.
+     */
+    where?: AksesUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AksesUsers to fetch.
+     */
+    orderBy?: AksesUserOrderByWithRelationInput | AksesUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AksesUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AksesUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AksesUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AksesUsers
+    **/
+    _count?: true | AksesUserCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AksesUserMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AksesUserMaxAggregateInputType
+  }
+
+  export type GetAksesUserAggregateType<T extends AksesUserAggregateArgs> = {
+        [P in keyof T & keyof AggregateAksesUser]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAksesUser[P]>
+      : GetScalarType<T[P], AggregateAksesUser[P]>
+  }
+
+
+
+
+  export type AksesUserGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AksesUserWhereInput
+    orderBy?: AksesUserOrderByWithAggregationInput | AksesUserOrderByWithAggregationInput[]
+    by: AksesUserScalarFieldEnum[] | AksesUserScalarFieldEnum
+    having?: AksesUserScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AksesUserCountAggregateInputType | true
+    _min?: AksesUserMinAggregateInputType
+    _max?: AksesUserMaxAggregateInputType
+  }
+
+  export type AksesUserGroupByOutputType = {
+    id: string
+    userId: string
+    menuKey: string
+    level: string
+    updatedAt: Date
+    _count: AksesUserCountAggregateOutputType | null
+    _min: AksesUserMinAggregateOutputType | null
+    _max: AksesUserMaxAggregateOutputType | null
+  }
+
+  type GetAksesUserGroupByPayload<T extends AksesUserGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AksesUserGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AksesUserGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AksesUserGroupByOutputType[P]>
+            : GetScalarType<T[P], AksesUserGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AksesUserSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    menuKey?: boolean
+    level?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aksesUser"]>
+
+  export type AksesUserSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    menuKey?: boolean
+    level?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aksesUser"]>
+
+  export type AksesUserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    menuKey?: boolean
+    level?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aksesUser"]>
+
+  export type AksesUserSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    menuKey?: boolean
+    level?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AksesUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "menuKey" | "level" | "updatedAt", ExtArgs["result"]["aksesUser"]>
+
+  export type $AksesUserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AksesUser"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      menuKey: string
+      level: string
+      updatedAt: Date
+    }, ExtArgs["result"]["aksesUser"]>
+    composites: {}
+  }
+
+  type AksesUserGetPayload<S extends boolean | null | undefined | AksesUserDefaultArgs> = $Result.GetResult<Prisma.$AksesUserPayload, S>
+
+  type AksesUserCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AksesUserFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AksesUserCountAggregateInputType | true
+    }
+
+  export interface AksesUserDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AksesUser'], meta: { name: 'AksesUser' } }
+    /**
+     * Find zero or one AksesUser that matches the filter.
+     * @param {AksesUserFindUniqueArgs} args - Arguments to find a AksesUser
+     * @example
+     * // Get one AksesUser
+     * const aksesUser = await prisma.aksesUser.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AksesUserFindUniqueArgs>(args: SelectSubset<T, AksesUserFindUniqueArgs<ExtArgs>>): Prisma__AksesUserClient<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AksesUser that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AksesUserFindUniqueOrThrowArgs} args - Arguments to find a AksesUser
+     * @example
+     * // Get one AksesUser
+     * const aksesUser = await prisma.aksesUser.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AksesUserFindUniqueOrThrowArgs>(args: SelectSubset<T, AksesUserFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AksesUserClient<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AksesUser that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesUserFindFirstArgs} args - Arguments to find a AksesUser
+     * @example
+     * // Get one AksesUser
+     * const aksesUser = await prisma.aksesUser.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AksesUserFindFirstArgs>(args?: SelectSubset<T, AksesUserFindFirstArgs<ExtArgs>>): Prisma__AksesUserClient<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AksesUser that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesUserFindFirstOrThrowArgs} args - Arguments to find a AksesUser
+     * @example
+     * // Get one AksesUser
+     * const aksesUser = await prisma.aksesUser.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AksesUserFindFirstOrThrowArgs>(args?: SelectSubset<T, AksesUserFindFirstOrThrowArgs<ExtArgs>>): Prisma__AksesUserClient<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AksesUsers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesUserFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AksesUsers
+     * const aksesUsers = await prisma.aksesUser.findMany()
+     * 
+     * // Get first 10 AksesUsers
+     * const aksesUsers = await prisma.aksesUser.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const aksesUserWithIdOnly = await prisma.aksesUser.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AksesUserFindManyArgs>(args?: SelectSubset<T, AksesUserFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AksesUser.
+     * @param {AksesUserCreateArgs} args - Arguments to create a AksesUser.
+     * @example
+     * // Create one AksesUser
+     * const AksesUser = await prisma.aksesUser.create({
+     *   data: {
+     *     // ... data to create a AksesUser
+     *   }
+     * })
+     * 
+     */
+    create<T extends AksesUserCreateArgs>(args: SelectSubset<T, AksesUserCreateArgs<ExtArgs>>): Prisma__AksesUserClient<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AksesUsers.
+     * @param {AksesUserCreateManyArgs} args - Arguments to create many AksesUsers.
+     * @example
+     * // Create many AksesUsers
+     * const aksesUser = await prisma.aksesUser.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AksesUserCreateManyArgs>(args?: SelectSubset<T, AksesUserCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AksesUsers and returns the data saved in the database.
+     * @param {AksesUserCreateManyAndReturnArgs} args - Arguments to create many AksesUsers.
+     * @example
+     * // Create many AksesUsers
+     * const aksesUser = await prisma.aksesUser.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AksesUsers and only return the `id`
+     * const aksesUserWithIdOnly = await prisma.aksesUser.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AksesUserCreateManyAndReturnArgs>(args?: SelectSubset<T, AksesUserCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AksesUser.
+     * @param {AksesUserDeleteArgs} args - Arguments to delete one AksesUser.
+     * @example
+     * // Delete one AksesUser
+     * const AksesUser = await prisma.aksesUser.delete({
+     *   where: {
+     *     // ... filter to delete one AksesUser
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AksesUserDeleteArgs>(args: SelectSubset<T, AksesUserDeleteArgs<ExtArgs>>): Prisma__AksesUserClient<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AksesUser.
+     * @param {AksesUserUpdateArgs} args - Arguments to update one AksesUser.
+     * @example
+     * // Update one AksesUser
+     * const aksesUser = await prisma.aksesUser.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AksesUserUpdateArgs>(args: SelectSubset<T, AksesUserUpdateArgs<ExtArgs>>): Prisma__AksesUserClient<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AksesUsers.
+     * @param {AksesUserDeleteManyArgs} args - Arguments to filter AksesUsers to delete.
+     * @example
+     * // Delete a few AksesUsers
+     * const { count } = await prisma.aksesUser.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AksesUserDeleteManyArgs>(args?: SelectSubset<T, AksesUserDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AksesUsers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesUserUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AksesUsers
+     * const aksesUser = await prisma.aksesUser.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AksesUserUpdateManyArgs>(args: SelectSubset<T, AksesUserUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AksesUsers and returns the data updated in the database.
+     * @param {AksesUserUpdateManyAndReturnArgs} args - Arguments to update many AksesUsers.
+     * @example
+     * // Update many AksesUsers
+     * const aksesUser = await prisma.aksesUser.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AksesUsers and only return the `id`
+     * const aksesUserWithIdOnly = await prisma.aksesUser.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AksesUserUpdateManyAndReturnArgs>(args: SelectSubset<T, AksesUserUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AksesUser.
+     * @param {AksesUserUpsertArgs} args - Arguments to update or create a AksesUser.
+     * @example
+     * // Update or create a AksesUser
+     * const aksesUser = await prisma.aksesUser.upsert({
+     *   create: {
+     *     // ... data to create a AksesUser
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AksesUser we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AksesUserUpsertArgs>(args: SelectSubset<T, AksesUserUpsertArgs<ExtArgs>>): Prisma__AksesUserClient<$Result.GetResult<Prisma.$AksesUserPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AksesUsers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesUserCountArgs} args - Arguments to filter AksesUsers to count.
+     * @example
+     * // Count the number of AksesUsers
+     * const count = await prisma.aksesUser.count({
+     *   where: {
+     *     // ... the filter for the AksesUsers we want to count
+     *   }
+     * })
+    **/
+    count<T extends AksesUserCountArgs>(
+      args?: Subset<T, AksesUserCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AksesUserCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AksesUser.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesUserAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AksesUserAggregateArgs>(args: Subset<T, AksesUserAggregateArgs>): Prisma.PrismaPromise<GetAksesUserAggregateType<T>>
+
+    /**
+     * Group by AksesUser.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AksesUserGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AksesUserGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AksesUserGroupByArgs['orderBy'] }
+        : { orderBy?: AksesUserGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AksesUserGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAksesUserGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AksesUser model
+   */
+  readonly fields: AksesUserFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AksesUser.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AksesUserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AksesUser model
+   */
+  interface AksesUserFieldRefs {
+    readonly id: FieldRef<"AksesUser", 'String'>
+    readonly userId: FieldRef<"AksesUser", 'String'>
+    readonly menuKey: FieldRef<"AksesUser", 'String'>
+    readonly level: FieldRef<"AksesUser", 'String'>
+    readonly updatedAt: FieldRef<"AksesUser", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AksesUser findUnique
+   */
+  export type AksesUserFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesUser to fetch.
+     */
+    where: AksesUserWhereUniqueInput
+  }
+
+  /**
+   * AksesUser findUniqueOrThrow
+   */
+  export type AksesUserFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesUser to fetch.
+     */
+    where: AksesUserWhereUniqueInput
+  }
+
+  /**
+   * AksesUser findFirst
+   */
+  export type AksesUserFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesUser to fetch.
+     */
+    where?: AksesUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AksesUsers to fetch.
+     */
+    orderBy?: AksesUserOrderByWithRelationInput | AksesUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AksesUsers.
+     */
+    cursor?: AksesUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AksesUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AksesUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AksesUsers.
+     */
+    distinct?: AksesUserScalarFieldEnum | AksesUserScalarFieldEnum[]
+  }
+
+  /**
+   * AksesUser findFirstOrThrow
+   */
+  export type AksesUserFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesUser to fetch.
+     */
+    where?: AksesUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AksesUsers to fetch.
+     */
+    orderBy?: AksesUserOrderByWithRelationInput | AksesUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AksesUsers.
+     */
+    cursor?: AksesUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AksesUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AksesUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AksesUsers.
+     */
+    distinct?: AksesUserScalarFieldEnum | AksesUserScalarFieldEnum[]
+  }
+
+  /**
+   * AksesUser findMany
+   */
+  export type AksesUserFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * Filter, which AksesUsers to fetch.
+     */
+    where?: AksesUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AksesUsers to fetch.
+     */
+    orderBy?: AksesUserOrderByWithRelationInput | AksesUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AksesUsers.
+     */
+    cursor?: AksesUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AksesUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AksesUsers.
+     */
+    skip?: number
+    distinct?: AksesUserScalarFieldEnum | AksesUserScalarFieldEnum[]
+  }
+
+  /**
+   * AksesUser create
+   */
+  export type AksesUserCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AksesUser.
+     */
+    data: XOR<AksesUserCreateInput, AksesUserUncheckedCreateInput>
+  }
+
+  /**
+   * AksesUser createMany
+   */
+  export type AksesUserCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AksesUsers.
+     */
+    data: AksesUserCreateManyInput | AksesUserCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AksesUser createManyAndReturn
+   */
+  export type AksesUserCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * The data used to create many AksesUsers.
+     */
+    data: AksesUserCreateManyInput | AksesUserCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AksesUser update
+   */
+  export type AksesUserUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AksesUser.
+     */
+    data: XOR<AksesUserUpdateInput, AksesUserUncheckedUpdateInput>
+    /**
+     * Choose, which AksesUser to update.
+     */
+    where: AksesUserWhereUniqueInput
+  }
+
+  /**
+   * AksesUser updateMany
+   */
+  export type AksesUserUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AksesUsers.
+     */
+    data: XOR<AksesUserUpdateManyMutationInput, AksesUserUncheckedUpdateManyInput>
+    /**
+     * Filter which AksesUsers to update
+     */
+    where?: AksesUserWhereInput
+    /**
+     * Limit how many AksesUsers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AksesUser updateManyAndReturn
+   */
+  export type AksesUserUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * The data used to update AksesUsers.
+     */
+    data: XOR<AksesUserUpdateManyMutationInput, AksesUserUncheckedUpdateManyInput>
+    /**
+     * Filter which AksesUsers to update
+     */
+    where?: AksesUserWhereInput
+    /**
+     * Limit how many AksesUsers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AksesUser upsert
+   */
+  export type AksesUserUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AksesUser to update in case it exists.
+     */
+    where: AksesUserWhereUniqueInput
+    /**
+     * In case the AksesUser found by the `where` argument doesn't exist, create a new AksesUser with this data.
+     */
+    create: XOR<AksesUserCreateInput, AksesUserUncheckedCreateInput>
+    /**
+     * In case the AksesUser was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AksesUserUpdateInput, AksesUserUncheckedUpdateInput>
+  }
+
+  /**
+   * AksesUser delete
+   */
+  export type AksesUserDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+    /**
+     * Filter which AksesUser to delete.
+     */
+    where: AksesUserWhereUniqueInput
+  }
+
+  /**
+   * AksesUser deleteMany
+   */
+  export type AksesUserDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AksesUsers to delete
+     */
+    where?: AksesUserWhereInput
+    /**
+     * Limit how many AksesUsers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AksesUser without action
+   */
+  export type AksesUserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AksesUser
+     */
+    select?: AksesUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AksesUser
+     */
+    omit?: AksesUserOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -115057,6 +117229,28 @@ export namespace Prisma {
   };
 
   export type FotoRilScalarFieldEnum = (typeof FotoRilScalarFieldEnum)[keyof typeof FotoRilScalarFieldEnum]
+
+
+  export const AksesPeranScalarFieldEnum: {
+    id: 'id',
+    role: 'role',
+    menuKey: 'menuKey',
+    level: 'level',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AksesPeranScalarFieldEnum = (typeof AksesPeranScalarFieldEnum)[keyof typeof AksesPeranScalarFieldEnum]
+
+
+  export const AksesUserScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    menuKey: 'menuKey',
+    level: 'level',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AksesUserScalarFieldEnum = (typeof AksesUserScalarFieldEnum)[keyof typeof AksesUserScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -122532,6 +124726,112 @@ export namespace Prisma {
     key?: StringWithAggregatesFilter<"FotoRil"> | string
     createdById?: StringWithAggregatesFilter<"FotoRil"> | string
     createdAt?: DateTimeWithAggregatesFilter<"FotoRil"> | Date | string
+  }
+
+  export type AksesPeranWhereInput = {
+    AND?: AksesPeranWhereInput | AksesPeranWhereInput[]
+    OR?: AksesPeranWhereInput[]
+    NOT?: AksesPeranWhereInput | AksesPeranWhereInput[]
+    id?: StringFilter<"AksesPeran"> | string
+    role?: StringFilter<"AksesPeran"> | string
+    menuKey?: StringFilter<"AksesPeran"> | string
+    level?: StringFilter<"AksesPeran"> | string
+    updatedAt?: DateTimeFilter<"AksesPeran"> | Date | string
+  }
+
+  export type AksesPeranOrderByWithRelationInput = {
+    id?: SortOrder
+    role?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AksesPeranWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    role_menuKey?: AksesPeranRoleMenuKeyCompoundUniqueInput
+    AND?: AksesPeranWhereInput | AksesPeranWhereInput[]
+    OR?: AksesPeranWhereInput[]
+    NOT?: AksesPeranWhereInput | AksesPeranWhereInput[]
+    role?: StringFilter<"AksesPeran"> | string
+    menuKey?: StringFilter<"AksesPeran"> | string
+    level?: StringFilter<"AksesPeran"> | string
+    updatedAt?: DateTimeFilter<"AksesPeran"> | Date | string
+  }, "id" | "role_menuKey">
+
+  export type AksesPeranOrderByWithAggregationInput = {
+    id?: SortOrder
+    role?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AksesPeranCountOrderByAggregateInput
+    _max?: AksesPeranMaxOrderByAggregateInput
+    _min?: AksesPeranMinOrderByAggregateInput
+  }
+
+  export type AksesPeranScalarWhereWithAggregatesInput = {
+    AND?: AksesPeranScalarWhereWithAggregatesInput | AksesPeranScalarWhereWithAggregatesInput[]
+    OR?: AksesPeranScalarWhereWithAggregatesInput[]
+    NOT?: AksesPeranScalarWhereWithAggregatesInput | AksesPeranScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AksesPeran"> | string
+    role?: StringWithAggregatesFilter<"AksesPeran"> | string
+    menuKey?: StringWithAggregatesFilter<"AksesPeran"> | string
+    level?: StringWithAggregatesFilter<"AksesPeran"> | string
+    updatedAt?: DateTimeWithAggregatesFilter<"AksesPeran"> | Date | string
+  }
+
+  export type AksesUserWhereInput = {
+    AND?: AksesUserWhereInput | AksesUserWhereInput[]
+    OR?: AksesUserWhereInput[]
+    NOT?: AksesUserWhereInput | AksesUserWhereInput[]
+    id?: StringFilter<"AksesUser"> | string
+    userId?: StringFilter<"AksesUser"> | string
+    menuKey?: StringFilter<"AksesUser"> | string
+    level?: StringFilter<"AksesUser"> | string
+    updatedAt?: DateTimeFilter<"AksesUser"> | Date | string
+  }
+
+  export type AksesUserOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AksesUserWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_menuKey?: AksesUserUserIdMenuKeyCompoundUniqueInput
+    AND?: AksesUserWhereInput | AksesUserWhereInput[]
+    OR?: AksesUserWhereInput[]
+    NOT?: AksesUserWhereInput | AksesUserWhereInput[]
+    userId?: StringFilter<"AksesUser"> | string
+    menuKey?: StringFilter<"AksesUser"> | string
+    level?: StringFilter<"AksesUser"> | string
+    updatedAt?: DateTimeFilter<"AksesUser"> | Date | string
+  }, "id" | "userId_menuKey">
+
+  export type AksesUserOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AksesUserCountOrderByAggregateInput
+    _max?: AksesUserMaxOrderByAggregateInput
+    _min?: AksesUserMinOrderByAggregateInput
+  }
+
+  export type AksesUserScalarWhereWithAggregatesInput = {
+    AND?: AksesUserScalarWhereWithAggregatesInput | AksesUserScalarWhereWithAggregatesInput[]
+    OR?: AksesUserScalarWhereWithAggregatesInput[]
+    NOT?: AksesUserScalarWhereWithAggregatesInput | AksesUserScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AksesUser"> | string
+    userId?: StringWithAggregatesFilter<"AksesUser"> | string
+    menuKey?: StringWithAggregatesFilter<"AksesUser"> | string
+    level?: StringWithAggregatesFilter<"AksesUser"> | string
+    updatedAt?: DateTimeWithAggregatesFilter<"AksesUser"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -130737,6 +133037,118 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AksesPeranCreateInput = {
+    id?: string
+    role: string
+    menuKey: string
+    level: string
+    updatedAt?: Date | string
+  }
+
+  export type AksesPeranUncheckedCreateInput = {
+    id?: string
+    role: string
+    menuKey: string
+    level: string
+    updatedAt?: Date | string
+  }
+
+  export type AksesPeranUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    menuKey?: StringFieldUpdateOperationsInput | string
+    level?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AksesPeranUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    menuKey?: StringFieldUpdateOperationsInput | string
+    level?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AksesPeranCreateManyInput = {
+    id?: string
+    role: string
+    menuKey: string
+    level: string
+    updatedAt?: Date | string
+  }
+
+  export type AksesPeranUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    menuKey?: StringFieldUpdateOperationsInput | string
+    level?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AksesPeranUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    menuKey?: StringFieldUpdateOperationsInput | string
+    level?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AksesUserCreateInput = {
+    id?: string
+    userId: string
+    menuKey: string
+    level: string
+    updatedAt?: Date | string
+  }
+
+  export type AksesUserUncheckedCreateInput = {
+    id?: string
+    userId: string
+    menuKey: string
+    level: string
+    updatedAt?: Date | string
+  }
+
+  export type AksesUserUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    menuKey?: StringFieldUpdateOperationsInput | string
+    level?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AksesUserUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    menuKey?: StringFieldUpdateOperationsInput | string
+    level?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AksesUserCreateManyInput = {
+    id?: string
+    userId: string
+    menuKey: string
+    level: string
+    updatedAt?: Date | string
+  }
+
+  export type AksesUserUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    menuKey?: StringFieldUpdateOperationsInput | string
+    level?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AksesUserUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    menuKey?: StringFieldUpdateOperationsInput | string
+    level?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -135482,6 +137894,64 @@ export namespace Prisma {
     key?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type AksesPeranRoleMenuKeyCompoundUniqueInput = {
+    role: string
+    menuKey: string
+  }
+
+  export type AksesPeranCountOrderByAggregateInput = {
+    id?: SortOrder
+    role?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AksesPeranMaxOrderByAggregateInput = {
+    id?: SortOrder
+    role?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AksesPeranMinOrderByAggregateInput = {
+    id?: SortOrder
+    role?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AksesUserUserIdMenuKeyCompoundUniqueInput = {
+    userId: string
+    menuKey: string
+  }
+
+  export type AksesUserCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AksesUserMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AksesUserMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    menuKey?: SortOrder
+    level?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {

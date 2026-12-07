@@ -1,6 +1,6 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { requireChannel } from "@/server/auth/rbac";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import * as rt from "@/server/marketplace/shopee-returns";
 import { ReturnActions } from "@/components/channel/return-actions";
@@ -23,7 +23,7 @@ function Info({ k, children }: { k: string; children: React.ReactNode }) {
 
 /** Detail retur Shopee + tanggapi. */
 export default async function ReturDetail({ params }: { params: Promise<{ sn: string }> }) {
-  await requireChannel();
+  await requireMenu("retur", "view");
   const { sn } = await params;
   const back = (
     <Link href="/channel/retur" className="inline-flex items-center gap-1 text-14 text-muted-foreground hover:text-foreground">

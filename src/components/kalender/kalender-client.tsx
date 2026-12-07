@@ -8,9 +8,9 @@ import {
   deleteCalendarEvent,
 } from "@/server/actions/calendar";
 import { coverRequest } from "@/server/actions/requests";
-import { ROLE_CODES, ROLE_LABELS } from "@/lib/roles";
+import { ROLE_PILIHAN, ROLE_LABELS } from "@/lib/roles";
 
-const NOTIFY_ROLES = ROLE_CODES.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
+const NOTIFY_ROLES = ROLE_PILIHAN.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
 
 const CATEGORIES = ["Agenda", "Rapat", "Deadline", "Pengingat", "Libur", "Cuti", "Izin", "Sakit", "Pengajuan"];
 const TAGS = ["Penting", "Mendesak", "Kantor", "Tim", "Pribadi"];

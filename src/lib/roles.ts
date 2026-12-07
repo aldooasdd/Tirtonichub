@@ -8,9 +8,12 @@ export const ROLE_CODES = [
   "SALES",
   "ORDER_SPECIALIST",
   "ADMIN",
-  "CHANNEL",
+  "CHANNEL", // lama: dihapus 7 Des 2026 (brief hak akses), tak bisa ditugaskan lagi
   "WMS",
 ] as const;
+
+/** Role yang bisa ditugaskan (CHANNEL lama tidak). */
+export const ROLE_PILIHAN = ROLE_CODES.filter((r) => r !== "CHANNEL");
 
 export type RoleCode = (typeof ROLE_CODES)[number];
 
@@ -24,7 +27,7 @@ export const ROLE_LABELS: Record<RoleCode, string> = {
   SALES: "Sales",
   ORDER_SPECIALIST: "Order Specialist",
   ADMIN: "Admin",
-  CHANNEL: "Tirtonic Channel",
+  CHANNEL: "Tirtonic Channel (lama)",
   WMS: "WMS",
 };
 
@@ -44,7 +47,7 @@ export const ADMIN_ROLES: RoleCode[] = ["BOSS", "ADMIN"];
 /** Order Specialist: approve penjualan online dari Sales sebelum masuk Finance. */
 export const ORDER_SPECIALIST_ROLES: RoleCode[] = ["BOSS", "ADMIN", "ORDER_SPECIALIST"];
 /** Tirtonic Channel: kelola toko Shopee & Tokopedia dari dashboard. HR & Order Specialist ikut lihat (2026-11-09). */
-export const CHANNEL_ROLES: RoleCode[] = ["BOSS", "ADMIN", "CHANNEL", "HR", "ORDER_SPECIALIST"];
+export const CHANNEL_ROLES: RoleCode[] = ["BOSS", "ADMIN"]; // menu Channel diatur src/lib/akses.ts
 /** Produk Master: Channel + Stock Room (2026-11-10). Samakan dengan PRODUK_ROLES di server/auth/permissions.ts. */
 export const PRODUK_ROLES: RoleCode[] = [...CHANNEL_ROLES, "STOCK_ROOM"];
 /** WMS (gudang): kartu stok, transfer cabang, opname, packing, penerimaan. Stock Room ikut. Samakan dengan WMS_ROLES di server/auth/permissions.ts. */

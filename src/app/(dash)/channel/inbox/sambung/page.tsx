@@ -1,12 +1,12 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
-import { requireChannel } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { SambungWa } from "@/components/channel/sambung-wa";
 import { META_APP_ID, META_ES_CONFIG_ID } from "@/lib/meta";
 
 /** Sambungkan nomor WA Business (tetap dipakai di HP) ke Inbox — coexistence. */
 export default async function SambungWaPage() {
-  await requireChannel();
+  await requireMenu("inbox", "view");
   const nomor = await prisma.waNumber.findMany({ orderBy: { createdAt: "asc" }, select: { phoneNumberId: true, label: true, displayPhone: true } });
   return (
     <div className="max-w-2xl space-y-4">

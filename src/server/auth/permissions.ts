@@ -11,7 +11,8 @@ const SALES_INPUT_ROLES: RoleCode[] = ["BOSS", "ADMIN", "SALES"]; // input penju
 const CASHOUT_INPUT_ROLES: RoleCode[] = ["BOSS", "ADMIN", "SALES", "FINANCE"]; // input pembelian/pengeluaran
 const HEAD_BRANCH_ROLES: RoleCode[] = ["BOSS", "ADMIN", "HEAD_BRANCH"]; // ACC penjualan offline cabang sebelum masuk Finance
 // Sumber: src/lib/roles.ts (menu & izin wajib sama).
-const CHANNEL_ROLES: RoleCode[] = ["BOSS", "ADMIN", "CHANNEL", "HR", "ORDER_SPECIALIST"]; // Tirtonic Channel: toko Shopee & Tokopedia
+// Menu Channel kini diatur matriks src/lib/akses.ts (requireMenu). Sisa guard lama = Owner saja.
+const CHANNEL_ROLES: RoleCode[] = ["BOSS", "ADMIN"];
 const PRODUK_ROLES: RoleCode[] = [...CHANNEL_ROLES, "STOCK_ROOM"]; // Produk Master saja (Stock Room ikut)
 const WMS_ROLES: RoleCode[] = ["BOSS", "ADMIN", "WMS", "STOCK_ROOM"]; // WMS: gudang (kartu stok, transfer, opname, packing)
 const REPORT_ROLES: RoleCode[] = ["BOSS", "ADMIN"]; // nerima laporan error/pertanyaan dari karyawan

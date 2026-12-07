@@ -1,6 +1,6 @@
+import { requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { requireProduk } from "@/server/auth/rbac";
 import { PLATFORM_LABEL } from "@/server/marketplace/sync";
 import { loadProductGroups } from "@/server/marketplace/product-groups";
 import { RestoreButton } from "@/components/channel/restore-button";
@@ -12,7 +12,7 @@ const label = (p: string) => PLATFORM_LABEL[p as keyof typeof PLATFORM_LABEL] ??
 
 /** Sampah Produk Master: produk yang dihapus (tidak permanen), bisa dipulihkan. */
 export default async function SampahProdukPage() {
-  await requireProduk();
+  await requireMenu("produk", "view");
   const rows = (await loadProductGroups(true)).sort((a, b) => a.title.localeCompare(b.title, "id"));
   return (
     <div className="space-y-5">
