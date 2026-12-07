@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     const ev = parseGowa(p, akun);
     // ?akun=otp = nomor berita/OTP (GOWA_URL): hanya untuk balasan "setuju"/"tolak" persetujuan kasir, tidak masuk Inbox.
     if (akun === "otp") {
-      if (ev?.dir === "in" && !(await balasanWa(ev.contactId, ev.text)) && !(await balasanTransfer(ev.contactId, ev.text))) console.log("gowa otp: balasan tak cocok", ev.contactId, ev.text.slice(0, 40));
+      if (ev?.dir === "in" && !(await balasanWa(ev.contactId, ev.text)) && (await balasanTransfer(ev.contactId, ev.text)) === null) console.log("gowa otp: balasan tak cocok", ev.contactId, ev.text.slice(0, 40));
       return NextResponse.json({ ok: true });
     }
     if (ev?.mediaUrl) ev.mediaUrl = (await simpanMediaGowa(akun, ev.mediaUrl)) ?? undefined;

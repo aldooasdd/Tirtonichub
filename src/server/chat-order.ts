@@ -100,26 +100,30 @@ export async function chatOrderTick(now = new Date()) {
   }
 }
 
-/** Balasan WA Direksi Yupi ke nomor Tirtonichub: "masuk" → transfer disetujui otomatis (pesanan lunas). */
-export async function balasanTransfer(phone: string, text: string): Promise<boolean> {
+/** Balasan WA Direksi Yupi ke nomor Tirtonichub: "masuk" → transfer disetujui otomatis (pesanan lunas).
+ *  Return keterangan hasil (tampil di n8n), null = bukan balasan cek transfer. */
+export async function balasanTransfer(phone: string, text: string): Promise<string | null> {
   const b = parseBalasTransfer(text);
+  if (!b) return null;
   const p = normPhone(phone);
-  if (!b || !p) return false;
   const yupi = await nomorYupi();
-  if (!yupi || normPhone(yupi) !== p) return false; // hanya nomor Direksi Yupi
+  if (!p || !yupi || normPhone(yupi) !== p) return `diabaikan: pengirim ${phone || "-"} bukan nomor Direksi Yupi`;
   const perlu = (await webChatOrders().catch(() => [])).filter((o) => o.statusCek === "PERLU_CEK" && !o.paidAt);
   const o = b.kode ? perlu.find((x) => x.kode === b.kode) : perlu.length === 1 ? perlu[0] : null;
   if (!o) {
-    await sendGowa(p, perlu.length
+    const pesan = perlu.length
       ? `Ada ${perlu.length} pesanan perlu cek. Balas *masuk KODE*:\n${perlu.map((x) => `${x.kode} · ${x.nama} · ${rp(x.total)}`).join("\n")}`
-      : "Tidak ada pesanan yang menunggu cek transfer.").catch(() => false);
-    return true;
+      : "Tidak ada pesanan yang menunggu cek transfer.";
+    await sendGowa(p, pesan).catch(() => false);
+    return pesan;
   }
   try {
     await webSetujuiTransfer(o.kode, "Transfer (dikonfirmasi WA Direksi)");
     await sendGowa(p, `✓ Disetujui: ${o.invoice} · ${o.nama} · ${rp(o.total)}. Pesanan lunas, pelanggan dikabari otomatis.`).catch(() => false);
+    return `disetujui ${o.kode} ${o.invoice}`;
   } catch (e) {
-    await sendGowa(p, `Gagal setujui ${o.kode}: ${e instanceof Error ? e.message : "error"}`).catch(() => false);
+    const m = `gagal setujui ${o.kode}: ${e instanceof Error ? e.message : "error"}`;
+    await sendGowa(p, m).catch(() => false);
+    return m;
   }
-  return true;
 }
