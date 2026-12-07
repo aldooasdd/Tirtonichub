@@ -81,13 +81,19 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runChatOrder]) {
     try {
       await job(now);
     } catch (e) {
       console.error("[push]", job.name, e);
     }
   }
+}
+
+/** Pesanan dari chat: pesan otomatis ke Inbox per status + WA cek transfer ke Direksi Yupi. */
+async function runChatOrder(now: Date) {
+  const { chatOrderTick } = await import("@/server/chat-order");
+  await chatOrderTick(now);
 }
 
 /** Pengingat WA H-1 event kalender. */

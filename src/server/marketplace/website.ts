@@ -37,6 +37,7 @@ type WebOrder = {
   resi: string | null;
   note: string | null;
   payment: string | null;
+  channel?: string; // WEB | CHAT
   total: number;
   ongkir?: number; // hanya kind "order"
   paidAt?: string | null;
@@ -65,7 +66,7 @@ export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?:
       payment: o.payment,
       // order biasa yang lunas → purchase GA4 (pre-order belum: tak ada ID GA di pesanannya)
       purchase:
-        o.kind === "order" && o.paidAt && o.status !== "CANCELLED"
+        o.kind === "order" && o.channel !== "CHAT" && o.paidAt && o.status !== "CANCELLED"
           ? {
               sn: o.sn,
               value: o.total - (o.ongkir ?? 0),
@@ -200,10 +201,27 @@ export async function websiteSimpan(produk: WebProdukBaru): Promise<{ id: string
 // ---------- Kasir: ambil pre-order & raket stringing di toko ----------
 
 export type WebAmbil = {
+  orders?: { sn: string; nama: string; cabang: string; total: number; paidAt: string | null; produk: string }[]; // pesanan chat ambil di toko (lunas)
   preorders: { sn: string; nama: string; produk: string; qty: number; total: number; dp: number; kekurangan: number; status: string; tiba: boolean; lunasUrl: string | null; estimasi: string | null }[];
   stringing: { id: string; kode: string; nama: string | null; raket: string | null; senar: string | null; tension: string | null; stringer: string | null; harga: number | null; status: string; cabang: string; createdAt: string; finishedAt: string | null }[];
 };
 
 export const webAmbil = (phone: string) => hub<WebAmbil>({ query: { type: "ambil", phone } });
-export const webSerahkan = (kind: "preorder" | "stringing", ref: string) =>
-  hub<{ ok: boolean }>({ body: { action: "ambil", kind, ...(kind === "preorder" ? { sn: ref } : { id: ref }) } });
+export const webSerahkan = (kind: "preorder" | "stringing" | "order", ref: string) =>
+  hub<{ ok: boolean }>({ body: { action: "ambil", kind, ...(kind === "stringing" ? { id: ref } : { sn: ref }) } });
+
+// ---------- Pesanan dari chat (Inbox → link tirtonic.com/o/{kode}) ----------
+
+export type WebChatOrder = {
+  kode: string; invoice: string; status: string; statusCek: string | null; catatanCek: string | null;
+  nama: string; telepon: string; hubThread: string | null; alamat: string; kurir: string; resi: string | null;
+  subtotal: number; ongkir: number; kodeUnik: number; total: number;
+  createdAt: string; expiresAt: string | null; paidAt: string | null; shippedAt: string | null; deliveredAt: string | null;
+  ingat: ("ingat6" | "ingat20" | "kedaluwarsa")[]; bukti: string | null; url: string | null;
+};
+export const webChatOrders = async () => (await hub<{ orders: WebChatOrder[] }>({ query: { type: "chat-orders" } })).orders;
+export const webBuatChat = (chat: { nama: string; telepon: string; hubThread: string | null; catatan: string | null; items: { productId: string; variantId: string | null; qty: number; catatanSenar?: string | null }[] }) =>
+  hub<{ ok: true; kode: string; invoice: string; url: string; subtotal: number }>({ body: { action: "chatOrder", chat } });
+export const webSetujuiTransfer = (kode: string, metode: string) => hub<{ ok: boolean }>({ body: { action: "setujuiTransfer", kode, metode } });
+export const webTolakTransfer = (kode: string, alasan: string) => hub<{ ok: boolean }>({ body: { action: "tolakTransfer", kode, alasan } });
+export const webDelivered = (sn: string) => hub<{ ok: boolean }>({ body: { action: "delivered", sn } });

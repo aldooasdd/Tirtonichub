@@ -277,7 +277,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
         <button onClick={() => setMenu((m) => !m)} className="flex items-center gap-1.5 rounded-md border px-3 py-1.5"><Menu className="h-4 w-4" /> Menu</button>
         {menu && (
           <div className="absolute right-32 top-10 z-30 w-56 rounded-lg border bg-background p-1 shadow-lg">
-            {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order"], ["senar", "Ambil raket stringing"], ["cetak", "Cetak ulang struk"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
+            {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Cetak ulang struk"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
           </div>
@@ -641,7 +641,7 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
       setMsg(r.ok ? null : { ok: false, text: r.message ?? "Gagal." });
       setData(r.data ?? null);
     });
-  const serah = (kind: "preorder" | "stringing", ref: string) =>
+  const serah = (kind: "preorder" | "stringing" | "order", ref: string) =>
     start(async () => {
       const r = await posAmbilSerah({ cashierId: userId, kind, ref });
       setMsg({ ok: r.ok, text: r.message ?? "" });
@@ -652,9 +652,9 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
     });
   const PO_LABEL: Record<string, string> = { DP_PAID: "DP dibayar · menunggu barang", WAITING_LUNAS: "Menunggu pelunasan", LUNAS: "Lunas" };
   const SF_LABEL: Record<string, string> = { antri: "Antre", dikerjakan: "Sedang dikerjakan", selesai: "Selesai · siap diambil" };
-  const list = jenis === "po" ? data?.preorders : data?.stringing;
+  const list = jenis === "po" ? [...(data?.preorders ?? []), ...(data?.orders ?? [])] : data?.stringing;
   return (
-    <Modal title={jenis === "po" ? "Ambil pre-order" : "Ambil raket stringing"} onClose={onClose}>
+    <Modal title={jenis === "po" ? "Ambil pre-order / pesanan" : "Ambil raket stringing"} onClose={onClose}>
       <div className="mb-3 flex gap-2">
         <input autoFocus value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && cari()} inputMode="tel" placeholder="No. WA pelanggan" className="h-11 min-w-0 flex-1 rounded-md bg-muted px-3 text-14 outline-none" />
         <button disabled={pending || !no.trim()} onClick={cari} className="h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-40">Cari</button>
@@ -662,6 +662,15 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
       {msg && <p className={`mb-2 text-12 ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
       {data && !list?.length && <p className="text-14 text-muted-foreground">Tidak ada {jenis === "po" ? "pre-order aktif" : "raket stringing yang belum diambil"} untuk nomor ini.</p>}
       <div className="space-y-2">
+        {jenis === "po" &&
+          data?.orders?.map((o) => (
+            <div key={o.sn} className="rounded-md border p-3 text-14">
+              <p className="font-semibold">{o.produk}</p>
+              <p className="text-12 text-muted-foreground">{o.sn} · {o.nama} · Tirtonic {o.cabang} · lunas {rp(o.total)}</p>
+              <p className="text-12">Pesanan chat · siap diambil</p>
+              <button disabled={pending} onClick={() => serah("order", o.sn)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Serahkan ke pelanggan</button>
+            </div>
+          ))}
         {jenis === "po"
           ? data?.preorders.map((o) => {
               const siap = o.status === "LUNAS" && o.tiba;

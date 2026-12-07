@@ -5,40 +5,13 @@ import { prisma } from "@/server/db";
 import { requireMenu } from "@/server/auth/akses";
 import { cariProduk, produk, type ProdukChat } from "@/server/inbox-satu";
 import { sendChat, sendChatCard } from "@/server/actions/marketplace-chat";
-import { kirimMeta } from "@/server/meta-inbox";
-import { kirimGowa } from "@/server/gowa-inbox";
+import { kirimKeThread, type Media } from "@/server/inbox-kirim";
 import { makeKey, putObject } from "@/server/storage";
 import { cekKeamanan } from "@/server/keamanan-chat";
 import { normPhone } from "@/lib/pos-rules";
 
 const FOTO = ["image/jpeg", "image/png"];
 const base = () => (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
-
-type Thread = { id: string; channel: string; accountId: string; contactId: string };
-type Media = { url: string; file?: { buf: Buffer; name: string; type: string } };
-
-/** Kirim ke 1 chat WA/IG/FB + simpan di riwayat. Pesan tersimpan dengan id Meta/GOWA, jadi echo webhook tidak dobel. */
-async function kirimKeThread(userId: string, t: Thread, text: string, media: Media | null, dm = false, replyTo?: string): Promise<{ ok: boolean; message?: string }> {
-  // komentar IG: balas komentar terakhir pelanggan di chat ini
-  const commentId = t.channel === "IGK" ? (await prisma.inboxMessage.findFirst({ where: { threadId: t.id, dir: "in", metaId: { startsWith: "c:" } }, orderBy: { at: "desc" }, select: { metaId: true } }))?.metaId?.slice(2) : undefined;
-  let file = media?.file;
-  if (media && !file && t.accountId.startsWith("gowa:")) {
-    // foto produk (URL CDN dari database) → GOWA butuh file
-    const r = await fetch(media.url, { signal: AbortSignal.timeout(20000) }).catch(() => null);
-    if (!r?.ok) return { ok: false, message: "Foto produk tidak bisa diunduh." };
-    file = { buf: Buffer.from(await r.arrayBuffer()), name: "produk.jpg", type: r.headers.get("content-type") || "image/jpeg" };
-  }
-  const r = t.accountId.startsWith("gowa:")
-    ? await kirimGowa(t.accountId.slice(5), t.contactId, text, file, replyTo?.replace(/^gowa:/, ""))
-    : media && text && t.channel !== "IGK"
-      ? // IG/FB: foto & teks dikirim sebagai 2 pesan
-        await kirimMeta(t.channel, t.accountId, t.contactId, "", { foto: media.url }).then(async (a) => (a.ok ? kirimMeta(t.channel, t.accountId, t.contactId, text) : a))
-      : await kirimMeta(t.channel, t.accountId, t.contactId, text, { foto: media?.url, commentId, dm, replyTo });
-  const label = `${t.channel === "IGK" ? (dm ? "[DM] " : "[Balasan komentar] ") : ""}${text || "[Foto]"}`;
-  await prisma.inboxMessage.create({ data: { threadId: t.id, dir: "out", text: label, mediaUrl: media?.url ?? null, userId, metaId: r.ok ? r.id : null, error: r.ok ? null : r.error, replyTo: replyTo ?? null } });
-  if (r.ok) await prisma.inboxThread.update({ where: { id: t.id }, data: { lastText: label, lastAt: new Date(), unread: 0 } });
-  return r.ok ? { ok: true } : { ok: false, message: `Gagal terkirim: ${r.error}` };
-}
 
 /** Balas chat dari Inbox (FormData: threadId, text, dm=1, foto). */
 export async function balasChat(fd: FormData): Promise<{ ok: boolean; message?: string }> {
@@ -202,4 +175,63 @@ export async function aturAuto(fd: FormData): Promise<void> {
   if (fd.get("hapus")) await prisma.inboxAuto.deleteMany({ where: { id } });
   else await prisma.inboxAuto.updateMany({ where: { id }, data: { aktif: fd.get("aktif") === "1" } });
   revalidatePath("/channel/inbox", "layout");
+}
+
+// ---------- Buat Pesanan dari chat (tirtonic.com/o/{kode}) ----------
+
+export type ProdukWeb = { productId: string; variantId: string | null; nama: string; varian: string | null; harga: number; stok: number; gambar: string | null };
+
+/** Cari produk web (nama/SKU) + varian & stok web (hasil sinkron). Harga final tetap dihitung tirtonic.com. */
+export async function cariProdukWeb(q: string): Promise<ProdukWeb[]> {
+  await requireMenu("inbox");
+  const k = q.trim();
+  if (k.length < 2) return [];
+  const rows = await prisma.marketplaceItem.findMany({
+    where: { platform: "WEBSITE", deletedAt: null, OR: ["name", "localName", "sku", "localSku", "variant"].map((f) => ({ [f]: { contains: k, mode: "insensitive" as const } })) },
+    orderBy: [{ name: "asc" }, { variant: "asc" }],
+    take: 40,
+    select: { itemId: true, modelId: true, name: true, variant: true, price: true, stock: true, image: true },
+  });
+  return rows.map((r) => ({ productId: r.itemId, variantId: r.modelId || null, nama: r.name, varian: r.variant, harga: r.price, stok: r.stock, gambar: r.image }));
+}
+
+/** Data awal panel: nama & nomor dari kontak + riwayat pesanan nomor itu (semua kanal). */
+export async function infoPesananChat(threadId: string) {
+  await requireMenu("inbox");
+  const t = await prisma.inboxThread.findUnique({ where: { id: threadId } });
+  if (!t) return null;
+  const hp = t.channel === "WA" && !t.contactId.includes("@lid") ? normPhone(t.contactId.split("@")[0]) ?? "" : "";
+  const ekor = hp.replace(/\D/g, "").slice(-9);
+  const riwayat = ekor.length >= 8
+    ? await prisma.marketplaceOrder.findMany({ where: { phone: { contains: ekor } }, orderBy: { orderedAt: "desc" }, take: 5, select: { platform: true, orderSn: true, status: true, total: true, orderedAt: true } })
+    : [];
+  return { nama: t.name ?? "", telepon: hp, riwayat };
+}
+
+/** Kirim Link: buat pesanan di tirtonic.com (stok dicadangkan 24 jam) + kirim pesan link ke chat ini. */
+export async function buatPesananChat(input: {
+  threadId: string; nama: string; telepon: string; catatan: string;
+  items: { productId: string; variantId: string | null; qty: number; catatanSenar: string }[];
+}): Promise<{ ok: boolean; message?: string; url?: string }> {
+  const ctx = await requireMenu("inbox");
+  const t = await prisma.inboxThread.findUnique({ where: { id: input.threadId } });
+  if (!t) return { ok: false, message: "Percakapan tidak ditemukan." };
+  const items = input.items.filter((i) => i.productId && i.qty > 0).map((i) => ({ ...i, qty: Math.min(99, Math.floor(i.qty)) }));
+  if (!items.length) return { ok: false, message: "Pilih minimal 1 produk." };
+  const telepon = normPhone(input.telepon) ?? "";
+  if (!input.nama.trim() || !telepon) return { ok: false, message: "Nama & nomor HP pelanggan wajib." };
+  const { webBuatChat } = await import("@/server/marketplace/website");
+  let r: Awaited<ReturnType<typeof webBuatChat>>;
+  try {
+    r = await webBuatChat({ nama: input.nama.trim(), telepon, hubThread: `t:${t.id}`, catatan: input.catatan.trim() || null, items });
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "tirtonic.com tidak menjawab." };
+  }
+  const { teksPesan } = await import("@/server/chat-order");
+  await prisma.pushLog.create({ data: { key: `chat:${r.kode}:link` } }).catch(() => null);
+  const k = await kirimKeThread(ctx.userId, t, `[Otomatis] ${teksPesan("link", { url: r.url } as Parameters<typeof teksPesan>[1])}`, null);
+  revalidatePath("/channel/inbox");
+  return k.ok
+    ? { ok: true, message: `Link ${r.invoice} terkirim.`, url: r.url }
+    : { ok: true, message: `Pesanan ${r.invoice} dibuat, tapi pesan gagal terkirim (${k.message}). Salin link manual.`, url: r.url };
 }

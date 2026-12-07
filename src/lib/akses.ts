@@ -35,6 +35,7 @@ export const MENU: M[] = [
   { key: "data-tag", label: "Data Tag", href: "/channel/produk/tag/data", os: n, studio: n, stock: m, finance: n },
   { key: "stok-gudang", label: "Stok Gudang", href: "/channel/produk-quantity", os: v, studio: n, stock: m, finance: v },
   { key: "gudang", label: "Gudang & Pengiriman", href: "/channel/gudang", os: v, studio: n, stock: m, finance: n },
+  { key: "cek-transfer", label: "Cek Transfer", href: "/channel/cek-transfer", os: n, studio: n, stock: n, finance: m },
   { key: "settlement", label: "Settlement Marketplace", href: "/channel/dana", os: n, studio: n, stock: n, finance: m },
   { key: "saldo", label: "Saldo Shopee", href: "/channel/saldo-shopee", os: n, studio: n, stock: n, finance: m },
   { key: "iklan", label: "Iklan", href: "/channel/iklan", os: n, studio: m, stock: n, finance: v },

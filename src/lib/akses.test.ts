@@ -23,3 +23,10 @@ test("menu dari path", () => {
   assert.equal(menuDariPath("/channel/baru-nanti"), "lain"); // halaman Channel baru → hanya Owner
   assert.equal(menuDariPath("/beranda"), null);
 });
+
+test("Cek Transfer: Finance & Owner kelola, OS/Studio/Stockroom tidak", () => {
+  assert.equal(menuDariPath("/channel/cek-transfer"), "cek-transfer");
+  assert.equal(hitungAkses(["FINANCE"])["cek-transfer"], "manage");
+  assert.equal(hitungAkses(["BOSS"])["cek-transfer"], "manage");
+  for (const r of ["ORDER_SPECIALIST", "MEDIA", "STOCK_ROOM"]) assert.equal(hitungAkses([r])["cek-transfer"], "none", r);
+});
