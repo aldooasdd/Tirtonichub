@@ -24,7 +24,7 @@ function Kartu({ r, children }: { r: WebRefund; children?: React.ReactNode }) {
         </div>
         <div className="text-right">
           <p className="text-18 font-semibold tabular-nums">{rp(r.jumlah)}</p>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-12">{STATUS[r.status] ?? r.status}</span>
+          <span className={`rounded-full px-2 py-0.5 text-12 ${r.status === "SELESAI" ? "bg-green-100 font-medium text-green-700" : "bg-muted"}`}>{r.status === "SELESAI" ? "Sudah refund" : STATUS[r.status] ?? r.status}</span>
         </div>
       </div>
       {r.alasan && <p className="text-14"><span className="text-muted-foreground">Alasan:</span> {r.alasan}</p>}
@@ -35,6 +35,7 @@ function Kartu({ r, children }: { r: WebRefund; children?: React.ReactNode }) {
       {r.status === "DIBUKA" && <p className="text-12 text-muted-foreground">Dibuka {r.dibukaOleh ?? ""} · aktif sampai {tgl(r.bukaSampai)}</p>}
       {r.catatan && <p className={`text-14 ${r.status === "GAGAL" ? "text-destructive" : "text-muted-foreground"}`}>{r.catatan}</p>}
       {r.diputusOleh && <p className="text-12 text-muted-foreground">Diputus {r.diputusOleh} · {tgl(r.diputusAt)}</p>}
+      {r.status === "SELESAI" && <p className="text-12 text-muted-foreground">Selesai {tgl(r.selesaiAt)}{r.buktiUrl && <> · <a href={r.buktiUrl} target="_blank" rel="noreferrer" className="underline">Lihat bukti transfer</a></>}</p>}
       {children}
     </div>
   );
@@ -75,15 +76,40 @@ export function RefundClient({ refunds, orders, q, bos, error, beranda = false }
     </Kartu>
   ));
 
-  // Beranda Direksi: hanya antrean ACC (tidak tampil kalau kosong).
+  // Sudah di-ACC (refund manual): transfer ke tujuan pembeli, unggah bukti → selesai.
+  const transferList = transfer.map((r) => (
+    <Kartu key={r.id} r={r}>
+      <form
+        className="flex flex-col gap-2 sm:flex-row sm:items-center"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          if (!(fd.get("bukti") as File | null)?.size) return alert("Pilih file bukti transfer dulu.");
+          run(() => selesaiRefund(fd), "Sudah transfer? Pesanan akan dibatalkan, stok & poin pembeli dikurangi kembali, dan pembeli dikirimi WA.");
+        }}
+      >
+        <input type="hidden" name="id" value={r.id} />
+        <label className="text-14 sm:flex-1">
+          <span className="mb-1 block text-12 text-muted-foreground">Bukti transfer (foto/PDF, maks 4 MB)</span>
+          <input name="bukti" type="file" accept="image/*,application/pdf" required className="block w-full text-14" />
+        </label>
+        <Input name="catatan" placeholder="Catatan (opsional)" className="sm:flex-1" />
+        <Button type="submit" disabled={pending}>Sudah ditransfer</Button>
+      </form>
+    </Kartu>
+  ));
+
+  // Beranda Direksi: antrean ACC + transfer manual (tidak tampil kalau kosong).
   if (beranda)
-    return acc.length ? (
+    return acc.length || transfer.length ? (
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold">Refund menunggu ACC <span className="tabular-nums text-muted-foreground">{acc.length}</span></h2>
+          <h2 className="font-semibold">Refund perlu tindakan <span className="tabular-nums text-muted-foreground">{acc.length + transfer.length}</span></h2>
           <Link href="/channel/refund" className="text-14 text-muted-foreground underline">Semua refund</Link>
         </div>
         {accList}
+        {transfer.length > 0 && <p className="text-14 font-medium">Sudah ACC · transfer lalu unggah bukti</p>}
+        {transferList}
       </section>
     ) : null;
 
@@ -104,14 +130,7 @@ export function RefundClient({ refunds, orders, q, bos, error, beranda = false }
       {transfer.length > 0 && (
         <section className="space-y-3">
           <h2 className="font-semibold">Menunggu transfer manual <span className="tabular-nums text-muted-foreground">{transfer.length}</span></h2>
-          {transfer.map((r) => (
-            <Kartu key={r.id} r={r}>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                {note(r.id, "Catatan transfer (tanggal, rekening pengirim)")}
-                <Button disabled={pending} onClick={() => run(() => selesaiRefund(r.id, catatan[r.id] ?? ""), "Sudah transfer? Pesanan akan dibatalkan, stok dikembalikan, dan pembeli dikirimi WA.")}>Sudah ditransfer</Button>
-              </div>
-            </Kartu>
-          ))}
+          {transferList}
         </section>
       )}
 
