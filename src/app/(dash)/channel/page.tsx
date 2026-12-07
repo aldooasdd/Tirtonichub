@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
@@ -46,6 +48,7 @@ type SP = { pesan?: string; tab?: string; q?: string; dari?: string; sampai?: st
 /** Tirtonic Channel: koneksi toko + Kelola Pesanan (tab status, cari, filter tanggal & toko). */
 export default async function ChannelPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requireMenu("pesanan", "view");
+  const kelola = (await aksesSaya())["pesanan"] === "manage";
   const sp = await searchParams;
   const tab = ORDER_TABS.find((t) => t.key === sp.tab) ?? ORDER_TABS[0];
   const platform = CHANNELS.find((x) => x === sp.p);
@@ -113,12 +116,12 @@ export default async function ChannelPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-24 font-semibold">Tirtonic Channel</h1>
+        <h1 className="text-24 font-semibold">Tirtonic Channel<ModeLihat on={!kelola} /></h1>
         <p className="text-14 text-muted-foreground">Toko Shopee, Tokopedia & Tirtonic.com tersambung ke dashboard: order masuk sendiri, stok & dana cair terpantau.</p>
       </div>
       {sp.pesan && <p className="rounded-md border bg-card p-3 text-14">{sp.pesan}</p>}
 
-      <ShopPanel shops={cards} anyDemo={shops.some((s) => s.shopId === DEMO)} />
+      {kelola && <ShopPanel shops={cards} anyDemo={shops.some((s) => s.shopId === DEMO)} />}
 
       {/* Kelola Pesanan */}
       <section className="rounded-lg border bg-card">
@@ -177,7 +180,7 @@ export default async function ChannelPage({ searchParams }: { searchParams: Prom
         </form>
         {shopeeToShip.length > 0 && (
           <div className="px-4 pb-4">
-            <ShopeeMassShip sns={shopeeToShip} />
+            {kelola && <ShopeeMassShip sns={shopeeToShip} />}
           </div>
         )}
       </section>
@@ -284,9 +287,9 @@ export default async function ChannelPage({ searchParams }: { searchParams: Prom
                     </div>
                   </div>
                 </div>
-                {o.platform === "WEBSITE" && <WebShip id={o.id} status={o.status} resi={o.trackingNo} kurir={o.courier} />}
-                {o.platform === "SHOPEE" && o.shopId !== DEMO && <ShopeeOrderActions sn={o.orderSn} status={o.status} trackingNo={o.trackingNo} />}
-                {o.platform === "TOKOPEDIA" && o.shopId !== DEMO && (
+                {kelola && o.platform === "WEBSITE" && <WebShip id={o.id} status={o.status} resi={o.trackingNo} kurir={o.courier} />}
+                {kelola && o.platform === "SHOPEE" && o.shopId !== DEMO && <ShopeeOrderActions sn={o.orderSn} status={o.status} trackingNo={o.trackingNo} />}
+                {kelola && o.platform === "TOKOPEDIA" && o.shopId !== DEMO && (
                   <OrderActions o={{ id: o.id, status: o.status, shippingType: o.shippingType, packageId: o.packageId, trackingNo: o.trackingNo }} />
                 )}
               </article>

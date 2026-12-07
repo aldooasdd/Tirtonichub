@@ -26,3 +26,11 @@ export async function requireMenu(key: string, perlu: "view" | "manage" = "manag
   if (perlu === "view") redirect("/beranda");
   throw new ForbiddenError(lv === "view" ? "Akses menu ini hanya lihat." : "Tidak ada akses ke menu ini.");
 }
+
+/** Lolos bila salah satu menu cukup (dipakai aksi gudang bersama: Pasangkan Tag, Data Tag, Stok Gudang, Cek SKU, Gudang). */
+export async function requireSalahSatu(keys: string[], perlu: "view" | "manage"): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  const ak = await aksesUntuk(ctx.userId, ctx.allRoles);
+  if (keys.some((k) => cukup(ak[k] ?? "none", perlu))) return ctx;
+  throw new ForbiddenError(perlu === "manage" ? "Akses menu ini hanya lihat." : "Tidak ada akses ke menu ini.");
+}

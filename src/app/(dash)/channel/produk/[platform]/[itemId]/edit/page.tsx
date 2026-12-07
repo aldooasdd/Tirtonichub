@@ -1,4 +1,4 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -17,6 +17,7 @@ const kg = (w?: { value?: string; unit?: string }) => {
 /** Edit produk Tokopedia: data diambil langsung dari Tokopedia (Get Product), disimpan lewat Partial Edit / Edit Product. */
 export default async function EditProdukPage({ params }: { params: Promise<{ platform: string; itemId: string }> }) {
   await requireMenu("produk", "view");
+  if ((await aksesSaya()).produk !== "manage") redirect("/channel/produk"); // halaman ubah: mode lihat tak boleh
   if (!PRODUK_KE_MARKETPLACE) redirect("/channel/produk");
   const { platform, itemId } = await params;
   if (platform !== "TOKOPEDIA") notFound();

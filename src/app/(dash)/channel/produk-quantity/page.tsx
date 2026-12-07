@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { buildCatalog, tokoGudang } from "@/server/pos-catalog";
 import { ProdukQuantity, type QtyRow } from "@/components/channel/produk-quantity";
@@ -6,6 +8,7 @@ import { ProdukQuantity, type QtyRow } from "@/components/channel/produk-quantit
 /** Stok tiap barang (per SKU) dipecah per cabang. Sumber: stok gudang marketplace yang dipetakan ke cabang di Tirtonic POS. */
 export default async function ProdukQuantityPage() {
   await requireMenu("stok-gudang", "view");
+  const kelola = (await aksesSaya())["stok-gudang"] === "manage";
   const stores = await tokoGudang();
   const catalog = await buildCatalog(null, stores);
   const mapped = stores.some((b) => b.keys.length);
@@ -24,7 +27,7 @@ export default async function ProdukQuantityPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-24 font-semibold">Stok Gudang</h1>
+        <h1 className="text-24 font-semibold">Stok Gudang<ModeLihat on={!kelola} /></h1>
         <p className="text-14 text-muted-foreground">Stok tiap barang per cabang. Barang ber-SKU saja; SKU sama di Shopee & Tokopedia dihitung satu. Klik angka stok untuk mengubah.</p>
       </div>
       {!mapped && (

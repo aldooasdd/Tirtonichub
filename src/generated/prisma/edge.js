@@ -1466,7 +1466,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/a1/Tirtonic/th-akses/src/generated/prisma",
+      "value": "/Users/a1/Tirtonic/th-akses2/src/generated/prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -1480,7 +1480,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/a1/Tirtonic/th-akses/prisma/schema.prisma",
+    "sourceFilePath": "/Users/a1/Tirtonic/th-akses2/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {

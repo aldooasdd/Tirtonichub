@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import { GoogleAdsView } from "@/components/channel/google-ads-view";
 import { MetaAdsView } from "@/components/channel/meta-ads-view";
 import Link from "next/link";
@@ -54,9 +56,10 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
   // Tanpa p/v = dashboard gabungan (Channel, Media, Owner). Detail per platform lama tetap untuk Channel.
   if (!sp.p && !sp.v) {
     const ctx = await requireMenu("iklan", "view");
-    return <IklanDashboard sp={sp} owner={ctx.allRoles.some(can.manageReports)} />;
+    return <IklanDashboard sp={sp} owner={ctx.allRoles.some(can.manageReports)} kelola={(await aksesSaya()).iklan === "manage"} />;
   }
   await requireMenu("iklan", "view");
+  const kelola = (await aksesSaya()).iklan === "manage";
   const { today, from, to } = range(sp);
   const tab = sp.p === "TOKOPEDIA" || sp.p === "META" || sp.p === "GOOGLE" ? sp.p : "SHOPEE";
   const v = SUB.some((x) => x.key === sp.v) ? sp.v! : "ringkasan";
@@ -65,7 +68,7 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
     <div className="space-y-3">
       <div>
         <Link href="/channel/iklan" className="text-14 text-muted-foreground hover:underline">← Dashboard Iklan</Link>
-        <h1 className="text-24 font-semibold">Iklan · detail per platform</h1>
+        <h1 className="text-24 font-semibold">Iklan · detail per platform<ModeLihat on={!kelola} /></h1>
         <p className="text-14 text-muted-foreground">Biaya & hasil iklan, langsung dari platformnya. Maksimal 30 hari sekali tarik.</p>
       </div>
       <nav className="flex gap-2">
@@ -131,11 +134,13 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
         {v === "jam" ? (
           <HourlyView c={conn} date={sp.d && ISO.test(sp.d) ? sp.d : today} today={today} />
         ) : v === "gmv" ? (
-          <GmsView c={conn} from={from} to={to} />
+          <fieldset disabled={!kelola} className="contents"><GmsView c={conn} from={from} to={to} /></fieldset>
         ) : v === "rekomendasi" ? (
-          <RecommendView c={conn} />
-        ) : (
+          <fieldset disabled={!kelola} className="contents"><RecommendView c={conn} /></fieldset>
+        ) : kelola ? (
           <CreateView item={sp.item} />
+        ) : (
+          <p className="rounded-lg border bg-card py-10 text-center text-muted-foreground">Mode lihat: tidak bisa membuat iklan.</p>
         )}
       </div>
     );

@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useState, useTransition } from "react";
 import { Search } from "lucide-react";
 import { pemakaiSku, simpanStok } from "@/server/actions/rfid";
+import { useKelola } from "@/components/layout/active-role-context";
 
 export type QtyRow = { key: string; sku: string; name: string; variant: string | null; img: string | null; price: number; per: Record<string, number>; other: number; total: number };
 
@@ -77,6 +78,7 @@ export function ProdukQuantity({ rows, branches }: { rows: QtyRow[]; branches: C
   const [branch, setBranch] = useState("");
   const [filter, setFilter] = useState<"semua" | "ada" | "habis">("semua");
   const [edit, setEdit] = useState<{ key: string; fokus: string } | null>(null);
+  const kelola = useKelola("stok-gudang"); // mode lihat: angka stok tanpa tombol ubah
   const [msg, setMsg] = useState<string | null>(null);
   const hasOther = rows.some((r) => r.other > 0);
 
@@ -143,7 +145,7 @@ export function ProdukQuantity({ rows, branches }: { rows: QtyRow[]; branches: C
                 {branches.map((b) => {
                   const n = r.per[b.id] ?? 0;
                   return <td key={b.id} className={`p-3 text-right tabular-nums ${n <= 0 ? "text-muted-foreground" : ""} ${branch === b.id ? "font-semibold" : ""}`}>
-                    <button type="button" aria-label={`Ubah stok ${b.name} ${r.name}`} onClick={() => { setMsg(null); setEdit({ key: r.key, fokus: b.id }); }} className="min-w-10 rounded-md border px-2 py-1 text-right hover:bg-muted">{n}</button>
+                    {!kelola ? n : <button type="button" aria-label={`Ubah stok ${b.name} ${r.name}`} onClick={() => { setMsg(null); setEdit({ key: r.key, fokus: b.id }); }} className="min-w-10 rounded-md border px-2 py-1 text-right hover:bg-muted">{n}</button>}
                   </td>;
                 })}
                 {hasOther && <td className="p-3 text-right tabular-nums text-muted-foreground">{r.other}</td>}

@@ -4,6 +4,10 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
 import { requireAuth, requireGudang } from "@/server/auth/rbac";
+import { requireSalahSatu } from "@/server/auth/akses";
+
+const BACA = ["tag", "data-tag", "stok-gudang", "cek-sku", "gudang"];
+const baca = () => requireSalahSatu(BACA, "view");
 import { can } from "@/server/auth/permissions";
 import { catatGerak } from "@/server/stok-gerak";
 import { buildCatalog, tokoGudang } from "@/server/pos-catalog";
@@ -47,7 +51,7 @@ const label = (nama: Map<string, string>, sku: string) => nama.get(sku.trim().to
 
 /** Barang + stok sistem (per cabang, sama seperti Stok Gudang) + tag yang sudah terpasang. */
 export async function lookupSku(raw: string): Promise<SkuInfo> {
-  await requireGudang();
+  await baca();
   const sku = raw.trim();
   const toko = await tokoGudang();
   // ponytail: muat katalog penuh per scan barcode (sekali per barang); cache kalau terasa lambat.
@@ -94,14 +98,14 @@ export async function pairTags(epcs: string[], rawSku: string, branchId: string,
 
 /** Lepas tag dari SKU (Data Tag). */
 export async function unpairTags(epcs: string[], rawSku: string): Promise<void> {
-  await requireGudang();
+  await requireSalahSatu(["tag", "data-tag", "cek-sku"], "manage");
   const sku = rawSku.trim();
   await prisma.rfidTag.deleteMany({ where: { epc: { in: clean(epcs) }, sku: same(sku) } });
 }
 
 /** Pemilik tiap tag (yang belum terpasang tidak ada di hasil). */
 export async function ownersOf(epcs: string[]): Promise<{ epc: string; name: string }[]> {
-  await requireGudang();
+  await baca();
   const tags = await prisma.rfidTag.findMany({ where: { epc: { in: clean(epcs) } }, select: { epc: true, sku: true } });
   const nama = await namaSku(tags.map((t) => t.sku));
   return tags.map((t) => ({ epc: t.epc, name: label(nama, t.sku) }));
@@ -130,7 +134,7 @@ const skuOf = (it: { sku: string | null; localSku: string | null }) => (it.local
 
 /** Cari barang untuk dipasangi SKU baru. Semua kata harus cocok (nama, varian, atau SKU lama). */
 export async function cariBarang(raw: string): Promise<Barang[]> {
-  await requireGudang();
+  await baca();
   const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return (await semuaBarang())
@@ -151,7 +155,7 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
 
 /** Barang yang sekarang memakai SKU ini (Edit barang di Pasangkan Tag). */
 export async function pemakaiSku(rawSku: string): Promise<string[]> {
-  await requireGudang();
+  await baca();
   const s = rawSku.trim().toLowerCase();
   return (await semuaBarang()).flat().filter((i) => skuOf(i).toLowerCase() === s).map((i) => `${i.localName ?? i.name}${i.variant ? ` · ${i.variant}` : ""} (${TOKO[i.platform] ?? i.platform})`);
 }
@@ -159,7 +163,7 @@ export async function pemakaiSku(rawSku: string): Promise<string[]> {
 /** SKU hasil scan → jadi SKU barang ini di semua toko (Tirtonichub saja, belum dikirim ke marketplace).
  *  edit = barang yang muncul salah: barang lain yang memakai SKU ini dikosongkan SKU-nya. */
 export async function gantiSku(itemId: string, rawSku: string, edit = false): Promise<{ ok: boolean; message: string }> {
-  const ctx = await requireGudang();
+  const ctx = await requireSalahSatu(["tag", "data-tag", "cek-sku"], "manage");
   const sku = rawSku.trim();
   if (!sku || /\s/.test(sku) || sku.length > 50) return { ok: false, message: "SKU tidak boleh kosong, berspasi, atau lebih dari 50 huruf." };
   const g = (await semuaBarang()).find((x) => x.some((i) => i.id === itemId));
@@ -200,7 +204,7 @@ export async function gantiSku(itemId: string, rawSku: string, edit = false): Pr
 
 /** Edit stok per cabang (Pasangkan Tag & Stok Gudang) → langsung ke Shopee & Tokopedia (tirtonic.com menyusul lewat sinkron stok). */
 export async function simpanStok(rawSku: string, changes: { branchId: string; stock: number }[]): Promise<{ ok: boolean; message: string }> {
-  const ctx = await requireGudang();
+  const ctx = await requireSalahSatu(["stok-gudang", "tag"], "manage");
   const sku = rawSku.trim();
   if (!sku || !changes.length) return { ok: false, message: "Tidak ada stok yang diubah." };
   if (changes.some((c) => !Number.isInteger(c.stock) || c.stock < 0 || c.stock > 9999)) return { ok: false, message: "Stok harus angka bulat 0–9999." };

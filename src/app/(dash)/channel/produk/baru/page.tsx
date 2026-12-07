@@ -1,4 +1,4 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -25,6 +25,7 @@ const CHECK_LABEL: Record<string, string> = {
 /** Tambah produk baru ke Tokopedia (Create Product). Syarat toko dicek dulu (Check Listing Prerequisites). */
 export default async function TambahProdukPage({ searchParams }: { searchParams: Promise<{ draft?: string }> }) {
   await requireMenu("produk", "view");
+  if ((await aksesSaya()).produk !== "manage") redirect("/channel/produk"); // halaman ubah: mode lihat tak boleh
   const draftId = (await searchParams).draft;
   const row = draftId ? await prisma.draftProduk.findUnique({ where: { id: draftId } }) : null;
   if (draftId && !row) redirect("/channel/produk/draft");

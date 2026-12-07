@@ -57,6 +57,11 @@ export function useActiveRole() {
   return { role, roles, akses, setRole };
 }
 
+/** true = boleh ubah (level Kelola) di menu Channel ini; false = mode lihat. */
+export function useKelola(menuKey: string): boolean {
+  return useSession().akses[menuKey] === "manage";
+}
+
 export function useSessionUser() {
   return useSession().user;
 }

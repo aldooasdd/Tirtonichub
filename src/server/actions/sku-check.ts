@@ -5,7 +5,7 @@
 import ExcelJS from "exceljs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { requireGudang } from "@/server/auth/rbac";
+import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { pushSkus } from "@/server/marketplace/push-sku";
@@ -21,7 +21,7 @@ const cell = (v: ExcelJS.CellValue) =>
 /** Muat antrian dari file hasil cocok Accurate (kolom "Cocok" = RAGU… / TIDAK KETEMU). Baris yang sudah dicek tidak ditimpa.
  *  replace = true → antrian "belum dicek" lama dihapus dulu (ganti file, mis. per merek). */
 export async function loadSkuCheckFile(base64: string, replace = false): Promise<Res> {
-  const ctx = await requireGudang();
+  const ctx = await requireMenu("cek-sku");
   const wb = new ExcelJS.Workbook();
   try {
     await wb.xlsx.load(Buffer.from(base64, "base64") as unknown as ArrayBuffer);
@@ -69,7 +69,7 @@ export async function loadSkuCheckFile(base64: string, replace = false): Promise
 }
 
 async function finish(groupKey: string, status: "done" | "missing" | "nosku", want: string | null): Promise<Res & { clash?: boolean }> {
-  const ctx = await requireGudang();
+  const ctx = await requireMenu("cek-sku");
   const rows = await prisma.skuCheck.findMany({ where: { groupKey }, select: { id: true, itemId: true } });
   if (!rows.length) return { ok: false, message: "Barang tidak ditemukan di antrian." };
   // SKU sudah dipakai → otomatis ditambah angka acak supaya tetap tersimpan.
@@ -86,7 +86,7 @@ async function finish(groupKey: string, status: "done" | "missing" | "nosku", wa
 
 /** Saran Accurate benar → pakai UPC saran. */
 export async function confirmSaran(groupKey: string): Promise<Res> {
-  await requireGudang();
+  await requireMenu("cek-sku");
   const r = await prisma.skuCheck.findFirst({ where: { groupKey, saranUpc: { not: null } }, select: { saranUpc: true } });
   if (!r?.saranUpc) return { ok: false, message: "Saran ini tidak punya UPC — scan barcode barangnya." };
   return finish(groupKey, "done", r.saranUpc);
@@ -94,7 +94,7 @@ export async function confirmSaran(groupKey: string): Promise<Res> {
 
 /** Tombol "Semua benar": banyak saran sekaligus (maks 25 per panggilan). Sama seperti Benar satuan: SKU bentrok ditambah angka acak. */
 export async function confirmSaranBulk(groupKeys: string[]): Promise<{ saved: number; clash: number; fail: number }> {
-  await requireGudang();
+  await requireMenu("cek-sku");
   const keys = [...new Set(groupKeys)].slice(0, 25);
   const rows = await prisma.skuCheck.findMany({ where: { groupKey: { in: keys }, status: "pending", saranUpc: { not: null } }, select: { groupKey: true, saranUpc: true } });
   const upc = new Map<string, string>();
@@ -120,7 +120,7 @@ export async function confirmSaranBulk(groupKeys: string[]): Promise<{ saved: nu
 
 /** Scan barcode (Zebra) / ketik SKU. */
 export async function setScannedSku(groupKey: string, raw: string): Promise<Res> {
-  await requireGudang();
+  await requireMenu("cek-sku");
   const sku = raw.trim();
   if (!sku) return { ok: false, message: "SKU kosong." };
   if (/\s/.test(sku) || sku.length > 50) return { ok: false, message: "SKU tidak boleh berspasi & maks 50 huruf." };
@@ -138,7 +138,7 @@ export async function saveNoSku(groupKey: string): Promise<Res> {
 
 /** Semua sisa Belum dicek (RAGU & tidak ketemu) → tanpa SKU. */
 export async function saveNoSkuAll(): Promise<Res> {
-  const ctx = await requireGudang();
+  const ctx = await requireMenu("cek-sku");
   const groups = await prisma.skuCheck.groupBy({ by: ["groupKey"], where: { status: "pending" } });
   const r = await prisma.skuCheck.updateMany({ where: { status: "pending" }, data: { status: "nosku", sku: null, checkedById: ctx.userId, checkedAt: new Date(), pushedAt: null } });
   const { ip } = await clientMeta();
@@ -149,7 +149,7 @@ export async function saveNoSkuAll(): Promise<Res> {
 
 /** Buka lagi (salah klik). SKU lokal tidak dihapus. */
 export async function reopenCheck(groupKey: string): Promise<Res> {
-  await requireGudang();
+  await requireMenu("cek-sku");
   await prisma.skuCheck.updateMany({ where: { groupKey }, data: { status: "pending", checkedById: null, checkedAt: null } });
   revalidatePath(PATH);
   return { ok: true };
@@ -157,7 +157,7 @@ export async function reopenCheck(groupKey: string): Promise<Res> {
 
 /** Kirim SKU hasil cek (yang belum terkirim) ke Shopee & Tokopedia. */
 export async function pushCheckedSkus(): Promise<Res> {
-  const ctx = await requireGudang();
+  const ctx = await requireMenu("cek-sku");
   const rows = await prisma.skuCheck.findMany({ where: { status: "done", pushedAt: null, sku: { not: null } }, select: { id: true, itemId: true, sku: true } });
   if (!rows.length) return { ok: true, message: "Tidak ada SKU baru untuk dikirim." };
   const push = await pushSkus(rows.map((r) => ({ id: r.itemId, sku: r.sku! })));
