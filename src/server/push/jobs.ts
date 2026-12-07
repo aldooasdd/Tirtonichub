@@ -81,13 +81,19 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel]) {
     try {
       await job(now);
     } catch (e) {
       console.error("[push]", job.name, e);
     }
   }
+}
+
+/** Pesanan Shopee/Tokopedia baru → atur kirim otomatis → label PDF ke grup WA online order. */
+async function runAutoLabel() {
+  const { autoLabelTick } = await import("@/server/marketplace/auto-label");
+  await autoLabelTick();
 }
 
 /** Pengingat WA H-1 event kalender. */

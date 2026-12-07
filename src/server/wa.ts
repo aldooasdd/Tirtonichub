@@ -64,3 +64,41 @@ export async function gowaSender(conf: GowaConf): Promise<{ ok: boolean; number:
     return { ok: false, number: "", error: "GOWA tidak bisa dihubungi" };
   }
 }
+
+// --- GOWA ke grup / kirim file (label marketplace). to = JID grup "…@g.us" atau nomor. ---
+const gowaBase = () => process.env.GOWA_URL?.replace(/\/$/, "");
+const tujuan = (to: string) => (to.includes("@") ? to : toJid(to));
+
+export async function gowaText(to: string, message: string): Promise<boolean> {
+  const base = gowaBase();
+  if (!base) return false;
+  const res = await fetch(`${base}/send/message`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...gowaAuth(process.env.GOWA_BASIC_AUTH) },
+    body: JSON.stringify({ phone: tujuan(to), message }),
+    signal: AbortSignal.timeout(15000),
+  }).catch(() => null);
+  return !!res?.ok;
+}
+
+export async function gowaFile(to: string, caption: string, data: ArrayBuffer, name: string, type = "application/pdf"): Promise<boolean> {
+  const base = gowaBase();
+  if (!base) return false;
+  const fd = new FormData();
+  fd.set("phone", tujuan(to));
+  fd.set("caption", caption);
+  fd.set("file", new Blob([data], { type }), name);
+  const res = await fetch(`${base}/send/file`, { method: "POST", headers: gowaAuth(process.env.GOWA_BASIC_AUTH), body: fd, signal: AbortSignal.timeout(60000) }).catch(() => null);
+  return !!res?.ok;
+}
+
+/** JID grup WA dari nama (tidak peka huruf besar). null = tidak ketemu / GOWA mati. */
+export async function cariGrup(nama: string): Promise<string | null> {
+  const base = gowaBase();
+  if (!base) return null;
+  const res = await fetch(`${base}/user/my/groups`, { headers: gowaAuth(process.env.GOWA_BASIC_AUTH), signal: AbortSignal.timeout(15000) }).catch(() => null);
+  const j = (await res?.json().catch(() => null)) as { results?: { data?: { JID?: string; Name?: string }[] } } | null;
+  const n = nama.toLowerCase();
+  const gs = j?.results?.data ?? [];
+  return (gs.find((g) => g.Name?.toLowerCase() === n) ?? gs.find((g) => g.Name?.toLowerCase().includes(n)))?.JID ?? null;
+}
