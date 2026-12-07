@@ -3,7 +3,7 @@ import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { requireAuth } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
-import { roleAttends, FINANCE_ROLES } from "@/lib/roles";
+import { roleAttends, FINANCE_ROLES, isSuperRole } from "@/lib/roles";
 import { ABSEN_ON } from "@/lib/flags";
 import { fmtWIB } from "@/lib/datetime";
 import { dateKeyWIB, wibMinutesOfDay, parseHHMM } from "@/server/attendance/logic";
@@ -15,6 +15,8 @@ import { computeBranchCash, zeroBuckets, loadBranchCashBoards, loadBranchSalesTr
 import { CashOpenForm, CashCloseForm } from "@/components/cash/cash-forms";
 import { BranchCashBoard } from "@/components/cash/branch-cash-board";
 import { CashDashboard } from "@/components/cash/cash-dashboard";
+import { RefundClient } from "@/components/channel/refund-client";
+import { webRefund, type WebRefund } from "@/server/refund-web";
 
 function Kpi({ label, value, bg, small }: { label: string; value: string | number; bg: string; small?: boolean }) {
   return (
@@ -44,6 +46,8 @@ export default async function BerandaPage() {
           <h1 className="text-16 font-semibold">Beranda</h1>
           <p className="text-14 text-muted-foreground">Ringkasan perusahaan.</p>
         </div>
+        {/* Refund tirtonic.com menunggu ACC — langsung bisa ACC/Tolak dari Beranda. Website tak terjangkau → disembunyikan. */}
+        <RefundClient refunds={await webRefund<{ refunds: WebRefund[] }>().then((r) => r.refunds).catch(() => [])} orders={[]} q="" bos={ctx.allRoles.some(isSuperRole)} error={null} beranda />
         <section className="grid grid-cols-2 gap-5 lg:grid-cols-3">
           <Kpi label="Karyawan aktif" value={karyawanAktif} bg="bg-kpi-1" />
           <Kpi label="Hadir hari ini" value={hadirHariIni} bg="bg-kpi-2" />
