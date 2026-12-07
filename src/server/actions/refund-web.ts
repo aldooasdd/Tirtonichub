@@ -21,6 +21,7 @@ async function jalankan(aksi: string, body: Record<string, string>, hanyaBos = f
   }
   await logActivity(ctx, { action: `REFUND_${aksi.toUpperCase()}`, entity: "RefundWeb", entityId: body.id ?? body.invoice, after: body }).catch(() => null);
   revalidatePath("/channel/refund");
+  revalidatePath("/beranda");
   return { ok: true };
 }
 
@@ -29,4 +30,27 @@ export async function tutupRefund(invoice: string) { return jalankan("tutup", { 
 /** ACC bos: refund Midtrans langsung dijalankan (uang keluar) atau masuk antrean transfer manual. */
 export async function setujuiRefund(id: string) { return jalankan("setujui", { id }, true); }
 export async function tolakRefund(id: string, catatan: string) { return jalankan("tolak", { id, catatan }, true); }
-export async function selesaiRefund(id: string, catatan: string) { return jalankan("selesai", { id, catatan }); }
+/** Transfer manual selesai: fd berisi id, catatan, bukti (file). Bukti wajib (dicek juga di website). */
+export async function selesaiRefund(fd: FormData): Promise<Hasil> {
+  const ctx = await requireChannel();
+  const id = String(fd.get("id") ?? "");
+  const bukti = fd.get("bukti");
+  if (!(bukti instanceof File) || !bukti.size) return { ok: false, message: "Unggah bukti transfer." };
+  const u = await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true } });
+  const body = new FormData();
+  body.set("action", "selesai");
+  body.set("id", id);
+  body.set("oleh", u?.fullName ?? "Tirtonichub");
+  body.set("catatan", String(fd.get("catatan") ?? ""));
+  body.set("bukti", bukti, bukti.name);
+  try {
+    await webRefund({ body });
+  } catch (e) {
+    revalidatePath("/channel/refund");
+    return { ok: false, message: (e as Error).message };
+  }
+  await logActivity(ctx, { action: "REFUND_SELESAI", entity: "RefundWeb", entityId: id, after: { id, bukti: bukti.name } }).catch(() => null);
+  revalidatePath("/channel/refund");
+  revalidatePath("/beranda");
+  return { ok: true };
+}
