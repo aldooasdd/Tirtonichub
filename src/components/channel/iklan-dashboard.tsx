@@ -53,7 +53,7 @@ function Spark({ hari, impas, warna }: { hari: Hari[]; impas: number; warna: str
 }
 
 /** Dashboard Iklan gabungan (baca + saran). Data platform di-cache 10 menit. */
-export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) {
+export async function IklanDashboard({ sp, owner, kelola = true }: { sp: SP; owner: boolean; kelola?: boolean }) {
   const n = sp.per === "7" ? 7 : 30;
   const tab = TABS.some((t) => t.key === sp.t) ? sp.t! : "act";
   const filt = URUT.includes(sp.k as Kanal) ? (sp.k as Kanal) : null;
@@ -105,9 +105,11 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
               </Link>
             ))}
           </div>
-          <form action={perbaruiIklan}>
-            <button className="inline-flex h-8 items-center gap-1 rounded-md border px-3"><RefreshCw className="size-4" /> Perbarui</button>
-          </form>
+          {kelola && (
+            <form action={perbaruiIklan}>
+              <button className="inline-flex h-8 items-center gap-1 rounded-md border px-3"><RefreshCw className="size-4" /> Perbarui</button>
+            </form>
+          )}
           <Link href="/channel/iklan?p=SHOPEE" className="h-8 rounded-md border px-3 leading-8">Detail Shopee</Link>
         </div>
       </div>
@@ -248,6 +250,7 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
                 <p className="inline-block rounded bg-muted px-2 py-0.5 font-mono text-12">{s.ubah}</p>
                 <p className="text-12 text-muted-foreground">Dampak: <b className="text-foreground">{s.dampak}</b></p>
               </div>
+              {kelola && (
               <form action={aksiSaran} className="flex flex-wrap content-start gap-2 sm:w-48 sm:flex-col">
                 <input type="hidden" name="key" value={s.key} />
                 <input type="hidden" name="judul" value={s.judul} />
@@ -258,6 +261,7 @@ export async function IklanDashboard({ sp, owner }: { sp: SP; owner: boolean }) 
                 <button name="aksi" value="tunda" className="h-9 rounded-md border px-3">Tunda 3 hari</button>
                 <button name="aksi" value="abaikan" className="h-9 rounded-md border px-3 text-muted-foreground">Abaikan</button>
               </form>
+              )}
             </article>
           ))}
         </div>

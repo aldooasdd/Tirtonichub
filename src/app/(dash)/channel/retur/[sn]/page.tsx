@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
@@ -24,6 +26,7 @@ function Info({ k, children }: { k: string; children: React.ReactNode }) {
 /** Detail retur Shopee + tanggapi. */
 export default async function ReturDetail({ params }: { params: Promise<{ sn: string }> }) {
   await requireMenu("retur", "view");
+  const kelola = (await aksesSaya())["retur"] === "manage";
   const { sn } = await params;
   const back = (
     <Link href="/channel/retur" className="inline-flex items-center gap-1 text-14 text-muted-foreground hover:text-foreground">
@@ -51,7 +54,7 @@ export default async function ReturDetail({ params }: { params: Promise<{ sn: st
     <div className="space-y-5">
       {back}
       <div>
-        <h1 className="text-24 font-semibold">Retur {r.sn}</h1>
+        <h1 className="text-24 font-semibold">Retur {r.sn}<ModeLihat on={!kelola} /></h1>
         <p className={`text-14 font-medium ${st?.tone ?? ""}`}>{st?.label ?? r.status}</p>
       </div>
       <dl className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-3">
@@ -124,7 +127,7 @@ export default async function ReturDetail({ params }: { params: Promise<{ sn: st
         </section>
       )}
 
-      {OPEN.has(r.status) && (
+      {kelola && OPEN.has(r.status) && (
         <ReturnActions
           sn={r.sn}
           refund={r.refund}

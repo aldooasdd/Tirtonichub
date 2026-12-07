@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { prisma } from "@/server/db";
 import { SkuCheckAll, SkuCheckCard, SkuCheckLoad, SkuCheckNoSkuAll, SkuCheckPush } from "@/components/channel/sku-check";
@@ -10,6 +12,7 @@ type SP = { q?: string; s?: string; k?: string; page?: string };
 /** Cek SKU: barang yang SKU-nya belum yakin dari Accurate. Orang toko konfirmasi saran / scan barcode (Zebra). */
 export default async function CekSkuPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requireMenu("cek-sku", "view");
+  const kelola = (await aksesSaya())["cek-sku"] === "manage";
   const sp = await searchParams;
   const status = sp.s === "done" || sp.s === "missing" || sp.s === "nosku" ? sp.s : "pending";
   const q = (sp.q ?? "").trim().toLowerCase();
@@ -49,19 +52,19 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link href="/channel/produk" className="text-14 text-muted-foreground">← Produk Master</Link>
-          <h1 className="text-24 font-semibold">Cek SKU</h1>
+          <h1 className="text-24 font-semibold">Cek SKU<ModeLihat on={!kelola} /></h1>
           <p className="text-14 text-muted-foreground">Cocokkan barang dengan Accurate: tekan <b>Benar</b> kalau saran cocok, atau scan barcode barangnya (Zebra) lalu Enter / <b>Simpan</b>.</p>
         </div>
         <div className="flex flex-wrap items-start gap-2">
-          {total > 0 && <SkuCheckLoad replace />}
-          <SkuCheckPush unpushed={unpushed} />
+          {kelola && total > 0 && <SkuCheckLoad replace />}
+          {kelola && <SkuCheckPush unpushed={unpushed} />}
         </div>
       </div>
 
       {total === 0 ? (
         <div className="space-y-2 rounded-lg border bg-card p-4">
           <p className="text-14">Antrian masih kosong. Upload file hasil cocok Accurate (kolom <b>Cocok</b>: RAGU / TIDAK KETEMU).</p>
-          <SkuCheckLoad />
+          {kelola && <SkuCheckLoad />}
         </div>
       ) : (
         <>
@@ -91,8 +94,8 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
             {tab("missing", "Tidak ada", missing)}
           </div>
 
-          {status === "pending" && <SkuCheckNoSkuAll count={count("pending")} />}
-          {status === "pending" && <SkuCheckAll keys={list.filter((g) => g[0].status === "pending" && g.some((r) => r.saranUpc)).map((g) => g[0].groupKey)} />}
+          {kelola && status === "pending" && <SkuCheckNoSkuAll count={count("pending")} />}
+          {kelola && status === "pending" && <SkuCheckAll keys={list.filter((g) => g[0].status === "pending" && g.some((r) => r.saranUpc)).map((g) => g[0].groupKey)} />}
 
           {pageRows.length === 0 ? (
             <p className="rounded-lg border bg-card py-10 text-center text-muted-foreground">Tidak ada barang.</p>
@@ -103,8 +106,8 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
                 const it = its[0];
                 const f = g[0];
                 return (
+                  <fieldset key={f.groupKey} disabled={!kelola} className="contents">
                   <SkuCheckCard
-                    key={f.groupKey}
                     groupKey={f.groupKey}
                     name={it ? (it.localName ?? it.name) : f.groupKey}
                     variant={it?.variant ?? null}
@@ -117,6 +120,7 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
                     saranStok={f.saranStok}
                     checkedBy={f.checkedById ? userName.get(f.checkedById) ?? null : null}
                   />
+                  </fieldset>
                 );
               })}
             </div>
@@ -130,7 +134,7 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
 
           <details className="rounded-lg border bg-card p-4 text-14">
             <summary className="cursor-pointer font-medium">Tambah dari file lain (antrian lama tetap)</summary>
-            <div className="mt-2"><SkuCheckLoad /></div>
+            {kelola && <div className="mt-2"><SkuCheckLoad /></div>}
           </details>
         </>
       )}

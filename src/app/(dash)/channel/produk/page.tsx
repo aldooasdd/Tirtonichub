@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { Barcode, FilePen, PackagePlus, Plus, Trash2 } from "lucide-react";
 import { prisma } from "@/server/db";
@@ -18,6 +20,7 @@ type SP = { q?: string; status?: string; p?: string; urut?: string };
 /** Produk Master: semua produk, yang bernama sama di beberapa marketplace digabung jadi 1 baris + badge tempat jualnya. */
 export default async function ProdukMasterPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requireMenu("produk", "view");
+  const kelola = (await aksesSaya())["produk"] === "manage";
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().toLowerCase();
 
@@ -58,7 +61,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-24 font-semibold">Produk Master</h1>
+          <h1 className="text-24 font-semibold">Produk Master<ModeLihat on={!kelola} /></h1>
           <p className="text-14 text-muted-foreground">
             {all.length} produk{multi ? ` · ${multi} dijual di lebih dari 1 toko` : ""}
             {habis ? ` · ${habis} stok habis` : ""}. Klik produk untuk ubah harga & stok per marketplace.
@@ -72,7 +75,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
           )}
           {tanpaDetail > 0 && <p className="mt-1 text-12 text-amber-600">{tanpaDetail} produk Tokopedia detailnya (foto, kategori, merek, deskripsi) sedang disinkron di latar belakang. Muat ulang halaman beberapa menit lagi.</p>}
         </div>
-        <div className="flex shrink-0 flex-wrap items-start gap-2">
+        {kelola && <div className="flex shrink-0 flex-wrap items-start gap-2">
         <Link href="/channel/produk/draft" className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-14 font-medium">
           <FilePen className="size-4" /> Draft{drafts ? ` (${drafts})` : ""}
         </Link>
@@ -92,7 +95,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
         ) : (
           <p className="max-w-xs rounded-md bg-amber-500/10 px-3 py-2 text-12 text-amber-700">{PRODUK_OFF_MSG}</p>
         )}
-        </div>
+        </div>}
       </div>
 
       <form method="get" className="flex flex-wrap items-end gap-2 rounded-lg border bg-card p-4">
@@ -138,7 +141,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
         <p className="rounded-lg border bg-card py-10 text-center text-muted-foreground">{all.length ? "Tidak ada produk yang cocok." : "Belum ada produk. Sinkron toko dulu."}</p>
       ) : (
         <form className="space-y-2">
-        <PilihBar tombol={[{ label: "Hapus yang dipilih", action: trashPicked, tone: "text-destructive", tanya: "Pindahkan {n} produk ke Sampah? Produk di marketplace tidak ikut terhapus." }]} />
+        {kelola && <PilihBar tombol={[{ label: "Hapus yang dipilih", action: trashPicked, tone: "text-destructive", tanya: "Pindahkan {n} produk ke Sampah? Produk di marketplace tidak ikut terhapus." }]} />}
         <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-14">
             <thead>
@@ -160,7 +163,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
                 return (
                   <tr key={g.key} className="border-b align-top last:border-b-0 hover:bg-muted/40">
                     <td className="p-3 pt-6">
-                      <input type="checkbox" name="pick" value={g.listings.map((l) => `${l.platform}:${l.itemId}`).join(",")} aria-label={`Pilih ${g.title}`} className="size-4" />
+                      {kelola && <input type="checkbox" name="pick" value={g.listings.map((l) => `${l.platform}:${l.itemId}`).join(",")} aria-label={`Pilih ${g.title}`} className="size-4" />}
                     </td>
                     <td className="p-3">
                       <Link href={`/channel/produk/${first.platform}/${first.itemId}`} className="flex items-center gap-3">
@@ -200,7 +203,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
                       {(() => {
                         const toko = g.listings.find((l) => l.platform === "TOKOPEDIA" && !l.demo);
                         const onWeb = g.listings.some((l) => l.platform === "WEBSITE");
-                        return toko ? <PushWebButton itemId={toko.itemId} onWeb={onWeb} /> : <span className="text-12 text-muted-foreground">-</span>;
+                        return toko && kelola ? <PushWebButton itemId={toko.itemId} onWeb={onWeb} /> : <span className="text-12 text-muted-foreground">-</span>;
                       })()}
                     </td>
                   </tr>

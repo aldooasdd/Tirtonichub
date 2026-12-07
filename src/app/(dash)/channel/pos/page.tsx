@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
@@ -58,6 +60,7 @@ function Table({ title, head, rows, empty }: { title: string; head: string[]; ro
 /** Ringkasan penjualan kasir /pos (Tirtonic POS) semua cabang. Nota POS = photoKey "". */
 export default async function PosDashboardPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   await requireMenu("pos", "view");
+  const kelola = (await aksesSaya())["pos"] === "manage";
   const { p } = await searchParams;
   const period = PERIODS.find((x) => x.key === p) ?? PERIODS[0];
   const from = startOf(period.days);
@@ -106,7 +109,7 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-24 font-semibold">Tirtonic POS</h1>
+          <h1 className="text-24 font-semibold">Tirtonic POS<ModeLihat on={!kelola} /></h1>
           <p className="text-14 text-muted-foreground">Penjualan & pengaturan mesin kasir <code>/pos</code> semua cabang. Password kasir diatur di tabel Per cabang (wajib beda tiap cabang).</p>
         </div>
         <div className="flex items-center gap-2">
@@ -134,8 +137,8 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
           empty="Belum ada cabang."
           rows={stores.map((b) => [
             b.name,
-            <PosPassword key={b.id} branchId={b.id} active={!!b.posPasswordHash} />,
-            <PosWarehouses key={`w${b.id}`} branchId={b.id} selected={b.warehouseIds} warehouses={warehouses} />,
+            kelola ? <PosPassword key={b.id} branchId={b.id} active={!!b.posPasswordHash} /> : b.posPasswordHash ? "Aktif" : "—",
+            kelola ? <PosWarehouses key={`w${b.id}`} branchId={b.id} selected={b.warehouseIds} warehouses={warehouses} /> : `${b.warehouseIds.length} gudang`,
             byBranch.get(b.id)?.n ?? 0,
             rupiah(byBranch.get(b.id)?.sum ?? 0),
           ])}
@@ -175,6 +178,8 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
         ])}
       />
 
+      {kelola && (
+        <>
       <PosPromos promos={promos} />
 
       <PosCampaigns
@@ -192,6 +197,8 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
       <CabangClient
         branches={branches.map((b) => ({ id: b.id, name: b.name, address: b.address, latitude: b.latitude, longitude: b.longitude, userCount: b._count.users }))}
       />
+        </>
+      )}
     </div>
   );
 }

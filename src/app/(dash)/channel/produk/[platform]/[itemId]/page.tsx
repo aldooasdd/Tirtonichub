@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink, Pencil } from "lucide-react";
@@ -48,6 +50,7 @@ function Info({ label, children }: { label: string; children: React.ReactNode })
 /** Detail Produk Master: semua data produk dari marketplace + varian (ubah stok/harga). */
 export default async function ProdukDetailPage({ params }: { params: Promise<{ platform: string; itemId: string }> }) {
   await requireMenu("produk", "view");
+  const kelola = (await aksesSaya())["produk"] === "manage";
   const { platform, itemId } = await params;
   const [items, d, group] = await Promise.all([
     prisma.marketplaceItem.findMany({ where: { platform, itemId }, orderBy: [{ variant: "asc" }, { name: "asc" }] }),
@@ -128,15 +131,15 @@ export default async function ProdukDetailPage({ params }: { params: Promise<{ p
                 ))}
               </div>
             )}
-            <ProdukAdmin platform={platform} itemId={itemId} title={title} deleted={deleted} />
-            {PRODUK_KE_MARKETPLACE && !deleted && items[0]?.shopId !== DEMO && (
+            {kelola ? <ProdukAdmin platform={platform} itemId={itemId} title={title} deleted={deleted} /> : <h1 className="text-24 font-semibold">{title}<ModeLihat on /></h1>}
+            {kelola && PRODUK_KE_MARKETPLACE && !deleted && items[0]?.shopId !== DEMO && (
               <LiveSkuButton
                 platform={platform}
                 itemId={itemId}
                 count={[...items, ...otherItems].filter((i) => !i.deletedAt && i.localSku && (i.platform === "SHOPEE" || i.platform === "TOKOPEDIA")).length}
               />
             )}
-            {PRODUK_KE_MARKETPLACE && platform === "TOKOPEDIA" && items[0]?.shopId !== DEMO && (
+            {kelola && PRODUK_KE_MARKETPLACE && platform === "TOKOPEDIA" && items[0]?.shopId !== DEMO && (
               <Link href={`/channel/produk/${platform}/${itemId}/edit`} className="mr-4 inline-flex items-center gap-1 text-14 font-medium text-primary hover:underline">
                 <Pencil className="size-3.5" /> Edit produk
               </Link>
@@ -178,7 +181,7 @@ export default async function ProdukDetailPage({ params }: { params: Promise<{ p
               </dl>
             </div>
           )}
-          {platform === "TOKOPEDIA" && items[0]?.shopId !== DEMO && (
+          {kelola && platform === "TOKOPEDIA" && items[0]?.shopId !== DEMO && (
             <ProductOps
               productId={itemId}
               active={d?.status === "ACTIVATE"}
@@ -194,7 +197,7 @@ export default async function ProdukDetailPage({ params }: { params: Promise<{ p
           const l = others.find((x) => x.platform === "SHOPEE" && !x.demo);
           return l ? { itemId: l.itemId, rows: otherItems.filter((i) => i.platform === "SHOPEE" && i.itemId === l.itemId) } : null;
         })();
-        return sh && sh.rows[0]?.shopId !== DEMO ? <ShopeeProductPanel itemId={sh.itemId} name={title} unlisted={sh.rows.every((r) => r.skuStatus === "DEACTIVATED")} /> : null;
+        return kelola && sh && sh.rows[0]?.shopId !== DEMO ? <ShopeeProductPanel itemId={sh.itemId} name={title} unlisted={sh.rows.every((r) => r.skuStatus === "DEACTIVATED")} /> : null;
       })()}
 
       {[{ platform, rows: items.filter((i) => deleted || !i.deletedAt) }, ...others.map((l) => ({ platform: l.platform, rows: otherItems.filter((i) => !i.deletedAt && i.platform === l.platform && i.itemId === l.itemId) }))].map((sec, n) => (
@@ -203,12 +206,13 @@ export default async function ProdukDetailPage({ params }: { params: Promise<{ p
           {listings.length > 1 ? (
             <>
               Harga & stok di <span className={`rounded px-1.5 py-0.5 text-14 ${TAG[sec.platform] ?? "bg-muted"}`}>{PLATFORM_LABEL[sec.platform as keyof typeof PLATFORM_LABEL] ?? sec.platform}</span> ({sec.rows.length} varian)
-              {sec.rows[0] && <TrashListingButton platform={sec.platform} itemId={sec.rows[0].itemId} count={sec.rows.length} />}
+              {kelola && sec.rows[0] && <TrashListingButton platform={sec.platform} itemId={sec.rows[0].itemId} count={sec.rows.length} />}
             </>
           ) : (
             <>Varian ({sec.rows.length})</>
           )}
         </h2>
+        <fieldset disabled={!kelola} className="contents">
         <ItemTable
           rows={sec.rows.map((i) => ({
             id: i.id,
@@ -222,12 +226,13 @@ export default async function ProdukDetailPage({ params }: { params: Promise<{ p
             inactive: i.skuStatus === "DEACTIVATED",
           }))}
         />
+        </fieldset>
         {(sec.platform === "SHOPEE" || sec.platform === "TOKOPEDIA") && sec.rows[0] && sec.rows[0].shopId !== DEMO && (
           <StokGudang
             platform={sec.platform}
             productId={sec.rows[0].itemId}
             variants={Object.fromEntries(sec.rows.map((i) => [i.modelId, i.variant ?? i.localSku ?? i.sku ?? i.name]))}
-            editable={bolehUbah(sec.platform)}
+            editable={kelola && bolehUbah(sec.platform)}
           />
         )}
       </section>

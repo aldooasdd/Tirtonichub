@@ -1,4 +1,5 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { PLATFORM_LABEL } from "@/server/marketplace/sync";
@@ -13,6 +14,7 @@ const label = (p: string) => PLATFORM_LABEL[p as keyof typeof PLATFORM_LABEL] ??
 /** Sampah Produk Master: produk yang dihapus (tidak permanen), bisa dipulihkan. */
 export default async function SampahProdukPage() {
   await requireMenu("produk", "view");
+  if ((await aksesSaya()).produk !== "manage") redirect("/channel/produk"); // halaman ubah: mode lihat tak boleh
   const rows = (await loadProductGroups(true)).sort((a, b) => a.title.localeCompare(b.title, "id"));
   return (
     <div className="space-y-5">

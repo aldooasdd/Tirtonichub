@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { returnList, type ReturnRow } from "@/server/marketplace/shopee-returns";
@@ -25,11 +27,12 @@ function range(sp: SP) {
 /** Retur Shopee: daftar pengembalian barang/dana. */
 export default async function ReturPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requireMenu("retur", "view");
+  const kelola = (await aksesSaya())["retur"] === "manage";
   const sp = await searchParams;
   const { today, from, to } = range(sp);
   const head = (
     <div>
-      <h1 className="text-24 font-semibold">Retur Shopee</h1>
+      <h1 className="text-24 font-semibold">Retur Shopee<ModeLihat on={!kelola} /></h1>
       <p className="text-14 text-muted-foreground">Pengajuan pengembalian barang / dana dari pembeli. Maks 15 hari per tampilan.</p>
     </div>
   );

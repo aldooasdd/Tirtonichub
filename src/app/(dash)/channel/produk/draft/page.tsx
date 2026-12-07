@@ -1,4 +1,5 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { prisma } from "@/server/db";
@@ -8,6 +9,7 @@ import type { DraftData } from "@/lib/product-draft";
 /** Draft produk Tirtonichub: satu draft untuk semua toko. Orang produk isi data → QC isi SKU + RFID → tayang. */
 export default async function DraftProdukPage() {
   await requireMenu("produk", "view");
+  if ((await aksesSaya()).produk !== "manage") redirect("/channel/produk"); // halaman ubah: mode lihat tak boleh
   const rows = await prisma.draftProduk.findMany({ orderBy: { updatedAt: "desc" } });
   const vs = rows.map((r) => ((r.data as unknown as DraftData).d.variants ?? []));
   const skus = [...new Set(vs.flat().map((v) => v.sellerSku.trim().toLowerCase()).filter(Boolean))];

@@ -1,4 +1,6 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { ModeLihat } from "@/components/channel/mode-lihat";
+
 import Link from "next/link";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { reviews, type Review } from "@/server/marketplace/shopee-product";
@@ -13,10 +15,11 @@ type SP = { r?: string; balas?: string; q?: string };
 /** Ulasan Shopee: semua ulasan pembeli + balas. */
 export default async function UlasanPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requireMenu("ulasan", "view");
+  const kelola = (await aksesSaya())["ulasan"] === "manage";
   const sp = await searchParams;
   const head = (
     <div>
-      <h1 className="text-24 font-semibold">Ulasan Shopee</h1>
+      <h1 className="text-24 font-semibold">Ulasan Shopee<ModeLihat on={!kelola} /></h1>
       <p className="text-14 text-muted-foreground">Ulasan pembeli seluruh toko (500 terbaru) dan balas langsung dari sini.</p>
     </div>
   );
@@ -90,7 +93,7 @@ export default async function UlasanPage({ searchParams }: { searchParams: Promi
                 ))}
               </div>
             )}
-            {r.reply ? <p className="rounded bg-muted px-2 py-1 text-muted-foreground">Balasan ({at(r.replyTime)}): {r.reply}</p> : <ReviewReply id={r.id} />}
+            {r.reply ? <p className="rounded bg-muted px-2 py-1 text-muted-foreground">Balasan ({at(r.replyTime)}): {r.reply}</p> : kelola ? <ReviewReply id={r.id} /> : null}
           </li>
         ))}
         {!rows.length && <li className="p-6 text-center text-muted-foreground">Tidak ada ulasan.</li>}

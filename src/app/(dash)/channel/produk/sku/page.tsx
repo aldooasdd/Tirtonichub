@@ -1,9 +1,11 @@
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { SkuImport } from "@/components/channel/sku-import";
 
 export default async function SkuPage() {
   await requireMenu("produk", "view");
+  if ((await aksesSaya()).produk !== "manage") redirect("/channel/produk"); // halaman ubah: mode lihat tak boleh
   return (
     <div className="max-w-5xl space-y-4">
       <div>
