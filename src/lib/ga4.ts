@@ -6,6 +6,9 @@ export type Purchase = {
   paidAt: string;
   clientId: string | null; // cookie _ga; null → id cadangan (tetap tercatat, tanpa atribusi iklan)
   sessionId: string | null;
+  gclid?: string | null; // upload konversi Google Ads "Pembelian"
+  email?: string | null;
+  phone?: string | null;
   items: { item_id: string; item_name: string; price: number; quantity: number }[];
 };
 
