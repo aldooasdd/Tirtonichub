@@ -213,6 +213,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Tirtonic Studio", href: "/studio", icon: MonitorSmartphone, external: true },
         { label: "Instagram", href: "/channel/instagram", icon: Camera },
         { label: "Iklan", href: "/channel/iklan", icon: Megaphone },
+        { label: "Foto Afiliasi", href: "/media/foto-afiliasi", icon: Camera },
       ],
     });
   }

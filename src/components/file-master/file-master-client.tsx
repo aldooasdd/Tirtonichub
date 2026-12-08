@@ -9,7 +9,7 @@ import { hapusFotoRil, uploadFotoRil } from "@/server/actions/file-master";
 type Produk = { key: string; nama: string; image: string | null; fotos: { id: string; key: string }[] };
 const src = (key: string) => `/api/file?key=${encodeURIComponent(key)}`;
 
-export function FileMasterClient({ produk }: { produk: Produk[] }) {
+export function FileMasterClient({ produk, judul = "File Master", ket = "Foto ril produk (jepretan HP). Semua orang boleh bantu upload." }: { produk: Produk[]; judul?: string; ket?: string }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"semua" | "belum" | "sudah">("semua");
   const [pilih, setPilih] = useState<string | null>(null);
@@ -44,9 +44,9 @@ export function FileMasterClient({ produk }: { produk: Produk[] }) {
   return (
     <div className="mx-auto max-w-5xl space-y-4">
       <div>
-        <h1 className="text-24 font-semibold">File Master</h1>
+        <h1 className="text-24 font-semibold">{judul}</h1>
         <p className="text-14 text-muted-foreground">
-          Foto ril produk (jepretan HP). Semua orang boleh bantu upload. {sudah}/{produk.length} produk sudah ada foto.
+          {ket} {sudah}/{produk.length} produk sudah ada foto.
         </p>
       </div>
 
