@@ -68,12 +68,22 @@ export async function katalogAfiliasi(): Promise<ProdukAfiliasi[]> {
     .sort((a, b) => a.nama.localeCompare(b.nama));
 }
 
-/** Status pesanan web berubah (job 5 menit). Barang sampai (DELIVERED) → komisi masuk saldo + WA ke affiliator (sekali). */
+/** Status pesanan web berubah (job 5 menit). Barang sampai (DELIVERED) → komisi jadi saldo yang bisa ditarik + WA ke affiliator (sekali). */
 export async function sinkronStatusAfiliasi(kode: string, status: string) {
   const r = await prisma.afiliasiPesanan.updateMany({ where: { kode, NOT: { status } }, data: { status } });
   if (!r.count || status !== "DELIVERED") return;
   const p = await prisma.afiliasiPesanan.findUnique({ where: { kode }, include: { afiliator: true } });
   if (!p) return;
   const { sendGowa } = await import("@/server/wa");
-  await sendGowa(p.afiliator.waNumber, `💰 Komisi masuk Rp${p.untung.toLocaleString("id-ID")} — pesanan ${p.invoice} (${p.nama}) sudah sampai. Cek saldo di portal affiliator.`).catch(() => false);
+  await sendGowa(p.afiliator.waNumber, `✅ Komisi Rp${p.untung.toLocaleString("id-ID")} siap ditarik — pesanan ${p.invoice} (${p.nama}) sudah sampai. Withdraw di portal affiliator.`).catch(() => false);
+}
+
+/** Transfer pelanggan disetujui (Yupi balas "masuk" / Cek Transfer) → komisi tercatat (tertahan) + WA. Bisa ditarik setelah barang sampai. */
+export async function komisiMasuk(kode: string) {
+  const r = await prisma.afiliasiPesanan.updateMany({ where: { kode, status: "PENDING" }, data: { status: "PAID" } });
+  if (!r.count) return;
+  const p = await prisma.afiliasiPesanan.findUnique({ where: { kode }, include: { afiliator: true } });
+  if (!p) return;
+  const { sendGowa } = await import("@/server/wa");
+  await sendGowa(p.afiliator.waNumber, `💰 Komisi masuk Rp${p.untung.toLocaleString("id-ID")} — pesanan ${p.invoice} (${p.nama}) sudah dibayar. Komisi bisa ditarik setelah barang sampai ke pelanggan.`).catch(() => false);
 }
