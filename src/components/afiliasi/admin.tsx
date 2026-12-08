@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { Trash2 } from "lucide-react";
 import { aturProdukAfiliasi, putuskanAfiliator, putuskanWithdraw } from "@/server/actions/afiliasi";
 
 export type PendaftarRow = { id: string; nama: string; alamat: string; waNumber: string; bank: string; noRekening: string; status: string; createdAt: string };
@@ -61,6 +62,9 @@ export function ProdukAfiliasiAdmin({ rows }: { rows: ProdukRow[] }) {
       setMsg(r.message);
       if (r.ok) setPilih(new Set());
     });
+  const hapusSatu = (r: ProdukRow) =>
+    confirm(`Hapus "${r.nama}" dari afiliasi? Affiliator tidak bisa melihat/memesan produk ini lagi.`) &&
+    start(async () => setMsg((await aturProdukAfiliasi([r.key], { buka: false })).message));
 
   return (
     <div className="space-y-3">
@@ -78,7 +82,7 @@ export function ProdukAfiliasiAdmin({ rows }: { rows: ProdukRow[] }) {
           <input type="number" min={0} max={90} className="h-8 w-16 rounded-md border px-2" value={diskon} onChange={(e) => setDiskon(e.target.value)} />%
         </label>
         <button disabled={pending || !pilih.size} onClick={() => jalan({ buka: true, diskon: Math.floor(Number(diskon) || 0) })} className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground disabled:opacity-50">Buka + terapkan diskon</button>
-        <button disabled={pending || !pilih.size} onClick={() => jalan({ buka: false })} className="h-8 rounded-md border px-3 text-12 font-semibold disabled:opacity-50">Tutup</button>
+        <button disabled={pending || !pilih.size} onClick={() => confirm(`Hapus ${pilih.size} produk dari afiliasi?`) && jalan({ buka: false })} className="h-8 rounded-md border border-destructive px-3 text-12 font-semibold text-destructive disabled:opacity-50">Hapus dari afiliasi</button>
       </div>
       {msg && <p className="text-14">{msg}</p>}
       <div className="divide-y rounded-lg border">
@@ -94,7 +98,14 @@ export function ProdukAfiliasiAdmin({ rows }: { rows: ProdukRow[] }) {
               <p className="truncate">{r.nama}</p>
               <p className="text-12 text-muted-foreground">{r.merek ?? "-"}{!r.diWeb && " · belum di tirtonic.com (tak bisa dipesan)"}</p>
             </div>
-            {r.buka ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-12 font-semibold">Dibuka · diskon {r.diskon}%</span> : <span className="text-12 text-muted-foreground">Belum dibuka</span>}
+            {r.buka ? (
+              <>
+                <span className="rounded-full bg-success/15 px-2 py-0.5 text-12 font-semibold">Dibuka · diskon {r.diskon}%</span>
+                <button type="button" disabled={pending} onClick={(e) => { e.preventDefault(); hapusSatu(r); }} title="Hapus dari afiliasi" className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                  <Trash2 className="size-4" />
+                </button>
+              </>
+            ) : <span className="text-12 text-muted-foreground">Belum dibuka</span>}
           </label>
         ))}
       </div>

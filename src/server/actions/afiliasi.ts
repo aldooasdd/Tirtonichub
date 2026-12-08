@@ -9,7 +9,7 @@ import { rateLimit } from "@/server/rate-limit";
 import { clientMeta } from "@/server/request-meta";
 import { sendGowa } from "@/server/wa";
 import { normPhone } from "@/lib/pos-rules";
-import { hitungUntung } from "@/lib/afiliasi";
+import { hitungUntung, LUNAS } from "@/lib/afiliasi";
 import { buatSesiAfiliator, hapusSesiAfiliator, katalogAfiliasi, requireAfiliator } from "@/server/afiliasi";
 
 type Res = { ok: boolean; message: string; url?: string };
@@ -121,7 +121,7 @@ export async function aturProdukAfiliasi(keys: string[], aksi: { buka: true; dis
     await prisma.$transaction(ks.map((k) => prisma.afiliasiProduk.upsert({ where: { produkKey: k }, create: { produkKey: k, diskon: d ?? 0 }, update: d === undefined ? {} : { diskon: d } })));
   }
   revalidatePath("/admin/afiliator");
-  return { ok: true, message: `${ks.length} produk ${aksi.buka ? (aksi.diskon !== undefined ? `dibuka, diskon ${aksi.diskon}%` : "dibuka") : "ditutup"}.` };
+  return { ok: true, message: `${ks.length} produk ${aksi.buka ? (aksi.diskon !== undefined ? `dibuka, diskon ${aksi.diskon}%` : "dibuka") : "dihapus dari afiliasi"}.` };
 }
 
 /** Penerima notifikasi internal affiliator (bawaan Ridho; AFILIASI_NOTIF_EMAILS, pisah koma). */
@@ -136,7 +136,7 @@ export async function ajukanWithdraw(): Promise<Res> {
   const a = await requireAfiliator();
   if (await prisma.afiliasiWithdraw.findFirst({ where: { afiliatorId: a.id, status: "MENUNGGU" } }))
     return { ok: false, message: "Masih ada pengajuan withdraw yang menunggu transfer." };
-  const rows = await prisma.afiliasiPesanan.findMany({ where: { afiliatorId: a.id, status: "DELIVERED", dibayarAt: null, withdrawId: null }, select: { id: true, untung: true } });
+  const rows = await prisma.afiliasiPesanan.findMany({ where: { afiliatorId: a.id, status: { in: LUNAS }, dibayarAt: null, withdrawId: null }, select: { id: true, untung: true } });
   const jumlah = rows.reduce((s, r) => s + r.untung, 0);
   if (jumlah <= 0) return { ok: false, message: "Saldo kosong." };
   const w = await prisma.$transaction(async (tx) => {

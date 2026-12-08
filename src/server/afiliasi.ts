@@ -67,3 +67,13 @@ export async function katalogAfiliasi(): Promise<ProdukAfiliasi[]> {
     })
     .sort((a, b) => a.nama.localeCompare(b.nama));
 }
+
+/** Transfer pelanggan disetujui (Yupi balas "masuk" / Cek Transfer) → komisi affiliator langsung masuk saldo + WA ke affiliator. */
+export async function komisiMasuk(kode: string) {
+  const p = await prisma.afiliasiPesanan.findUnique({ where: { kode }, include: { afiliator: true } });
+  if (!p || p.status !== "PENDING") return;
+  const r = await prisma.afiliasiPesanan.updateMany({ where: { id: p.id, status: "PENDING" }, data: { status: "PAID" } });
+  if (!r.count) return;
+  const { sendGowa } = await import("@/server/wa");
+  await sendGowa(p.afiliator.waNumber, `💰 Komisi masuk Rp${p.untung.toLocaleString("id-ID")} dari pesanan ${p.invoice} (${p.nama}). Cek saldo di portal affiliator.`).catch(() => false);
+}

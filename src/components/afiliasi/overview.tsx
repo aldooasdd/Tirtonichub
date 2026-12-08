@@ -91,7 +91,7 @@ export function OverviewAfiliasi({ hari, saldo, diproses, totalPenjualan, prevPa
         </button>
         {diproses > 0 && <p className="text-12 text-white/90">Withdraw {rp(diproses)} sedang diproses — kamu dapat WA setelah ditransfer.</p>}
         {msg && <p className={`text-12 ${msg.ok ? "text-white" : "text-red-200"}`}>{msg.text}</p>}
-        <p className="text-12 text-white/70">Saldo = keuntungan pesanan selesai yang belum ditarik. Total penjualan = harga jual kamu ke pelanggan.</p>
+        <p className="text-12 text-white/70">Saldo = komisi pesanan yang sudah dibayar pelanggan & belum ditarik. Total penjualan = harga jual kamu ke pelanggan.</p>
       </section>
     </div>
   );

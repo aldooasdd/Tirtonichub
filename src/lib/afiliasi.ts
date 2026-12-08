@@ -18,6 +18,9 @@ export function hitungUntung(baris: BarisJual[]): { ok: true; subtotal: number; 
   };
 }
 
+/** Komisi masuk saldo begitu transfer pelanggan disetujui (bukan menunggu selesai). */
+export const LUNAS = ["PAID", "SHIPPED", "DELIVERED"];
+
 export const STATUS_AFILIASI: Record<string, string> = { PENDING: "Menunggu bayar", PAID: "Dibayar", SHIPPED: "Dikirim", DELIVERED: "Selesai", CANCELLED: "Batal" };
 
 type PesananRingkas = { createdAt: Date; status: string; untung: number; subtotal: number; dibayarAt: Date | null; withdrawId: string | null; items: unknown };
@@ -40,8 +43,8 @@ export function ringkasAfiliasi(rows: PesananRingkas[], now = new Date()) {
   const terakhir = dibayar.reduce<string | null>((m, r) => (m && m > hariWib(r.dibayarAt!) ? m : hariWib(r.dibayarAt!)), null);
   return {
     hari,
-    // saldo = untung pesanan selesai yang belum ditransfer & belum diajukan withdraw; total penjualan = Σ harga jual affiliator (tanpa batal)
-    saldo: rows.filter((r) => r.status === "DELIVERED" && !r.dibayarAt && !r.withdrawId).reduce((s, r) => s + r.untung, 0),
+    // saldo = untung pesanan LUNAS (transfer disetujui) yang belum ditarik & belum diajukan withdraw; total penjualan = Σ harga jual affiliator (tanpa batal)
+    saldo: rows.filter((r) => LUNAS.includes(r.status) && !r.dibayarAt && !r.withdrawId).reduce((s, r) => s + r.untung, 0),
     diproses: rows.filter((r) => r.withdrawId && !r.dibayarAt).reduce((s, r) => s + r.untung, 0), // withdraw menunggu transfer
     totalPenjualan: rows.filter((r) => r.status !== "CANCELLED").reduce((s, r) => s + r.subtotal, 0),
     prevPayout: dibayar.filter((r) => hariWib(r.dibayarAt!) === terakhir).reduce((s, r) => s + r.untung, 0),

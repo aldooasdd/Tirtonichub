@@ -121,6 +121,7 @@ export async function balasanTransfer(phone: string, text: string): Promise<stri
   }
   try {
     await webSetujuiTransfer(o.kode, "Transfer (dikonfirmasi WA Direksi)");
+    await (await import("@/server/afiliasi")).komisiMasuk(o.kode).catch((e) => console.error("[afiliasi] komisi", e));
     await sendGowa(p, `✓ Disetujui: ${o.invoice} · ${o.nama} · ${rp(o.total)}. Pesanan lunas, pelanggan dikabari otomatis.`).catch(() => false);
     return `disetujui ${o.kode} ${o.invoice}`;
   } catch (e) {
