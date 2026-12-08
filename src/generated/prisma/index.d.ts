@@ -503,7 +503,7 @@ export type AksesPeran = $Result.DefaultSelection<Prisma.$AksesPeranPayload>
 export type AksesUser = $Result.DefaultSelection<Prisma.$AksesUserPayload>
 /**
  * Model Afiliator
- * Affiliator: mitra luar (bukan karyawan). Portal /afiliasi, login nomor WA + password. Disetujui Owner di Channel → Afiliator.
+ * Affiliator: mitra luar (bukan karyawan). Portal /afiliasi, login nomor WA + password. Disetujui Owner di Admin → Afiliator.
  */
 export type Afiliator = $Result.DefaultSelection<Prisma.$AfiliatorPayload>
 /**

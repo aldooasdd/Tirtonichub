@@ -102,7 +102,7 @@ export async function putuskanAfiliator(id: string, setuju: boolean): Promise<Re
     ? `Halo ${a.nama}, pendaftaran affiliator Tirtonic kamu sudah DISETUJUI 🎉\nMasuk di ${PORTAL()} pakai nomor WA ini & password yang kamu buat.`
     : `Halo ${a.nama}, mohon maaf pendaftaran affiliator Tirtonic kamu belum bisa kami setujui.`;
   const terkirim = await sendGowa(a.waNumber, pesan).catch(() => false);
-  revalidatePath("/channel/afiliator");
+  revalidatePath("/admin/afiliator");
   return { ok: true, message: `${a.nama} ${setuju ? "disetujui" : "ditolak"}.${terkirim ? " WA terkirim." : " WA gagal terkirim."}` };
 }
 
@@ -118,7 +118,7 @@ export async function aturProdukAfiliasi(keys: string[], aksi: { buka: true; dis
     if (d !== undefined && !(Number.isInteger(d) && d >= 0 && d <= 90)) return { ok: false, message: "Diskon 0–90%." };
     await prisma.$transaction(ks.map((k) => prisma.afiliasiProduk.upsert({ where: { produkKey: k }, create: { produkKey: k, diskon: d ?? 0 }, update: d === undefined ? {} : { diskon: d } })));
   }
-  revalidatePath("/channel/afiliator");
+  revalidatePath("/admin/afiliator");
   return { ok: true, message: `${ks.length} produk ${aksi.buka ? (aksi.diskon !== undefined ? `dibuka, diskon ${aksi.diskon}%` : "dibuka") : "ditutup"}.` };
 }
 
@@ -133,6 +133,6 @@ export async function bayarAfiliator(afiliatorId: string): Promise<Res> {
   const total = rows.reduce((s, r) => s + r.untung, 0);
   await prisma.afiliasiPesanan.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { dibayarAt: new Date() } });
   await sendGowa(a.waNumber, `Halo ${a.nama}, keuntungan affiliator Rp${total.toLocaleString("id-ID")} (${rows.length} pesanan) sudah kami transfer ke ${a.bank} ${a.noRekening}. Terima kasih 🙏`).catch(() => false);
-  revalidatePath("/channel/afiliator");
+  revalidatePath("/admin/afiliator");
   return { ok: true, message: `Rp${total.toLocaleString("id-ID")} ke ${a.nama} ditandai sudah ditransfer.` };
 }

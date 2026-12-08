@@ -1640,7 +1640,7 @@ model AksesUser {
   @@unique([userId, menuKey])
 }
 
-/// Affiliator: mitra luar (bukan karyawan). Portal /afiliasi, login nomor WA + password. Disetujui Owner di Channel → Afiliator.
+/// Affiliator: mitra luar (bukan karyawan). Portal /afiliasi, login nomor WA + password. Disetujui Owner di Admin → Afiliator.
 model Afiliator {
   id            String    @id @default(cuid())
   nama          String
