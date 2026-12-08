@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/server/db";
 import { requireMenu } from "@/server/auth/akses";
 import { loadProductGroups } from "@/server/marketplace/product-groups";
-import { Pendaftar, ProdukAfiliasiAdmin, Tagihan } from "@/components/afiliasi/admin";
+import { Pendaftar, ProdukAfiliasiAdmin, Withdraw } from "@/components/afiliasi/admin";
 import { STATUS_AFILIASI } from "@/lib/afiliasi";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +11,7 @@ const tgl = (d: Date) => d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", d
 const TAB = [
   { key: "pendaftar", label: "Pendaftar" },
   { key: "produk", label: "Produk & Diskon" },
+  { key: "withdraw", label: "Withdraw" },
   { key: "pesanan", label: "Pesanan" },
 ] as const;
 
@@ -18,7 +19,7 @@ const TAB = [
 export default async function AfiliatorPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   await requireMenu("afiliator", "view");
   const tab = (await searchParams).tab ?? "pendaftar";
-  const menunggu = await prisma.afiliator.count({ where: { status: "PENDING" } });
+  const [menunggu, wd] = await Promise.all([prisma.afiliator.count({ where: { status: "PENDING" } }), prisma.afiliasiWithdraw.count({ where: { status: "MENUNGGU" } })]);
   return (
     <div className="space-y-4 p-4 md:p-6">
       <div>
@@ -30,12 +31,13 @@ export default async function AfiliatorPage({ searchParams }: { searchParams: Pr
       <div className="flex gap-1 border-b">
         {TAB.map((t) => (
           <Link key={t.key} href={`?tab=${t.key}`} className={`-mb-px border-b-2 px-3 py-2 text-14 font-semibold ${tab === t.key ? "border-primary" : "border-transparent text-muted-foreground"}`}>
-            {t.label}{t.key === "pendaftar" && menunggu > 0 ? ` (${menunggu})` : ""}
+            {t.label}{t.key === "pendaftar" && menunggu > 0 ? ` (${menunggu})` : ""}{t.key === "withdraw" && wd > 0 ? ` (${wd})` : ""}
           </Link>
         ))}
       </div>
       {tab === "pendaftar" && <TabPendaftar />}
       {tab === "produk" && <TabProduk />}
+      {tab === "withdraw" && <TabWithdraw />}
       {tab === "pesanan" && <TabPesanan />}
     </div>
   );
@@ -59,17 +61,7 @@ async function TabProduk() {
 async function TabPesanan() {
   const rows = await prisma.afiliasiPesanan.findMany({ orderBy: { createdAt: "desc" }, take: 500, include: { afiliator: { select: { nama: true, bank: true, noRekening: true } } } });
   if (!rows.length) return <p className="text-14 text-muted-foreground">Belum ada pesanan affiliator.</p>;
-  const per = new Map<string, { id: string; nama: string; rekening: string; siap: number; jumlah: number; dibayar: number }>();
-  for (const r of rows) {
-    const t = per.get(r.afiliatorId) ?? { id: r.afiliatorId, nama: r.afiliator.nama, rekening: `${r.afiliator.bank} ${r.afiliator.noRekening}`, siap: 0, jumlah: 0, dibayar: 0 };
-    if (r.dibayarAt) t.dibayar += r.untung;
-    else if (r.status === "DELIVERED") { t.siap += r.untung; t.jumlah++; }
-    per.set(r.afiliatorId, t);
-  }
   return (
-    <div className="space-y-4">
-    <Tagihan rows={[...per.values()].sort((a, b) => b.siap - a.siap)} />
-    <h2 className="font-semibold">Semua pesanan</h2>
     <div className="divide-y rounded-lg border">
       {rows.map((r) => (
         <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-14">
@@ -84,6 +76,18 @@ async function TabPesanan() {
         </div>
       ))}
     </div>
-    </div>
+  );
+}
+
+async function TabWithdraw() {
+  const rows = await prisma.afiliasiWithdraw.findMany({ orderBy: { createdAt: "desc" }, take: 200, include: { afiliator: { select: { nama: true, waNumber: true, bank: true, noRekening: true } } } });
+  const urut = [...rows].sort((a, b) => Number(b.status === "MENUNGGU") - Number(a.status === "MENUNGGU"));
+  return (
+    <Withdraw
+      rows={urut.map((w) => ({
+        id: w.id, nama: w.afiliator.nama, wa: w.afiliator.waNumber, rekening: `${w.afiliator.bank} ${w.afiliator.noRekening}`,
+        jumlah: w.jumlah, status: w.status, catatan: w.catatan, tanggal: tgl(w.createdAt), diputus: w.diputusAt ? tgl(w.diputusAt) : null,
+      }))}
+    />
   );
 }

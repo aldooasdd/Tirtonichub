@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { aturProdukAfiliasi, bayarAfiliator, putuskanAfiliator } from "@/server/actions/afiliasi";
+import { aturProdukAfiliasi, putuskanAfiliator, putuskanWithdraw } from "@/server/actions/afiliasi";
 
 export type PendaftarRow = { id: string; nama: string; alamat: string; waNumber: string; bank: string; noRekening: string; status: string; createdAt: string };
 export type ProdukRow = { key: string; nama: string; merek: string | null; gambar: string | null; diWeb: boolean; buka: boolean; diskon: number };
@@ -102,33 +102,38 @@ export function ProdukAfiliasiAdmin({ rows }: { rows: ProdukRow[] }) {
   );
 }
 
-export type TagihanRow = { id: string; nama: string; rekening: string; siap: number; jumlah: number; dibayar: number };
+export type WithdrawRow = { id: string; nama: string; wa: string; rekening: string; jumlah: number; status: string; catatan: string | null; tanggal: string; diputus: string | null };
 
-/** Keuntungan affiliator yang siap ditransfer (pesanan selesai, belum dibayar). */
-export function Tagihan({ rows }: { rows: TagihanRow[] }) {
+/** Pengajuan withdraw affiliator: transfer manual lalu "Sudah transfer" (WA ke affiliator) atau Tolak (saldo kembali). */
+export function Withdraw({ rows }: { rows: WithdrawRow[] }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
-  if (!rows.length) return null;
+  if (!rows.length) return <p className="text-14 text-muted-foreground">Belum ada pengajuan withdraw.</p>;
+  const sudah = (r: WithdrawRow) => confirm(`Sudah transfer ${rp(r.jumlah)} ke ${r.nama} (${r.rekening})?`) && start(async () => setMsg((await putuskanWithdraw(r.id, true)).message));
+  const tolak = (r: WithdrawRow) => {
+    const alasan = prompt(`Alasan tolak withdraw ${r.nama}?`);
+    if (alasan !== null) start(async () => setMsg((await putuskanWithdraw(r.id, false, alasan)).message));
+  };
   return (
     <div className="space-y-2">
-      <h2 className="font-semibold">Payout affiliator</h2>
       {msg && <p className="text-14">{msg}</p>}
       <div className="divide-y rounded-lg border">
         {rows.map((r) => (
           <div key={r.id} className="flex flex-wrap items-center gap-3 p-3 text-14">
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">{r.nama}</p>
-              <p className="text-12 text-muted-foreground">{r.rekening} · sudah ditransfer {rp(r.dibayar)}</p>
+              <p className="font-semibold">{r.nama} · <span className="font-normal">{r.wa}</span></p>
+              <p className="text-12 text-muted-foreground">{r.rekening} · diajukan {r.tanggal}{r.diputus ? ` · diproses ${r.diputus}` : ""}{r.catatan ? ` · ${r.catatan}` : ""}</p>
             </div>
-            <span className="tabular-nums">Siap ditransfer <b>{rp(r.siap)}</b> ({r.jumlah} pesanan)</span>
-            <button
-              disabled={pending || !r.siap}
-              onClick={() => confirm(`Sudah transfer ${rp(r.siap)} ke ${r.nama} (${r.rekening})?`) && start(async () => setMsg((await bayarAfiliator(r.id)).message))}
-              className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground disabled:opacity-40"
-            >
-              Tandai sudah ditransfer
-            </button>
+            <span className="text-16 font-bold tabular-nums">{rp(r.jumlah)}</span>
+            {r.status === "MENUNGGU" ? (
+              <div className="flex gap-2">
+                <button disabled={pending} onClick={() => sudah(r)} className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground">Sudah transfer</button>
+                <button disabled={pending} onClick={() => tolak(r)} className="h-8 rounded-md border px-3 text-12 font-semibold">Tolak</button>
+              </div>
+            ) : (
+              <span className={`rounded-full px-2 py-0.5 text-12 font-semibold ${r.status === "DITRANSFER" ? "bg-success/15" : "bg-destructive/15"}`}>{r.status === "DITRANSFER" ? "Ditransfer" : "Ditolak"}</span>
+            )}
           </div>
         ))}
       </div>

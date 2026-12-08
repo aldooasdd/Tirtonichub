@@ -1307,6 +1307,17 @@ exports.Prisma.AfiliatorScalarFieldEnum = {
   disetujuiOleh: 'disetujuiOleh'
 };
 
+exports.Prisma.AfiliasiWithdrawScalarFieldEnum = {
+  id: 'id',
+  afiliatorId: 'afiliatorId',
+  jumlah: 'jumlah',
+  status: 'status',
+  catatan: 'catatan',
+  createdAt: 'createdAt',
+  diputusAt: 'diputusAt',
+  diputusOleh: 'diputusOleh'
+};
+
 exports.Prisma.AfiliatorSesiScalarFieldEnum = {
   id: 'id',
   afiliatorId: 'afiliatorId',
@@ -1333,6 +1344,7 @@ exports.Prisma.AfiliasiPesananScalarFieldEnum = {
   status: 'status',
   items: 'items',
   dibayarAt: 'dibayarAt',
+  withdrawId: 'withdrawId',
   createdAt: 'createdAt'
 };
 
@@ -1526,6 +1538,7 @@ exports.Prisma.ModelName = {
   AksesPeran: 'AksesPeran',
   AksesUser: 'AksesUser',
   Afiliator: 'Afiliator',
+  AfiliasiWithdraw: 'AfiliasiWithdraw',
   AfiliatorSesi: 'AfiliatorSesi',
   AfiliasiProduk: 'AfiliasiProduk',
   AfiliasiPesanan: 'AfiliasiPesanan'
