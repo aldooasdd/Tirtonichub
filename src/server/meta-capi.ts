@@ -3,7 +3,7 @@
 // 2. Pesanan chat lunas → Purchase (pending → LeadSubmitted). Dari iklan (≤7 hari): dataset WhatsApp (business_messaging + ctwa_clid);
 //    selain itu: Pixel Tirtonic Web dengan action_source "chat". event_id = invoice.
 // 3. Harian: semua pembeli (web, chat, POS) → Custom Audience "Pelanggan Tirtonic" (usersreplace).
-// Env: META_ADS_TOKEN (Pengguna Sistem: Pixel + dataset WA + akun iklan), META_AD_ACCOUNT, META_PIXEL_ID (opsional).
+// Env: META_ADS_TOKEN (Pengguna Sistem: Pixel + dataset WA + akun iklan), META_AD_ACCOUNT, META_AUDIENCE_ID + META_PIXEL_ID (opsional).
 import { createHash } from "crypto";
 import { prisma } from "@/server/db";
 import { normPhone } from "@/lib/pos-rules";
@@ -110,6 +110,7 @@ const AUDIENS = "Pelanggan Tirtonic";
 type Pembeli = { phone: string | null; email: string | null; nama: string | null; kota: string | null };
 
 async function audiensId(akun: string): Promise<string> {
+  if (process.env.META_AUDIENCE_ID) return process.env.META_AUDIENCE_ID; // audiens dibuat manual (unggah CSV pertama + setujui ketentuan)
   const a = await graph(`${akun}/customaudiences?fields=id,name&limit=500`);
   const ada = (a.data as Any[] | undefined)?.find((x) => x.name === AUDIENS);
   if (ada) return ada.id;
