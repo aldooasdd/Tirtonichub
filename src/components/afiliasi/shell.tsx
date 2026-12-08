@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, Receipt } from "lucide-react";
+import { LayoutDashboard, LogOut, Receipt, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { avatarColor } from "@/lib/avatar-color";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -11,6 +11,7 @@ import { keluarAfiliator } from "@/server/actions/afiliasi";
 const MENU = [
   { href: "/afiliasi/produk", label: "Dashboard", icon: LayoutDashboard },
   { href: "/afiliasi/pesanan", label: "Pesanan saya", icon: Receipt },
+  { href: "/afiliasi/pengaturan", label: "Pengaturan", icon: Settings },
 ];
 const inisial = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
 
