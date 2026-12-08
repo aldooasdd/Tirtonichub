@@ -526,6 +526,12 @@ export type AfiliasiProduk = $Result.DefaultSelection<Prisma.$AfiliasiProdukPayl
  * Pesanan dibuat affiliator → link tirtonic.com/o/{kode} (hubThread "a:<afiliatorId>"). untung = Σ (harga jual − harga affiliator) × qty.
  */
 export type AfiliasiPesanan = $Result.DefaultSelection<Prisma.$AfiliasiPesananPayload>
+/**
+ * Model ChatReferral
+ * Chat WA yang dibuka dari iklan Click-to-WhatsApp (objek referral di pesan pertama webhook).
+ * Dipakai: label "Dari iklan" di Inbox + event Purchase/LeadSubmitted ke Meta (CAPI business messaging).
+ */
+export type ChatReferral = $Result.DefaultSelection<Prisma.$ChatReferralPayload>
 
 /**
  * Enums
@@ -1778,6 +1784,16 @@ export class PrismaClient<
     * ```
     */
   get afiliasiPesanan(): Prisma.AfiliasiPesananDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.chatReferral`: Exposes CRUD operations for the **ChatReferral** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ChatReferrals
+    * const chatReferrals = await prisma.chatReferral.findMany()
+    * ```
+    */
+  get chatReferral(): Prisma.ChatReferralDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2319,7 +2335,8 @@ export namespace Prisma {
     AfiliasiWithdraw: 'AfiliasiWithdraw',
     AfiliatorSesi: 'AfiliatorSesi',
     AfiliasiProduk: 'AfiliasiProduk',
-    AfiliasiPesanan: 'AfiliasiPesanan'
+    AfiliasiPesanan: 'AfiliasiPesanan',
+    ChatReferral: 'ChatReferral'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2338,7 +2355,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -9816,6 +9833,80 @@ export namespace Prisma {
           }
         }
       }
+      ChatReferral: {
+        payload: Prisma.$ChatReferralPayload<ExtArgs>
+        fields: Prisma.ChatReferralFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ChatReferralFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ChatReferralFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>
+          }
+          findFirst: {
+            args: Prisma.ChatReferralFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ChatReferralFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>
+          }
+          findMany: {
+            args: Prisma.ChatReferralFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>[]
+          }
+          create: {
+            args: Prisma.ChatReferralCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>
+          }
+          createMany: {
+            args: Prisma.ChatReferralCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ChatReferralCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>[]
+          }
+          delete: {
+            args: Prisma.ChatReferralDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>
+          }
+          update: {
+            args: Prisma.ChatReferralUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>
+          }
+          deleteMany: {
+            args: Prisma.ChatReferralDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ChatReferralUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ChatReferralUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>[]
+          }
+          upsert: {
+            args: Prisma.ChatReferralUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatReferralPayload>
+          }
+          aggregate: {
+            args: Prisma.ChatReferralAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateChatReferral>
+          }
+          groupBy: {
+            args: Prisma.ChatReferralGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ChatReferralGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ChatReferralCountArgs<ExtArgs>
+            result: $Utils.Optional<ChatReferralCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -10013,6 +10104,7 @@ export namespace Prisma {
     afiliatorSesi?: AfiliatorSesiOmit
     afiliasiProduk?: AfiliasiProdukOmit
     afiliasiPesanan?: AfiliasiPesananOmit
+    chatReferral?: ChatReferralOmit
   }
 
   /* Types for Logging */
@@ -121876,6 +121968,1066 @@ export namespace Prisma {
 
 
   /**
+   * Model ChatReferral
+   */
+
+  export type AggregateChatReferral = {
+    _count: ChatReferralCountAggregateOutputType | null
+    _min: ChatReferralMinAggregateOutputType | null
+    _max: ChatReferralMaxAggregateOutputType | null
+  }
+
+  export type ChatReferralMinAggregateOutputType = {
+    id: string | null
+    threadId: string | null
+    wabaId: string | null
+    accountId: string | null
+    phone: string | null
+    adId: string | null
+    ctwaClid: string | null
+    headline: string | null
+    sourceUrl: string | null
+    at: Date | null
+  }
+
+  export type ChatReferralMaxAggregateOutputType = {
+    id: string | null
+    threadId: string | null
+    wabaId: string | null
+    accountId: string | null
+    phone: string | null
+    adId: string | null
+    ctwaClid: string | null
+    headline: string | null
+    sourceUrl: string | null
+    at: Date | null
+  }
+
+  export type ChatReferralCountAggregateOutputType = {
+    id: number
+    threadId: number
+    wabaId: number
+    accountId: number
+    phone: number
+    adId: number
+    ctwaClid: number
+    headline: number
+    sourceUrl: number
+    at: number
+    _all: number
+  }
+
+
+  export type ChatReferralMinAggregateInputType = {
+    id?: true
+    threadId?: true
+    wabaId?: true
+    accountId?: true
+    phone?: true
+    adId?: true
+    ctwaClid?: true
+    headline?: true
+    sourceUrl?: true
+    at?: true
+  }
+
+  export type ChatReferralMaxAggregateInputType = {
+    id?: true
+    threadId?: true
+    wabaId?: true
+    accountId?: true
+    phone?: true
+    adId?: true
+    ctwaClid?: true
+    headline?: true
+    sourceUrl?: true
+    at?: true
+  }
+
+  export type ChatReferralCountAggregateInputType = {
+    id?: true
+    threadId?: true
+    wabaId?: true
+    accountId?: true
+    phone?: true
+    adId?: true
+    ctwaClid?: true
+    headline?: true
+    sourceUrl?: true
+    at?: true
+    _all?: true
+  }
+
+  export type ChatReferralAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChatReferral to aggregate.
+     */
+    where?: ChatReferralWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatReferrals to fetch.
+     */
+    orderBy?: ChatReferralOrderByWithRelationInput | ChatReferralOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ChatReferralWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatReferrals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatReferrals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ChatReferrals
+    **/
+    _count?: true | ChatReferralCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ChatReferralMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ChatReferralMaxAggregateInputType
+  }
+
+  export type GetChatReferralAggregateType<T extends ChatReferralAggregateArgs> = {
+        [P in keyof T & keyof AggregateChatReferral]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateChatReferral[P]>
+      : GetScalarType<T[P], AggregateChatReferral[P]>
+  }
+
+
+
+
+  export type ChatReferralGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ChatReferralWhereInput
+    orderBy?: ChatReferralOrderByWithAggregationInput | ChatReferralOrderByWithAggregationInput[]
+    by: ChatReferralScalarFieldEnum[] | ChatReferralScalarFieldEnum
+    having?: ChatReferralScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ChatReferralCountAggregateInputType | true
+    _min?: ChatReferralMinAggregateInputType
+    _max?: ChatReferralMaxAggregateInputType
+  }
+
+  export type ChatReferralGroupByOutputType = {
+    id: string
+    threadId: string | null
+    wabaId: string
+    accountId: string
+    phone: string
+    adId: string | null
+    ctwaClid: string | null
+    headline: string | null
+    sourceUrl: string | null
+    at: Date
+    _count: ChatReferralCountAggregateOutputType | null
+    _min: ChatReferralMinAggregateOutputType | null
+    _max: ChatReferralMaxAggregateOutputType | null
+  }
+
+  type GetChatReferralGroupByPayload<T extends ChatReferralGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ChatReferralGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ChatReferralGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ChatReferralGroupByOutputType[P]>
+            : GetScalarType<T[P], ChatReferralGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ChatReferralSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    threadId?: boolean
+    wabaId?: boolean
+    accountId?: boolean
+    phone?: boolean
+    adId?: boolean
+    ctwaClid?: boolean
+    headline?: boolean
+    sourceUrl?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["chatReferral"]>
+
+  export type ChatReferralSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    threadId?: boolean
+    wabaId?: boolean
+    accountId?: boolean
+    phone?: boolean
+    adId?: boolean
+    ctwaClid?: boolean
+    headline?: boolean
+    sourceUrl?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["chatReferral"]>
+
+  export type ChatReferralSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    threadId?: boolean
+    wabaId?: boolean
+    accountId?: boolean
+    phone?: boolean
+    adId?: boolean
+    ctwaClid?: boolean
+    headline?: boolean
+    sourceUrl?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["chatReferral"]>
+
+  export type ChatReferralSelectScalar = {
+    id?: boolean
+    threadId?: boolean
+    wabaId?: boolean
+    accountId?: boolean
+    phone?: boolean
+    adId?: boolean
+    ctwaClid?: boolean
+    headline?: boolean
+    sourceUrl?: boolean
+    at?: boolean
+  }
+
+  export type ChatReferralOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "threadId" | "wabaId" | "accountId" | "phone" | "adId" | "ctwaClid" | "headline" | "sourceUrl" | "at", ExtArgs["result"]["chatReferral"]>
+
+  export type $ChatReferralPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ChatReferral"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      threadId: string | null
+      wabaId: string
+      accountId: string
+      phone: string
+      adId: string | null
+      ctwaClid: string | null
+      headline: string | null
+      sourceUrl: string | null
+      at: Date
+    }, ExtArgs["result"]["chatReferral"]>
+    composites: {}
+  }
+
+  type ChatReferralGetPayload<S extends boolean | null | undefined | ChatReferralDefaultArgs> = $Result.GetResult<Prisma.$ChatReferralPayload, S>
+
+  type ChatReferralCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ChatReferralFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ChatReferralCountAggregateInputType | true
+    }
+
+  export interface ChatReferralDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ChatReferral'], meta: { name: 'ChatReferral' } }
+    /**
+     * Find zero or one ChatReferral that matches the filter.
+     * @param {ChatReferralFindUniqueArgs} args - Arguments to find a ChatReferral
+     * @example
+     * // Get one ChatReferral
+     * const chatReferral = await prisma.chatReferral.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ChatReferralFindUniqueArgs>(args: SelectSubset<T, ChatReferralFindUniqueArgs<ExtArgs>>): Prisma__ChatReferralClient<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ChatReferral that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ChatReferralFindUniqueOrThrowArgs} args - Arguments to find a ChatReferral
+     * @example
+     * // Get one ChatReferral
+     * const chatReferral = await prisma.chatReferral.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ChatReferralFindUniqueOrThrowArgs>(args: SelectSubset<T, ChatReferralFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ChatReferralClient<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChatReferral that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatReferralFindFirstArgs} args - Arguments to find a ChatReferral
+     * @example
+     * // Get one ChatReferral
+     * const chatReferral = await prisma.chatReferral.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ChatReferralFindFirstArgs>(args?: SelectSubset<T, ChatReferralFindFirstArgs<ExtArgs>>): Prisma__ChatReferralClient<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChatReferral that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatReferralFindFirstOrThrowArgs} args - Arguments to find a ChatReferral
+     * @example
+     * // Get one ChatReferral
+     * const chatReferral = await prisma.chatReferral.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ChatReferralFindFirstOrThrowArgs>(args?: SelectSubset<T, ChatReferralFindFirstOrThrowArgs<ExtArgs>>): Prisma__ChatReferralClient<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ChatReferrals that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatReferralFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ChatReferrals
+     * const chatReferrals = await prisma.chatReferral.findMany()
+     * 
+     * // Get first 10 ChatReferrals
+     * const chatReferrals = await prisma.chatReferral.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const chatReferralWithIdOnly = await prisma.chatReferral.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ChatReferralFindManyArgs>(args?: SelectSubset<T, ChatReferralFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ChatReferral.
+     * @param {ChatReferralCreateArgs} args - Arguments to create a ChatReferral.
+     * @example
+     * // Create one ChatReferral
+     * const ChatReferral = await prisma.chatReferral.create({
+     *   data: {
+     *     // ... data to create a ChatReferral
+     *   }
+     * })
+     * 
+     */
+    create<T extends ChatReferralCreateArgs>(args: SelectSubset<T, ChatReferralCreateArgs<ExtArgs>>): Prisma__ChatReferralClient<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ChatReferrals.
+     * @param {ChatReferralCreateManyArgs} args - Arguments to create many ChatReferrals.
+     * @example
+     * // Create many ChatReferrals
+     * const chatReferral = await prisma.chatReferral.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ChatReferralCreateManyArgs>(args?: SelectSubset<T, ChatReferralCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ChatReferrals and returns the data saved in the database.
+     * @param {ChatReferralCreateManyAndReturnArgs} args - Arguments to create many ChatReferrals.
+     * @example
+     * // Create many ChatReferrals
+     * const chatReferral = await prisma.chatReferral.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ChatReferrals and only return the `id`
+     * const chatReferralWithIdOnly = await prisma.chatReferral.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ChatReferralCreateManyAndReturnArgs>(args?: SelectSubset<T, ChatReferralCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ChatReferral.
+     * @param {ChatReferralDeleteArgs} args - Arguments to delete one ChatReferral.
+     * @example
+     * // Delete one ChatReferral
+     * const ChatReferral = await prisma.chatReferral.delete({
+     *   where: {
+     *     // ... filter to delete one ChatReferral
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ChatReferralDeleteArgs>(args: SelectSubset<T, ChatReferralDeleteArgs<ExtArgs>>): Prisma__ChatReferralClient<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ChatReferral.
+     * @param {ChatReferralUpdateArgs} args - Arguments to update one ChatReferral.
+     * @example
+     * // Update one ChatReferral
+     * const chatReferral = await prisma.chatReferral.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ChatReferralUpdateArgs>(args: SelectSubset<T, ChatReferralUpdateArgs<ExtArgs>>): Prisma__ChatReferralClient<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ChatReferrals.
+     * @param {ChatReferralDeleteManyArgs} args - Arguments to filter ChatReferrals to delete.
+     * @example
+     * // Delete a few ChatReferrals
+     * const { count } = await prisma.chatReferral.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ChatReferralDeleteManyArgs>(args?: SelectSubset<T, ChatReferralDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ChatReferrals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatReferralUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ChatReferrals
+     * const chatReferral = await prisma.chatReferral.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ChatReferralUpdateManyArgs>(args: SelectSubset<T, ChatReferralUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ChatReferrals and returns the data updated in the database.
+     * @param {ChatReferralUpdateManyAndReturnArgs} args - Arguments to update many ChatReferrals.
+     * @example
+     * // Update many ChatReferrals
+     * const chatReferral = await prisma.chatReferral.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ChatReferrals and only return the `id`
+     * const chatReferralWithIdOnly = await prisma.chatReferral.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ChatReferralUpdateManyAndReturnArgs>(args: SelectSubset<T, ChatReferralUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ChatReferral.
+     * @param {ChatReferralUpsertArgs} args - Arguments to update or create a ChatReferral.
+     * @example
+     * // Update or create a ChatReferral
+     * const chatReferral = await prisma.chatReferral.upsert({
+     *   create: {
+     *     // ... data to create a ChatReferral
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ChatReferral we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ChatReferralUpsertArgs>(args: SelectSubset<T, ChatReferralUpsertArgs<ExtArgs>>): Prisma__ChatReferralClient<$Result.GetResult<Prisma.$ChatReferralPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ChatReferrals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatReferralCountArgs} args - Arguments to filter ChatReferrals to count.
+     * @example
+     * // Count the number of ChatReferrals
+     * const count = await prisma.chatReferral.count({
+     *   where: {
+     *     // ... the filter for the ChatReferrals we want to count
+     *   }
+     * })
+    **/
+    count<T extends ChatReferralCountArgs>(
+      args?: Subset<T, ChatReferralCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ChatReferralCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ChatReferral.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatReferralAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ChatReferralAggregateArgs>(args: Subset<T, ChatReferralAggregateArgs>): Prisma.PrismaPromise<GetChatReferralAggregateType<T>>
+
+    /**
+     * Group by ChatReferral.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatReferralGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ChatReferralGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ChatReferralGroupByArgs['orderBy'] }
+        : { orderBy?: ChatReferralGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ChatReferralGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetChatReferralGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ChatReferral model
+   */
+  readonly fields: ChatReferralFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ChatReferral.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ChatReferralClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ChatReferral model
+   */
+  interface ChatReferralFieldRefs {
+    readonly id: FieldRef<"ChatReferral", 'String'>
+    readonly threadId: FieldRef<"ChatReferral", 'String'>
+    readonly wabaId: FieldRef<"ChatReferral", 'String'>
+    readonly accountId: FieldRef<"ChatReferral", 'String'>
+    readonly phone: FieldRef<"ChatReferral", 'String'>
+    readonly adId: FieldRef<"ChatReferral", 'String'>
+    readonly ctwaClid: FieldRef<"ChatReferral", 'String'>
+    readonly headline: FieldRef<"ChatReferral", 'String'>
+    readonly sourceUrl: FieldRef<"ChatReferral", 'String'>
+    readonly at: FieldRef<"ChatReferral", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ChatReferral findUnique
+   */
+  export type ChatReferralFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatReferral to fetch.
+     */
+    where: ChatReferralWhereUniqueInput
+  }
+
+  /**
+   * ChatReferral findUniqueOrThrow
+   */
+  export type ChatReferralFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatReferral to fetch.
+     */
+    where: ChatReferralWhereUniqueInput
+  }
+
+  /**
+   * ChatReferral findFirst
+   */
+  export type ChatReferralFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatReferral to fetch.
+     */
+    where?: ChatReferralWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatReferrals to fetch.
+     */
+    orderBy?: ChatReferralOrderByWithRelationInput | ChatReferralOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChatReferrals.
+     */
+    cursor?: ChatReferralWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatReferrals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatReferrals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChatReferrals.
+     */
+    distinct?: ChatReferralScalarFieldEnum | ChatReferralScalarFieldEnum[]
+  }
+
+  /**
+   * ChatReferral findFirstOrThrow
+   */
+  export type ChatReferralFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatReferral to fetch.
+     */
+    where?: ChatReferralWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatReferrals to fetch.
+     */
+    orderBy?: ChatReferralOrderByWithRelationInput | ChatReferralOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChatReferrals.
+     */
+    cursor?: ChatReferralWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatReferrals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatReferrals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChatReferrals.
+     */
+    distinct?: ChatReferralScalarFieldEnum | ChatReferralScalarFieldEnum[]
+  }
+
+  /**
+   * ChatReferral findMany
+   */
+  export type ChatReferralFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatReferrals to fetch.
+     */
+    where?: ChatReferralWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatReferrals to fetch.
+     */
+    orderBy?: ChatReferralOrderByWithRelationInput | ChatReferralOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ChatReferrals.
+     */
+    cursor?: ChatReferralWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatReferrals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatReferrals.
+     */
+    skip?: number
+    distinct?: ChatReferralScalarFieldEnum | ChatReferralScalarFieldEnum[]
+  }
+
+  /**
+   * ChatReferral create
+   */
+  export type ChatReferralCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ChatReferral.
+     */
+    data: XOR<ChatReferralCreateInput, ChatReferralUncheckedCreateInput>
+  }
+
+  /**
+   * ChatReferral createMany
+   */
+  export type ChatReferralCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ChatReferrals.
+     */
+    data: ChatReferralCreateManyInput | ChatReferralCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ChatReferral createManyAndReturn
+   */
+  export type ChatReferralCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * The data used to create many ChatReferrals.
+     */
+    data: ChatReferralCreateManyInput | ChatReferralCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ChatReferral update
+   */
+  export type ChatReferralUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ChatReferral.
+     */
+    data: XOR<ChatReferralUpdateInput, ChatReferralUncheckedUpdateInput>
+    /**
+     * Choose, which ChatReferral to update.
+     */
+    where: ChatReferralWhereUniqueInput
+  }
+
+  /**
+   * ChatReferral updateMany
+   */
+  export type ChatReferralUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ChatReferrals.
+     */
+    data: XOR<ChatReferralUpdateManyMutationInput, ChatReferralUncheckedUpdateManyInput>
+    /**
+     * Filter which ChatReferrals to update
+     */
+    where?: ChatReferralWhereInput
+    /**
+     * Limit how many ChatReferrals to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatReferral updateManyAndReturn
+   */
+  export type ChatReferralUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * The data used to update ChatReferrals.
+     */
+    data: XOR<ChatReferralUpdateManyMutationInput, ChatReferralUncheckedUpdateManyInput>
+    /**
+     * Filter which ChatReferrals to update
+     */
+    where?: ChatReferralWhereInput
+    /**
+     * Limit how many ChatReferrals to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatReferral upsert
+   */
+  export type ChatReferralUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ChatReferral to update in case it exists.
+     */
+    where: ChatReferralWhereUniqueInput
+    /**
+     * In case the ChatReferral found by the `where` argument doesn't exist, create a new ChatReferral with this data.
+     */
+    create: XOR<ChatReferralCreateInput, ChatReferralUncheckedCreateInput>
+    /**
+     * In case the ChatReferral was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ChatReferralUpdateInput, ChatReferralUncheckedUpdateInput>
+  }
+
+  /**
+   * ChatReferral delete
+   */
+  export type ChatReferralDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+    /**
+     * Filter which ChatReferral to delete.
+     */
+    where: ChatReferralWhereUniqueInput
+  }
+
+  /**
+   * ChatReferral deleteMany
+   */
+  export type ChatReferralDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChatReferrals to delete
+     */
+    where?: ChatReferralWhereInput
+    /**
+     * Limit how many ChatReferrals to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatReferral without action
+   */
+  export type ChatReferralDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatReferral
+     */
+    select?: ChatReferralSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatReferral
+     */
+    omit?: ChatReferralOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -123417,6 +124569,22 @@ export namespace Prisma {
   };
 
   export type AfiliasiPesananScalarFieldEnum = (typeof AfiliasiPesananScalarFieldEnum)[keyof typeof AfiliasiPesananScalarFieldEnum]
+
+
+  export const ChatReferralScalarFieldEnum: {
+    id: 'id',
+    threadId: 'threadId',
+    wabaId: 'wabaId',
+    accountId: 'accountId',
+    phone: 'phone',
+    adId: 'adId',
+    ctwaClid: 'ctwaClid',
+    headline: 'headline',
+    sourceUrl: 'sourceUrl',
+    at: 'at'
+  };
+
+  export type ChatReferralScalarFieldEnum = (typeof ChatReferralScalarFieldEnum)[keyof typeof ChatReferralScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -131357,6 +132525,83 @@ export namespace Prisma {
     dibayarAt?: DateTimeNullableWithAggregatesFilter<"AfiliasiPesanan"> | Date | string | null
     withdrawId?: StringNullableWithAggregatesFilter<"AfiliasiPesanan"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"AfiliasiPesanan"> | Date | string
+  }
+
+  export type ChatReferralWhereInput = {
+    AND?: ChatReferralWhereInput | ChatReferralWhereInput[]
+    OR?: ChatReferralWhereInput[]
+    NOT?: ChatReferralWhereInput | ChatReferralWhereInput[]
+    id?: StringFilter<"ChatReferral"> | string
+    threadId?: StringNullableFilter<"ChatReferral"> | string | null
+    wabaId?: StringFilter<"ChatReferral"> | string
+    accountId?: StringFilter<"ChatReferral"> | string
+    phone?: StringFilter<"ChatReferral"> | string
+    adId?: StringNullableFilter<"ChatReferral"> | string | null
+    ctwaClid?: StringNullableFilter<"ChatReferral"> | string | null
+    headline?: StringNullableFilter<"ChatReferral"> | string | null
+    sourceUrl?: StringNullableFilter<"ChatReferral"> | string | null
+    at?: DateTimeFilter<"ChatReferral"> | Date | string
+  }
+
+  export type ChatReferralOrderByWithRelationInput = {
+    id?: SortOrder
+    threadId?: SortOrderInput | SortOrder
+    wabaId?: SortOrder
+    accountId?: SortOrder
+    phone?: SortOrder
+    adId?: SortOrderInput | SortOrder
+    ctwaClid?: SortOrderInput | SortOrder
+    headline?: SortOrderInput | SortOrder
+    sourceUrl?: SortOrderInput | SortOrder
+    at?: SortOrder
+  }
+
+  export type ChatReferralWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ChatReferralWhereInput | ChatReferralWhereInput[]
+    OR?: ChatReferralWhereInput[]
+    NOT?: ChatReferralWhereInput | ChatReferralWhereInput[]
+    threadId?: StringNullableFilter<"ChatReferral"> | string | null
+    wabaId?: StringFilter<"ChatReferral"> | string
+    accountId?: StringFilter<"ChatReferral"> | string
+    phone?: StringFilter<"ChatReferral"> | string
+    adId?: StringNullableFilter<"ChatReferral"> | string | null
+    ctwaClid?: StringNullableFilter<"ChatReferral"> | string | null
+    headline?: StringNullableFilter<"ChatReferral"> | string | null
+    sourceUrl?: StringNullableFilter<"ChatReferral"> | string | null
+    at?: DateTimeFilter<"ChatReferral"> | Date | string
+  }, "id">
+
+  export type ChatReferralOrderByWithAggregationInput = {
+    id?: SortOrder
+    threadId?: SortOrderInput | SortOrder
+    wabaId?: SortOrder
+    accountId?: SortOrder
+    phone?: SortOrder
+    adId?: SortOrderInput | SortOrder
+    ctwaClid?: SortOrderInput | SortOrder
+    headline?: SortOrderInput | SortOrder
+    sourceUrl?: SortOrderInput | SortOrder
+    at?: SortOrder
+    _count?: ChatReferralCountOrderByAggregateInput
+    _max?: ChatReferralMaxOrderByAggregateInput
+    _min?: ChatReferralMinOrderByAggregateInput
+  }
+
+  export type ChatReferralScalarWhereWithAggregatesInput = {
+    AND?: ChatReferralScalarWhereWithAggregatesInput | ChatReferralScalarWhereWithAggregatesInput[]
+    OR?: ChatReferralScalarWhereWithAggregatesInput[]
+    NOT?: ChatReferralScalarWhereWithAggregatesInput | ChatReferralScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ChatReferral"> | string
+    threadId?: StringNullableWithAggregatesFilter<"ChatReferral"> | string | null
+    wabaId?: StringWithAggregatesFilter<"ChatReferral"> | string
+    accountId?: StringWithAggregatesFilter<"ChatReferral"> | string
+    phone?: StringWithAggregatesFilter<"ChatReferral"> | string
+    adId?: StringNullableWithAggregatesFilter<"ChatReferral"> | string | null
+    ctwaClid?: StringNullableWithAggregatesFilter<"ChatReferral"> | string | null
+    headline?: StringNullableWithAggregatesFilter<"ChatReferral"> | string | null
+    sourceUrl?: StringNullableWithAggregatesFilter<"ChatReferral"> | string | null
+    at?: DateTimeWithAggregatesFilter<"ChatReferral"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -140068,6 +141313,97 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ChatReferralCreateInput = {
+    id?: string
+    threadId?: string | null
+    wabaId: string
+    accountId: string
+    phone: string
+    adId?: string | null
+    ctwaClid?: string | null
+    headline?: string | null
+    sourceUrl?: string | null
+    at?: Date | string
+  }
+
+  export type ChatReferralUncheckedCreateInput = {
+    id?: string
+    threadId?: string | null
+    wabaId: string
+    accountId: string
+    phone: string
+    adId?: string | null
+    ctwaClid?: string | null
+    headline?: string | null
+    sourceUrl?: string | null
+    at?: Date | string
+  }
+
+  export type ChatReferralUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    threadId?: NullableStringFieldUpdateOperationsInput | string | null
+    wabaId?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    adId?: NullableStringFieldUpdateOperationsInput | string | null
+    ctwaClid?: NullableStringFieldUpdateOperationsInput | string | null
+    headline?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatReferralUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    threadId?: NullableStringFieldUpdateOperationsInput | string | null
+    wabaId?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    adId?: NullableStringFieldUpdateOperationsInput | string | null
+    ctwaClid?: NullableStringFieldUpdateOperationsInput | string | null
+    headline?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatReferralCreateManyInput = {
+    id?: string
+    threadId?: string | null
+    wabaId: string
+    accountId: string
+    phone: string
+    adId?: string | null
+    ctwaClid?: string | null
+    headline?: string | null
+    sourceUrl?: string | null
+    at?: Date | string
+  }
+
+  export type ChatReferralUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    threadId?: NullableStringFieldUpdateOperationsInput | string | null
+    wabaId?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    adId?: NullableStringFieldUpdateOperationsInput | string | null
+    ctwaClid?: NullableStringFieldUpdateOperationsInput | string | null
+    headline?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatReferralUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    threadId?: NullableStringFieldUpdateOperationsInput | string | null
+    wabaId?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    adId?: NullableStringFieldUpdateOperationsInput | string | null
+    ctwaClid?: NullableStringFieldUpdateOperationsInput | string | null
+    headline?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -145095,6 +146431,45 @@ export namespace Prisma {
   export type AfiliasiPesananSumOrderByAggregateInput = {
     subtotal?: SortOrder
     untung?: SortOrder
+  }
+
+  export type ChatReferralCountOrderByAggregateInput = {
+    id?: SortOrder
+    threadId?: SortOrder
+    wabaId?: SortOrder
+    accountId?: SortOrder
+    phone?: SortOrder
+    adId?: SortOrder
+    ctwaClid?: SortOrder
+    headline?: SortOrder
+    sourceUrl?: SortOrder
+    at?: SortOrder
+  }
+
+  export type ChatReferralMaxOrderByAggregateInput = {
+    id?: SortOrder
+    threadId?: SortOrder
+    wabaId?: SortOrder
+    accountId?: SortOrder
+    phone?: SortOrder
+    adId?: SortOrder
+    ctwaClid?: SortOrder
+    headline?: SortOrder
+    sourceUrl?: SortOrder
+    at?: SortOrder
+  }
+
+  export type ChatReferralMinOrderByAggregateInput = {
+    id?: SortOrder
+    threadId?: SortOrder
+    wabaId?: SortOrder
+    accountId?: SortOrder
+    phone?: SortOrder
+    adId?: SortOrder
+    ctwaClid?: SortOrder
+    headline?: SortOrder
+    sourceUrl?: SortOrder
+    at?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {
