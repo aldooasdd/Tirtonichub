@@ -29,6 +29,12 @@ export async function daftarAfiliator(d: { nama: string; alamat: string; wa: str
   await prisma.afiliator.create({
     data: { nama: nama.slice(0, 120), alamat: alamat.slice(0, 500), waNumber: wa, bank: bank.slice(0, 60), noRekening: noRekening.slice(0, 30), passwordHash: hashPassword(d.password) },
   });
+  // WA ke Ridho (bawaan ridho@tirtonichub.com; ubah lewat AFILIASI_NOTIF_EMAILS, pisah koma) — lewat WA Tirtonichub.
+  const emails = (process.env.AFILIASI_NOTIF_EMAILS || "ridho@tirtonichub.com").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const penerima = await prisma.user.findMany({ where: { email: { in: emails }, isActive: true }, select: { waNumber: true } });
+  const base = (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
+  for (const u of penerima)
+    await sendGowa(u.waNumber, `🤝 Pendaftar affiliator baru\n${nama} · ${wa}\n${bank} ${noRekening}\n${alamat}\nSetujui/tolak: ${base}/admin/afiliator`).catch(() => false);
   return { ok: true, message: "Pendaftaran terkirim. Kamu akan dapat WA setelah disetujui." };
 }
 
