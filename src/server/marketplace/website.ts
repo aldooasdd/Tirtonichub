@@ -41,7 +41,7 @@ type WebOrder = {
   total: number;
   ongkir?: number; // hanya kind "order"
   paidAt?: string | null;
-  ga?: { clientId: string | null; sessionId: string | null };
+  ga?: { clientId: string | null; sessionId: string | null; gclid?: string | null; email?: string | null };
   items: { id?: string | null; name: string; qty: number; price: number; image: string | null }[];
   createdAt: string;
   updatedAt: string;
@@ -74,6 +74,9 @@ export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?:
               paidAt: o.paidAt,
               clientId: o.ga?.clientId ?? null,
               sessionId: o.ga?.sessionId ?? null,
+              gclid: o.ga?.gclid ?? null,
+              email: o.ga?.email ?? null,
+              phone: o.phone,
               items: o.items.map((i) => ({ item_id: i.id || i.name, item_name: i.name, price: i.price, quantity: i.qty })),
             }
           : undefined,
