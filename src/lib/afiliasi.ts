@@ -42,6 +42,7 @@ export function ringkasAfiliasi(rows: PesananRingkas[], now = new Date()) {
     hari,
     // saldo = komisi pesanan yang barangnya sudah sampai (DELIVERED), belum ditarik & belum diajukan withdraw; total penjualan = Σ harga jual affiliator (tanpa batal)
     saldo: rows.filter((r) => r.status === "DELIVERED" && !r.dibayarAt && !r.withdrawId).reduce((s, r) => s + r.untung, 0),
+    tertahan: rows.filter((r) => r.status === "PAID" || r.status === "SHIPPED").reduce((s, r) => s + r.untung, 0), // sudah dibayar, barang belum sampai
     diproses: rows.filter((r) => r.withdrawId && !r.dibayarAt).reduce((s, r) => s + r.untung, 0), // withdraw menunggu transfer
     totalPenjualan: rows.filter((r) => r.status !== "CANCELLED").reduce((s, r) => s + r.subtotal, 0),
     prevPayout: dibayar.filter((r) => hariWib(r.dibayarAt!) === terakhir).reduce((s, r) => s + r.untung, 0),

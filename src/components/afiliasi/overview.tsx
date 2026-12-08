@@ -25,7 +25,7 @@ function Tip({ active, payload }: TipProps) {
 }
 
 /** Dashboard affiliator: Sales Overview (barang terjual & keuntungan) + kartu Payout. */
-export function OverviewAfiliasi({ hari, saldo, diproses, totalPenjualan, prevPayout }: { hari: Hari[]; saldo: number; diproses: number; totalPenjualan: number; prevPayout: number }) {
+export function OverviewAfiliasi({ hari, saldo, tertahan, diproses, totalPenjualan, prevPayout }: { hari: Hari[]; saldo: number; tertahan: number; diproses: number; totalPenjualan: number; prevPayout: number }) {
   const [n, setN] = useState<(typeof RENTANG)[number]>(30);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -74,7 +74,7 @@ export function OverviewAfiliasi({ hari, saldo, diproses, totalPenjualan, prevPa
       <section className="space-y-3 rounded-2xl bg-blue-600 p-4 text-white">
         <h2 className="font-semibold">Saldo</h2>
         {[
-          { icon: Wallet, label: "Saldo kamu", nilai: saldo, warna: "bg-blue-100 text-blue-700" },
+          { icon: Wallet, label: "Saldo kamu (bisa ditarik)", nilai: saldo, warna: "bg-blue-100 text-blue-700", sub: tertahan > 0 ? `+ ${rp(tertahan)} komisi tertahan (barang belum sampai)` : "" },
           { icon: ShoppingBag, label: "Total penjualan", nilai: totalPenjualan, warna: "bg-amber-100 text-amber-700" },
           { icon: History, label: "Payout sebelumnya", nilai: prevPayout, warna: "bg-emerald-100 text-emerald-700" },
         ].map((k) => (
@@ -83,6 +83,7 @@ export function OverviewAfiliasi({ hari, saldo, diproses, totalPenjualan, prevPa
             <div>
               <p className="text-12 text-white/80">{k.label}</p>
               <p className="text-20 font-bold tabular-nums">{rp(k.nilai)}</p>
+              {"sub" in k && k.sub && <p className="text-12 text-white/80">{k.sub}</p>}
             </div>
           </div>
         ))}
@@ -91,7 +92,7 @@ export function OverviewAfiliasi({ hari, saldo, diproses, totalPenjualan, prevPa
         </button>
         {diproses > 0 && <p className="text-12 text-white/90">Withdraw {rp(diproses)} sedang diproses — kamu dapat WA setelah ditransfer.</p>}
         {msg && <p className={`text-12 ${msg.ok ? "text-white" : "text-red-200"}`}>{msg.text}</p>}
-        <p className="text-12 text-white/70">Saldo = komisi pesanan yang barangnya sudah sampai ke pelanggan & belum ditarik. Total penjualan = harga jual kamu ke pelanggan.</p>
+        <p className="text-12 text-white/70">Komisi masuk saat pelanggan transfer, bisa ditarik setelah barang sampai. Total penjualan = harga jual kamu ke pelanggan.</p>
       </section>
     </div>
   );
