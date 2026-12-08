@@ -220,7 +220,7 @@ export type WebChatOrder = {
   ingat: ("ingat6" | "ingat20" | "kedaluwarsa")[]; bukti: string | null; url: string | null;
 };
 export const webChatOrders = async () => (await hub<{ orders: WebChatOrder[] }>({ query: { type: "chat-orders" } })).orders;
-export const webBuatChat = (chat: { nama: string; telepon: string; hubThread: string | null; catatan: string | null; items: { productId: string; variantId: string | null; qty: number; catatanSenar?: string | null }[] }) =>
+export const webBuatChat = (chat: { nama: string; telepon: string; hubThread: string | null; catatan: string | null; items: { productId: string; variantId: string | null; qty: number; catatanSenar?: string | null; harga?: number }[] }) =>
   hub<{ ok: true; kode: string; invoice: string; url: string; subtotal: number }>({ body: { action: "chatOrder", chat } });
 export const webSetujuiTransfer = (kode: string, metode: string) => hub<{ ok: boolean }>({ body: { action: "setujuiTransfer", kode, metode } });
 export const webTolakTransfer = (kode: string, alasan: string) => hub<{ ok: boolean }>({ body: { action: "tolakTransfer", kode, alasan } });

@@ -1,0 +1,123 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/server/db";
+import { hashPassword, verifyPassword } from "@/server/auth/password";
+import { requireMenu } from "@/server/auth/akses";
+import { rateLimit } from "@/server/rate-limit";
+import { clientMeta } from "@/server/request-meta";
+import { sendGowa } from "@/server/wa";
+import { normPhone } from "@/lib/pos-rules";
+import { hitungUntung } from "@/lib/afiliasi";
+import { buatSesiAfiliator, hapusSesiAfiliator, katalogAfiliasi, requireAfiliator } from "@/server/afiliasi";
+
+type Res = { ok: boolean; message: string; url?: string };
+const BASE = () => (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
+
+// ---------- Portal affiliator (publik) ----------
+
+export async function daftarAfiliator(d: { nama: string; alamat: string; wa: string; bank: string; noRekening: string; password: string }): Promise<Res> {
+  const { ip } = await clientMeta();
+  if (!rateLimit(`afiliasi:daftar:${ip ?? "x"}`, 5, 600)) return { ok: false, message: "Terlalu banyak percobaan. Coba lagi nanti." };
+  const nama = d.nama?.trim(), alamat = d.alamat?.trim(), bank = d.bank?.trim(), noRekening = d.noRekening?.replace(/[^\d]/g, "") ?? "";
+  const wa = normPhone(d.wa ?? "");
+  if (!nama || !alamat || !bank || !wa || noRekening.length < 5) return { ok: false, message: "Lengkapi nama, alamat, nomor WA, bank, dan nomor rekening." };
+  if ((d.password ?? "").length < 8) return { ok: false, message: "Password minimal 8 karakter." };
+  const ada = await prisma.afiliator.findUnique({ where: { waNumber: wa } });
+  if (ada) return { ok: false, message: ada.status === "DITOLAK" ? "Nomor ini pernah ditolak. Hubungi Tirtonic." : "Nomor WA ini sudah terdaftar." };
+  await prisma.afiliator.create({
+    data: { nama: nama.slice(0, 120), alamat: alamat.slice(0, 500), waNumber: wa, bank: bank.slice(0, 60), noRekening: noRekening.slice(0, 30), passwordHash: hashPassword(d.password) },
+  });
+  return { ok: true, message: "Pendaftaran terkirim. Kamu akan dapat WA setelah disetujui." };
+}
+
+export async function masukAfiliator(wa: string, password: string): Promise<Res> {
+  const { ip } = await clientMeta();
+  const no = normPhone(wa ?? "");
+  if (!rateLimit(`afiliasi:login:${ip ?? "x"}`, 10, 60) || (no && !rateLimit(`afiliasi:login:${no}`, 10, 300)))
+    return { ok: false, message: "Terlalu banyak percobaan. Coba lagi nanti." };
+  const a = no ? await prisma.afiliator.findUnique({ where: { waNumber: no } }) : null;
+  if (!a || !verifyPassword(password ?? "", a.passwordHash)) return { ok: false, message: "Nomor WA atau password salah." };
+  if (a.status === "PENDING") return { ok: false, message: "Pendaftaran masih menunggu persetujuan Tirtonic." };
+  if (a.status !== "AKTIF") return { ok: false, message: "Akun tidak aktif. Hubungi Tirtonic." };
+  await buatSesiAfiliator(a.id);
+  redirect("/afiliasi/produk");
+}
+
+export async function keluarAfiliator() {
+  await hapusSesiAfiliator();
+  redirect("/afiliasi");
+}
+
+/** Affiliator buat pesanan → link tirtonic.com/o/{kode} (pelanggan isi alamat & transfer). Harga jual ≥ harga affiliator. */
+export async function buatPesananAfiliasi(input: {
+  nama: string; telepon: string; catatan: string;
+  items: { productId: string; variantId: string | null; qty: number; hargaJual: number }[];
+}): Promise<Res> {
+  const a = await requireAfiliator();
+  const telepon = normPhone(input.telepon ?? "") ?? "";
+  if (!input.nama?.trim() || !telepon) return { ok: false, message: "Nama & nomor HP pelanggan wajib." };
+  if (!input.items?.length) return { ok: false, message: "Pilih minimal 1 produk." };
+  const kat = await katalogAfiliasi();
+  const baris = [];
+  for (const it of input.items) {
+    const p = kat.find((k) => k.varian.some((v) => v.productId === it.productId && v.variantId === (it.variantId || null)));
+    const v = p?.varian.find((x) => x.productId === it.productId && x.variantId === (it.variantId || null));
+    if (!p || !v) return { ok: false, message: "Ada produk yang tidak lagi tersedia untuk affiliator." };
+    baris.push({ ...it, qty: Math.floor(it.qty), hargaJual: Math.round(it.hargaJual), hargaAfiliator: v.hargaAfiliator, nama: p.nama, varian: v.label });
+  }
+  const h = hitungUntung(baris);
+  if (!h.ok) return { ok: false, message: h.error };
+  const { webBuatChat } = await import("@/server/marketplace/website");
+  let r: Awaited<ReturnType<typeof webBuatChat>>;
+  try {
+    r = await webBuatChat({
+      nama: input.nama.trim(), telepon, hubThread: `a:${a.id}`,
+      catatan: [`Affiliator: ${a.nama} (${a.waNumber})`, input.catatan?.trim()].filter(Boolean).join("\n"),
+      items: baris.map((b) => ({ productId: b.productId, variantId: b.variantId || null, qty: b.qty, harga: b.hargaJual })),
+    });
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "tirtonic.com tidak menjawab." };
+  }
+  await prisma.afiliasiPesanan.create({
+    data: {
+      afiliatorId: a.id, kode: r.kode, invoice: r.invoice, nama: input.nama.trim(), telepon, subtotal: h.subtotal, untung: h.untung,
+      items: baris.map(({ nama, varian, qty, hargaJual, hargaAfiliator }) => ({ nama, varian, qty, hargaJual, hargaAfiliator })),
+    },
+  });
+  revalidatePath("/afiliasi/pesanan");
+  return { ok: true, message: `Pesanan ${r.invoice} dibuat. Kirim link ini ke pelanggan (berlaku 24 jam).`, url: r.url };
+}
+
+// ---------- Admin (Owner: Channel → Afiliator) ----------
+
+export async function putuskanAfiliator(id: string, setuju: boolean): Promise<Res> {
+  const ctx = await requireMenu("afiliator");
+  const a = await prisma.afiliator.findUnique({ where: { id } });
+  if (!a) return { ok: false, message: "Pendaftar tidak ditemukan." };
+  await prisma.afiliator.update({ where: { id }, data: { status: setuju ? "AKTIF" : "DITOLAK", disetujuiAt: new Date(), disetujuiOleh: ctx.userId } });
+  if (!setuju) await prisma.afiliatorSesi.deleteMany({ where: { afiliatorId: id } });
+  const pesan = setuju
+    ? `Halo ${a.nama}, pendaftaran affiliator Tirtonic kamu sudah DISETUJUI 🎉\nMasuk di ${BASE()}/afiliasi pakai nomor WA ini & password yang kamu buat.`
+    : `Halo ${a.nama}, mohon maaf pendaftaran affiliator Tirtonic kamu belum bisa kami setujui.`;
+  const terkirim = await sendGowa(a.waNumber, pesan).catch(() => false);
+  revalidatePath("/channel/afiliator");
+  return { ok: true, message: `${a.nama} ${setuju ? "disetujui" : "ditolak"}.${terkirim ? " WA terkirim." : " WA gagal terkirim."}` };
+}
+
+/** Buka/tutup produk untuk affiliator dan/atau atur diskon khusus (%) — massal. */
+export async function aturProdukAfiliasi(keys: string[], aksi: { buka: true; diskon?: number } | { buka: false }): Promise<Res> {
+  await requireMenu("afiliator");
+  const ks = [...new Set(keys.filter(Boolean))];
+  if (!ks.length) return { ok: false, message: "Pilih produk dulu." };
+  if (!aksi.buka) {
+    await prisma.afiliasiProduk.deleteMany({ where: { produkKey: { in: ks } } });
+  } else {
+    const d = aksi.diskon;
+    if (d !== undefined && !(Number.isInteger(d) && d >= 0 && d <= 90)) return { ok: false, message: "Diskon 0–90%." };
+    await prisma.$transaction(ks.map((k) => prisma.afiliasiProduk.upsert({ where: { produkKey: k }, create: { produkKey: k, diskon: d ?? 0 }, update: d === undefined ? {} : { diskon: d } })));
+  }
+  revalidatePath("/channel/afiliator");
+  return { ok: true, message: `${ks.length} produk ${aksi.buka ? (aksi.diskon !== undefined ? `dibuka, diskon ${aksi.diskon}%` : "dibuka") : "ditutup"}.` };
+}

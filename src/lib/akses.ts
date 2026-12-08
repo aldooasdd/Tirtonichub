@@ -39,6 +39,7 @@ export const MENU: M[] = [
   { key: "settlement", label: "Settlement Marketplace", href: "/channel/dana", os: n, studio: n, stock: n, finance: m },
   { key: "saldo", label: "Saldo Shopee", href: "/channel/saldo-shopee", os: n, studio: n, stock: n, finance: m },
   { key: "iklan", label: "Iklan", href: "/channel/iklan", os: n, studio: m, stock: n, finance: v },
+  { key: "afiliator", label: "Afiliator", href: "/channel/afiliator", os: n, studio: n, stock: n, finance: n },
   { key: "peran", label: "Hak Akses Peran", href: "/admin/peran", os: n, studio: n, stock: n, finance: n },
 ];
 export type MenuKey = string;

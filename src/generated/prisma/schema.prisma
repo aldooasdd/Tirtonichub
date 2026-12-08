@@ -1639,3 +1639,55 @@ model AksesUser {
 
   @@unique([userId, menuKey])
 }
+
+/// Affiliator: mitra luar (bukan karyawan). Portal /afiliasi, login nomor WA + password. Disetujui Owner di Channel → Afiliator.
+model Afiliator {
+  id            String    @id @default(cuid())
+  nama          String
+  alamat        String
+  waNumber      String    @unique // 62xxx (dinormalkan)
+  bank          String
+  noRekening    String
+  passwordHash  String
+  status        String    @default("PENDING") // PENDING | AKTIF | DITOLAK
+  createdAt     DateTime  @default(now())
+  disetujuiAt   DateTime?
+  disetujuiOleh String? // userId Owner
+
+  sesi    AfiliatorSesi[]
+  pesanan AfiliasiPesanan[]
+}
+
+model AfiliatorSesi {
+  id          String    @id @default(cuid())
+  afiliatorId String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  afiliator   Afiliator @relation(fields: [afiliatorId], references: [id], onDelete: Cascade)
+}
+
+/// Produk Master (ProductGroup.key) yang dibuka untuk affiliator + diskon khusus (% dari harga web) = harga affiliator.
+model AfiliasiProduk {
+  produkKey String   @id
+  diskon    Int      @default(0)
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+/// Pesanan dibuat affiliator → link tirtonic.com/o/{kode} (hubThread "a:<afiliatorId>"). untung = Σ (harga jual − harga affiliator) × qty.
+model AfiliasiPesanan {
+  id          String    @id @default(cuid())
+  afiliatorId String
+  kode        String    @unique
+  invoice     String
+  nama        String
+  telepon     String
+  subtotal    Int
+  untung      Int
+  status      String    @default("PENDING") // status pesanan web, diperbarui chatOrderTick (PENDING|PAID|SHIPPED|DELIVERED|CANCELLED)
+  items       Json // [{nama, varian, qty, hargaJual, hargaAfiliator}]
+  createdAt   DateTime  @default(now())
+  afiliator   Afiliator @relation(fields: [afiliatorId], references: [id])
+
+  @@index([afiliatorId])
+}
