@@ -29,12 +29,8 @@ export async function daftarAfiliator(d: { nama: string; alamat: string; wa: str
   await prisma.afiliator.create({
     data: { nama: nama.slice(0, 120), alamat: alamat.slice(0, 500), waNumber: wa, bank: bank.slice(0, 60), noRekening: noRekening.slice(0, 30), passwordHash: hashPassword(d.password) },
   });
-  // WA ke Ridho (bawaan ridho@tirtonichub.com; ubah lewat AFILIASI_NOTIF_EMAILS, pisah koma) — lewat WA Tirtonichub.
-  const emails = (process.env.AFILIASI_NOTIF_EMAILS || "ridho@tirtonichub.com").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-  const penerima = await prisma.user.findMany({ where: { email: { in: emails }, isActive: true }, select: { waNumber: true } });
   const base = (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
-  for (const u of penerima)
-    await sendGowa(u.waNumber, `🤝 Pendaftar affiliator baru\n${nama} · ${wa}\n${bank} ${noRekening}\n${alamat}\nSetujui/tolak: ${base}/admin/afiliator`).catch(() => false);
+  await kabariAdmin(`🤝 Pendaftar affiliator baru\n${nama} · ${wa}\n${bank} ${noRekening}\n${alamat}\nSetujui/tolak: ${base}/admin/afiliator`);
   return { ok: true, message: "Pendaftaran terkirim. Kamu akan dapat WA setelah disetujui." };
 }
 
@@ -128,17 +124,51 @@ export async function aturProdukAfiliasi(keys: string[], aksi: { buka: true; dis
   return { ok: true, message: `${ks.length} produk ${aksi.buka ? (aksi.diskon !== undefined ? `dibuka, diskon ${aksi.diskon}%` : "dibuka") : "ditutup"}.` };
 }
 
-/** Tandai keuntungan pesanan selesai (belum dibayar) affiliator ini sudah ditransfer + WA ke affiliator. */
-export async function bayarAfiliator(afiliatorId: string): Promise<Res> {
-  await requireMenu("afiliator");
-  const a = await prisma.afiliator.findUnique({ where: { id: afiliatorId } });
-  if (!a) return { ok: false, message: "Affiliator tidak ditemukan." };
-  const where = { afiliatorId, status: "DELIVERED", dibayarAt: null };
-  const rows = await prisma.afiliasiPesanan.findMany({ where, select: { id: true, untung: true } });
-  if (!rows.length) return { ok: false, message: "Tidak ada keuntungan yang menunggu transfer." };
-  const total = rows.reduce((s, r) => s + r.untung, 0);
-  await prisma.afiliasiPesanan.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { dibayarAt: new Date() } });
-  await sendGowa(a.waNumber, `Halo ${a.nama}, keuntungan affiliator Rp${total.toLocaleString("id-ID")} (${rows.length} pesanan) sudah kami transfer ke ${a.bank} ${a.noRekening}. Terima kasih 🙏`).catch(() => false);
+/** Penerima notifikasi internal affiliator (bawaan Ridho; AFILIASI_NOTIF_EMAILS, pisah koma). */
+async function kabariAdmin(pesan: string) {
+  const emails = (process.env.AFILIASI_NOTIF_EMAILS || "ridho@tirtonichub.com").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const us = await prisma.user.findMany({ where: { email: { in: emails }, isActive: true }, select: { waNumber: true } });
+  for (const u of us) await sendGowa(u.waNumber, pesan).catch(() => false);
+}
+
+/** Affiliator tarik seluruh saldo (untung pesanan selesai yang belum dibayar & belum diajukan) → antre di Admin → Afiliator. */
+export async function ajukanWithdraw(): Promise<Res> {
+  const a = await requireAfiliator();
+  if (await prisma.afiliasiWithdraw.findFirst({ where: { afiliatorId: a.id, status: "MENUNGGU" } }))
+    return { ok: false, message: "Masih ada pengajuan withdraw yang menunggu transfer." };
+  const rows = await prisma.afiliasiPesanan.findMany({ where: { afiliatorId: a.id, status: "DELIVERED", dibayarAt: null, withdrawId: null }, select: { id: true, untung: true } });
+  const jumlah = rows.reduce((s, r) => s + r.untung, 0);
+  if (jumlah <= 0) return { ok: false, message: "Saldo kosong." };
+  const w = await prisma.$transaction(async (tx) => {
+    const w = await tx.afiliasiWithdraw.create({ data: { afiliatorId: a.id, jumlah } });
+    await tx.afiliasiPesanan.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { withdrawId: w.id } });
+    return w;
+  });
+  const base = (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
+  await kabariAdmin(`💸 Withdraw affiliator\n${a.nama} · ${a.waNumber}\nRp${jumlah.toLocaleString("id-ID")} → ${a.bank} ${a.noRekening}\nTransfer lalu klik "Sudah transfer": ${base}/admin/afiliator?tab=withdraw`);
+  revalidatePath("/afiliasi/produk");
+  return { ok: true, message: `Withdraw Rp${w.jumlah.toLocaleString("id-ID")} diajukan. Kamu dapat WA setelah ditransfer.` };
+}
+
+/** Owner: withdraw sudah ditransfer (WA ke affiliator) atau ditolak (saldo kembali). */
+export async function putuskanWithdraw(id: string, transfer: boolean, catatan = ""): Promise<Res> {
+  const ctx = await requireMenu("afiliator");
+  const w = await prisma.afiliasiWithdraw.findUnique({ where: { id }, include: { afiliator: true } });
+  if (!w || w.status !== "MENUNGGU") return { ok: false, message: "Pengajuan tidak ditemukan / sudah diproses." };
+  const now = new Date();
+  await prisma.$transaction([
+    prisma.afiliasiWithdraw.update({ where: { id }, data: { status: transfer ? "DITRANSFER" : "DITOLAK", catatan: catatan.trim() || null, diputusAt: now, diputusOleh: ctx.userId } }),
+    transfer
+      ? prisma.afiliasiPesanan.updateMany({ where: { withdrawId: id }, data: { dibayarAt: now } })
+      : prisma.afiliasiPesanan.updateMany({ where: { withdrawId: id }, data: { withdrawId: null } }),
+  ]);
+  const a = w.afiliator, rp = `Rp${w.jumlah.toLocaleString("id-ID")}`;
+  const terkirim = await sendGowa(
+    a.waNumber,
+    transfer
+      ? `Halo ${a.nama}, withdraw ${rp} sudah kami transfer ke ${a.bank} ${a.noRekening}. Terima kasih 🙏`
+      : `Halo ${a.nama}, withdraw ${rp} belum bisa kami proses${catatan.trim() ? ` (${catatan.trim()})` : ""}. Saldo kembali ke akun kamu.`,
+  ).catch(() => false);
   revalidatePath("/admin/afiliator");
-  return { ok: true, message: `Rp${total.toLocaleString("id-ID")} ke ${a.nama} ditandai sudah ditransfer.` };
+  return { ok: true, message: `Withdraw ${a.nama} ${rp} ${transfer ? "ditandai sudah ditransfer" : "ditolak"}.${terkirim ? " WA terkirim." : " WA gagal terkirim."}` };
 }

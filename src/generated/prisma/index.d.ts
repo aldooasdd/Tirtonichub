@@ -507,6 +507,11 @@ export type AksesUser = $Result.DefaultSelection<Prisma.$AksesUserPayload>
  */
 export type Afiliator = $Result.DefaultSelection<Prisma.$AfiliatorPayload>
 /**
+ * Model AfiliasiWithdraw
+ * Pengajuan tarik saldo affiliator → Admin → Afiliator. Owner transfer manual lalu klik "Sudah transfer" → WA ke affiliator.
+ */
+export type AfiliasiWithdraw = $Result.DefaultSelection<Prisma.$AfiliasiWithdrawPayload>
+/**
  * Model AfiliatorSesi
  * 
  */
@@ -1735,6 +1740,16 @@ export class PrismaClient<
   get afiliator(): Prisma.AfiliatorDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.afiliasiWithdraw`: Exposes CRUD operations for the **AfiliasiWithdraw** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AfiliasiWithdraws
+    * const afiliasiWithdraws = await prisma.afiliasiWithdraw.findMany()
+    * ```
+    */
+  get afiliasiWithdraw(): Prisma.AfiliasiWithdrawDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.afiliatorSesi`: Exposes CRUD operations for the **AfiliatorSesi** model.
     * Example usage:
     * ```ts
@@ -2301,6 +2316,7 @@ export namespace Prisma {
     AksesPeran: 'AksesPeran',
     AksesUser: 'AksesUser',
     Afiliator: 'Afiliator',
+    AfiliasiWithdraw: 'AfiliasiWithdraw',
     AfiliatorSesi: 'AfiliatorSesi',
     AfiliasiProduk: 'AfiliasiProduk',
     AfiliasiPesanan: 'AfiliasiPesanan'
@@ -2322,7 +2338,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -9504,6 +9520,80 @@ export namespace Prisma {
           }
         }
       }
+      AfiliasiWithdraw: {
+        payload: Prisma.$AfiliasiWithdrawPayload<ExtArgs>
+        fields: Prisma.AfiliasiWithdrawFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AfiliasiWithdrawFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AfiliasiWithdrawFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>
+          }
+          findFirst: {
+            args: Prisma.AfiliasiWithdrawFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AfiliasiWithdrawFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>
+          }
+          findMany: {
+            args: Prisma.AfiliasiWithdrawFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>[]
+          }
+          create: {
+            args: Prisma.AfiliasiWithdrawCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>
+          }
+          createMany: {
+            args: Prisma.AfiliasiWithdrawCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AfiliasiWithdrawCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>[]
+          }
+          delete: {
+            args: Prisma.AfiliasiWithdrawDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>
+          }
+          update: {
+            args: Prisma.AfiliasiWithdrawUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>
+          }
+          deleteMany: {
+            args: Prisma.AfiliasiWithdrawDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AfiliasiWithdrawUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AfiliasiWithdrawUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>[]
+          }
+          upsert: {
+            args: Prisma.AfiliasiWithdrawUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiWithdrawPayload>
+          }
+          aggregate: {
+            args: Prisma.AfiliasiWithdrawAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAfiliasiWithdraw>
+          }
+          groupBy: {
+            args: Prisma.AfiliasiWithdrawGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AfiliasiWithdrawGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AfiliasiWithdrawCountArgs<ExtArgs>
+            result: $Utils.Optional<AfiliasiWithdrawCountAggregateOutputType> | number
+          }
+        }
+      }
       AfiliatorSesi: {
         payload: Prisma.$AfiliatorSesiPayload<ExtArgs>
         fields: Prisma.AfiliatorSesiFieldRefs
@@ -9919,6 +10009,7 @@ export namespace Prisma {
     aksesPeran?: AksesPeranOmit
     aksesUser?: AksesUserOmit
     afiliator?: AfiliatorOmit
+    afiliasiWithdraw?: AfiliasiWithdrawOmit
     afiliatorSesi?: AfiliatorSesiOmit
     afiliasiProduk?: AfiliasiProdukOmit
     afiliasiPesanan?: AfiliasiPesananOmit
@@ -10561,11 +10652,13 @@ export namespace Prisma {
   export type AfiliatorCountOutputType = {
     sesi: number
     pesanan: number
+    withdraw: number
   }
 
   export type AfiliatorCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     sesi?: boolean | AfiliatorCountOutputTypeCountSesiArgs
     pesanan?: boolean | AfiliatorCountOutputTypeCountPesananArgs
+    withdraw?: boolean | AfiliatorCountOutputTypeCountWithdrawArgs
   }
 
   // Custom InputTypes
@@ -10591,6 +10684,13 @@ export namespace Prisma {
    */
   export type AfiliatorCountOutputTypeCountPesananArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AfiliasiPesananWhereInput
+  }
+
+  /**
+   * AfiliatorCountOutputType without action
+   */
+  export type AfiliatorCountOutputTypeCountWithdrawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfiliasiWithdrawWhereInput
   }
 
 
@@ -116397,6 +116497,7 @@ export namespace Prisma {
     disetujuiOleh?: boolean
     sesi?: boolean | Afiliator$sesiArgs<ExtArgs>
     pesanan?: boolean | Afiliator$pesananArgs<ExtArgs>
+    withdraw?: boolean | Afiliator$withdrawArgs<ExtArgs>
     _count?: boolean | AfiliatorCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["afiliator"]>
 
@@ -116446,6 +116547,7 @@ export namespace Prisma {
   export type AfiliatorInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     sesi?: boolean | Afiliator$sesiArgs<ExtArgs>
     pesanan?: boolean | Afiliator$pesananArgs<ExtArgs>
+    withdraw?: boolean | Afiliator$withdrawArgs<ExtArgs>
     _count?: boolean | AfiliatorCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type AfiliatorIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -116456,6 +116558,7 @@ export namespace Prisma {
     objects: {
       sesi: Prisma.$AfiliatorSesiPayload<ExtArgs>[]
       pesanan: Prisma.$AfiliasiPesananPayload<ExtArgs>[]
+      withdraw: Prisma.$AfiliasiWithdrawPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -116865,6 +116968,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     sesi<T extends Afiliator$sesiArgs<ExtArgs> = {}>(args?: Subset<T, Afiliator$sesiArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     pesanan<T extends Afiliator$pesananArgs<ExtArgs> = {}>(args?: Subset<T, Afiliator$pesananArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    withdraw<T extends Afiliator$withdrawArgs<ExtArgs> = {}>(args?: Subset<T, Afiliator$withdrawArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -117341,6 +117445,30 @@ export namespace Prisma {
   }
 
   /**
+   * Afiliator.withdraw
+   */
+  export type Afiliator$withdrawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    where?: AfiliasiWithdrawWhereInput
+    orderBy?: AfiliasiWithdrawOrderByWithRelationInput | AfiliasiWithdrawOrderByWithRelationInput[]
+    cursor?: AfiliasiWithdrawWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AfiliasiWithdrawScalarFieldEnum | AfiliasiWithdrawScalarFieldEnum[]
+  }
+
+  /**
    * Afiliator without action
    */
   export type AfiliatorDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -117356,6 +117484,1137 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: AfiliatorInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AfiliasiWithdraw
+   */
+
+  export type AggregateAfiliasiWithdraw = {
+    _count: AfiliasiWithdrawCountAggregateOutputType | null
+    _avg: AfiliasiWithdrawAvgAggregateOutputType | null
+    _sum: AfiliasiWithdrawSumAggregateOutputType | null
+    _min: AfiliasiWithdrawMinAggregateOutputType | null
+    _max: AfiliasiWithdrawMaxAggregateOutputType | null
+  }
+
+  export type AfiliasiWithdrawAvgAggregateOutputType = {
+    jumlah: number | null
+  }
+
+  export type AfiliasiWithdrawSumAggregateOutputType = {
+    jumlah: number | null
+  }
+
+  export type AfiliasiWithdrawMinAggregateOutputType = {
+    id: string | null
+    afiliatorId: string | null
+    jumlah: number | null
+    status: string | null
+    catatan: string | null
+    createdAt: Date | null
+    diputusAt: Date | null
+    diputusOleh: string | null
+  }
+
+  export type AfiliasiWithdrawMaxAggregateOutputType = {
+    id: string | null
+    afiliatorId: string | null
+    jumlah: number | null
+    status: string | null
+    catatan: string | null
+    createdAt: Date | null
+    diputusAt: Date | null
+    diputusOleh: string | null
+  }
+
+  export type AfiliasiWithdrawCountAggregateOutputType = {
+    id: number
+    afiliatorId: number
+    jumlah: number
+    status: number
+    catatan: number
+    createdAt: number
+    diputusAt: number
+    diputusOleh: number
+    _all: number
+  }
+
+
+  export type AfiliasiWithdrawAvgAggregateInputType = {
+    jumlah?: true
+  }
+
+  export type AfiliasiWithdrawSumAggregateInputType = {
+    jumlah?: true
+  }
+
+  export type AfiliasiWithdrawMinAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    jumlah?: true
+    status?: true
+    catatan?: true
+    createdAt?: true
+    diputusAt?: true
+    diputusOleh?: true
+  }
+
+  export type AfiliasiWithdrawMaxAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    jumlah?: true
+    status?: true
+    catatan?: true
+    createdAt?: true
+    diputusAt?: true
+    diputusOleh?: true
+  }
+
+  export type AfiliasiWithdrawCountAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    jumlah?: true
+    status?: true
+    catatan?: true
+    createdAt?: true
+    diputusAt?: true
+    diputusOleh?: true
+    _all?: true
+  }
+
+  export type AfiliasiWithdrawAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfiliasiWithdraw to aggregate.
+     */
+    where?: AfiliasiWithdrawWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiWithdraws to fetch.
+     */
+    orderBy?: AfiliasiWithdrawOrderByWithRelationInput | AfiliasiWithdrawOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AfiliasiWithdrawWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiWithdraws from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiWithdraws.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AfiliasiWithdraws
+    **/
+    _count?: true | AfiliasiWithdrawCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AfiliasiWithdrawAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AfiliasiWithdrawSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AfiliasiWithdrawMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AfiliasiWithdrawMaxAggregateInputType
+  }
+
+  export type GetAfiliasiWithdrawAggregateType<T extends AfiliasiWithdrawAggregateArgs> = {
+        [P in keyof T & keyof AggregateAfiliasiWithdraw]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAfiliasiWithdraw[P]>
+      : GetScalarType<T[P], AggregateAfiliasiWithdraw[P]>
+  }
+
+
+
+
+  export type AfiliasiWithdrawGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfiliasiWithdrawWhereInput
+    orderBy?: AfiliasiWithdrawOrderByWithAggregationInput | AfiliasiWithdrawOrderByWithAggregationInput[]
+    by: AfiliasiWithdrawScalarFieldEnum[] | AfiliasiWithdrawScalarFieldEnum
+    having?: AfiliasiWithdrawScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AfiliasiWithdrawCountAggregateInputType | true
+    _avg?: AfiliasiWithdrawAvgAggregateInputType
+    _sum?: AfiliasiWithdrawSumAggregateInputType
+    _min?: AfiliasiWithdrawMinAggregateInputType
+    _max?: AfiliasiWithdrawMaxAggregateInputType
+  }
+
+  export type AfiliasiWithdrawGroupByOutputType = {
+    id: string
+    afiliatorId: string
+    jumlah: number
+    status: string
+    catatan: string | null
+    createdAt: Date
+    diputusAt: Date | null
+    diputusOleh: string | null
+    _count: AfiliasiWithdrawCountAggregateOutputType | null
+    _avg: AfiliasiWithdrawAvgAggregateOutputType | null
+    _sum: AfiliasiWithdrawSumAggregateOutputType | null
+    _min: AfiliasiWithdrawMinAggregateOutputType | null
+    _max: AfiliasiWithdrawMaxAggregateOutputType | null
+  }
+
+  type GetAfiliasiWithdrawGroupByPayload<T extends AfiliasiWithdrawGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AfiliasiWithdrawGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AfiliasiWithdrawGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AfiliasiWithdrawGroupByOutputType[P]>
+            : GetScalarType<T[P], AfiliasiWithdrawGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AfiliasiWithdrawSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    jumlah?: boolean
+    status?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+    diputusAt?: boolean
+    diputusOleh?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliasiWithdraw"]>
+
+  export type AfiliasiWithdrawSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    jumlah?: boolean
+    status?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+    diputusAt?: boolean
+    diputusOleh?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliasiWithdraw"]>
+
+  export type AfiliasiWithdrawSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    jumlah?: boolean
+    status?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+    diputusAt?: boolean
+    diputusOleh?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliasiWithdraw"]>
+
+  export type AfiliasiWithdrawSelectScalar = {
+    id?: boolean
+    afiliatorId?: boolean
+    jumlah?: boolean
+    status?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+    diputusAt?: boolean
+    diputusOleh?: boolean
+  }
+
+  export type AfiliasiWithdrawOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "afiliatorId" | "jumlah" | "status" | "catatan" | "createdAt" | "diputusAt" | "diputusOleh", ExtArgs["result"]["afiliasiWithdraw"]>
+  export type AfiliasiWithdrawInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+  export type AfiliasiWithdrawIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+  export type AfiliasiWithdrawIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+
+  export type $AfiliasiWithdrawPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AfiliasiWithdraw"
+    objects: {
+      afiliator: Prisma.$AfiliatorPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      afiliatorId: string
+      jumlah: number
+      status: string
+      catatan: string | null
+      createdAt: Date
+      diputusAt: Date | null
+      diputusOleh: string | null
+    }, ExtArgs["result"]["afiliasiWithdraw"]>
+    composites: {}
+  }
+
+  type AfiliasiWithdrawGetPayload<S extends boolean | null | undefined | AfiliasiWithdrawDefaultArgs> = $Result.GetResult<Prisma.$AfiliasiWithdrawPayload, S>
+
+  type AfiliasiWithdrawCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AfiliasiWithdrawFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AfiliasiWithdrawCountAggregateInputType | true
+    }
+
+  export interface AfiliasiWithdrawDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AfiliasiWithdraw'], meta: { name: 'AfiliasiWithdraw' } }
+    /**
+     * Find zero or one AfiliasiWithdraw that matches the filter.
+     * @param {AfiliasiWithdrawFindUniqueArgs} args - Arguments to find a AfiliasiWithdraw
+     * @example
+     * // Get one AfiliasiWithdraw
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AfiliasiWithdrawFindUniqueArgs>(args: SelectSubset<T, AfiliasiWithdrawFindUniqueArgs<ExtArgs>>): Prisma__AfiliasiWithdrawClient<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AfiliasiWithdraw that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AfiliasiWithdrawFindUniqueOrThrowArgs} args - Arguments to find a AfiliasiWithdraw
+     * @example
+     * // Get one AfiliasiWithdraw
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AfiliasiWithdrawFindUniqueOrThrowArgs>(args: SelectSubset<T, AfiliasiWithdrawFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AfiliasiWithdrawClient<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfiliasiWithdraw that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiWithdrawFindFirstArgs} args - Arguments to find a AfiliasiWithdraw
+     * @example
+     * // Get one AfiliasiWithdraw
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AfiliasiWithdrawFindFirstArgs>(args?: SelectSubset<T, AfiliasiWithdrawFindFirstArgs<ExtArgs>>): Prisma__AfiliasiWithdrawClient<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfiliasiWithdraw that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiWithdrawFindFirstOrThrowArgs} args - Arguments to find a AfiliasiWithdraw
+     * @example
+     * // Get one AfiliasiWithdraw
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AfiliasiWithdrawFindFirstOrThrowArgs>(args?: SelectSubset<T, AfiliasiWithdrawFindFirstOrThrowArgs<ExtArgs>>): Prisma__AfiliasiWithdrawClient<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AfiliasiWithdraws that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiWithdrawFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AfiliasiWithdraws
+     * const afiliasiWithdraws = await prisma.afiliasiWithdraw.findMany()
+     * 
+     * // Get first 10 AfiliasiWithdraws
+     * const afiliasiWithdraws = await prisma.afiliasiWithdraw.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const afiliasiWithdrawWithIdOnly = await prisma.afiliasiWithdraw.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AfiliasiWithdrawFindManyArgs>(args?: SelectSubset<T, AfiliasiWithdrawFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AfiliasiWithdraw.
+     * @param {AfiliasiWithdrawCreateArgs} args - Arguments to create a AfiliasiWithdraw.
+     * @example
+     * // Create one AfiliasiWithdraw
+     * const AfiliasiWithdraw = await prisma.afiliasiWithdraw.create({
+     *   data: {
+     *     // ... data to create a AfiliasiWithdraw
+     *   }
+     * })
+     * 
+     */
+    create<T extends AfiliasiWithdrawCreateArgs>(args: SelectSubset<T, AfiliasiWithdrawCreateArgs<ExtArgs>>): Prisma__AfiliasiWithdrawClient<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AfiliasiWithdraws.
+     * @param {AfiliasiWithdrawCreateManyArgs} args - Arguments to create many AfiliasiWithdraws.
+     * @example
+     * // Create many AfiliasiWithdraws
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AfiliasiWithdrawCreateManyArgs>(args?: SelectSubset<T, AfiliasiWithdrawCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AfiliasiWithdraws and returns the data saved in the database.
+     * @param {AfiliasiWithdrawCreateManyAndReturnArgs} args - Arguments to create many AfiliasiWithdraws.
+     * @example
+     * // Create many AfiliasiWithdraws
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AfiliasiWithdraws and only return the `id`
+     * const afiliasiWithdrawWithIdOnly = await prisma.afiliasiWithdraw.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AfiliasiWithdrawCreateManyAndReturnArgs>(args?: SelectSubset<T, AfiliasiWithdrawCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AfiliasiWithdraw.
+     * @param {AfiliasiWithdrawDeleteArgs} args - Arguments to delete one AfiliasiWithdraw.
+     * @example
+     * // Delete one AfiliasiWithdraw
+     * const AfiliasiWithdraw = await prisma.afiliasiWithdraw.delete({
+     *   where: {
+     *     // ... filter to delete one AfiliasiWithdraw
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AfiliasiWithdrawDeleteArgs>(args: SelectSubset<T, AfiliasiWithdrawDeleteArgs<ExtArgs>>): Prisma__AfiliasiWithdrawClient<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AfiliasiWithdraw.
+     * @param {AfiliasiWithdrawUpdateArgs} args - Arguments to update one AfiliasiWithdraw.
+     * @example
+     * // Update one AfiliasiWithdraw
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AfiliasiWithdrawUpdateArgs>(args: SelectSubset<T, AfiliasiWithdrawUpdateArgs<ExtArgs>>): Prisma__AfiliasiWithdrawClient<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AfiliasiWithdraws.
+     * @param {AfiliasiWithdrawDeleteManyArgs} args - Arguments to filter AfiliasiWithdraws to delete.
+     * @example
+     * // Delete a few AfiliasiWithdraws
+     * const { count } = await prisma.afiliasiWithdraw.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AfiliasiWithdrawDeleteManyArgs>(args?: SelectSubset<T, AfiliasiWithdrawDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfiliasiWithdraws.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiWithdrawUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AfiliasiWithdraws
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AfiliasiWithdrawUpdateManyArgs>(args: SelectSubset<T, AfiliasiWithdrawUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfiliasiWithdraws and returns the data updated in the database.
+     * @param {AfiliasiWithdrawUpdateManyAndReturnArgs} args - Arguments to update many AfiliasiWithdraws.
+     * @example
+     * // Update many AfiliasiWithdraws
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AfiliasiWithdraws and only return the `id`
+     * const afiliasiWithdrawWithIdOnly = await prisma.afiliasiWithdraw.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AfiliasiWithdrawUpdateManyAndReturnArgs>(args: SelectSubset<T, AfiliasiWithdrawUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AfiliasiWithdraw.
+     * @param {AfiliasiWithdrawUpsertArgs} args - Arguments to update or create a AfiliasiWithdraw.
+     * @example
+     * // Update or create a AfiliasiWithdraw
+     * const afiliasiWithdraw = await prisma.afiliasiWithdraw.upsert({
+     *   create: {
+     *     // ... data to create a AfiliasiWithdraw
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AfiliasiWithdraw we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AfiliasiWithdrawUpsertArgs>(args: SelectSubset<T, AfiliasiWithdrawUpsertArgs<ExtArgs>>): Prisma__AfiliasiWithdrawClient<$Result.GetResult<Prisma.$AfiliasiWithdrawPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AfiliasiWithdraws.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiWithdrawCountArgs} args - Arguments to filter AfiliasiWithdraws to count.
+     * @example
+     * // Count the number of AfiliasiWithdraws
+     * const count = await prisma.afiliasiWithdraw.count({
+     *   where: {
+     *     // ... the filter for the AfiliasiWithdraws we want to count
+     *   }
+     * })
+    **/
+    count<T extends AfiliasiWithdrawCountArgs>(
+      args?: Subset<T, AfiliasiWithdrawCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AfiliasiWithdrawCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AfiliasiWithdraw.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiWithdrawAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AfiliasiWithdrawAggregateArgs>(args: Subset<T, AfiliasiWithdrawAggregateArgs>): Prisma.PrismaPromise<GetAfiliasiWithdrawAggregateType<T>>
+
+    /**
+     * Group by AfiliasiWithdraw.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiWithdrawGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AfiliasiWithdrawGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AfiliasiWithdrawGroupByArgs['orderBy'] }
+        : { orderBy?: AfiliasiWithdrawGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AfiliasiWithdrawGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAfiliasiWithdrawGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AfiliasiWithdraw model
+   */
+  readonly fields: AfiliasiWithdrawFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AfiliasiWithdraw.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AfiliasiWithdrawClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    afiliator<T extends AfiliatorDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AfiliatorDefaultArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AfiliasiWithdraw model
+   */
+  interface AfiliasiWithdrawFieldRefs {
+    readonly id: FieldRef<"AfiliasiWithdraw", 'String'>
+    readonly afiliatorId: FieldRef<"AfiliasiWithdraw", 'String'>
+    readonly jumlah: FieldRef<"AfiliasiWithdraw", 'Int'>
+    readonly status: FieldRef<"AfiliasiWithdraw", 'String'>
+    readonly catatan: FieldRef<"AfiliasiWithdraw", 'String'>
+    readonly createdAt: FieldRef<"AfiliasiWithdraw", 'DateTime'>
+    readonly diputusAt: FieldRef<"AfiliasiWithdraw", 'DateTime'>
+    readonly diputusOleh: FieldRef<"AfiliasiWithdraw", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AfiliasiWithdraw findUnique
+   */
+  export type AfiliasiWithdrawFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiWithdraw to fetch.
+     */
+    where: AfiliasiWithdrawWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiWithdraw findUniqueOrThrow
+   */
+  export type AfiliasiWithdrawFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiWithdraw to fetch.
+     */
+    where: AfiliasiWithdrawWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiWithdraw findFirst
+   */
+  export type AfiliasiWithdrawFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiWithdraw to fetch.
+     */
+    where?: AfiliasiWithdrawWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiWithdraws to fetch.
+     */
+    orderBy?: AfiliasiWithdrawOrderByWithRelationInput | AfiliasiWithdrawOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfiliasiWithdraws.
+     */
+    cursor?: AfiliasiWithdrawWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiWithdraws from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiWithdraws.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfiliasiWithdraws.
+     */
+    distinct?: AfiliasiWithdrawScalarFieldEnum | AfiliasiWithdrawScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiWithdraw findFirstOrThrow
+   */
+  export type AfiliasiWithdrawFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiWithdraw to fetch.
+     */
+    where?: AfiliasiWithdrawWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiWithdraws to fetch.
+     */
+    orderBy?: AfiliasiWithdrawOrderByWithRelationInput | AfiliasiWithdrawOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfiliasiWithdraws.
+     */
+    cursor?: AfiliasiWithdrawWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiWithdraws from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiWithdraws.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfiliasiWithdraws.
+     */
+    distinct?: AfiliasiWithdrawScalarFieldEnum | AfiliasiWithdrawScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiWithdraw findMany
+   */
+  export type AfiliasiWithdrawFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiWithdraws to fetch.
+     */
+    where?: AfiliasiWithdrawWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiWithdraws to fetch.
+     */
+    orderBy?: AfiliasiWithdrawOrderByWithRelationInput | AfiliasiWithdrawOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AfiliasiWithdraws.
+     */
+    cursor?: AfiliasiWithdrawWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiWithdraws from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiWithdraws.
+     */
+    skip?: number
+    distinct?: AfiliasiWithdrawScalarFieldEnum | AfiliasiWithdrawScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiWithdraw create
+   */
+  export type AfiliasiWithdrawCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AfiliasiWithdraw.
+     */
+    data: XOR<AfiliasiWithdrawCreateInput, AfiliasiWithdrawUncheckedCreateInput>
+  }
+
+  /**
+   * AfiliasiWithdraw createMany
+   */
+  export type AfiliasiWithdrawCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AfiliasiWithdraws.
+     */
+    data: AfiliasiWithdrawCreateManyInput | AfiliasiWithdrawCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AfiliasiWithdraw createManyAndReturn
+   */
+  export type AfiliasiWithdrawCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * The data used to create many AfiliasiWithdraws.
+     */
+    data: AfiliasiWithdrawCreateManyInput | AfiliasiWithdrawCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AfiliasiWithdraw update
+   */
+  export type AfiliasiWithdrawUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AfiliasiWithdraw.
+     */
+    data: XOR<AfiliasiWithdrawUpdateInput, AfiliasiWithdrawUncheckedUpdateInput>
+    /**
+     * Choose, which AfiliasiWithdraw to update.
+     */
+    where: AfiliasiWithdrawWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiWithdraw updateMany
+   */
+  export type AfiliasiWithdrawUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AfiliasiWithdraws.
+     */
+    data: XOR<AfiliasiWithdrawUpdateManyMutationInput, AfiliasiWithdrawUncheckedUpdateManyInput>
+    /**
+     * Filter which AfiliasiWithdraws to update
+     */
+    where?: AfiliasiWithdrawWhereInput
+    /**
+     * Limit how many AfiliasiWithdraws to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliasiWithdraw updateManyAndReturn
+   */
+  export type AfiliasiWithdrawUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * The data used to update AfiliasiWithdraws.
+     */
+    data: XOR<AfiliasiWithdrawUpdateManyMutationInput, AfiliasiWithdrawUncheckedUpdateManyInput>
+    /**
+     * Filter which AfiliasiWithdraws to update
+     */
+    where?: AfiliasiWithdrawWhereInput
+    /**
+     * Limit how many AfiliasiWithdraws to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AfiliasiWithdraw upsert
+   */
+  export type AfiliasiWithdrawUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AfiliasiWithdraw to update in case it exists.
+     */
+    where: AfiliasiWithdrawWhereUniqueInput
+    /**
+     * In case the AfiliasiWithdraw found by the `where` argument doesn't exist, create a new AfiliasiWithdraw with this data.
+     */
+    create: XOR<AfiliasiWithdrawCreateInput, AfiliasiWithdrawUncheckedCreateInput>
+    /**
+     * In case the AfiliasiWithdraw was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AfiliasiWithdrawUpdateInput, AfiliasiWithdrawUncheckedUpdateInput>
+  }
+
+  /**
+   * AfiliasiWithdraw delete
+   */
+  export type AfiliasiWithdrawDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
+    /**
+     * Filter which AfiliasiWithdraw to delete.
+     */
+    where: AfiliasiWithdrawWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiWithdraw deleteMany
+   */
+  export type AfiliasiWithdrawDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfiliasiWithdraws to delete
+     */
+    where?: AfiliasiWithdrawWhereInput
+    /**
+     * Limit how many AfiliasiWithdraws to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliasiWithdraw without action
+   */
+  export type AfiliasiWithdrawDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiWithdraw
+     */
+    select?: AfiliasiWithdrawSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiWithdraw
+     */
+    omit?: AfiliasiWithdrawOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiWithdrawInclude<ExtArgs> | null
   }
 
 
@@ -119453,6 +120712,7 @@ export namespace Prisma {
     untung: number | null
     status: string | null
     dibayarAt: Date | null
+    withdrawId: string | null
     createdAt: Date | null
   }
 
@@ -119467,6 +120727,7 @@ export namespace Prisma {
     untung: number | null
     status: string | null
     dibayarAt: Date | null
+    withdrawId: string | null
     createdAt: Date | null
   }
 
@@ -119482,6 +120743,7 @@ export namespace Prisma {
     status: number
     items: number
     dibayarAt: number
+    withdrawId: number
     createdAt: number
     _all: number
   }
@@ -119508,6 +120770,7 @@ export namespace Prisma {
     untung?: true
     status?: true
     dibayarAt?: true
+    withdrawId?: true
     createdAt?: true
   }
 
@@ -119522,6 +120785,7 @@ export namespace Prisma {
     untung?: true
     status?: true
     dibayarAt?: true
+    withdrawId?: true
     createdAt?: true
   }
 
@@ -119537,6 +120801,7 @@ export namespace Prisma {
     status?: true
     items?: true
     dibayarAt?: true
+    withdrawId?: true
     createdAt?: true
     _all?: true
   }
@@ -119639,6 +120904,7 @@ export namespace Prisma {
     status: string
     items: JsonValue
     dibayarAt: Date | null
+    withdrawId: string | null
     createdAt: Date
     _count: AfiliasiPesananCountAggregateOutputType | null
     _avg: AfiliasiPesananAvgAggregateOutputType | null
@@ -119673,6 +120939,7 @@ export namespace Prisma {
     status?: boolean
     items?: boolean
     dibayarAt?: boolean
+    withdrawId?: boolean
     createdAt?: boolean
     afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["afiliasiPesanan"]>
@@ -119689,6 +120956,7 @@ export namespace Prisma {
     status?: boolean
     items?: boolean
     dibayarAt?: boolean
+    withdrawId?: boolean
     createdAt?: boolean
     afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["afiliasiPesanan"]>
@@ -119705,6 +120973,7 @@ export namespace Prisma {
     status?: boolean
     items?: boolean
     dibayarAt?: boolean
+    withdrawId?: boolean
     createdAt?: boolean
     afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["afiliasiPesanan"]>
@@ -119721,10 +120990,11 @@ export namespace Prisma {
     status?: boolean
     items?: boolean
     dibayarAt?: boolean
+    withdrawId?: boolean
     createdAt?: boolean
   }
 
-  export type AfiliasiPesananOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "afiliatorId" | "kode" | "invoice" | "nama" | "telepon" | "subtotal" | "untung" | "status" | "items" | "dibayarAt" | "createdAt", ExtArgs["result"]["afiliasiPesanan"]>
+  export type AfiliasiPesananOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "afiliatorId" | "kode" | "invoice" | "nama" | "telepon" | "subtotal" | "untung" | "status" | "items" | "dibayarAt" | "withdrawId" | "createdAt", ExtArgs["result"]["afiliasiPesanan"]>
   export type AfiliasiPesananInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
   }
@@ -119752,6 +121022,7 @@ export namespace Prisma {
       status: string
       items: Prisma.JsonValue
       dibayarAt: Date | null
+      withdrawId: string | null
       createdAt: Date
     }, ExtArgs["result"]["afiliasiPesanan"]>
     composites: {}
@@ -120188,6 +121459,7 @@ export namespace Prisma {
     readonly status: FieldRef<"AfiliasiPesanan", 'String'>
     readonly items: FieldRef<"AfiliasiPesanan", 'Json'>
     readonly dibayarAt: FieldRef<"AfiliasiPesanan", 'DateTime'>
+    readonly withdrawId: FieldRef<"AfiliasiPesanan", 'String'>
     readonly createdAt: FieldRef<"AfiliasiPesanan", 'DateTime'>
   }
     
@@ -122094,6 +123366,20 @@ export namespace Prisma {
   export type AfiliatorScalarFieldEnum = (typeof AfiliatorScalarFieldEnum)[keyof typeof AfiliatorScalarFieldEnum]
 
 
+  export const AfiliasiWithdrawScalarFieldEnum: {
+    id: 'id',
+    afiliatorId: 'afiliatorId',
+    jumlah: 'jumlah',
+    status: 'status',
+    catatan: 'catatan',
+    createdAt: 'createdAt',
+    diputusAt: 'diputusAt',
+    diputusOleh: 'diputusOleh'
+  };
+
+  export type AfiliasiWithdrawScalarFieldEnum = (typeof AfiliasiWithdrawScalarFieldEnum)[keyof typeof AfiliasiWithdrawScalarFieldEnum]
+
+
   export const AfiliatorSesiScalarFieldEnum: {
     id: 'id',
     afiliatorId: 'afiliatorId',
@@ -122126,6 +123412,7 @@ export namespace Prisma {
     status: 'status',
     items: 'items',
     dibayarAt: 'dibayarAt',
+    withdrawId: 'withdrawId',
     createdAt: 'createdAt'
   };
 
@@ -129730,6 +131017,7 @@ export namespace Prisma {
     disetujuiOleh?: StringNullableFilter<"Afiliator"> | string | null
     sesi?: AfiliatorSesiListRelationFilter
     pesanan?: AfiliasiPesananListRelationFilter
+    withdraw?: AfiliasiWithdrawListRelationFilter
   }
 
   export type AfiliatorOrderByWithRelationInput = {
@@ -129746,6 +131034,7 @@ export namespace Prisma {
     disetujuiOleh?: SortOrderInput | SortOrder
     sesi?: AfiliatorSesiOrderByRelationAggregateInput
     pesanan?: AfiliasiPesananOrderByRelationAggregateInput
+    withdraw?: AfiliasiWithdrawOrderByRelationAggregateInput
   }
 
   export type AfiliatorWhereUniqueInput = Prisma.AtLeast<{
@@ -129765,6 +131054,7 @@ export namespace Prisma {
     disetujuiOleh?: StringNullableFilter<"Afiliator"> | string | null
     sesi?: AfiliatorSesiListRelationFilter
     pesanan?: AfiliasiPesananListRelationFilter
+    withdraw?: AfiliasiWithdrawListRelationFilter
   }, "id" | "waNumber">
 
   export type AfiliatorOrderByWithAggregationInput = {
@@ -129799,6 +131089,78 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Afiliator"> | Date | string
     disetujuiAt?: DateTimeNullableWithAggregatesFilter<"Afiliator"> | Date | string | null
     disetujuiOleh?: StringNullableWithAggregatesFilter<"Afiliator"> | string | null
+  }
+
+  export type AfiliasiWithdrawWhereInput = {
+    AND?: AfiliasiWithdrawWhereInput | AfiliasiWithdrawWhereInput[]
+    OR?: AfiliasiWithdrawWhereInput[]
+    NOT?: AfiliasiWithdrawWhereInput | AfiliasiWithdrawWhereInput[]
+    id?: StringFilter<"AfiliasiWithdraw"> | string
+    afiliatorId?: StringFilter<"AfiliasiWithdraw"> | string
+    jumlah?: IntFilter<"AfiliasiWithdraw"> | number
+    status?: StringFilter<"AfiliasiWithdraw"> | string
+    catatan?: StringNullableFilter<"AfiliasiWithdraw"> | string | null
+    createdAt?: DateTimeFilter<"AfiliasiWithdraw"> | Date | string
+    diputusAt?: DateTimeNullableFilter<"AfiliasiWithdraw"> | Date | string | null
+    diputusOleh?: StringNullableFilter<"AfiliasiWithdraw"> | string | null
+    afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
+  }
+
+  export type AfiliasiWithdrawOrderByWithRelationInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    jumlah?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    diputusAt?: SortOrderInput | SortOrder
+    diputusOleh?: SortOrderInput | SortOrder
+    afiliator?: AfiliatorOrderByWithRelationInput
+  }
+
+  export type AfiliasiWithdrawWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AfiliasiWithdrawWhereInput | AfiliasiWithdrawWhereInput[]
+    OR?: AfiliasiWithdrawWhereInput[]
+    NOT?: AfiliasiWithdrawWhereInput | AfiliasiWithdrawWhereInput[]
+    afiliatorId?: StringFilter<"AfiliasiWithdraw"> | string
+    jumlah?: IntFilter<"AfiliasiWithdraw"> | number
+    status?: StringFilter<"AfiliasiWithdraw"> | string
+    catatan?: StringNullableFilter<"AfiliasiWithdraw"> | string | null
+    createdAt?: DateTimeFilter<"AfiliasiWithdraw"> | Date | string
+    diputusAt?: DateTimeNullableFilter<"AfiliasiWithdraw"> | Date | string | null
+    diputusOleh?: StringNullableFilter<"AfiliasiWithdraw"> | string | null
+    afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
+  }, "id">
+
+  export type AfiliasiWithdrawOrderByWithAggregationInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    jumlah?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    diputusAt?: SortOrderInput | SortOrder
+    diputusOleh?: SortOrderInput | SortOrder
+    _count?: AfiliasiWithdrawCountOrderByAggregateInput
+    _avg?: AfiliasiWithdrawAvgOrderByAggregateInput
+    _max?: AfiliasiWithdrawMaxOrderByAggregateInput
+    _min?: AfiliasiWithdrawMinOrderByAggregateInput
+    _sum?: AfiliasiWithdrawSumOrderByAggregateInput
+  }
+
+  export type AfiliasiWithdrawScalarWhereWithAggregatesInput = {
+    AND?: AfiliasiWithdrawScalarWhereWithAggregatesInput | AfiliasiWithdrawScalarWhereWithAggregatesInput[]
+    OR?: AfiliasiWithdrawScalarWhereWithAggregatesInput[]
+    NOT?: AfiliasiWithdrawScalarWhereWithAggregatesInput | AfiliasiWithdrawScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AfiliasiWithdraw"> | string
+    afiliatorId?: StringWithAggregatesFilter<"AfiliasiWithdraw"> | string
+    jumlah?: IntWithAggregatesFilter<"AfiliasiWithdraw"> | number
+    status?: StringWithAggregatesFilter<"AfiliasiWithdraw"> | string
+    catatan?: StringNullableWithAggregatesFilter<"AfiliasiWithdraw"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AfiliasiWithdraw"> | Date | string
+    diputusAt?: DateTimeNullableWithAggregatesFilter<"AfiliasiWithdraw"> | Date | string | null
+    diputusOleh?: StringNullableWithAggregatesFilter<"AfiliasiWithdraw"> | string | null
   }
 
   export type AfiliatorSesiWhereInput = {
@@ -129915,6 +131277,7 @@ export namespace Prisma {
     status?: StringFilter<"AfiliasiPesanan"> | string
     items?: JsonFilter<"AfiliasiPesanan">
     dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
+    withdrawId?: StringNullableFilter<"AfiliasiPesanan"> | string | null
     createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
     afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
   }
@@ -129931,6 +131294,7 @@ export namespace Prisma {
     status?: SortOrder
     items?: SortOrder
     dibayarAt?: SortOrderInput | SortOrder
+    withdrawId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     afiliator?: AfiliatorOrderByWithRelationInput
   }
@@ -129950,6 +131314,7 @@ export namespace Prisma {
     status?: StringFilter<"AfiliasiPesanan"> | string
     items?: JsonFilter<"AfiliasiPesanan">
     dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
+    withdrawId?: StringNullableFilter<"AfiliasiPesanan"> | string | null
     createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
     afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
   }, "id" | "kode">
@@ -129966,6 +131331,7 @@ export namespace Prisma {
     status?: SortOrder
     items?: SortOrder
     dibayarAt?: SortOrderInput | SortOrder
+    withdrawId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: AfiliasiPesananCountOrderByAggregateInput
     _avg?: AfiliasiPesananAvgOrderByAggregateInput
@@ -129989,6 +131355,7 @@ export namespace Prisma {
     status?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
     items?: JsonWithAggregatesFilter<"AfiliasiPesanan">
     dibayarAt?: DateTimeNullableWithAggregatesFilter<"AfiliasiPesanan"> | Date | string | null
+    withdrawId?: StringNullableWithAggregatesFilter<"AfiliasiPesanan"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"AfiliasiPesanan"> | Date | string
   }
 
@@ -138321,6 +139688,7 @@ export namespace Prisma {
     disetujuiOleh?: string | null
     sesi?: AfiliatorSesiCreateNestedManyWithoutAfiliatorInput
     pesanan?: AfiliasiPesananCreateNestedManyWithoutAfiliatorInput
+    withdraw?: AfiliasiWithdrawCreateNestedManyWithoutAfiliatorInput
   }
 
   export type AfiliatorUncheckedCreateInput = {
@@ -138337,6 +139705,7 @@ export namespace Prisma {
     disetujuiOleh?: string | null
     sesi?: AfiliatorSesiUncheckedCreateNestedManyWithoutAfiliatorInput
     pesanan?: AfiliasiPesananUncheckedCreateNestedManyWithoutAfiliatorInput
+    withdraw?: AfiliasiWithdrawUncheckedCreateNestedManyWithoutAfiliatorInput
   }
 
   export type AfiliatorUpdateInput = {
@@ -138353,6 +139722,7 @@ export namespace Prisma {
     disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
     sesi?: AfiliatorSesiUpdateManyWithoutAfiliatorNestedInput
     pesanan?: AfiliasiPesananUpdateManyWithoutAfiliatorNestedInput
+    withdraw?: AfiliasiWithdrawUpdateManyWithoutAfiliatorNestedInput
   }
 
   export type AfiliatorUncheckedUpdateInput = {
@@ -138369,6 +139739,7 @@ export namespace Prisma {
     disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
     sesi?: AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorNestedInput
     pesanan?: AfiliasiPesananUncheckedUpdateManyWithoutAfiliatorNestedInput
+    withdraw?: AfiliasiWithdrawUncheckedUpdateManyWithoutAfiliatorNestedInput
   }
 
   export type AfiliatorCreateManyInput = {
@@ -138411,6 +139782,82 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AfiliasiWithdrawCreateInput = {
+    id?: string
+    jumlah: number
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+    diputusAt?: Date | string | null
+    diputusOleh?: string | null
+    afiliator: AfiliatorCreateNestedOneWithoutWithdrawInput
+  }
+
+  export type AfiliasiWithdrawUncheckedCreateInput = {
+    id?: string
+    afiliatorId: string
+    jumlah: number
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+    diputusAt?: Date | string | null
+    diputusOleh?: string | null
+  }
+
+  export type AfiliasiWithdrawUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    diputusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diputusOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    afiliator?: AfiliatorUpdateOneRequiredWithoutWithdrawNestedInput
+  }
+
+  export type AfiliasiWithdrawUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    afiliatorId?: StringFieldUpdateOperationsInput | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    diputusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diputusOleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AfiliasiWithdrawCreateManyInput = {
+    id?: string
+    afiliatorId: string
+    jumlah: number
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+    diputusAt?: Date | string | null
+    diputusOleh?: string | null
+  }
+
+  export type AfiliasiWithdrawUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    diputusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diputusOleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AfiliasiWithdrawUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    afiliatorId?: StringFieldUpdateOperationsInput | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    diputusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diputusOleh?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AfiliatorSesiCreateInput = {
@@ -138521,6 +139968,7 @@ export namespace Prisma {
     status?: string
     items: JsonNullValueInput | InputJsonValue
     dibayarAt?: Date | string | null
+    withdrawId?: string | null
     createdAt?: Date | string
     afiliator: AfiliatorCreateNestedOneWithoutPesananInput
   }
@@ -138537,6 +139985,7 @@ export namespace Prisma {
     status?: string
     items: JsonNullValueInput | InputJsonValue
     dibayarAt?: Date | string | null
+    withdrawId?: string | null
     createdAt?: Date | string
   }
 
@@ -138551,6 +140000,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
     dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    withdrawId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     afiliator?: AfiliatorUpdateOneRequiredWithoutPesananNestedInput
   }
@@ -138567,6 +140017,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
     dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    withdrawId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -138582,6 +140033,7 @@ export namespace Prisma {
     status?: string
     items: JsonNullValueInput | InputJsonValue
     dibayarAt?: Date | string | null
+    withdrawId?: string | null
     createdAt?: Date | string
   }
 
@@ -138596,6 +140048,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
     dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    withdrawId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -138611,6 +140064,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
     dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    withdrawId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -143431,11 +144885,21 @@ export namespace Prisma {
     none?: AfiliasiPesananWhereInput
   }
 
+  export type AfiliasiWithdrawListRelationFilter = {
+    every?: AfiliasiWithdrawWhereInput
+    some?: AfiliasiWithdrawWhereInput
+    none?: AfiliasiWithdrawWhereInput
+  }
+
   export type AfiliatorSesiOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type AfiliasiPesananOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AfiliasiWithdrawOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -143484,6 +144948,47 @@ export namespace Prisma {
   export type AfiliatorScalarRelationFilter = {
     is?: AfiliatorWhereInput
     isNot?: AfiliatorWhereInput
+  }
+
+  export type AfiliasiWithdrawCountOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    jumlah?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+    diputusAt?: SortOrder
+    diputusOleh?: SortOrder
+  }
+
+  export type AfiliasiWithdrawAvgOrderByAggregateInput = {
+    jumlah?: SortOrder
+  }
+
+  export type AfiliasiWithdrawMaxOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    jumlah?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+    diputusAt?: SortOrder
+    diputusOleh?: SortOrder
+  }
+
+  export type AfiliasiWithdrawMinOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    jumlah?: SortOrder
+    status?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+    diputusAt?: SortOrder
+    diputusOleh?: SortOrder
+  }
+
+  export type AfiliasiWithdrawSumOrderByAggregateInput = {
+    jumlah?: SortOrder
   }
 
   export type AfiliatorSesiCountOrderByAggregateInput = {
@@ -143548,6 +145053,7 @@ export namespace Prisma {
     status?: SortOrder
     items?: SortOrder
     dibayarAt?: SortOrder
+    withdrawId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -143567,6 +145073,7 @@ export namespace Prisma {
     untung?: SortOrder
     status?: SortOrder
     dibayarAt?: SortOrder
+    withdrawId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -143581,6 +145088,7 @@ export namespace Prisma {
     untung?: SortOrder
     status?: SortOrder
     dibayarAt?: SortOrder
+    withdrawId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -145842,6 +147350,13 @@ export namespace Prisma {
     connect?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
   }
 
+  export type AfiliasiWithdrawCreateNestedManyWithoutAfiliatorInput = {
+    create?: XOR<AfiliasiWithdrawCreateWithoutAfiliatorInput, AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput> | AfiliasiWithdrawCreateWithoutAfiliatorInput[] | AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput | AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput[]
+    createMany?: AfiliasiWithdrawCreateManyAfiliatorInputEnvelope
+    connect?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+  }
+
   export type AfiliatorSesiUncheckedCreateNestedManyWithoutAfiliatorInput = {
     create?: XOR<AfiliatorSesiCreateWithoutAfiliatorInput, AfiliatorSesiUncheckedCreateWithoutAfiliatorInput> | AfiliatorSesiCreateWithoutAfiliatorInput[] | AfiliatorSesiUncheckedCreateWithoutAfiliatorInput[]
     connectOrCreate?: AfiliatorSesiCreateOrConnectWithoutAfiliatorInput | AfiliatorSesiCreateOrConnectWithoutAfiliatorInput[]
@@ -145854,6 +147369,13 @@ export namespace Prisma {
     connectOrCreate?: AfiliasiPesananCreateOrConnectWithoutAfiliatorInput | AfiliasiPesananCreateOrConnectWithoutAfiliatorInput[]
     createMany?: AfiliasiPesananCreateManyAfiliatorInputEnvelope
     connect?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+  }
+
+  export type AfiliasiWithdrawUncheckedCreateNestedManyWithoutAfiliatorInput = {
+    create?: XOR<AfiliasiWithdrawCreateWithoutAfiliatorInput, AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput> | AfiliasiWithdrawCreateWithoutAfiliatorInput[] | AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput | AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput[]
+    createMany?: AfiliasiWithdrawCreateManyAfiliatorInputEnvelope
+    connect?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
   }
 
   export type AfiliatorSesiUpdateManyWithoutAfiliatorNestedInput = {
@@ -145884,6 +147406,20 @@ export namespace Prisma {
     deleteMany?: AfiliasiPesananScalarWhereInput | AfiliasiPesananScalarWhereInput[]
   }
 
+  export type AfiliasiWithdrawUpdateManyWithoutAfiliatorNestedInput = {
+    create?: XOR<AfiliasiWithdrawCreateWithoutAfiliatorInput, AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput> | AfiliasiWithdrawCreateWithoutAfiliatorInput[] | AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput | AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput[]
+    upsert?: AfiliasiWithdrawUpsertWithWhereUniqueWithoutAfiliatorInput | AfiliasiWithdrawUpsertWithWhereUniqueWithoutAfiliatorInput[]
+    createMany?: AfiliasiWithdrawCreateManyAfiliatorInputEnvelope
+    set?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+    disconnect?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+    delete?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+    connect?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+    update?: AfiliasiWithdrawUpdateWithWhereUniqueWithoutAfiliatorInput | AfiliasiWithdrawUpdateWithWhereUniqueWithoutAfiliatorInput[]
+    updateMany?: AfiliasiWithdrawUpdateManyWithWhereWithoutAfiliatorInput | AfiliasiWithdrawUpdateManyWithWhereWithoutAfiliatorInput[]
+    deleteMany?: AfiliasiWithdrawScalarWhereInput | AfiliasiWithdrawScalarWhereInput[]
+  }
+
   export type AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorNestedInput = {
     create?: XOR<AfiliatorSesiCreateWithoutAfiliatorInput, AfiliatorSesiUncheckedCreateWithoutAfiliatorInput> | AfiliatorSesiCreateWithoutAfiliatorInput[] | AfiliatorSesiUncheckedCreateWithoutAfiliatorInput[]
     connectOrCreate?: AfiliatorSesiCreateOrConnectWithoutAfiliatorInput | AfiliatorSesiCreateOrConnectWithoutAfiliatorInput[]
@@ -145910,6 +147446,34 @@ export namespace Prisma {
     update?: AfiliasiPesananUpdateWithWhereUniqueWithoutAfiliatorInput | AfiliasiPesananUpdateWithWhereUniqueWithoutAfiliatorInput[]
     updateMany?: AfiliasiPesananUpdateManyWithWhereWithoutAfiliatorInput | AfiliasiPesananUpdateManyWithWhereWithoutAfiliatorInput[]
     deleteMany?: AfiliasiPesananScalarWhereInput | AfiliasiPesananScalarWhereInput[]
+  }
+
+  export type AfiliasiWithdrawUncheckedUpdateManyWithoutAfiliatorNestedInput = {
+    create?: XOR<AfiliasiWithdrawCreateWithoutAfiliatorInput, AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput> | AfiliasiWithdrawCreateWithoutAfiliatorInput[] | AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput | AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput[]
+    upsert?: AfiliasiWithdrawUpsertWithWhereUniqueWithoutAfiliatorInput | AfiliasiWithdrawUpsertWithWhereUniqueWithoutAfiliatorInput[]
+    createMany?: AfiliasiWithdrawCreateManyAfiliatorInputEnvelope
+    set?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+    disconnect?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+    delete?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+    connect?: AfiliasiWithdrawWhereUniqueInput | AfiliasiWithdrawWhereUniqueInput[]
+    update?: AfiliasiWithdrawUpdateWithWhereUniqueWithoutAfiliatorInput | AfiliasiWithdrawUpdateWithWhereUniqueWithoutAfiliatorInput[]
+    updateMany?: AfiliasiWithdrawUpdateManyWithWhereWithoutAfiliatorInput | AfiliasiWithdrawUpdateManyWithWhereWithoutAfiliatorInput[]
+    deleteMany?: AfiliasiWithdrawScalarWhereInput | AfiliasiWithdrawScalarWhereInput[]
+  }
+
+  export type AfiliatorCreateNestedOneWithoutWithdrawInput = {
+    create?: XOR<AfiliatorCreateWithoutWithdrawInput, AfiliatorUncheckedCreateWithoutWithdrawInput>
+    connectOrCreate?: AfiliatorCreateOrConnectWithoutWithdrawInput
+    connect?: AfiliatorWhereUniqueInput
+  }
+
+  export type AfiliatorUpdateOneRequiredWithoutWithdrawNestedInput = {
+    create?: XOR<AfiliatorCreateWithoutWithdrawInput, AfiliatorUncheckedCreateWithoutWithdrawInput>
+    connectOrCreate?: AfiliatorCreateOrConnectWithoutWithdrawInput
+    upsert?: AfiliatorUpsertWithoutWithdrawInput
+    connect?: AfiliatorWhereUniqueInput
+    update?: XOR<XOR<AfiliatorUpdateToOneWithWhereWithoutWithdrawInput, AfiliatorUpdateWithoutWithdrawInput>, AfiliatorUncheckedUpdateWithoutWithdrawInput>
   }
 
   export type AfiliatorCreateNestedOneWithoutSesiInput = {
@@ -154227,6 +155791,7 @@ export namespace Prisma {
     status?: string
     items: JsonNullValueInput | InputJsonValue
     dibayarAt?: Date | string | null
+    withdrawId?: string | null
     createdAt?: Date | string
   }
 
@@ -154241,6 +155806,7 @@ export namespace Prisma {
     status?: string
     items: JsonNullValueInput | InputJsonValue
     dibayarAt?: Date | string | null
+    withdrawId?: string | null
     createdAt?: Date | string
   }
 
@@ -154251,6 +155817,36 @@ export namespace Prisma {
 
   export type AfiliasiPesananCreateManyAfiliatorInputEnvelope = {
     data: AfiliasiPesananCreateManyAfiliatorInput | AfiliasiPesananCreateManyAfiliatorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AfiliasiWithdrawCreateWithoutAfiliatorInput = {
+    id?: string
+    jumlah: number
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+    diputusAt?: Date | string | null
+    diputusOleh?: string | null
+  }
+
+  export type AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput = {
+    id?: string
+    jumlah: number
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+    diputusAt?: Date | string | null
+    diputusOleh?: string | null
+  }
+
+  export type AfiliasiWithdrawCreateOrConnectWithoutAfiliatorInput = {
+    where: AfiliasiWithdrawWhereUniqueInput
+    create: XOR<AfiliasiWithdrawCreateWithoutAfiliatorInput, AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput>
+  }
+
+  export type AfiliasiWithdrawCreateManyAfiliatorInputEnvelope = {
+    data: AfiliasiWithdrawCreateManyAfiliatorInput | AfiliasiWithdrawCreateManyAfiliatorInput[]
     skipDuplicates?: boolean
   }
 
@@ -154312,7 +155908,118 @@ export namespace Prisma {
     status?: StringFilter<"AfiliasiPesanan"> | string
     items?: JsonFilter<"AfiliasiPesanan">
     dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
+    withdrawId?: StringNullableFilter<"AfiliasiPesanan"> | string | null
     createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
+  }
+
+  export type AfiliasiWithdrawUpsertWithWhereUniqueWithoutAfiliatorInput = {
+    where: AfiliasiWithdrawWhereUniqueInput
+    update: XOR<AfiliasiWithdrawUpdateWithoutAfiliatorInput, AfiliasiWithdrawUncheckedUpdateWithoutAfiliatorInput>
+    create: XOR<AfiliasiWithdrawCreateWithoutAfiliatorInput, AfiliasiWithdrawUncheckedCreateWithoutAfiliatorInput>
+  }
+
+  export type AfiliasiWithdrawUpdateWithWhereUniqueWithoutAfiliatorInput = {
+    where: AfiliasiWithdrawWhereUniqueInput
+    data: XOR<AfiliasiWithdrawUpdateWithoutAfiliatorInput, AfiliasiWithdrawUncheckedUpdateWithoutAfiliatorInput>
+  }
+
+  export type AfiliasiWithdrawUpdateManyWithWhereWithoutAfiliatorInput = {
+    where: AfiliasiWithdrawScalarWhereInput
+    data: XOR<AfiliasiWithdrawUpdateManyMutationInput, AfiliasiWithdrawUncheckedUpdateManyWithoutAfiliatorInput>
+  }
+
+  export type AfiliasiWithdrawScalarWhereInput = {
+    AND?: AfiliasiWithdrawScalarWhereInput | AfiliasiWithdrawScalarWhereInput[]
+    OR?: AfiliasiWithdrawScalarWhereInput[]
+    NOT?: AfiliasiWithdrawScalarWhereInput | AfiliasiWithdrawScalarWhereInput[]
+    id?: StringFilter<"AfiliasiWithdraw"> | string
+    afiliatorId?: StringFilter<"AfiliasiWithdraw"> | string
+    jumlah?: IntFilter<"AfiliasiWithdraw"> | number
+    status?: StringFilter<"AfiliasiWithdraw"> | string
+    catatan?: StringNullableFilter<"AfiliasiWithdraw"> | string | null
+    createdAt?: DateTimeFilter<"AfiliasiWithdraw"> | Date | string
+    diputusAt?: DateTimeNullableFilter<"AfiliasiWithdraw"> | Date | string | null
+    diputusOleh?: StringNullableFilter<"AfiliasiWithdraw"> | string | null
+  }
+
+  export type AfiliatorCreateWithoutWithdrawInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+    sesi?: AfiliatorSesiCreateNestedManyWithoutAfiliatorInput
+    pesanan?: AfiliasiPesananCreateNestedManyWithoutAfiliatorInput
+  }
+
+  export type AfiliatorUncheckedCreateWithoutWithdrawInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+    sesi?: AfiliatorSesiUncheckedCreateNestedManyWithoutAfiliatorInput
+    pesanan?: AfiliasiPesananUncheckedCreateNestedManyWithoutAfiliatorInput
+  }
+
+  export type AfiliatorCreateOrConnectWithoutWithdrawInput = {
+    where: AfiliatorWhereUniqueInput
+    create: XOR<AfiliatorCreateWithoutWithdrawInput, AfiliatorUncheckedCreateWithoutWithdrawInput>
+  }
+
+  export type AfiliatorUpsertWithoutWithdrawInput = {
+    update: XOR<AfiliatorUpdateWithoutWithdrawInput, AfiliatorUncheckedUpdateWithoutWithdrawInput>
+    create: XOR<AfiliatorCreateWithoutWithdrawInput, AfiliatorUncheckedCreateWithoutWithdrawInput>
+    where?: AfiliatorWhereInput
+  }
+
+  export type AfiliatorUpdateToOneWithWhereWithoutWithdrawInput = {
+    where?: AfiliatorWhereInput
+    data: XOR<AfiliatorUpdateWithoutWithdrawInput, AfiliatorUncheckedUpdateWithoutWithdrawInput>
+  }
+
+  export type AfiliatorUpdateWithoutWithdrawInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    sesi?: AfiliatorSesiUpdateManyWithoutAfiliatorNestedInput
+    pesanan?: AfiliasiPesananUpdateManyWithoutAfiliatorNestedInput
+  }
+
+  export type AfiliatorUncheckedUpdateWithoutWithdrawInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    sesi?: AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorNestedInput
+    pesanan?: AfiliasiPesananUncheckedUpdateManyWithoutAfiliatorNestedInput
   }
 
   export type AfiliatorCreateWithoutSesiInput = {
@@ -154328,6 +156035,7 @@ export namespace Prisma {
     disetujuiAt?: Date | string | null
     disetujuiOleh?: string | null
     pesanan?: AfiliasiPesananCreateNestedManyWithoutAfiliatorInput
+    withdraw?: AfiliasiWithdrawCreateNestedManyWithoutAfiliatorInput
   }
 
   export type AfiliatorUncheckedCreateWithoutSesiInput = {
@@ -154343,6 +156051,7 @@ export namespace Prisma {
     disetujuiAt?: Date | string | null
     disetujuiOleh?: string | null
     pesanan?: AfiliasiPesananUncheckedCreateNestedManyWithoutAfiliatorInput
+    withdraw?: AfiliasiWithdrawUncheckedCreateNestedManyWithoutAfiliatorInput
   }
 
   export type AfiliatorCreateOrConnectWithoutSesiInput = {
@@ -154374,6 +156083,7 @@ export namespace Prisma {
     disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
     pesanan?: AfiliasiPesananUpdateManyWithoutAfiliatorNestedInput
+    withdraw?: AfiliasiWithdrawUpdateManyWithoutAfiliatorNestedInput
   }
 
   export type AfiliatorUncheckedUpdateWithoutSesiInput = {
@@ -154389,6 +156099,7 @@ export namespace Prisma {
     disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
     pesanan?: AfiliasiPesananUncheckedUpdateManyWithoutAfiliatorNestedInput
+    withdraw?: AfiliasiWithdrawUncheckedUpdateManyWithoutAfiliatorNestedInput
   }
 
   export type AfiliatorCreateWithoutPesananInput = {
@@ -154404,6 +156115,7 @@ export namespace Prisma {
     disetujuiAt?: Date | string | null
     disetujuiOleh?: string | null
     sesi?: AfiliatorSesiCreateNestedManyWithoutAfiliatorInput
+    withdraw?: AfiliasiWithdrawCreateNestedManyWithoutAfiliatorInput
   }
 
   export type AfiliatorUncheckedCreateWithoutPesananInput = {
@@ -154419,6 +156131,7 @@ export namespace Prisma {
     disetujuiAt?: Date | string | null
     disetujuiOleh?: string | null
     sesi?: AfiliatorSesiUncheckedCreateNestedManyWithoutAfiliatorInput
+    withdraw?: AfiliasiWithdrawUncheckedCreateNestedManyWithoutAfiliatorInput
   }
 
   export type AfiliatorCreateOrConnectWithoutPesananInput = {
@@ -154450,6 +156163,7 @@ export namespace Prisma {
     disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
     sesi?: AfiliatorSesiUpdateManyWithoutAfiliatorNestedInput
+    withdraw?: AfiliasiWithdrawUpdateManyWithoutAfiliatorNestedInput
   }
 
   export type AfiliatorUncheckedUpdateWithoutPesananInput = {
@@ -154465,6 +156179,7 @@ export namespace Prisma {
     disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
     sesi?: AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorNestedInput
+    withdraw?: AfiliasiWithdrawUncheckedUpdateManyWithoutAfiliatorNestedInput
   }
 
   export type UserRoleCreateManyUserInput = {
@@ -156435,7 +158150,18 @@ export namespace Prisma {
     status?: string
     items: JsonNullValueInput | InputJsonValue
     dibayarAt?: Date | string | null
+    withdrawId?: string | null
     createdAt?: Date | string
+  }
+
+  export type AfiliasiWithdrawCreateManyAfiliatorInput = {
+    id?: string
+    jumlah: number
+    status?: string
+    catatan?: string | null
+    createdAt?: Date | string
+    diputusAt?: Date | string | null
+    diputusOleh?: string | null
   }
 
   export type AfiliatorSesiUpdateWithoutAfiliatorInput = {
@@ -156470,6 +158196,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
     dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    withdrawId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -156484,6 +158211,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
     dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    withdrawId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -156498,7 +158226,38 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
     dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    withdrawId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiWithdrawUpdateWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    diputusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diputusOleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AfiliasiWithdrawUncheckedUpdateWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    diputusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diputusOleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AfiliasiWithdrawUncheckedUpdateManyWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    diputusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diputusOleh?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
 

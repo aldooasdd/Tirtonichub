@@ -1654,8 +1654,25 @@ model Afiliator {
   disetujuiAt   DateTime?
   disetujuiOleh String? // userId Owner
 
-  sesi    AfiliatorSesi[]
-  pesanan AfiliasiPesanan[]
+  sesi     AfiliatorSesi[]
+  pesanan  AfiliasiPesanan[]
+  withdraw AfiliasiWithdraw[]
+}
+
+/// Pengajuan tarik saldo affiliator → Admin → Afiliator. Owner transfer manual lalu klik "Sudah transfer" → WA ke affiliator.
+model AfiliasiWithdraw {
+  id          String    @id @default(cuid())
+  afiliatorId String
+  jumlah      Int
+  status      String    @default("MENUNGGU") // MENUNGGU | DITRANSFER | DITOLAK
+  catatan     String?
+  createdAt   DateTime  @default(now())
+  diputusAt   DateTime?
+  diputusOleh String?
+  afiliator   Afiliator @relation(fields: [afiliatorId], references: [id])
+
+  @@index([afiliatorId])
+  @@index([status])
 }
 
 model AfiliatorSesi {
@@ -1687,6 +1704,7 @@ model AfiliasiPesanan {
   status      String    @default("PENDING") // status pesanan web, diperbarui chatOrderTick (PENDING|PAID|SHIPPED|DELIVERED|CANCELLED)
   items       Json // [{nama, varian, qty, hargaJual, hargaAfiliator}]
   dibayarAt   DateTime? // keuntungan sudah ditransfer ke affiliator (ditandai Owner/Finance)
+  withdrawId  String? // tercakup pengajuan withdraw ini (saldo dikunci sampai ditransfer/ditolak)
   createdAt   DateTime  @default(now())
   afiliator   Afiliator @relation(fields: [afiliatorId], references: [id])
 

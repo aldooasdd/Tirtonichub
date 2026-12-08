@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { ajukanWithdraw } from "@/server/actions/afiliasi";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { History, ShoppingBag, Wallet } from "lucide-react";
 
@@ -24,8 +25,11 @@ function Tip({ active, payload }: TipProps) {
 }
 
 /** Dashboard affiliator: Sales Overview (barang terjual & keuntungan) + kartu Payout. */
-export function OverviewAfiliasi({ hari, saldo, totalPenjualan, prevPayout }: { hari: Hari[]; saldo: number; totalPenjualan: number; prevPayout: number }) {
+export function OverviewAfiliasi({ hari, saldo, diproses, totalPenjualan, prevPayout }: { hari: Hari[]; saldo: number; diproses: number; totalPenjualan: number; prevPayout: number }) {
   const [n, setN] = useState<(typeof RENTANG)[number]>(30);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const tarik = () => confirm(`Tarik seluruh saldo ${rp(saldo)}?`) && start(async () => { const r = await ajukanWithdraw(); setMsg({ ok: r.ok, text: r.message }); });
   const data = hari.slice(-n);
   const terjual = data.reduce((s, h) => s + h.terjual, 0);
   const untung = data.reduce((s, h) => s + h.untung, 0);
@@ -82,7 +86,12 @@ export function OverviewAfiliasi({ hari, saldo, totalPenjualan, prevPayout }: { 
             </div>
           </div>
         ))}
-        <p className="text-12 text-white/70">Saldo = keuntungan pesanan selesai yang belum ditransfer. Total penjualan = harga jual kamu ke pelanggan.</p>
+        <button type="button" disabled={pending || saldo <= 0 || diproses > 0} onClick={tarik} className="h-11 w-full rounded-xl bg-white font-semibold text-blue-700 disabled:opacity-50">
+          {pending ? "Mengajukan…" : "Withdraw saldo"}
+        </button>
+        {diproses > 0 && <p className="text-12 text-white/90">Withdraw {rp(diproses)} sedang diproses — kamu dapat WA setelah ditransfer.</p>}
+        {msg && <p className={`text-12 ${msg.ok ? "text-white" : "text-red-200"}`}>{msg.text}</p>}
+        <p className="text-12 text-white/70">Saldo = keuntungan pesanan selesai yang belum ditarik. Total penjualan = harga jual kamu ke pelanggan.</p>
       </section>
     </div>
   );
