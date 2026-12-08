@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { aturProdukAfiliasi, putuskanAfiliator } from "@/server/actions/afiliasi";
+import { aturProdukAfiliasi, bayarAfiliator, putuskanAfiliator } from "@/server/actions/afiliasi";
 
 export type PendaftarRow = { id: string; nama: string; alamat: string; waNumber: string; bank: string; noRekening: string; status: string; createdAt: string };
 export type ProdukRow = { key: string; nama: string; merek: string | null; gambar: string | null; diWeb: boolean; buka: boolean; diskon: number };
@@ -96,6 +96,40 @@ export function ProdukAfiliasiAdmin({ rows }: { rows: ProdukRow[] }) {
             </div>
             {r.buka ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-12 font-semibold">Dibuka · diskon {r.diskon}%</span> : <span className="text-12 text-muted-foreground">Belum dibuka</span>}
           </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export type TagihanRow = { id: string; nama: string; rekening: string; siap: number; jumlah: number; dibayar: number };
+
+/** Keuntungan affiliator yang siap ditransfer (pesanan selesai, belum dibayar). */
+export function Tagihan({ rows }: { rows: TagihanRow[] }) {
+  const [msg, setMsg] = useState("");
+  const [pending, start] = useTransition();
+  const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
+  if (!rows.length) return null;
+  return (
+    <div className="space-y-2">
+      <h2 className="font-semibold">Payout affiliator</h2>
+      {msg && <p className="text-14">{msg}</p>}
+      <div className="divide-y rounded-lg border">
+        {rows.map((r) => (
+          <div key={r.id} className="flex flex-wrap items-center gap-3 p-3 text-14">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">{r.nama}</p>
+              <p className="text-12 text-muted-foreground">{r.rekening} · sudah ditransfer {rp(r.dibayar)}</p>
+            </div>
+            <span className="tabular-nums">Siap ditransfer <b>{rp(r.siap)}</b> ({r.jumlah} pesanan)</span>
+            <button
+              disabled={pending || !r.siap}
+              onClick={() => confirm(`Sudah transfer ${rp(r.siap)} ke ${r.nama} (${r.rekening})?`) && start(async () => setMsg((await bayarAfiliator(r.id)).message))}
+              className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground disabled:opacity-40"
+            >
+              Tandai sudah ditransfer
+            </button>
+          </div>
         ))}
       </div>
     </div>

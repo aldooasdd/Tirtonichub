@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/server/db";
 import { requireMenu } from "@/server/auth/akses";
 import { loadProductGroups } from "@/server/marketplace/product-groups";
-import { Pendaftar, ProdukAfiliasiAdmin } from "@/components/afiliasi/admin";
+import { Pendaftar, ProdukAfiliasiAdmin, Tagihan } from "@/components/afiliasi/admin";
 import { STATUS_AFILIASI } from "@/lib/afiliasi";
 
 export const dynamic = "force-dynamic";
@@ -57,9 +57,19 @@ async function TabProduk() {
 }
 
 async function TabPesanan() {
-  const rows = await prisma.afiliasiPesanan.findMany({ orderBy: { createdAt: "desc" }, take: 300, include: { afiliator: { select: { nama: true, bank: true, noRekening: true } } } });
+  const rows = await prisma.afiliasiPesanan.findMany({ orderBy: { createdAt: "desc" }, take: 500, include: { afiliator: { select: { nama: true, bank: true, noRekening: true } } } });
   if (!rows.length) return <p className="text-14 text-muted-foreground">Belum ada pesanan affiliator.</p>;
+  const per = new Map<string, { id: string; nama: string; rekening: string; siap: number; jumlah: number; dibayar: number }>();
+  for (const r of rows) {
+    const t = per.get(r.afiliatorId) ?? { id: r.afiliatorId, nama: r.afiliator.nama, rekening: `${r.afiliator.bank} ${r.afiliator.noRekening}`, siap: 0, jumlah: 0, dibayar: 0 };
+    if (r.dibayarAt) t.dibayar += r.untung;
+    else if (r.status === "DELIVERED") { t.siap += r.untung; t.jumlah++; }
+    per.set(r.afiliatorId, t);
+  }
   return (
+    <div className="space-y-4">
+    <Tagihan rows={[...per.values()].sort((a, b) => b.siap - a.siap)} />
+    <h2 className="font-semibold">Semua pesanan</h2>
     <div className="divide-y rounded-lg border">
       {rows.map((r) => (
         <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-14">
@@ -70,8 +80,10 @@ async function TabPesanan() {
           <span className="rounded-full bg-muted px-2 py-0.5 text-12 font-semibold">{STATUS_AFILIASI[r.status] ?? r.status}</span>
           <span className="tabular-nums">{rp(r.subtotal)}</span>
           <span className="tabular-nums font-semibold text-success">untung {rp(r.untung)}</span>
+          {r.dibayarAt && <span className="text-12 text-muted-foreground">ditransfer</span>}
         </div>
       ))}
+    </div>
     </div>
   );
 }

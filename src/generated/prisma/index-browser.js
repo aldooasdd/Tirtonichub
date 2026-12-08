@@ -1332,6 +1332,7 @@ exports.Prisma.AfiliasiPesananScalarFieldEnum = {
   untung: 'untung',
   status: 'status',
   items: 'items',
+  dibayarAt: 'dibayarAt',
   createdAt: 'createdAt'
 };
 

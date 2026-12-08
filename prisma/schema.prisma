@@ -1686,6 +1686,7 @@ model AfiliasiPesanan {
   untung      Int
   status      String    @default("PENDING") // status pesanan web, diperbarui chatOrderTick (PENDING|PAID|SHIPPED|DELIVERED|CANCELLED)
   items       Json // [{nama, varian, qty, hargaJual, hargaAfiliator}]
+  dibayarAt   DateTime? // keuntungan sudah ditransfer ke affiliator (ditandai Owner/Finance)
   createdAt   DateTime  @default(now())
   afiliator   Afiliator @relation(fields: [afiliatorId], references: [id])
 

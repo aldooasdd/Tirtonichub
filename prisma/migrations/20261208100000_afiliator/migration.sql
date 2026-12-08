@@ -43,6 +43,7 @@ CREATE TABLE "AfiliasiPesanan" (
     "untung" INTEGER NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'PENDING',
     "items" JSONB NOT NULL,
+    "dibayarAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "AfiliasiPesanan_pkey" PRIMARY KEY ("id")
 );

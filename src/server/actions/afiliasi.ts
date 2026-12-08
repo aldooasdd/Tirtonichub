@@ -121,3 +121,18 @@ export async function aturProdukAfiliasi(keys: string[], aksi: { buka: true; dis
   revalidatePath("/channel/afiliator");
   return { ok: true, message: `${ks.length} produk ${aksi.buka ? (aksi.diskon !== undefined ? `dibuka, diskon ${aksi.diskon}%` : "dibuka") : "ditutup"}.` };
 }
+
+/** Tandai keuntungan pesanan selesai (belum dibayar) affiliator ini sudah ditransfer + WA ke affiliator. */
+export async function bayarAfiliator(afiliatorId: string): Promise<Res> {
+  await requireMenu("afiliator");
+  const a = await prisma.afiliator.findUnique({ where: { id: afiliatorId } });
+  if (!a) return { ok: false, message: "Affiliator tidak ditemukan." };
+  const where = { afiliatorId, status: "DELIVERED", dibayarAt: null };
+  const rows = await prisma.afiliasiPesanan.findMany({ where, select: { id: true, untung: true } });
+  if (!rows.length) return { ok: false, message: "Tidak ada keuntungan yang menunggu transfer." };
+  const total = rows.reduce((s, r) => s + r.untung, 0);
+  await prisma.afiliasiPesanan.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { dibayarAt: new Date() } });
+  await sendGowa(a.waNumber, `Halo ${a.nama}, keuntungan affiliator Rp${total.toLocaleString("id-ID")} (${rows.length} pesanan) sudah kami transfer ke ${a.bank} ${a.noRekening}. Terima kasih 🙏`).catch(() => false);
+  revalidatePath("/channel/afiliator");
+  return { ok: true, message: `Rp${total.toLocaleString("id-ID")} ke ${a.nama} ditandai sudah ditransfer.` };
+}

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Package, Receipt } from "lucide-react";
+import { LayoutDashboard, LogOut, Receipt } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { avatarColor } from "@/lib/avatar-color";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { keluarAfiliator } from "@/server/actions/afiliasi";
 
 const MENU = [
-  { href: "/afiliasi/produk", label: "Produk", icon: Package },
+  { href: "/afiliasi/produk", label: "Dashboard", icon: LayoutDashboard },
   { href: "/afiliasi/pesanan", label: "Pesanan saya", icon: Receipt },
 ];
 const inisial = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";

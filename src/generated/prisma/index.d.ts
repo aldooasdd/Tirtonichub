@@ -119452,6 +119452,7 @@ export namespace Prisma {
     subtotal: number | null
     untung: number | null
     status: string | null
+    dibayarAt: Date | null
     createdAt: Date | null
   }
 
@@ -119465,6 +119466,7 @@ export namespace Prisma {
     subtotal: number | null
     untung: number | null
     status: string | null
+    dibayarAt: Date | null
     createdAt: Date | null
   }
 
@@ -119479,6 +119481,7 @@ export namespace Prisma {
     untung: number
     status: number
     items: number
+    dibayarAt: number
     createdAt: number
     _all: number
   }
@@ -119504,6 +119507,7 @@ export namespace Prisma {
     subtotal?: true
     untung?: true
     status?: true
+    dibayarAt?: true
     createdAt?: true
   }
 
@@ -119517,6 +119521,7 @@ export namespace Prisma {
     subtotal?: true
     untung?: true
     status?: true
+    dibayarAt?: true
     createdAt?: true
   }
 
@@ -119531,6 +119536,7 @@ export namespace Prisma {
     untung?: true
     status?: true
     items?: true
+    dibayarAt?: true
     createdAt?: true
     _all?: true
   }
@@ -119632,6 +119638,7 @@ export namespace Prisma {
     untung: number
     status: string
     items: JsonValue
+    dibayarAt: Date | null
     createdAt: Date
     _count: AfiliasiPesananCountAggregateOutputType | null
     _avg: AfiliasiPesananAvgAggregateOutputType | null
@@ -119665,6 +119672,7 @@ export namespace Prisma {
     untung?: boolean
     status?: boolean
     items?: boolean
+    dibayarAt?: boolean
     createdAt?: boolean
     afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["afiliasiPesanan"]>
@@ -119680,6 +119688,7 @@ export namespace Prisma {
     untung?: boolean
     status?: boolean
     items?: boolean
+    dibayarAt?: boolean
     createdAt?: boolean
     afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["afiliasiPesanan"]>
@@ -119695,6 +119704,7 @@ export namespace Prisma {
     untung?: boolean
     status?: boolean
     items?: boolean
+    dibayarAt?: boolean
     createdAt?: boolean
     afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["afiliasiPesanan"]>
@@ -119710,10 +119720,11 @@ export namespace Prisma {
     untung?: boolean
     status?: boolean
     items?: boolean
+    dibayarAt?: boolean
     createdAt?: boolean
   }
 
-  export type AfiliasiPesananOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "afiliatorId" | "kode" | "invoice" | "nama" | "telepon" | "subtotal" | "untung" | "status" | "items" | "createdAt", ExtArgs["result"]["afiliasiPesanan"]>
+  export type AfiliasiPesananOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "afiliatorId" | "kode" | "invoice" | "nama" | "telepon" | "subtotal" | "untung" | "status" | "items" | "dibayarAt" | "createdAt", ExtArgs["result"]["afiliasiPesanan"]>
   export type AfiliasiPesananInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
   }
@@ -119740,6 +119751,7 @@ export namespace Prisma {
       untung: number
       status: string
       items: Prisma.JsonValue
+      dibayarAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["afiliasiPesanan"]>
     composites: {}
@@ -120175,6 +120187,7 @@ export namespace Prisma {
     readonly untung: FieldRef<"AfiliasiPesanan", 'Int'>
     readonly status: FieldRef<"AfiliasiPesanan", 'String'>
     readonly items: FieldRef<"AfiliasiPesanan", 'Json'>
+    readonly dibayarAt: FieldRef<"AfiliasiPesanan", 'DateTime'>
     readonly createdAt: FieldRef<"AfiliasiPesanan", 'DateTime'>
   }
     
@@ -122112,6 +122125,7 @@ export namespace Prisma {
     untung: 'untung',
     status: 'status',
     items: 'items',
+    dibayarAt: 'dibayarAt',
     createdAt: 'createdAt'
   };
 
@@ -129900,6 +129914,7 @@ export namespace Prisma {
     untung?: IntFilter<"AfiliasiPesanan"> | number
     status?: StringFilter<"AfiliasiPesanan"> | string
     items?: JsonFilter<"AfiliasiPesanan">
+    dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
     createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
     afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
   }
@@ -129915,6 +129930,7 @@ export namespace Prisma {
     untung?: SortOrder
     status?: SortOrder
     items?: SortOrder
+    dibayarAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     afiliator?: AfiliatorOrderByWithRelationInput
   }
@@ -129933,6 +129949,7 @@ export namespace Prisma {
     untung?: IntFilter<"AfiliasiPesanan"> | number
     status?: StringFilter<"AfiliasiPesanan"> | string
     items?: JsonFilter<"AfiliasiPesanan">
+    dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
     createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
     afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
   }, "id" | "kode">
@@ -129948,6 +129965,7 @@ export namespace Prisma {
     untung?: SortOrder
     status?: SortOrder
     items?: SortOrder
+    dibayarAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: AfiliasiPesananCountOrderByAggregateInput
     _avg?: AfiliasiPesananAvgOrderByAggregateInput
@@ -129970,6 +129988,7 @@ export namespace Prisma {
     untung?: IntWithAggregatesFilter<"AfiliasiPesanan"> | number
     status?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
     items?: JsonWithAggregatesFilter<"AfiliasiPesanan">
+    dibayarAt?: DateTimeNullableWithAggregatesFilter<"AfiliasiPesanan"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"AfiliasiPesanan"> | Date | string
   }
 
@@ -138501,6 +138520,7 @@ export namespace Prisma {
     untung: number
     status?: string
     items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
     createdAt?: Date | string
     afiliator: AfiliatorCreateNestedOneWithoutPesananInput
   }
@@ -138516,6 +138536,7 @@ export namespace Prisma {
     untung: number
     status?: string
     items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -138529,6 +138550,7 @@ export namespace Prisma {
     untung?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     afiliator?: AfiliatorUpdateOneRequiredWithoutPesananNestedInput
   }
@@ -138544,6 +138566,7 @@ export namespace Prisma {
     untung?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -138558,6 +138581,7 @@ export namespace Prisma {
     untung: number
     status?: string
     items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -138571,6 +138595,7 @@ export namespace Prisma {
     untung?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -138585,6 +138610,7 @@ export namespace Prisma {
     untung?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -143521,6 +143547,7 @@ export namespace Prisma {
     untung?: SortOrder
     status?: SortOrder
     items?: SortOrder
+    dibayarAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -143539,6 +143566,7 @@ export namespace Prisma {
     subtotal?: SortOrder
     untung?: SortOrder
     status?: SortOrder
+    dibayarAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -143552,6 +143580,7 @@ export namespace Prisma {
     subtotal?: SortOrder
     untung?: SortOrder
     status?: SortOrder
+    dibayarAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -154197,6 +154226,7 @@ export namespace Prisma {
     untung: number
     status?: string
     items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -154210,6 +154240,7 @@ export namespace Prisma {
     untung: number
     status?: string
     items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -154280,6 +154311,7 @@ export namespace Prisma {
     untung?: IntFilter<"AfiliasiPesanan"> | number
     status?: StringFilter<"AfiliasiPesanan"> | string
     items?: JsonFilter<"AfiliasiPesanan">
+    dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
     createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
   }
 
@@ -156402,6 +156434,7 @@ export namespace Prisma {
     untung: number
     status?: string
     items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -156436,6 +156469,7 @@ export namespace Prisma {
     untung?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -156449,6 +156483,7 @@ export namespace Prisma {
     untung?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -156462,6 +156497,7 @@ export namespace Prisma {
     untung?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
