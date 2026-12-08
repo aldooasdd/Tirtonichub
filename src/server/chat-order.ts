@@ -87,7 +87,7 @@ export async function chatOrderTick(now = new Date()) {
   // tirtonic.com belum punya fitur ini (PR web belum di-merge) → diam, coba lagi 5 menit kemudian.
   const list = await webChatOrders().catch(() => []);
   for (const o of list) {
-    if (o.hubThread?.startsWith("a:")) await prisma.afiliasiPesanan.updateMany({ where: { kode: o.kode, NOT: { status: o.status } }, data: { status: o.status } });
+    if (o.hubThread?.startsWith("a:")) await (await import("@/server/afiliasi")).sinkronStatusAfiliasi(o.kode, o.status);
     if (o.status === "PENDING") {
       for (const j of o.ingat) if (j !== "kedaluwarsa") await kirimOtomatis(o, j);
       if (o.statusCek === "PERLU_CEK") await kabariCek(o);

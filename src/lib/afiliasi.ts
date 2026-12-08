@@ -40,7 +40,7 @@ export function ringkasAfiliasi(rows: PesananRingkas[], now = new Date()) {
   const terakhir = dibayar.reduce<string | null>((m, r) => (m && m > hariWib(r.dibayarAt!) ? m : hariWib(r.dibayarAt!)), null);
   return {
     hari,
-    // saldo = untung pesanan selesai yang belum ditransfer & belum diajukan withdraw; total penjualan = Σ harga jual affiliator (tanpa batal)
+    // saldo = komisi pesanan yang barangnya sudah sampai (DELIVERED), belum ditarik & belum diajukan withdraw; total penjualan = Σ harga jual affiliator (tanpa batal)
     saldo: rows.filter((r) => r.status === "DELIVERED" && !r.dibayarAt && !r.withdrawId).reduce((s, r) => s + r.untung, 0),
     diproses: rows.filter((r) => r.withdrawId && !r.dibayarAt).reduce((s, r) => s + r.untung, 0), // withdraw menunggu transfer
     totalPenjualan: rows.filter((r) => r.status !== "CANCELLED").reduce((s, r) => s + r.subtotal, 0),

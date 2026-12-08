@@ -67,3 +67,13 @@ export async function katalogAfiliasi(): Promise<ProdukAfiliasi[]> {
     })
     .sort((a, b) => a.nama.localeCompare(b.nama));
 }
+
+/** Status pesanan web berubah (job 5 menit). Barang sampai (DELIVERED) → komisi masuk saldo + WA ke affiliator (sekali). */
+export async function sinkronStatusAfiliasi(kode: string, status: string) {
+  const r = await prisma.afiliasiPesanan.updateMany({ where: { kode, NOT: { status } }, data: { status } });
+  if (!r.count || status !== "DELIVERED") return;
+  const p = await prisma.afiliasiPesanan.findUnique({ where: { kode }, include: { afiliator: true } });
+  if (!p) return;
+  const { sendGowa } = await import("@/server/wa");
+  await sendGowa(p.afiliator.waNumber, `💰 Komisi masuk Rp${p.untung.toLocaleString("id-ID")} — pesanan ${p.invoice} (${p.nama}) sudah sampai. Cek saldo di portal affiliator.`).catch(() => false);
+}

@@ -29,6 +29,7 @@ test("ringkasan dashboard & payout", async () => {
   assert.equal(r.hari.length, 90);
   assert.deepEqual(r.hari.at(-1), { tgl: "2026-12-08", terjual: 2, untung: 100 });
   assert.equal(r.saldo, 100);
+  assert.equal(ringkasAfiliasi([{ createdAt: now, status: "PAID", untung: 40, subtotal: 400, dibayarAt: null, withdrawId: null, items: [] }], now).saldo, 0); // komisi baru masuk saat barang sampai
   assert.equal(r.totalPenjualan, 2500);
   assert.equal(r.diproses, 70);
   assert.equal(r.prevPayout, 50);

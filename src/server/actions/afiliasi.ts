@@ -121,7 +121,7 @@ export async function aturProdukAfiliasi(keys: string[], aksi: { buka: true; dis
     await prisma.$transaction(ks.map((k) => prisma.afiliasiProduk.upsert({ where: { produkKey: k }, create: { produkKey: k, diskon: d ?? 0 }, update: d === undefined ? {} : { diskon: d } })));
   }
   revalidatePath("/admin/afiliator");
-  return { ok: true, message: `${ks.length} produk ${aksi.buka ? (aksi.diskon !== undefined ? `dibuka, diskon ${aksi.diskon}%` : "dibuka") : "ditutup"}.` };
+  return { ok: true, message: `${ks.length} produk ${aksi.buka ? (aksi.diskon !== undefined ? `dibuka, diskon ${aksi.diskon}%` : "dibuka") : "dihapus dari afiliasi"}.` };
 }
 
 /** Penerima notifikasi internal affiliator (bawaan Ridho; AFILIASI_NOTIF_EMAILS, pisah koma). */
