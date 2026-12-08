@@ -172,3 +172,26 @@ export async function putuskanWithdraw(id: string, transfer: boolean, catatan = 
   revalidatePath("/admin/afiliator");
   return { ok: true, message: `Withdraw ${a.nama} ${rp} ${transfer ? "ditandai sudah ditransfer" : "ditolak"}.${terkirim ? " WA terkirim." : " WA gagal terkirim."}` };
 }
+
+/** Affiliator ubah data sendiri (termasuk rekening & WA). Wajib password saat ini; ganti rekening/WA → WA pemberitahuan ke nomor lama. */
+export async function ubahDataAfiliator(d: { nama: string; alamat: string; wa: string; bank: string; noRekening: string; passwordLama: string; passwordBaru: string }): Promise<Res> {
+  const a = await requireAfiliator();
+  if (!rateLimit(`afiliasi:ubah:${a.id}`, 10, 600)) return { ok: false, message: "Terlalu banyak percobaan. Coba lagi nanti." };
+  if (!verifyPassword(d.passwordLama ?? "", a.passwordHash)) return { ok: false, message: "Password saat ini salah." };
+  const nama = d.nama?.trim(), alamat = d.alamat?.trim(), bank = d.bank?.trim(), noRekening = d.noRekening?.replace(/[^\d]/g, "") ?? "";
+  const wa = normPhone(d.wa ?? "");
+  if (!nama || !alamat || !bank || !wa || noRekening.length < 5) return { ok: false, message: "Lengkapi nama, alamat, nomor WA, bank, dan nomor rekening." };
+  if (d.passwordBaru && d.passwordBaru.length < 8) return { ok: false, message: "Password baru minimal 8 karakter." };
+  if (wa !== a.waNumber && (await prisma.afiliator.findUnique({ where: { waNumber: wa } }))) return { ok: false, message: "Nomor WA itu sudah dipakai akun lain." };
+  await prisma.afiliator.update({
+    where: { id: a.id },
+    data: {
+      nama: nama.slice(0, 120), alamat: alamat.slice(0, 500), waNumber: wa, bank: bank.slice(0, 60), noRekening: noRekening.slice(0, 30),
+      ...(d.passwordBaru ? { passwordHash: hashPassword(d.passwordBaru) } : {}),
+    },
+  });
+  const berubah = [a.bank !== bank || a.noRekening !== noRekening ? `rekening → ${bank} ${noRekening}` : "", a.waNumber !== wa ? `nomor WA → ${wa}` : "", d.passwordBaru ? "password" : ""].filter(Boolean);
+  if (berubah.length) await sendGowa(a.waNumber, `Data akun affiliator Tirtonic kamu diubah: ${berubah.join(", ")}. Kalau bukan kamu, segera hubungi Tirtonic.`).catch(() => false);
+  revalidatePath("/afiliasi", "layout");
+  return { ok: true, message: "Data tersimpan." };
+}
