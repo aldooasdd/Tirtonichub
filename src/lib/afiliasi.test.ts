@@ -20,14 +20,14 @@ test("ringkasan dashboard & payout", async () => {
   const now = new Date("2026-12-08T05:00:00Z");
   const d = (s: string) => new Date(s);
   const r = ringkasAfiliasi([
-    { createdAt: d("2026-12-08T01:00:00Z"), status: "DELIVERED", untung: 100, dibayarAt: null, items: [{ qty: 2 }] },
-    { createdAt: d("2026-12-08T02:00:00Z"), status: "CANCELLED", untung: 999, dibayarAt: null, items: [{ qty: 5 }] },
-    { createdAt: d("2026-12-01T02:00:00Z"), status: "DELIVERED", untung: 50, dibayarAt: d("2026-12-05T03:00:00Z"), items: [{ qty: 1 }] },
-    { createdAt: d("2026-11-20T02:00:00Z"), status: "DELIVERED", untung: 30, dibayarAt: d("2026-11-25T03:00:00Z"), items: [{ qty: 1 }] },
+    { createdAt: d("2026-12-08T01:00:00Z"), status: "DELIVERED", untung: 100, subtotal: 1000, dibayarAt: null, items: [{ qty: 2 }] },
+    { createdAt: d("2026-12-08T02:00:00Z"), status: "CANCELLED", untung: 999, subtotal: 9999, dibayarAt: null, items: [{ qty: 5 }] },
+    { createdAt: d("2026-12-01T02:00:00Z"), status: "DELIVERED", untung: 50, subtotal: 500, dibayarAt: d("2026-12-05T03:00:00Z"), items: [{ qty: 1 }] },
+    { createdAt: d("2026-11-20T02:00:00Z"), status: "DELIVERED", untung: 30, subtotal: 300, dibayarAt: d("2026-11-25T03:00:00Z"), items: [{ qty: 1 }] },
   ], now);
   assert.equal(r.hari.length, 90);
   assert.deepEqual(r.hari.at(-1), { tgl: "2026-12-08", terjual: 2, untung: 100 });
-  assert.equal(r.totalPayout, 80);
-  assert.equal(r.nextPayout, 100);
+  assert.equal(r.saldo, 100);
+  assert.equal(r.totalPenjualan, 1800);
   assert.equal(r.prevPayout, 50);
 });

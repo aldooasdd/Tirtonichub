@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarClock, History, Wallet } from "lucide-react";
+import { History, ShoppingBag, Wallet } from "lucide-react";
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const compact = (n: number) => (n >= 1_000_000 ? (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "jt" : n >= 1000 ? Math.round(n / 1000) + "rb" : String(n));
@@ -24,7 +24,7 @@ function Tip({ active, payload }: TipProps) {
 }
 
 /** Dashboard affiliator: Sales Overview (barang terjual & keuntungan) + kartu Payout. */
-export function OverviewAfiliasi({ hari, totalPayout, nextPayout, prevPayout }: { hari: Hari[]; totalPayout: number; nextPayout: number; prevPayout: number }) {
+export function OverviewAfiliasi({ hari, saldo, totalPenjualan, prevPayout }: { hari: Hari[]; saldo: number; totalPenjualan: number; prevPayout: number }) {
   const [n, setN] = useState<(typeof RENTANG)[number]>(30);
   const data = hari.slice(-n);
   const terjual = data.reduce((s, h) => s + h.terjual, 0);
@@ -68,10 +68,10 @@ export function OverviewAfiliasi({ hari, totalPayout, nextPayout, prevPayout }: 
         </div>
       </section>
       <section className="space-y-3 rounded-2xl bg-blue-600 p-4 text-white">
-        <h2 className="font-semibold">Payout</h2>
+        <h2 className="font-semibold">Saldo</h2>
         {[
-          { icon: Wallet, label: "Total payout", nilai: totalPayout, warna: "bg-blue-100 text-blue-700" },
-          { icon: CalendarClock, label: "Payout berikutnya", nilai: nextPayout, warna: "bg-amber-100 text-amber-700" },
+          { icon: Wallet, label: "Saldo kamu", nilai: saldo, warna: "bg-blue-100 text-blue-700" },
+          { icon: ShoppingBag, label: "Total penjualan", nilai: totalPenjualan, warna: "bg-amber-100 text-amber-700" },
           { icon: History, label: "Payout sebelumnya", nilai: prevPayout, warna: "bg-emerald-100 text-emerald-700" },
         ].map((k) => (
           <div key={k.label} className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 p-3">
@@ -82,7 +82,7 @@ export function OverviewAfiliasi({ hari, totalPayout, nextPayout, prevPayout }: 
             </div>
           </div>
         ))}
-        <p className="text-12 text-white/70">Payout berikutnya = keuntungan pesanan selesai yang belum ditransfer.</p>
+        <p className="text-12 text-white/70">Saldo = keuntungan pesanan selesai yang belum ditransfer. Total penjualan = harga jual kamu ke pelanggan.</p>
       </section>
     </div>
   );
