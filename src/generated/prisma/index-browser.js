@@ -1293,6 +1293,49 @@ exports.Prisma.AksesUserScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.AfiliatorScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  alamat: 'alamat',
+  waNumber: 'waNumber',
+  bank: 'bank',
+  noRekening: 'noRekening',
+  passwordHash: 'passwordHash',
+  status: 'status',
+  createdAt: 'createdAt',
+  disetujuiAt: 'disetujuiAt',
+  disetujuiOleh: 'disetujuiOleh'
+};
+
+exports.Prisma.AfiliatorSesiScalarFieldEnum = {
+  id: 'id',
+  afiliatorId: 'afiliatorId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AfiliasiProdukScalarFieldEnum = {
+  produkKey: 'produkKey',
+  diskon: 'diskon',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AfiliasiPesananScalarFieldEnum = {
+  id: 'id',
+  afiliatorId: 'afiliatorId',
+  kode: 'kode',
+  invoice: 'invoice',
+  nama: 'nama',
+  telepon: 'telepon',
+  subtotal: 'subtotal',
+  untung: 'untung',
+  status: 'status',
+  items: 'items',
+  dibayarAt: 'dibayarAt',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1481,7 +1524,11 @@ exports.Prisma.ModelName = {
   InboxKirim: 'InboxKirim',
   FotoRil: 'FotoRil',
   AksesPeran: 'AksesPeran',
-  AksesUser: 'AksesUser'
+  AksesUser: 'AksesUser',
+  Afiliator: 'Afiliator',
+  AfiliatorSesi: 'AfiliatorSesi',
+  AfiliasiProduk: 'AfiliasiProduk',
+  AfiliasiPesanan: 'AfiliasiPesanan'
 };
 
 /**

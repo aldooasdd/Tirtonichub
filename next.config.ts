@@ -9,7 +9,15 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "30mb" },
   },
   async rewrites() {
-    return [{ source: "/studio", destination: "/studio/index.html" }];
+    return {
+      // portal.tirtonichub.com = portal affiliator: semua halaman (kecuali aset, /api, /_next) → /afiliasi/*. Halaman karyawan tak terjangkau dari host ini.
+      beforeFiles: [
+        { source: "/", has: [{ type: "host", value: "portal.tirtonichub.com" }], destination: "/afiliasi" },
+        { source: "/:path((?!_next/|api/|afiliasi)[^.]*)", has: [{ type: "host", value: "portal.tirtonichub.com" }], destination: "/afiliasi/:path" },
+      ],
+      afterFiles: [{ source: "/studio", destination: "/studio/index.html" }],
+      fallback: [],
+    };
   },
   turbopack: {
     rules: {

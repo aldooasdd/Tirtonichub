@@ -501,6 +501,26 @@ export type AksesPeran = $Result.DefaultSelection<Prisma.$AksesPeranPayload>
  * Izin khusus per orang (mis. Inbox untuk Zaki). Menang atas izin peran.
  */
 export type AksesUser = $Result.DefaultSelection<Prisma.$AksesUserPayload>
+/**
+ * Model Afiliator
+ * Affiliator: mitra luar (bukan karyawan). Portal /afiliasi, login nomor WA + password. Disetujui Owner di Admin → Afiliator.
+ */
+export type Afiliator = $Result.DefaultSelection<Prisma.$AfiliatorPayload>
+/**
+ * Model AfiliatorSesi
+ * 
+ */
+export type AfiliatorSesi = $Result.DefaultSelection<Prisma.$AfiliatorSesiPayload>
+/**
+ * Model AfiliasiProduk
+ * Produk Master (ProductGroup.key) yang dibuka untuk affiliator + diskon khusus (% dari harga web) = harga affiliator.
+ */
+export type AfiliasiProduk = $Result.DefaultSelection<Prisma.$AfiliasiProdukPayload>
+/**
+ * Model AfiliasiPesanan
+ * Pesanan dibuat affiliator → link tirtonic.com/o/{kode} (hubThread "a:<afiliatorId>"). untung = Σ (harga jual − harga affiliator) × qty.
+ */
+export type AfiliasiPesanan = $Result.DefaultSelection<Prisma.$AfiliasiPesananPayload>
 
 /**
  * Enums
@@ -1703,6 +1723,46 @@ export class PrismaClient<
     * ```
     */
   get aksesUser(): Prisma.AksesUserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.afiliator`: Exposes CRUD operations for the **Afiliator** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Afiliators
+    * const afiliators = await prisma.afiliator.findMany()
+    * ```
+    */
+  get afiliator(): Prisma.AfiliatorDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.afiliatorSesi`: Exposes CRUD operations for the **AfiliatorSesi** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AfiliatorSesis
+    * const afiliatorSesis = await prisma.afiliatorSesi.findMany()
+    * ```
+    */
+  get afiliatorSesi(): Prisma.AfiliatorSesiDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.afiliasiProduk`: Exposes CRUD operations for the **AfiliasiProduk** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AfiliasiProduks
+    * const afiliasiProduks = await prisma.afiliasiProduk.findMany()
+    * ```
+    */
+  get afiliasiProduk(): Prisma.AfiliasiProdukDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.afiliasiPesanan`: Exposes CRUD operations for the **AfiliasiPesanan** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AfiliasiPesanans
+    * const afiliasiPesanans = await prisma.afiliasiPesanan.findMany()
+    * ```
+    */
+  get afiliasiPesanan(): Prisma.AfiliasiPesananDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2239,7 +2299,11 @@ export namespace Prisma {
     InboxKirim: 'InboxKirim',
     FotoRil: 'FotoRil',
     AksesPeran: 'AksesPeran',
-    AksesUser: 'AksesUser'
+    AksesUser: 'AksesUser',
+    Afiliator: 'Afiliator',
+    AfiliatorSesi: 'AfiliatorSesi',
+    AfiliasiProduk: 'AfiliasiProduk',
+    AfiliasiPesanan: 'AfiliasiPesanan'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2258,7 +2322,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -9366,6 +9430,302 @@ export namespace Prisma {
           }
         }
       }
+      Afiliator: {
+        payload: Prisma.$AfiliatorPayload<ExtArgs>
+        fields: Prisma.AfiliatorFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AfiliatorFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AfiliatorFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>
+          }
+          findFirst: {
+            args: Prisma.AfiliatorFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AfiliatorFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>
+          }
+          findMany: {
+            args: Prisma.AfiliatorFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>[]
+          }
+          create: {
+            args: Prisma.AfiliatorCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>
+          }
+          createMany: {
+            args: Prisma.AfiliatorCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AfiliatorCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>[]
+          }
+          delete: {
+            args: Prisma.AfiliatorDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>
+          }
+          update: {
+            args: Prisma.AfiliatorUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>
+          }
+          deleteMany: {
+            args: Prisma.AfiliatorDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AfiliatorUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AfiliatorUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>[]
+          }
+          upsert: {
+            args: Prisma.AfiliatorUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorPayload>
+          }
+          aggregate: {
+            args: Prisma.AfiliatorAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAfiliator>
+          }
+          groupBy: {
+            args: Prisma.AfiliatorGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AfiliatorGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AfiliatorCountArgs<ExtArgs>
+            result: $Utils.Optional<AfiliatorCountAggregateOutputType> | number
+          }
+        }
+      }
+      AfiliatorSesi: {
+        payload: Prisma.$AfiliatorSesiPayload<ExtArgs>
+        fields: Prisma.AfiliatorSesiFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AfiliatorSesiFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AfiliatorSesiFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>
+          }
+          findFirst: {
+            args: Prisma.AfiliatorSesiFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AfiliatorSesiFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>
+          }
+          findMany: {
+            args: Prisma.AfiliatorSesiFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>[]
+          }
+          create: {
+            args: Prisma.AfiliatorSesiCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>
+          }
+          createMany: {
+            args: Prisma.AfiliatorSesiCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AfiliatorSesiCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>[]
+          }
+          delete: {
+            args: Prisma.AfiliatorSesiDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>
+          }
+          update: {
+            args: Prisma.AfiliatorSesiUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>
+          }
+          deleteMany: {
+            args: Prisma.AfiliatorSesiDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AfiliatorSesiUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AfiliatorSesiUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>[]
+          }
+          upsert: {
+            args: Prisma.AfiliatorSesiUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliatorSesiPayload>
+          }
+          aggregate: {
+            args: Prisma.AfiliatorSesiAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAfiliatorSesi>
+          }
+          groupBy: {
+            args: Prisma.AfiliatorSesiGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AfiliatorSesiGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AfiliatorSesiCountArgs<ExtArgs>
+            result: $Utils.Optional<AfiliatorSesiCountAggregateOutputType> | number
+          }
+        }
+      }
+      AfiliasiProduk: {
+        payload: Prisma.$AfiliasiProdukPayload<ExtArgs>
+        fields: Prisma.AfiliasiProdukFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AfiliasiProdukFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AfiliasiProdukFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>
+          }
+          findFirst: {
+            args: Prisma.AfiliasiProdukFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AfiliasiProdukFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>
+          }
+          findMany: {
+            args: Prisma.AfiliasiProdukFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>[]
+          }
+          create: {
+            args: Prisma.AfiliasiProdukCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>
+          }
+          createMany: {
+            args: Prisma.AfiliasiProdukCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AfiliasiProdukCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>[]
+          }
+          delete: {
+            args: Prisma.AfiliasiProdukDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>
+          }
+          update: {
+            args: Prisma.AfiliasiProdukUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>
+          }
+          deleteMany: {
+            args: Prisma.AfiliasiProdukDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AfiliasiProdukUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AfiliasiProdukUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>[]
+          }
+          upsert: {
+            args: Prisma.AfiliasiProdukUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiProdukPayload>
+          }
+          aggregate: {
+            args: Prisma.AfiliasiProdukAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAfiliasiProduk>
+          }
+          groupBy: {
+            args: Prisma.AfiliasiProdukGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AfiliasiProdukGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AfiliasiProdukCountArgs<ExtArgs>
+            result: $Utils.Optional<AfiliasiProdukCountAggregateOutputType> | number
+          }
+        }
+      }
+      AfiliasiPesanan: {
+        payload: Prisma.$AfiliasiPesananPayload<ExtArgs>
+        fields: Prisma.AfiliasiPesananFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AfiliasiPesananFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AfiliasiPesananFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>
+          }
+          findFirst: {
+            args: Prisma.AfiliasiPesananFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AfiliasiPesananFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>
+          }
+          findMany: {
+            args: Prisma.AfiliasiPesananFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>[]
+          }
+          create: {
+            args: Prisma.AfiliasiPesananCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>
+          }
+          createMany: {
+            args: Prisma.AfiliasiPesananCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AfiliasiPesananCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>[]
+          }
+          delete: {
+            args: Prisma.AfiliasiPesananDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>
+          }
+          update: {
+            args: Prisma.AfiliasiPesananUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>
+          }
+          deleteMany: {
+            args: Prisma.AfiliasiPesananDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AfiliasiPesananUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AfiliasiPesananUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>[]
+          }
+          upsert: {
+            args: Prisma.AfiliasiPesananUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfiliasiPesananPayload>
+          }
+          aggregate: {
+            args: Prisma.AfiliasiPesananAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAfiliasiPesanan>
+          }
+          groupBy: {
+            args: Prisma.AfiliasiPesananGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AfiliasiPesananGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AfiliasiPesananCountArgs<ExtArgs>
+            result: $Utils.Optional<AfiliasiPesananCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -9558,6 +9918,10 @@ export namespace Prisma {
     fotoRil?: FotoRilOmit
     aksesPeran?: AksesPeranOmit
     aksesUser?: AksesUserOmit
+    afiliator?: AfiliatorOmit
+    afiliatorSesi?: AfiliatorSesiOmit
+    afiliasiProduk?: AfiliasiProdukOmit
+    afiliasiPesanan?: AfiliasiPesananOmit
   }
 
   /* Types for Logging */
@@ -10187,6 +10551,46 @@ export namespace Prisma {
    */
   export type OpnameCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OpnameItemWhereInput
+  }
+
+
+  /**
+   * Count Type AfiliatorCountOutputType
+   */
+
+  export type AfiliatorCountOutputType = {
+    sesi: number
+    pesanan: number
+  }
+
+  export type AfiliatorCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sesi?: boolean | AfiliatorCountOutputTypeCountSesiArgs
+    pesanan?: boolean | AfiliatorCountOutputTypeCountPesananArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * AfiliatorCountOutputType without action
+   */
+  export type AfiliatorCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorCountOutputType
+     */
+    select?: AfiliatorCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AfiliatorCountOutputType without action
+   */
+  export type AfiliatorCountOutputTypeCountSesiArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfiliatorSesiWhereInput
+  }
+
+  /**
+   * AfiliatorCountOutputType without action
+   */
+  export type AfiliatorCountOutputTypeCountPesananArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfiliasiPesananWhereInput
   }
 
 
@@ -115780,6 +116184,4426 @@ export namespace Prisma {
 
 
   /**
+   * Model Afiliator
+   */
+
+  export type AggregateAfiliator = {
+    _count: AfiliatorCountAggregateOutputType | null
+    _min: AfiliatorMinAggregateOutputType | null
+    _max: AfiliatorMaxAggregateOutputType | null
+  }
+
+  export type AfiliatorMinAggregateOutputType = {
+    id: string | null
+    nama: string | null
+    alamat: string | null
+    waNumber: string | null
+    bank: string | null
+    noRekening: string | null
+    passwordHash: string | null
+    status: string | null
+    createdAt: Date | null
+    disetujuiAt: Date | null
+    disetujuiOleh: string | null
+  }
+
+  export type AfiliatorMaxAggregateOutputType = {
+    id: string | null
+    nama: string | null
+    alamat: string | null
+    waNumber: string | null
+    bank: string | null
+    noRekening: string | null
+    passwordHash: string | null
+    status: string | null
+    createdAt: Date | null
+    disetujuiAt: Date | null
+    disetujuiOleh: string | null
+  }
+
+  export type AfiliatorCountAggregateOutputType = {
+    id: number
+    nama: number
+    alamat: number
+    waNumber: number
+    bank: number
+    noRekening: number
+    passwordHash: number
+    status: number
+    createdAt: number
+    disetujuiAt: number
+    disetujuiOleh: number
+    _all: number
+  }
+
+
+  export type AfiliatorMinAggregateInputType = {
+    id?: true
+    nama?: true
+    alamat?: true
+    waNumber?: true
+    bank?: true
+    noRekening?: true
+    passwordHash?: true
+    status?: true
+    createdAt?: true
+    disetujuiAt?: true
+    disetujuiOleh?: true
+  }
+
+  export type AfiliatorMaxAggregateInputType = {
+    id?: true
+    nama?: true
+    alamat?: true
+    waNumber?: true
+    bank?: true
+    noRekening?: true
+    passwordHash?: true
+    status?: true
+    createdAt?: true
+    disetujuiAt?: true
+    disetujuiOleh?: true
+  }
+
+  export type AfiliatorCountAggregateInputType = {
+    id?: true
+    nama?: true
+    alamat?: true
+    waNumber?: true
+    bank?: true
+    noRekening?: true
+    passwordHash?: true
+    status?: true
+    createdAt?: true
+    disetujuiAt?: true
+    disetujuiOleh?: true
+    _all?: true
+  }
+
+  export type AfiliatorAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Afiliator to aggregate.
+     */
+    where?: AfiliatorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Afiliators to fetch.
+     */
+    orderBy?: AfiliatorOrderByWithRelationInput | AfiliatorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AfiliatorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Afiliators from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Afiliators.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Afiliators
+    **/
+    _count?: true | AfiliatorCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AfiliatorMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AfiliatorMaxAggregateInputType
+  }
+
+  export type GetAfiliatorAggregateType<T extends AfiliatorAggregateArgs> = {
+        [P in keyof T & keyof AggregateAfiliator]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAfiliator[P]>
+      : GetScalarType<T[P], AggregateAfiliator[P]>
+  }
+
+
+
+
+  export type AfiliatorGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfiliatorWhereInput
+    orderBy?: AfiliatorOrderByWithAggregationInput | AfiliatorOrderByWithAggregationInput[]
+    by: AfiliatorScalarFieldEnum[] | AfiliatorScalarFieldEnum
+    having?: AfiliatorScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AfiliatorCountAggregateInputType | true
+    _min?: AfiliatorMinAggregateInputType
+    _max?: AfiliatorMaxAggregateInputType
+  }
+
+  export type AfiliatorGroupByOutputType = {
+    id: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status: string
+    createdAt: Date
+    disetujuiAt: Date | null
+    disetujuiOleh: string | null
+    _count: AfiliatorCountAggregateOutputType | null
+    _min: AfiliatorMinAggregateOutputType | null
+    _max: AfiliatorMaxAggregateOutputType | null
+  }
+
+  type GetAfiliatorGroupByPayload<T extends AfiliatorGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AfiliatorGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AfiliatorGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AfiliatorGroupByOutputType[P]>
+            : GetScalarType<T[P], AfiliatorGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AfiliatorSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    nama?: boolean
+    alamat?: boolean
+    waNumber?: boolean
+    bank?: boolean
+    noRekening?: boolean
+    passwordHash?: boolean
+    status?: boolean
+    createdAt?: boolean
+    disetujuiAt?: boolean
+    disetujuiOleh?: boolean
+    sesi?: boolean | Afiliator$sesiArgs<ExtArgs>
+    pesanan?: boolean | Afiliator$pesananArgs<ExtArgs>
+    _count?: boolean | AfiliatorCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliator"]>
+
+  export type AfiliatorSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    nama?: boolean
+    alamat?: boolean
+    waNumber?: boolean
+    bank?: boolean
+    noRekening?: boolean
+    passwordHash?: boolean
+    status?: boolean
+    createdAt?: boolean
+    disetujuiAt?: boolean
+    disetujuiOleh?: boolean
+  }, ExtArgs["result"]["afiliator"]>
+
+  export type AfiliatorSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    nama?: boolean
+    alamat?: boolean
+    waNumber?: boolean
+    bank?: boolean
+    noRekening?: boolean
+    passwordHash?: boolean
+    status?: boolean
+    createdAt?: boolean
+    disetujuiAt?: boolean
+    disetujuiOleh?: boolean
+  }, ExtArgs["result"]["afiliator"]>
+
+  export type AfiliatorSelectScalar = {
+    id?: boolean
+    nama?: boolean
+    alamat?: boolean
+    waNumber?: boolean
+    bank?: boolean
+    noRekening?: boolean
+    passwordHash?: boolean
+    status?: boolean
+    createdAt?: boolean
+    disetujuiAt?: boolean
+    disetujuiOleh?: boolean
+  }
+
+  export type AfiliatorOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "nama" | "alamat" | "waNumber" | "bank" | "noRekening" | "passwordHash" | "status" | "createdAt" | "disetujuiAt" | "disetujuiOleh", ExtArgs["result"]["afiliator"]>
+  export type AfiliatorInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sesi?: boolean | Afiliator$sesiArgs<ExtArgs>
+    pesanan?: boolean | Afiliator$pesananArgs<ExtArgs>
+    _count?: boolean | AfiliatorCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type AfiliatorIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type AfiliatorIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $AfiliatorPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Afiliator"
+    objects: {
+      sesi: Prisma.$AfiliatorSesiPayload<ExtArgs>[]
+      pesanan: Prisma.$AfiliasiPesananPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      nama: string
+      alamat: string
+      waNumber: string
+      bank: string
+      noRekening: string
+      passwordHash: string
+      status: string
+      createdAt: Date
+      disetujuiAt: Date | null
+      disetujuiOleh: string | null
+    }, ExtArgs["result"]["afiliator"]>
+    composites: {}
+  }
+
+  type AfiliatorGetPayload<S extends boolean | null | undefined | AfiliatorDefaultArgs> = $Result.GetResult<Prisma.$AfiliatorPayload, S>
+
+  type AfiliatorCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AfiliatorFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AfiliatorCountAggregateInputType | true
+    }
+
+  export interface AfiliatorDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Afiliator'], meta: { name: 'Afiliator' } }
+    /**
+     * Find zero or one Afiliator that matches the filter.
+     * @param {AfiliatorFindUniqueArgs} args - Arguments to find a Afiliator
+     * @example
+     * // Get one Afiliator
+     * const afiliator = await prisma.afiliator.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AfiliatorFindUniqueArgs>(args: SelectSubset<T, AfiliatorFindUniqueArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Afiliator that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AfiliatorFindUniqueOrThrowArgs} args - Arguments to find a Afiliator
+     * @example
+     * // Get one Afiliator
+     * const afiliator = await prisma.afiliator.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AfiliatorFindUniqueOrThrowArgs>(args: SelectSubset<T, AfiliatorFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Afiliator that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorFindFirstArgs} args - Arguments to find a Afiliator
+     * @example
+     * // Get one Afiliator
+     * const afiliator = await prisma.afiliator.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AfiliatorFindFirstArgs>(args?: SelectSubset<T, AfiliatorFindFirstArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Afiliator that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorFindFirstOrThrowArgs} args - Arguments to find a Afiliator
+     * @example
+     * // Get one Afiliator
+     * const afiliator = await prisma.afiliator.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AfiliatorFindFirstOrThrowArgs>(args?: SelectSubset<T, AfiliatorFindFirstOrThrowArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Afiliators that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Afiliators
+     * const afiliators = await prisma.afiliator.findMany()
+     * 
+     * // Get first 10 Afiliators
+     * const afiliators = await prisma.afiliator.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const afiliatorWithIdOnly = await prisma.afiliator.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AfiliatorFindManyArgs>(args?: SelectSubset<T, AfiliatorFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Afiliator.
+     * @param {AfiliatorCreateArgs} args - Arguments to create a Afiliator.
+     * @example
+     * // Create one Afiliator
+     * const Afiliator = await prisma.afiliator.create({
+     *   data: {
+     *     // ... data to create a Afiliator
+     *   }
+     * })
+     * 
+     */
+    create<T extends AfiliatorCreateArgs>(args: SelectSubset<T, AfiliatorCreateArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Afiliators.
+     * @param {AfiliatorCreateManyArgs} args - Arguments to create many Afiliators.
+     * @example
+     * // Create many Afiliators
+     * const afiliator = await prisma.afiliator.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AfiliatorCreateManyArgs>(args?: SelectSubset<T, AfiliatorCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Afiliators and returns the data saved in the database.
+     * @param {AfiliatorCreateManyAndReturnArgs} args - Arguments to create many Afiliators.
+     * @example
+     * // Create many Afiliators
+     * const afiliator = await prisma.afiliator.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Afiliators and only return the `id`
+     * const afiliatorWithIdOnly = await prisma.afiliator.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AfiliatorCreateManyAndReturnArgs>(args?: SelectSubset<T, AfiliatorCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Afiliator.
+     * @param {AfiliatorDeleteArgs} args - Arguments to delete one Afiliator.
+     * @example
+     * // Delete one Afiliator
+     * const Afiliator = await prisma.afiliator.delete({
+     *   where: {
+     *     // ... filter to delete one Afiliator
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AfiliatorDeleteArgs>(args: SelectSubset<T, AfiliatorDeleteArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Afiliator.
+     * @param {AfiliatorUpdateArgs} args - Arguments to update one Afiliator.
+     * @example
+     * // Update one Afiliator
+     * const afiliator = await prisma.afiliator.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AfiliatorUpdateArgs>(args: SelectSubset<T, AfiliatorUpdateArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Afiliators.
+     * @param {AfiliatorDeleteManyArgs} args - Arguments to filter Afiliators to delete.
+     * @example
+     * // Delete a few Afiliators
+     * const { count } = await prisma.afiliator.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AfiliatorDeleteManyArgs>(args?: SelectSubset<T, AfiliatorDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Afiliators.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Afiliators
+     * const afiliator = await prisma.afiliator.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AfiliatorUpdateManyArgs>(args: SelectSubset<T, AfiliatorUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Afiliators and returns the data updated in the database.
+     * @param {AfiliatorUpdateManyAndReturnArgs} args - Arguments to update many Afiliators.
+     * @example
+     * // Update many Afiliators
+     * const afiliator = await prisma.afiliator.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Afiliators and only return the `id`
+     * const afiliatorWithIdOnly = await prisma.afiliator.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AfiliatorUpdateManyAndReturnArgs>(args: SelectSubset<T, AfiliatorUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Afiliator.
+     * @param {AfiliatorUpsertArgs} args - Arguments to update or create a Afiliator.
+     * @example
+     * // Update or create a Afiliator
+     * const afiliator = await prisma.afiliator.upsert({
+     *   create: {
+     *     // ... data to create a Afiliator
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Afiliator we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AfiliatorUpsertArgs>(args: SelectSubset<T, AfiliatorUpsertArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Afiliators.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorCountArgs} args - Arguments to filter Afiliators to count.
+     * @example
+     * // Count the number of Afiliators
+     * const count = await prisma.afiliator.count({
+     *   where: {
+     *     // ... the filter for the Afiliators we want to count
+     *   }
+     * })
+    **/
+    count<T extends AfiliatorCountArgs>(
+      args?: Subset<T, AfiliatorCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AfiliatorCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Afiliator.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AfiliatorAggregateArgs>(args: Subset<T, AfiliatorAggregateArgs>): Prisma.PrismaPromise<GetAfiliatorAggregateType<T>>
+
+    /**
+     * Group by Afiliator.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AfiliatorGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AfiliatorGroupByArgs['orderBy'] }
+        : { orderBy?: AfiliatorGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AfiliatorGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAfiliatorGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Afiliator model
+   */
+  readonly fields: AfiliatorFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Afiliator.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AfiliatorClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    sesi<T extends Afiliator$sesiArgs<ExtArgs> = {}>(args?: Subset<T, Afiliator$sesiArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    pesanan<T extends Afiliator$pesananArgs<ExtArgs> = {}>(args?: Subset<T, Afiliator$pesananArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Afiliator model
+   */
+  interface AfiliatorFieldRefs {
+    readonly id: FieldRef<"Afiliator", 'String'>
+    readonly nama: FieldRef<"Afiliator", 'String'>
+    readonly alamat: FieldRef<"Afiliator", 'String'>
+    readonly waNumber: FieldRef<"Afiliator", 'String'>
+    readonly bank: FieldRef<"Afiliator", 'String'>
+    readonly noRekening: FieldRef<"Afiliator", 'String'>
+    readonly passwordHash: FieldRef<"Afiliator", 'String'>
+    readonly status: FieldRef<"Afiliator", 'String'>
+    readonly createdAt: FieldRef<"Afiliator", 'DateTime'>
+    readonly disetujuiAt: FieldRef<"Afiliator", 'DateTime'>
+    readonly disetujuiOleh: FieldRef<"Afiliator", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Afiliator findUnique
+   */
+  export type AfiliatorFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * Filter, which Afiliator to fetch.
+     */
+    where: AfiliatorWhereUniqueInput
+  }
+
+  /**
+   * Afiliator findUniqueOrThrow
+   */
+  export type AfiliatorFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * Filter, which Afiliator to fetch.
+     */
+    where: AfiliatorWhereUniqueInput
+  }
+
+  /**
+   * Afiliator findFirst
+   */
+  export type AfiliatorFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * Filter, which Afiliator to fetch.
+     */
+    where?: AfiliatorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Afiliators to fetch.
+     */
+    orderBy?: AfiliatorOrderByWithRelationInput | AfiliatorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Afiliators.
+     */
+    cursor?: AfiliatorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Afiliators from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Afiliators.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Afiliators.
+     */
+    distinct?: AfiliatorScalarFieldEnum | AfiliatorScalarFieldEnum[]
+  }
+
+  /**
+   * Afiliator findFirstOrThrow
+   */
+  export type AfiliatorFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * Filter, which Afiliator to fetch.
+     */
+    where?: AfiliatorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Afiliators to fetch.
+     */
+    orderBy?: AfiliatorOrderByWithRelationInput | AfiliatorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Afiliators.
+     */
+    cursor?: AfiliatorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Afiliators from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Afiliators.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Afiliators.
+     */
+    distinct?: AfiliatorScalarFieldEnum | AfiliatorScalarFieldEnum[]
+  }
+
+  /**
+   * Afiliator findMany
+   */
+  export type AfiliatorFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * Filter, which Afiliators to fetch.
+     */
+    where?: AfiliatorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Afiliators to fetch.
+     */
+    orderBy?: AfiliatorOrderByWithRelationInput | AfiliatorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Afiliators.
+     */
+    cursor?: AfiliatorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Afiliators from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Afiliators.
+     */
+    skip?: number
+    distinct?: AfiliatorScalarFieldEnum | AfiliatorScalarFieldEnum[]
+  }
+
+  /**
+   * Afiliator create
+   */
+  export type AfiliatorCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Afiliator.
+     */
+    data: XOR<AfiliatorCreateInput, AfiliatorUncheckedCreateInput>
+  }
+
+  /**
+   * Afiliator createMany
+   */
+  export type AfiliatorCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Afiliators.
+     */
+    data: AfiliatorCreateManyInput | AfiliatorCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Afiliator createManyAndReturn
+   */
+  export type AfiliatorCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * The data used to create many Afiliators.
+     */
+    data: AfiliatorCreateManyInput | AfiliatorCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Afiliator update
+   */
+  export type AfiliatorUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Afiliator.
+     */
+    data: XOR<AfiliatorUpdateInput, AfiliatorUncheckedUpdateInput>
+    /**
+     * Choose, which Afiliator to update.
+     */
+    where: AfiliatorWhereUniqueInput
+  }
+
+  /**
+   * Afiliator updateMany
+   */
+  export type AfiliatorUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Afiliators.
+     */
+    data: XOR<AfiliatorUpdateManyMutationInput, AfiliatorUncheckedUpdateManyInput>
+    /**
+     * Filter which Afiliators to update
+     */
+    where?: AfiliatorWhereInput
+    /**
+     * Limit how many Afiliators to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Afiliator updateManyAndReturn
+   */
+  export type AfiliatorUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * The data used to update Afiliators.
+     */
+    data: XOR<AfiliatorUpdateManyMutationInput, AfiliatorUncheckedUpdateManyInput>
+    /**
+     * Filter which Afiliators to update
+     */
+    where?: AfiliatorWhereInput
+    /**
+     * Limit how many Afiliators to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Afiliator upsert
+   */
+  export type AfiliatorUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Afiliator to update in case it exists.
+     */
+    where: AfiliatorWhereUniqueInput
+    /**
+     * In case the Afiliator found by the `where` argument doesn't exist, create a new Afiliator with this data.
+     */
+    create: XOR<AfiliatorCreateInput, AfiliatorUncheckedCreateInput>
+    /**
+     * In case the Afiliator was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AfiliatorUpdateInput, AfiliatorUncheckedUpdateInput>
+  }
+
+  /**
+   * Afiliator delete
+   */
+  export type AfiliatorDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+    /**
+     * Filter which Afiliator to delete.
+     */
+    where: AfiliatorWhereUniqueInput
+  }
+
+  /**
+   * Afiliator deleteMany
+   */
+  export type AfiliatorDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Afiliators to delete
+     */
+    where?: AfiliatorWhereInput
+    /**
+     * Limit how many Afiliators to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Afiliator.sesi
+   */
+  export type Afiliator$sesiArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    where?: AfiliatorSesiWhereInput
+    orderBy?: AfiliatorSesiOrderByWithRelationInput | AfiliatorSesiOrderByWithRelationInput[]
+    cursor?: AfiliatorSesiWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AfiliatorSesiScalarFieldEnum | AfiliatorSesiScalarFieldEnum[]
+  }
+
+  /**
+   * Afiliator.pesanan
+   */
+  export type Afiliator$pesananArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    where?: AfiliasiPesananWhereInput
+    orderBy?: AfiliasiPesananOrderByWithRelationInput | AfiliasiPesananOrderByWithRelationInput[]
+    cursor?: AfiliasiPesananWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AfiliasiPesananScalarFieldEnum | AfiliasiPesananScalarFieldEnum[]
+  }
+
+  /**
+   * Afiliator without action
+   */
+  export type AfiliatorDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Afiliator
+     */
+    select?: AfiliatorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Afiliator
+     */
+    omit?: AfiliatorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AfiliatorSesi
+   */
+
+  export type AggregateAfiliatorSesi = {
+    _count: AfiliatorSesiCountAggregateOutputType | null
+    _min: AfiliatorSesiMinAggregateOutputType | null
+    _max: AfiliatorSesiMaxAggregateOutputType | null
+  }
+
+  export type AfiliatorSesiMinAggregateOutputType = {
+    id: string | null
+    afiliatorId: string | null
+    tokenHash: string | null
+    expiresAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AfiliatorSesiMaxAggregateOutputType = {
+    id: string | null
+    afiliatorId: string | null
+    tokenHash: string | null
+    expiresAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AfiliatorSesiCountAggregateOutputType = {
+    id: number
+    afiliatorId: number
+    tokenHash: number
+    expiresAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AfiliatorSesiMinAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    tokenHash?: true
+    expiresAt?: true
+    createdAt?: true
+  }
+
+  export type AfiliatorSesiMaxAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    tokenHash?: true
+    expiresAt?: true
+    createdAt?: true
+  }
+
+  export type AfiliatorSesiCountAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    tokenHash?: true
+    expiresAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AfiliatorSesiAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfiliatorSesi to aggregate.
+     */
+    where?: AfiliatorSesiWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliatorSesis to fetch.
+     */
+    orderBy?: AfiliatorSesiOrderByWithRelationInput | AfiliatorSesiOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AfiliatorSesiWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliatorSesis from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliatorSesis.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AfiliatorSesis
+    **/
+    _count?: true | AfiliatorSesiCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AfiliatorSesiMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AfiliatorSesiMaxAggregateInputType
+  }
+
+  export type GetAfiliatorSesiAggregateType<T extends AfiliatorSesiAggregateArgs> = {
+        [P in keyof T & keyof AggregateAfiliatorSesi]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAfiliatorSesi[P]>
+      : GetScalarType<T[P], AggregateAfiliatorSesi[P]>
+  }
+
+
+
+
+  export type AfiliatorSesiGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfiliatorSesiWhereInput
+    orderBy?: AfiliatorSesiOrderByWithAggregationInput | AfiliatorSesiOrderByWithAggregationInput[]
+    by: AfiliatorSesiScalarFieldEnum[] | AfiliatorSesiScalarFieldEnum
+    having?: AfiliatorSesiScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AfiliatorSesiCountAggregateInputType | true
+    _min?: AfiliatorSesiMinAggregateInputType
+    _max?: AfiliatorSesiMaxAggregateInputType
+  }
+
+  export type AfiliatorSesiGroupByOutputType = {
+    id: string
+    afiliatorId: string
+    tokenHash: string
+    expiresAt: Date
+    createdAt: Date
+    _count: AfiliatorSesiCountAggregateOutputType | null
+    _min: AfiliatorSesiMinAggregateOutputType | null
+    _max: AfiliatorSesiMaxAggregateOutputType | null
+  }
+
+  type GetAfiliatorSesiGroupByPayload<T extends AfiliatorSesiGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AfiliatorSesiGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AfiliatorSesiGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AfiliatorSesiGroupByOutputType[P]>
+            : GetScalarType<T[P], AfiliatorSesiGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AfiliatorSesiSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliatorSesi"]>
+
+  export type AfiliatorSesiSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliatorSesi"]>
+
+  export type AfiliatorSesiSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliatorSesi"]>
+
+  export type AfiliatorSesiSelectScalar = {
+    id?: boolean
+    afiliatorId?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type AfiliatorSesiOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "afiliatorId" | "tokenHash" | "expiresAt" | "createdAt", ExtArgs["result"]["afiliatorSesi"]>
+  export type AfiliatorSesiInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+  export type AfiliatorSesiIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+  export type AfiliatorSesiIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+
+  export type $AfiliatorSesiPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AfiliatorSesi"
+    objects: {
+      afiliator: Prisma.$AfiliatorPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      afiliatorId: string
+      tokenHash: string
+      expiresAt: Date
+      createdAt: Date
+    }, ExtArgs["result"]["afiliatorSesi"]>
+    composites: {}
+  }
+
+  type AfiliatorSesiGetPayload<S extends boolean | null | undefined | AfiliatorSesiDefaultArgs> = $Result.GetResult<Prisma.$AfiliatorSesiPayload, S>
+
+  type AfiliatorSesiCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AfiliatorSesiFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AfiliatorSesiCountAggregateInputType | true
+    }
+
+  export interface AfiliatorSesiDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AfiliatorSesi'], meta: { name: 'AfiliatorSesi' } }
+    /**
+     * Find zero or one AfiliatorSesi that matches the filter.
+     * @param {AfiliatorSesiFindUniqueArgs} args - Arguments to find a AfiliatorSesi
+     * @example
+     * // Get one AfiliatorSesi
+     * const afiliatorSesi = await prisma.afiliatorSesi.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AfiliatorSesiFindUniqueArgs>(args: SelectSubset<T, AfiliatorSesiFindUniqueArgs<ExtArgs>>): Prisma__AfiliatorSesiClient<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AfiliatorSesi that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AfiliatorSesiFindUniqueOrThrowArgs} args - Arguments to find a AfiliatorSesi
+     * @example
+     * // Get one AfiliatorSesi
+     * const afiliatorSesi = await prisma.afiliatorSesi.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AfiliatorSesiFindUniqueOrThrowArgs>(args: SelectSubset<T, AfiliatorSesiFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AfiliatorSesiClient<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfiliatorSesi that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorSesiFindFirstArgs} args - Arguments to find a AfiliatorSesi
+     * @example
+     * // Get one AfiliatorSesi
+     * const afiliatorSesi = await prisma.afiliatorSesi.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AfiliatorSesiFindFirstArgs>(args?: SelectSubset<T, AfiliatorSesiFindFirstArgs<ExtArgs>>): Prisma__AfiliatorSesiClient<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfiliatorSesi that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorSesiFindFirstOrThrowArgs} args - Arguments to find a AfiliatorSesi
+     * @example
+     * // Get one AfiliatorSesi
+     * const afiliatorSesi = await prisma.afiliatorSesi.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AfiliatorSesiFindFirstOrThrowArgs>(args?: SelectSubset<T, AfiliatorSesiFindFirstOrThrowArgs<ExtArgs>>): Prisma__AfiliatorSesiClient<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AfiliatorSesis that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorSesiFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AfiliatorSesis
+     * const afiliatorSesis = await prisma.afiliatorSesi.findMany()
+     * 
+     * // Get first 10 AfiliatorSesis
+     * const afiliatorSesis = await prisma.afiliatorSesi.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const afiliatorSesiWithIdOnly = await prisma.afiliatorSesi.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AfiliatorSesiFindManyArgs>(args?: SelectSubset<T, AfiliatorSesiFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AfiliatorSesi.
+     * @param {AfiliatorSesiCreateArgs} args - Arguments to create a AfiliatorSesi.
+     * @example
+     * // Create one AfiliatorSesi
+     * const AfiliatorSesi = await prisma.afiliatorSesi.create({
+     *   data: {
+     *     // ... data to create a AfiliatorSesi
+     *   }
+     * })
+     * 
+     */
+    create<T extends AfiliatorSesiCreateArgs>(args: SelectSubset<T, AfiliatorSesiCreateArgs<ExtArgs>>): Prisma__AfiliatorSesiClient<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AfiliatorSesis.
+     * @param {AfiliatorSesiCreateManyArgs} args - Arguments to create many AfiliatorSesis.
+     * @example
+     * // Create many AfiliatorSesis
+     * const afiliatorSesi = await prisma.afiliatorSesi.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AfiliatorSesiCreateManyArgs>(args?: SelectSubset<T, AfiliatorSesiCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AfiliatorSesis and returns the data saved in the database.
+     * @param {AfiliatorSesiCreateManyAndReturnArgs} args - Arguments to create many AfiliatorSesis.
+     * @example
+     * // Create many AfiliatorSesis
+     * const afiliatorSesi = await prisma.afiliatorSesi.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AfiliatorSesis and only return the `id`
+     * const afiliatorSesiWithIdOnly = await prisma.afiliatorSesi.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AfiliatorSesiCreateManyAndReturnArgs>(args?: SelectSubset<T, AfiliatorSesiCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AfiliatorSesi.
+     * @param {AfiliatorSesiDeleteArgs} args - Arguments to delete one AfiliatorSesi.
+     * @example
+     * // Delete one AfiliatorSesi
+     * const AfiliatorSesi = await prisma.afiliatorSesi.delete({
+     *   where: {
+     *     // ... filter to delete one AfiliatorSesi
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AfiliatorSesiDeleteArgs>(args: SelectSubset<T, AfiliatorSesiDeleteArgs<ExtArgs>>): Prisma__AfiliatorSesiClient<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AfiliatorSesi.
+     * @param {AfiliatorSesiUpdateArgs} args - Arguments to update one AfiliatorSesi.
+     * @example
+     * // Update one AfiliatorSesi
+     * const afiliatorSesi = await prisma.afiliatorSesi.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AfiliatorSesiUpdateArgs>(args: SelectSubset<T, AfiliatorSesiUpdateArgs<ExtArgs>>): Prisma__AfiliatorSesiClient<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AfiliatorSesis.
+     * @param {AfiliatorSesiDeleteManyArgs} args - Arguments to filter AfiliatorSesis to delete.
+     * @example
+     * // Delete a few AfiliatorSesis
+     * const { count } = await prisma.afiliatorSesi.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AfiliatorSesiDeleteManyArgs>(args?: SelectSubset<T, AfiliatorSesiDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfiliatorSesis.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorSesiUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AfiliatorSesis
+     * const afiliatorSesi = await prisma.afiliatorSesi.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AfiliatorSesiUpdateManyArgs>(args: SelectSubset<T, AfiliatorSesiUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfiliatorSesis and returns the data updated in the database.
+     * @param {AfiliatorSesiUpdateManyAndReturnArgs} args - Arguments to update many AfiliatorSesis.
+     * @example
+     * // Update many AfiliatorSesis
+     * const afiliatorSesi = await prisma.afiliatorSesi.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AfiliatorSesis and only return the `id`
+     * const afiliatorSesiWithIdOnly = await prisma.afiliatorSesi.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AfiliatorSesiUpdateManyAndReturnArgs>(args: SelectSubset<T, AfiliatorSesiUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AfiliatorSesi.
+     * @param {AfiliatorSesiUpsertArgs} args - Arguments to update or create a AfiliatorSesi.
+     * @example
+     * // Update or create a AfiliatorSesi
+     * const afiliatorSesi = await prisma.afiliatorSesi.upsert({
+     *   create: {
+     *     // ... data to create a AfiliatorSesi
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AfiliatorSesi we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AfiliatorSesiUpsertArgs>(args: SelectSubset<T, AfiliatorSesiUpsertArgs<ExtArgs>>): Prisma__AfiliatorSesiClient<$Result.GetResult<Prisma.$AfiliatorSesiPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AfiliatorSesis.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorSesiCountArgs} args - Arguments to filter AfiliatorSesis to count.
+     * @example
+     * // Count the number of AfiliatorSesis
+     * const count = await prisma.afiliatorSesi.count({
+     *   where: {
+     *     // ... the filter for the AfiliatorSesis we want to count
+     *   }
+     * })
+    **/
+    count<T extends AfiliatorSesiCountArgs>(
+      args?: Subset<T, AfiliatorSesiCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AfiliatorSesiCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AfiliatorSesi.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorSesiAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AfiliatorSesiAggregateArgs>(args: Subset<T, AfiliatorSesiAggregateArgs>): Prisma.PrismaPromise<GetAfiliatorSesiAggregateType<T>>
+
+    /**
+     * Group by AfiliatorSesi.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliatorSesiGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AfiliatorSesiGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AfiliatorSesiGroupByArgs['orderBy'] }
+        : { orderBy?: AfiliatorSesiGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AfiliatorSesiGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAfiliatorSesiGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AfiliatorSesi model
+   */
+  readonly fields: AfiliatorSesiFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AfiliatorSesi.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AfiliatorSesiClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    afiliator<T extends AfiliatorDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AfiliatorDefaultArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AfiliatorSesi model
+   */
+  interface AfiliatorSesiFieldRefs {
+    readonly id: FieldRef<"AfiliatorSesi", 'String'>
+    readonly afiliatorId: FieldRef<"AfiliatorSesi", 'String'>
+    readonly tokenHash: FieldRef<"AfiliatorSesi", 'String'>
+    readonly expiresAt: FieldRef<"AfiliatorSesi", 'DateTime'>
+    readonly createdAt: FieldRef<"AfiliatorSesi", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AfiliatorSesi findUnique
+   */
+  export type AfiliatorSesiFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliatorSesi to fetch.
+     */
+    where: AfiliatorSesiWhereUniqueInput
+  }
+
+  /**
+   * AfiliatorSesi findUniqueOrThrow
+   */
+  export type AfiliatorSesiFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliatorSesi to fetch.
+     */
+    where: AfiliatorSesiWhereUniqueInput
+  }
+
+  /**
+   * AfiliatorSesi findFirst
+   */
+  export type AfiliatorSesiFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliatorSesi to fetch.
+     */
+    where?: AfiliatorSesiWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliatorSesis to fetch.
+     */
+    orderBy?: AfiliatorSesiOrderByWithRelationInput | AfiliatorSesiOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfiliatorSesis.
+     */
+    cursor?: AfiliatorSesiWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliatorSesis from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliatorSesis.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfiliatorSesis.
+     */
+    distinct?: AfiliatorSesiScalarFieldEnum | AfiliatorSesiScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliatorSesi findFirstOrThrow
+   */
+  export type AfiliatorSesiFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliatorSesi to fetch.
+     */
+    where?: AfiliatorSesiWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliatorSesis to fetch.
+     */
+    orderBy?: AfiliatorSesiOrderByWithRelationInput | AfiliatorSesiOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfiliatorSesis.
+     */
+    cursor?: AfiliatorSesiWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliatorSesis from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliatorSesis.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfiliatorSesis.
+     */
+    distinct?: AfiliatorSesiScalarFieldEnum | AfiliatorSesiScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliatorSesi findMany
+   */
+  export type AfiliatorSesiFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliatorSesis to fetch.
+     */
+    where?: AfiliatorSesiWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliatorSesis to fetch.
+     */
+    orderBy?: AfiliatorSesiOrderByWithRelationInput | AfiliatorSesiOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AfiliatorSesis.
+     */
+    cursor?: AfiliatorSesiWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliatorSesis from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliatorSesis.
+     */
+    skip?: number
+    distinct?: AfiliatorSesiScalarFieldEnum | AfiliatorSesiScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliatorSesi create
+   */
+  export type AfiliatorSesiCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AfiliatorSesi.
+     */
+    data: XOR<AfiliatorSesiCreateInput, AfiliatorSesiUncheckedCreateInput>
+  }
+
+  /**
+   * AfiliatorSesi createMany
+   */
+  export type AfiliatorSesiCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AfiliatorSesis.
+     */
+    data: AfiliatorSesiCreateManyInput | AfiliatorSesiCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AfiliatorSesi createManyAndReturn
+   */
+  export type AfiliatorSesiCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * The data used to create many AfiliatorSesis.
+     */
+    data: AfiliatorSesiCreateManyInput | AfiliatorSesiCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AfiliatorSesi update
+   */
+  export type AfiliatorSesiUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AfiliatorSesi.
+     */
+    data: XOR<AfiliatorSesiUpdateInput, AfiliatorSesiUncheckedUpdateInput>
+    /**
+     * Choose, which AfiliatorSesi to update.
+     */
+    where: AfiliatorSesiWhereUniqueInput
+  }
+
+  /**
+   * AfiliatorSesi updateMany
+   */
+  export type AfiliatorSesiUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AfiliatorSesis.
+     */
+    data: XOR<AfiliatorSesiUpdateManyMutationInput, AfiliatorSesiUncheckedUpdateManyInput>
+    /**
+     * Filter which AfiliatorSesis to update
+     */
+    where?: AfiliatorSesiWhereInput
+    /**
+     * Limit how many AfiliatorSesis to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliatorSesi updateManyAndReturn
+   */
+  export type AfiliatorSesiUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * The data used to update AfiliatorSesis.
+     */
+    data: XOR<AfiliatorSesiUpdateManyMutationInput, AfiliatorSesiUncheckedUpdateManyInput>
+    /**
+     * Filter which AfiliatorSesis to update
+     */
+    where?: AfiliatorSesiWhereInput
+    /**
+     * Limit how many AfiliatorSesis to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AfiliatorSesi upsert
+   */
+  export type AfiliatorSesiUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AfiliatorSesi to update in case it exists.
+     */
+    where: AfiliatorSesiWhereUniqueInput
+    /**
+     * In case the AfiliatorSesi found by the `where` argument doesn't exist, create a new AfiliatorSesi with this data.
+     */
+    create: XOR<AfiliatorSesiCreateInput, AfiliatorSesiUncheckedCreateInput>
+    /**
+     * In case the AfiliatorSesi was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AfiliatorSesiUpdateInput, AfiliatorSesiUncheckedUpdateInput>
+  }
+
+  /**
+   * AfiliatorSesi delete
+   */
+  export type AfiliatorSesiDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+    /**
+     * Filter which AfiliatorSesi to delete.
+     */
+    where: AfiliatorSesiWhereUniqueInput
+  }
+
+  /**
+   * AfiliatorSesi deleteMany
+   */
+  export type AfiliatorSesiDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfiliatorSesis to delete
+     */
+    where?: AfiliatorSesiWhereInput
+    /**
+     * Limit how many AfiliatorSesis to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliatorSesi without action
+   */
+  export type AfiliatorSesiDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliatorSesi
+     */
+    select?: AfiliatorSesiSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliatorSesi
+     */
+    omit?: AfiliatorSesiOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliatorSesiInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AfiliasiProduk
+   */
+
+  export type AggregateAfiliasiProduk = {
+    _count: AfiliasiProdukCountAggregateOutputType | null
+    _avg: AfiliasiProdukAvgAggregateOutputType | null
+    _sum: AfiliasiProdukSumAggregateOutputType | null
+    _min: AfiliasiProdukMinAggregateOutputType | null
+    _max: AfiliasiProdukMaxAggregateOutputType | null
+  }
+
+  export type AfiliasiProdukAvgAggregateOutputType = {
+    diskon: number | null
+  }
+
+  export type AfiliasiProdukSumAggregateOutputType = {
+    diskon: number | null
+  }
+
+  export type AfiliasiProdukMinAggregateOutputType = {
+    produkKey: string | null
+    diskon: number | null
+    updatedAt: Date | null
+  }
+
+  export type AfiliasiProdukMaxAggregateOutputType = {
+    produkKey: string | null
+    diskon: number | null
+    updatedAt: Date | null
+  }
+
+  export type AfiliasiProdukCountAggregateOutputType = {
+    produkKey: number
+    diskon: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AfiliasiProdukAvgAggregateInputType = {
+    diskon?: true
+  }
+
+  export type AfiliasiProdukSumAggregateInputType = {
+    diskon?: true
+  }
+
+  export type AfiliasiProdukMinAggregateInputType = {
+    produkKey?: true
+    diskon?: true
+    updatedAt?: true
+  }
+
+  export type AfiliasiProdukMaxAggregateInputType = {
+    produkKey?: true
+    diskon?: true
+    updatedAt?: true
+  }
+
+  export type AfiliasiProdukCountAggregateInputType = {
+    produkKey?: true
+    diskon?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AfiliasiProdukAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfiliasiProduk to aggregate.
+     */
+    where?: AfiliasiProdukWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiProduks to fetch.
+     */
+    orderBy?: AfiliasiProdukOrderByWithRelationInput | AfiliasiProdukOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AfiliasiProdukWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiProduks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiProduks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AfiliasiProduks
+    **/
+    _count?: true | AfiliasiProdukCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AfiliasiProdukAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AfiliasiProdukSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AfiliasiProdukMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AfiliasiProdukMaxAggregateInputType
+  }
+
+  export type GetAfiliasiProdukAggregateType<T extends AfiliasiProdukAggregateArgs> = {
+        [P in keyof T & keyof AggregateAfiliasiProduk]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAfiliasiProduk[P]>
+      : GetScalarType<T[P], AggregateAfiliasiProduk[P]>
+  }
+
+
+
+
+  export type AfiliasiProdukGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfiliasiProdukWhereInput
+    orderBy?: AfiliasiProdukOrderByWithAggregationInput | AfiliasiProdukOrderByWithAggregationInput[]
+    by: AfiliasiProdukScalarFieldEnum[] | AfiliasiProdukScalarFieldEnum
+    having?: AfiliasiProdukScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AfiliasiProdukCountAggregateInputType | true
+    _avg?: AfiliasiProdukAvgAggregateInputType
+    _sum?: AfiliasiProdukSumAggregateInputType
+    _min?: AfiliasiProdukMinAggregateInputType
+    _max?: AfiliasiProdukMaxAggregateInputType
+  }
+
+  export type AfiliasiProdukGroupByOutputType = {
+    produkKey: string
+    diskon: number
+    updatedAt: Date
+    _count: AfiliasiProdukCountAggregateOutputType | null
+    _avg: AfiliasiProdukAvgAggregateOutputType | null
+    _sum: AfiliasiProdukSumAggregateOutputType | null
+    _min: AfiliasiProdukMinAggregateOutputType | null
+    _max: AfiliasiProdukMaxAggregateOutputType | null
+  }
+
+  type GetAfiliasiProdukGroupByPayload<T extends AfiliasiProdukGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AfiliasiProdukGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AfiliasiProdukGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AfiliasiProdukGroupByOutputType[P]>
+            : GetScalarType<T[P], AfiliasiProdukGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AfiliasiProdukSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    produkKey?: boolean
+    diskon?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["afiliasiProduk"]>
+
+  export type AfiliasiProdukSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    produkKey?: boolean
+    diskon?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["afiliasiProduk"]>
+
+  export type AfiliasiProdukSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    produkKey?: boolean
+    diskon?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["afiliasiProduk"]>
+
+  export type AfiliasiProdukSelectScalar = {
+    produkKey?: boolean
+    diskon?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AfiliasiProdukOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"produkKey" | "diskon" | "updatedAt", ExtArgs["result"]["afiliasiProduk"]>
+
+  export type $AfiliasiProdukPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AfiliasiProduk"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      produkKey: string
+      diskon: number
+      updatedAt: Date
+    }, ExtArgs["result"]["afiliasiProduk"]>
+    composites: {}
+  }
+
+  type AfiliasiProdukGetPayload<S extends boolean | null | undefined | AfiliasiProdukDefaultArgs> = $Result.GetResult<Prisma.$AfiliasiProdukPayload, S>
+
+  type AfiliasiProdukCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AfiliasiProdukFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AfiliasiProdukCountAggregateInputType | true
+    }
+
+  export interface AfiliasiProdukDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AfiliasiProduk'], meta: { name: 'AfiliasiProduk' } }
+    /**
+     * Find zero or one AfiliasiProduk that matches the filter.
+     * @param {AfiliasiProdukFindUniqueArgs} args - Arguments to find a AfiliasiProduk
+     * @example
+     * // Get one AfiliasiProduk
+     * const afiliasiProduk = await prisma.afiliasiProduk.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AfiliasiProdukFindUniqueArgs>(args: SelectSubset<T, AfiliasiProdukFindUniqueArgs<ExtArgs>>): Prisma__AfiliasiProdukClient<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AfiliasiProduk that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AfiliasiProdukFindUniqueOrThrowArgs} args - Arguments to find a AfiliasiProduk
+     * @example
+     * // Get one AfiliasiProduk
+     * const afiliasiProduk = await prisma.afiliasiProduk.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AfiliasiProdukFindUniqueOrThrowArgs>(args: SelectSubset<T, AfiliasiProdukFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AfiliasiProdukClient<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfiliasiProduk that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiProdukFindFirstArgs} args - Arguments to find a AfiliasiProduk
+     * @example
+     * // Get one AfiliasiProduk
+     * const afiliasiProduk = await prisma.afiliasiProduk.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AfiliasiProdukFindFirstArgs>(args?: SelectSubset<T, AfiliasiProdukFindFirstArgs<ExtArgs>>): Prisma__AfiliasiProdukClient<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfiliasiProduk that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiProdukFindFirstOrThrowArgs} args - Arguments to find a AfiliasiProduk
+     * @example
+     * // Get one AfiliasiProduk
+     * const afiliasiProduk = await prisma.afiliasiProduk.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AfiliasiProdukFindFirstOrThrowArgs>(args?: SelectSubset<T, AfiliasiProdukFindFirstOrThrowArgs<ExtArgs>>): Prisma__AfiliasiProdukClient<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AfiliasiProduks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiProdukFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AfiliasiProduks
+     * const afiliasiProduks = await prisma.afiliasiProduk.findMany()
+     * 
+     * // Get first 10 AfiliasiProduks
+     * const afiliasiProduks = await prisma.afiliasiProduk.findMany({ take: 10 })
+     * 
+     * // Only select the `produkKey`
+     * const afiliasiProdukWithProdukKeyOnly = await prisma.afiliasiProduk.findMany({ select: { produkKey: true } })
+     * 
+     */
+    findMany<T extends AfiliasiProdukFindManyArgs>(args?: SelectSubset<T, AfiliasiProdukFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AfiliasiProduk.
+     * @param {AfiliasiProdukCreateArgs} args - Arguments to create a AfiliasiProduk.
+     * @example
+     * // Create one AfiliasiProduk
+     * const AfiliasiProduk = await prisma.afiliasiProduk.create({
+     *   data: {
+     *     // ... data to create a AfiliasiProduk
+     *   }
+     * })
+     * 
+     */
+    create<T extends AfiliasiProdukCreateArgs>(args: SelectSubset<T, AfiliasiProdukCreateArgs<ExtArgs>>): Prisma__AfiliasiProdukClient<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AfiliasiProduks.
+     * @param {AfiliasiProdukCreateManyArgs} args - Arguments to create many AfiliasiProduks.
+     * @example
+     * // Create many AfiliasiProduks
+     * const afiliasiProduk = await prisma.afiliasiProduk.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AfiliasiProdukCreateManyArgs>(args?: SelectSubset<T, AfiliasiProdukCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AfiliasiProduks and returns the data saved in the database.
+     * @param {AfiliasiProdukCreateManyAndReturnArgs} args - Arguments to create many AfiliasiProduks.
+     * @example
+     * // Create many AfiliasiProduks
+     * const afiliasiProduk = await prisma.afiliasiProduk.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AfiliasiProduks and only return the `produkKey`
+     * const afiliasiProdukWithProdukKeyOnly = await prisma.afiliasiProduk.createManyAndReturn({
+     *   select: { produkKey: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AfiliasiProdukCreateManyAndReturnArgs>(args?: SelectSubset<T, AfiliasiProdukCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AfiliasiProduk.
+     * @param {AfiliasiProdukDeleteArgs} args - Arguments to delete one AfiliasiProduk.
+     * @example
+     * // Delete one AfiliasiProduk
+     * const AfiliasiProduk = await prisma.afiliasiProduk.delete({
+     *   where: {
+     *     // ... filter to delete one AfiliasiProduk
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AfiliasiProdukDeleteArgs>(args: SelectSubset<T, AfiliasiProdukDeleteArgs<ExtArgs>>): Prisma__AfiliasiProdukClient<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AfiliasiProduk.
+     * @param {AfiliasiProdukUpdateArgs} args - Arguments to update one AfiliasiProduk.
+     * @example
+     * // Update one AfiliasiProduk
+     * const afiliasiProduk = await prisma.afiliasiProduk.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AfiliasiProdukUpdateArgs>(args: SelectSubset<T, AfiliasiProdukUpdateArgs<ExtArgs>>): Prisma__AfiliasiProdukClient<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AfiliasiProduks.
+     * @param {AfiliasiProdukDeleteManyArgs} args - Arguments to filter AfiliasiProduks to delete.
+     * @example
+     * // Delete a few AfiliasiProduks
+     * const { count } = await prisma.afiliasiProduk.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AfiliasiProdukDeleteManyArgs>(args?: SelectSubset<T, AfiliasiProdukDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfiliasiProduks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiProdukUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AfiliasiProduks
+     * const afiliasiProduk = await prisma.afiliasiProduk.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AfiliasiProdukUpdateManyArgs>(args: SelectSubset<T, AfiliasiProdukUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfiliasiProduks and returns the data updated in the database.
+     * @param {AfiliasiProdukUpdateManyAndReturnArgs} args - Arguments to update many AfiliasiProduks.
+     * @example
+     * // Update many AfiliasiProduks
+     * const afiliasiProduk = await prisma.afiliasiProduk.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AfiliasiProduks and only return the `produkKey`
+     * const afiliasiProdukWithProdukKeyOnly = await prisma.afiliasiProduk.updateManyAndReturn({
+     *   select: { produkKey: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AfiliasiProdukUpdateManyAndReturnArgs>(args: SelectSubset<T, AfiliasiProdukUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AfiliasiProduk.
+     * @param {AfiliasiProdukUpsertArgs} args - Arguments to update or create a AfiliasiProduk.
+     * @example
+     * // Update or create a AfiliasiProduk
+     * const afiliasiProduk = await prisma.afiliasiProduk.upsert({
+     *   create: {
+     *     // ... data to create a AfiliasiProduk
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AfiliasiProduk we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AfiliasiProdukUpsertArgs>(args: SelectSubset<T, AfiliasiProdukUpsertArgs<ExtArgs>>): Prisma__AfiliasiProdukClient<$Result.GetResult<Prisma.$AfiliasiProdukPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AfiliasiProduks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiProdukCountArgs} args - Arguments to filter AfiliasiProduks to count.
+     * @example
+     * // Count the number of AfiliasiProduks
+     * const count = await prisma.afiliasiProduk.count({
+     *   where: {
+     *     // ... the filter for the AfiliasiProduks we want to count
+     *   }
+     * })
+    **/
+    count<T extends AfiliasiProdukCountArgs>(
+      args?: Subset<T, AfiliasiProdukCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AfiliasiProdukCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AfiliasiProduk.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiProdukAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AfiliasiProdukAggregateArgs>(args: Subset<T, AfiliasiProdukAggregateArgs>): Prisma.PrismaPromise<GetAfiliasiProdukAggregateType<T>>
+
+    /**
+     * Group by AfiliasiProduk.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiProdukGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AfiliasiProdukGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AfiliasiProdukGroupByArgs['orderBy'] }
+        : { orderBy?: AfiliasiProdukGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AfiliasiProdukGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAfiliasiProdukGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AfiliasiProduk model
+   */
+  readonly fields: AfiliasiProdukFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AfiliasiProduk.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AfiliasiProdukClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AfiliasiProduk model
+   */
+  interface AfiliasiProdukFieldRefs {
+    readonly produkKey: FieldRef<"AfiliasiProduk", 'String'>
+    readonly diskon: FieldRef<"AfiliasiProduk", 'Int'>
+    readonly updatedAt: FieldRef<"AfiliasiProduk", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AfiliasiProduk findUnique
+   */
+  export type AfiliasiProdukFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiProduk to fetch.
+     */
+    where: AfiliasiProdukWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiProduk findUniqueOrThrow
+   */
+  export type AfiliasiProdukFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiProduk to fetch.
+     */
+    where: AfiliasiProdukWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiProduk findFirst
+   */
+  export type AfiliasiProdukFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiProduk to fetch.
+     */
+    where?: AfiliasiProdukWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiProduks to fetch.
+     */
+    orderBy?: AfiliasiProdukOrderByWithRelationInput | AfiliasiProdukOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfiliasiProduks.
+     */
+    cursor?: AfiliasiProdukWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiProduks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiProduks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfiliasiProduks.
+     */
+    distinct?: AfiliasiProdukScalarFieldEnum | AfiliasiProdukScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiProduk findFirstOrThrow
+   */
+  export type AfiliasiProdukFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiProduk to fetch.
+     */
+    where?: AfiliasiProdukWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiProduks to fetch.
+     */
+    orderBy?: AfiliasiProdukOrderByWithRelationInput | AfiliasiProdukOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfiliasiProduks.
+     */
+    cursor?: AfiliasiProdukWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiProduks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiProduks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfiliasiProduks.
+     */
+    distinct?: AfiliasiProdukScalarFieldEnum | AfiliasiProdukScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiProduk findMany
+   */
+  export type AfiliasiProdukFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiProduks to fetch.
+     */
+    where?: AfiliasiProdukWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiProduks to fetch.
+     */
+    orderBy?: AfiliasiProdukOrderByWithRelationInput | AfiliasiProdukOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AfiliasiProduks.
+     */
+    cursor?: AfiliasiProdukWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiProduks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiProduks.
+     */
+    skip?: number
+    distinct?: AfiliasiProdukScalarFieldEnum | AfiliasiProdukScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiProduk create
+   */
+  export type AfiliasiProdukCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AfiliasiProduk.
+     */
+    data: XOR<AfiliasiProdukCreateInput, AfiliasiProdukUncheckedCreateInput>
+  }
+
+  /**
+   * AfiliasiProduk createMany
+   */
+  export type AfiliasiProdukCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AfiliasiProduks.
+     */
+    data: AfiliasiProdukCreateManyInput | AfiliasiProdukCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AfiliasiProduk createManyAndReturn
+   */
+  export type AfiliasiProdukCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * The data used to create many AfiliasiProduks.
+     */
+    data: AfiliasiProdukCreateManyInput | AfiliasiProdukCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AfiliasiProduk update
+   */
+  export type AfiliasiProdukUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AfiliasiProduk.
+     */
+    data: XOR<AfiliasiProdukUpdateInput, AfiliasiProdukUncheckedUpdateInput>
+    /**
+     * Choose, which AfiliasiProduk to update.
+     */
+    where: AfiliasiProdukWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiProduk updateMany
+   */
+  export type AfiliasiProdukUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AfiliasiProduks.
+     */
+    data: XOR<AfiliasiProdukUpdateManyMutationInput, AfiliasiProdukUncheckedUpdateManyInput>
+    /**
+     * Filter which AfiliasiProduks to update
+     */
+    where?: AfiliasiProdukWhereInput
+    /**
+     * Limit how many AfiliasiProduks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliasiProduk updateManyAndReturn
+   */
+  export type AfiliasiProdukUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * The data used to update AfiliasiProduks.
+     */
+    data: XOR<AfiliasiProdukUpdateManyMutationInput, AfiliasiProdukUncheckedUpdateManyInput>
+    /**
+     * Filter which AfiliasiProduks to update
+     */
+    where?: AfiliasiProdukWhereInput
+    /**
+     * Limit how many AfiliasiProduks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliasiProduk upsert
+   */
+  export type AfiliasiProdukUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AfiliasiProduk to update in case it exists.
+     */
+    where: AfiliasiProdukWhereUniqueInput
+    /**
+     * In case the AfiliasiProduk found by the `where` argument doesn't exist, create a new AfiliasiProduk with this data.
+     */
+    create: XOR<AfiliasiProdukCreateInput, AfiliasiProdukUncheckedCreateInput>
+    /**
+     * In case the AfiliasiProduk was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AfiliasiProdukUpdateInput, AfiliasiProdukUncheckedUpdateInput>
+  }
+
+  /**
+   * AfiliasiProduk delete
+   */
+  export type AfiliasiProdukDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+    /**
+     * Filter which AfiliasiProduk to delete.
+     */
+    where: AfiliasiProdukWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiProduk deleteMany
+   */
+  export type AfiliasiProdukDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfiliasiProduks to delete
+     */
+    where?: AfiliasiProdukWhereInput
+    /**
+     * Limit how many AfiliasiProduks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliasiProduk without action
+   */
+  export type AfiliasiProdukDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiProduk
+     */
+    select?: AfiliasiProdukSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiProduk
+     */
+    omit?: AfiliasiProdukOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AfiliasiPesanan
+   */
+
+  export type AggregateAfiliasiPesanan = {
+    _count: AfiliasiPesananCountAggregateOutputType | null
+    _avg: AfiliasiPesananAvgAggregateOutputType | null
+    _sum: AfiliasiPesananSumAggregateOutputType | null
+    _min: AfiliasiPesananMinAggregateOutputType | null
+    _max: AfiliasiPesananMaxAggregateOutputType | null
+  }
+
+  export type AfiliasiPesananAvgAggregateOutputType = {
+    subtotal: number | null
+    untung: number | null
+  }
+
+  export type AfiliasiPesananSumAggregateOutputType = {
+    subtotal: number | null
+    untung: number | null
+  }
+
+  export type AfiliasiPesananMinAggregateOutputType = {
+    id: string | null
+    afiliatorId: string | null
+    kode: string | null
+    invoice: string | null
+    nama: string | null
+    telepon: string | null
+    subtotal: number | null
+    untung: number | null
+    status: string | null
+    dibayarAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AfiliasiPesananMaxAggregateOutputType = {
+    id: string | null
+    afiliatorId: string | null
+    kode: string | null
+    invoice: string | null
+    nama: string | null
+    telepon: string | null
+    subtotal: number | null
+    untung: number | null
+    status: string | null
+    dibayarAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AfiliasiPesananCountAggregateOutputType = {
+    id: number
+    afiliatorId: number
+    kode: number
+    invoice: number
+    nama: number
+    telepon: number
+    subtotal: number
+    untung: number
+    status: number
+    items: number
+    dibayarAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AfiliasiPesananAvgAggregateInputType = {
+    subtotal?: true
+    untung?: true
+  }
+
+  export type AfiliasiPesananSumAggregateInputType = {
+    subtotal?: true
+    untung?: true
+  }
+
+  export type AfiliasiPesananMinAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    kode?: true
+    invoice?: true
+    nama?: true
+    telepon?: true
+    subtotal?: true
+    untung?: true
+    status?: true
+    dibayarAt?: true
+    createdAt?: true
+  }
+
+  export type AfiliasiPesananMaxAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    kode?: true
+    invoice?: true
+    nama?: true
+    telepon?: true
+    subtotal?: true
+    untung?: true
+    status?: true
+    dibayarAt?: true
+    createdAt?: true
+  }
+
+  export type AfiliasiPesananCountAggregateInputType = {
+    id?: true
+    afiliatorId?: true
+    kode?: true
+    invoice?: true
+    nama?: true
+    telepon?: true
+    subtotal?: true
+    untung?: true
+    status?: true
+    items?: true
+    dibayarAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AfiliasiPesananAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfiliasiPesanan to aggregate.
+     */
+    where?: AfiliasiPesananWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiPesanans to fetch.
+     */
+    orderBy?: AfiliasiPesananOrderByWithRelationInput | AfiliasiPesananOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AfiliasiPesananWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiPesanans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiPesanans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AfiliasiPesanans
+    **/
+    _count?: true | AfiliasiPesananCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AfiliasiPesananAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AfiliasiPesananSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AfiliasiPesananMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AfiliasiPesananMaxAggregateInputType
+  }
+
+  export type GetAfiliasiPesananAggregateType<T extends AfiliasiPesananAggregateArgs> = {
+        [P in keyof T & keyof AggregateAfiliasiPesanan]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAfiliasiPesanan[P]>
+      : GetScalarType<T[P], AggregateAfiliasiPesanan[P]>
+  }
+
+
+
+
+  export type AfiliasiPesananGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfiliasiPesananWhereInput
+    orderBy?: AfiliasiPesananOrderByWithAggregationInput | AfiliasiPesananOrderByWithAggregationInput[]
+    by: AfiliasiPesananScalarFieldEnum[] | AfiliasiPesananScalarFieldEnum
+    having?: AfiliasiPesananScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AfiliasiPesananCountAggregateInputType | true
+    _avg?: AfiliasiPesananAvgAggregateInputType
+    _sum?: AfiliasiPesananSumAggregateInputType
+    _min?: AfiliasiPesananMinAggregateInputType
+    _max?: AfiliasiPesananMaxAggregateInputType
+  }
+
+  export type AfiliasiPesananGroupByOutputType = {
+    id: string
+    afiliatorId: string
+    kode: string
+    invoice: string
+    nama: string
+    telepon: string
+    subtotal: number
+    untung: number
+    status: string
+    items: JsonValue
+    dibayarAt: Date | null
+    createdAt: Date
+    _count: AfiliasiPesananCountAggregateOutputType | null
+    _avg: AfiliasiPesananAvgAggregateOutputType | null
+    _sum: AfiliasiPesananSumAggregateOutputType | null
+    _min: AfiliasiPesananMinAggregateOutputType | null
+    _max: AfiliasiPesananMaxAggregateOutputType | null
+  }
+
+  type GetAfiliasiPesananGroupByPayload<T extends AfiliasiPesananGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AfiliasiPesananGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AfiliasiPesananGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AfiliasiPesananGroupByOutputType[P]>
+            : GetScalarType<T[P], AfiliasiPesananGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AfiliasiPesananSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    kode?: boolean
+    invoice?: boolean
+    nama?: boolean
+    telepon?: boolean
+    subtotal?: boolean
+    untung?: boolean
+    status?: boolean
+    items?: boolean
+    dibayarAt?: boolean
+    createdAt?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliasiPesanan"]>
+
+  export type AfiliasiPesananSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    kode?: boolean
+    invoice?: boolean
+    nama?: boolean
+    telepon?: boolean
+    subtotal?: boolean
+    untung?: boolean
+    status?: boolean
+    items?: boolean
+    dibayarAt?: boolean
+    createdAt?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliasiPesanan"]>
+
+  export type AfiliasiPesananSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    afiliatorId?: boolean
+    kode?: boolean
+    invoice?: boolean
+    nama?: boolean
+    telepon?: boolean
+    subtotal?: boolean
+    untung?: boolean
+    status?: boolean
+    items?: boolean
+    dibayarAt?: boolean
+    createdAt?: boolean
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["afiliasiPesanan"]>
+
+  export type AfiliasiPesananSelectScalar = {
+    id?: boolean
+    afiliatorId?: boolean
+    kode?: boolean
+    invoice?: boolean
+    nama?: boolean
+    telepon?: boolean
+    subtotal?: boolean
+    untung?: boolean
+    status?: boolean
+    items?: boolean
+    dibayarAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type AfiliasiPesananOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "afiliatorId" | "kode" | "invoice" | "nama" | "telepon" | "subtotal" | "untung" | "status" | "items" | "dibayarAt" | "createdAt", ExtArgs["result"]["afiliasiPesanan"]>
+  export type AfiliasiPesananInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+  export type AfiliasiPesananIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+  export type AfiliasiPesananIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    afiliator?: boolean | AfiliatorDefaultArgs<ExtArgs>
+  }
+
+  export type $AfiliasiPesananPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AfiliasiPesanan"
+    objects: {
+      afiliator: Prisma.$AfiliatorPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      afiliatorId: string
+      kode: string
+      invoice: string
+      nama: string
+      telepon: string
+      subtotal: number
+      untung: number
+      status: string
+      items: Prisma.JsonValue
+      dibayarAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["afiliasiPesanan"]>
+    composites: {}
+  }
+
+  type AfiliasiPesananGetPayload<S extends boolean | null | undefined | AfiliasiPesananDefaultArgs> = $Result.GetResult<Prisma.$AfiliasiPesananPayload, S>
+
+  type AfiliasiPesananCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AfiliasiPesananFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AfiliasiPesananCountAggregateInputType | true
+    }
+
+  export interface AfiliasiPesananDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AfiliasiPesanan'], meta: { name: 'AfiliasiPesanan' } }
+    /**
+     * Find zero or one AfiliasiPesanan that matches the filter.
+     * @param {AfiliasiPesananFindUniqueArgs} args - Arguments to find a AfiliasiPesanan
+     * @example
+     * // Get one AfiliasiPesanan
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AfiliasiPesananFindUniqueArgs>(args: SelectSubset<T, AfiliasiPesananFindUniqueArgs<ExtArgs>>): Prisma__AfiliasiPesananClient<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AfiliasiPesanan that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AfiliasiPesananFindUniqueOrThrowArgs} args - Arguments to find a AfiliasiPesanan
+     * @example
+     * // Get one AfiliasiPesanan
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AfiliasiPesananFindUniqueOrThrowArgs>(args: SelectSubset<T, AfiliasiPesananFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AfiliasiPesananClient<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfiliasiPesanan that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiPesananFindFirstArgs} args - Arguments to find a AfiliasiPesanan
+     * @example
+     * // Get one AfiliasiPesanan
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AfiliasiPesananFindFirstArgs>(args?: SelectSubset<T, AfiliasiPesananFindFirstArgs<ExtArgs>>): Prisma__AfiliasiPesananClient<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfiliasiPesanan that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiPesananFindFirstOrThrowArgs} args - Arguments to find a AfiliasiPesanan
+     * @example
+     * // Get one AfiliasiPesanan
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AfiliasiPesananFindFirstOrThrowArgs>(args?: SelectSubset<T, AfiliasiPesananFindFirstOrThrowArgs<ExtArgs>>): Prisma__AfiliasiPesananClient<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AfiliasiPesanans that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiPesananFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AfiliasiPesanans
+     * const afiliasiPesanans = await prisma.afiliasiPesanan.findMany()
+     * 
+     * // Get first 10 AfiliasiPesanans
+     * const afiliasiPesanans = await prisma.afiliasiPesanan.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const afiliasiPesananWithIdOnly = await prisma.afiliasiPesanan.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AfiliasiPesananFindManyArgs>(args?: SelectSubset<T, AfiliasiPesananFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AfiliasiPesanan.
+     * @param {AfiliasiPesananCreateArgs} args - Arguments to create a AfiliasiPesanan.
+     * @example
+     * // Create one AfiliasiPesanan
+     * const AfiliasiPesanan = await prisma.afiliasiPesanan.create({
+     *   data: {
+     *     // ... data to create a AfiliasiPesanan
+     *   }
+     * })
+     * 
+     */
+    create<T extends AfiliasiPesananCreateArgs>(args: SelectSubset<T, AfiliasiPesananCreateArgs<ExtArgs>>): Prisma__AfiliasiPesananClient<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AfiliasiPesanans.
+     * @param {AfiliasiPesananCreateManyArgs} args - Arguments to create many AfiliasiPesanans.
+     * @example
+     * // Create many AfiliasiPesanans
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AfiliasiPesananCreateManyArgs>(args?: SelectSubset<T, AfiliasiPesananCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AfiliasiPesanans and returns the data saved in the database.
+     * @param {AfiliasiPesananCreateManyAndReturnArgs} args - Arguments to create many AfiliasiPesanans.
+     * @example
+     * // Create many AfiliasiPesanans
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AfiliasiPesanans and only return the `id`
+     * const afiliasiPesananWithIdOnly = await prisma.afiliasiPesanan.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AfiliasiPesananCreateManyAndReturnArgs>(args?: SelectSubset<T, AfiliasiPesananCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AfiliasiPesanan.
+     * @param {AfiliasiPesananDeleteArgs} args - Arguments to delete one AfiliasiPesanan.
+     * @example
+     * // Delete one AfiliasiPesanan
+     * const AfiliasiPesanan = await prisma.afiliasiPesanan.delete({
+     *   where: {
+     *     // ... filter to delete one AfiliasiPesanan
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AfiliasiPesananDeleteArgs>(args: SelectSubset<T, AfiliasiPesananDeleteArgs<ExtArgs>>): Prisma__AfiliasiPesananClient<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AfiliasiPesanan.
+     * @param {AfiliasiPesananUpdateArgs} args - Arguments to update one AfiliasiPesanan.
+     * @example
+     * // Update one AfiliasiPesanan
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AfiliasiPesananUpdateArgs>(args: SelectSubset<T, AfiliasiPesananUpdateArgs<ExtArgs>>): Prisma__AfiliasiPesananClient<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AfiliasiPesanans.
+     * @param {AfiliasiPesananDeleteManyArgs} args - Arguments to filter AfiliasiPesanans to delete.
+     * @example
+     * // Delete a few AfiliasiPesanans
+     * const { count } = await prisma.afiliasiPesanan.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AfiliasiPesananDeleteManyArgs>(args?: SelectSubset<T, AfiliasiPesananDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfiliasiPesanans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiPesananUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AfiliasiPesanans
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AfiliasiPesananUpdateManyArgs>(args: SelectSubset<T, AfiliasiPesananUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfiliasiPesanans and returns the data updated in the database.
+     * @param {AfiliasiPesananUpdateManyAndReturnArgs} args - Arguments to update many AfiliasiPesanans.
+     * @example
+     * // Update many AfiliasiPesanans
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AfiliasiPesanans and only return the `id`
+     * const afiliasiPesananWithIdOnly = await prisma.afiliasiPesanan.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AfiliasiPesananUpdateManyAndReturnArgs>(args: SelectSubset<T, AfiliasiPesananUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AfiliasiPesanan.
+     * @param {AfiliasiPesananUpsertArgs} args - Arguments to update or create a AfiliasiPesanan.
+     * @example
+     * // Update or create a AfiliasiPesanan
+     * const afiliasiPesanan = await prisma.afiliasiPesanan.upsert({
+     *   create: {
+     *     // ... data to create a AfiliasiPesanan
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AfiliasiPesanan we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AfiliasiPesananUpsertArgs>(args: SelectSubset<T, AfiliasiPesananUpsertArgs<ExtArgs>>): Prisma__AfiliasiPesananClient<$Result.GetResult<Prisma.$AfiliasiPesananPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AfiliasiPesanans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiPesananCountArgs} args - Arguments to filter AfiliasiPesanans to count.
+     * @example
+     * // Count the number of AfiliasiPesanans
+     * const count = await prisma.afiliasiPesanan.count({
+     *   where: {
+     *     // ... the filter for the AfiliasiPesanans we want to count
+     *   }
+     * })
+    **/
+    count<T extends AfiliasiPesananCountArgs>(
+      args?: Subset<T, AfiliasiPesananCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AfiliasiPesananCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AfiliasiPesanan.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiPesananAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AfiliasiPesananAggregateArgs>(args: Subset<T, AfiliasiPesananAggregateArgs>): Prisma.PrismaPromise<GetAfiliasiPesananAggregateType<T>>
+
+    /**
+     * Group by AfiliasiPesanan.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfiliasiPesananGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AfiliasiPesananGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AfiliasiPesananGroupByArgs['orderBy'] }
+        : { orderBy?: AfiliasiPesananGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AfiliasiPesananGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAfiliasiPesananGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AfiliasiPesanan model
+   */
+  readonly fields: AfiliasiPesananFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AfiliasiPesanan.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AfiliasiPesananClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    afiliator<T extends AfiliatorDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AfiliatorDefaultArgs<ExtArgs>>): Prisma__AfiliatorClient<$Result.GetResult<Prisma.$AfiliatorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AfiliasiPesanan model
+   */
+  interface AfiliasiPesananFieldRefs {
+    readonly id: FieldRef<"AfiliasiPesanan", 'String'>
+    readonly afiliatorId: FieldRef<"AfiliasiPesanan", 'String'>
+    readonly kode: FieldRef<"AfiliasiPesanan", 'String'>
+    readonly invoice: FieldRef<"AfiliasiPesanan", 'String'>
+    readonly nama: FieldRef<"AfiliasiPesanan", 'String'>
+    readonly telepon: FieldRef<"AfiliasiPesanan", 'String'>
+    readonly subtotal: FieldRef<"AfiliasiPesanan", 'Int'>
+    readonly untung: FieldRef<"AfiliasiPesanan", 'Int'>
+    readonly status: FieldRef<"AfiliasiPesanan", 'String'>
+    readonly items: FieldRef<"AfiliasiPesanan", 'Json'>
+    readonly dibayarAt: FieldRef<"AfiliasiPesanan", 'DateTime'>
+    readonly createdAt: FieldRef<"AfiliasiPesanan", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AfiliasiPesanan findUnique
+   */
+  export type AfiliasiPesananFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiPesanan to fetch.
+     */
+    where: AfiliasiPesananWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiPesanan findUniqueOrThrow
+   */
+  export type AfiliasiPesananFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiPesanan to fetch.
+     */
+    where: AfiliasiPesananWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiPesanan findFirst
+   */
+  export type AfiliasiPesananFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiPesanan to fetch.
+     */
+    where?: AfiliasiPesananWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiPesanans to fetch.
+     */
+    orderBy?: AfiliasiPesananOrderByWithRelationInput | AfiliasiPesananOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfiliasiPesanans.
+     */
+    cursor?: AfiliasiPesananWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiPesanans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiPesanans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfiliasiPesanans.
+     */
+    distinct?: AfiliasiPesananScalarFieldEnum | AfiliasiPesananScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiPesanan findFirstOrThrow
+   */
+  export type AfiliasiPesananFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiPesanan to fetch.
+     */
+    where?: AfiliasiPesananWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiPesanans to fetch.
+     */
+    orderBy?: AfiliasiPesananOrderByWithRelationInput | AfiliasiPesananOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfiliasiPesanans.
+     */
+    cursor?: AfiliasiPesananWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiPesanans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiPesanans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfiliasiPesanans.
+     */
+    distinct?: AfiliasiPesananScalarFieldEnum | AfiliasiPesananScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiPesanan findMany
+   */
+  export type AfiliasiPesananFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * Filter, which AfiliasiPesanans to fetch.
+     */
+    where?: AfiliasiPesananWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfiliasiPesanans to fetch.
+     */
+    orderBy?: AfiliasiPesananOrderByWithRelationInput | AfiliasiPesananOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AfiliasiPesanans.
+     */
+    cursor?: AfiliasiPesananWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfiliasiPesanans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfiliasiPesanans.
+     */
+    skip?: number
+    distinct?: AfiliasiPesananScalarFieldEnum | AfiliasiPesananScalarFieldEnum[]
+  }
+
+  /**
+   * AfiliasiPesanan create
+   */
+  export type AfiliasiPesananCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AfiliasiPesanan.
+     */
+    data: XOR<AfiliasiPesananCreateInput, AfiliasiPesananUncheckedCreateInput>
+  }
+
+  /**
+   * AfiliasiPesanan createMany
+   */
+  export type AfiliasiPesananCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AfiliasiPesanans.
+     */
+    data: AfiliasiPesananCreateManyInput | AfiliasiPesananCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AfiliasiPesanan createManyAndReturn
+   */
+  export type AfiliasiPesananCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * The data used to create many AfiliasiPesanans.
+     */
+    data: AfiliasiPesananCreateManyInput | AfiliasiPesananCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AfiliasiPesanan update
+   */
+  export type AfiliasiPesananUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AfiliasiPesanan.
+     */
+    data: XOR<AfiliasiPesananUpdateInput, AfiliasiPesananUncheckedUpdateInput>
+    /**
+     * Choose, which AfiliasiPesanan to update.
+     */
+    where: AfiliasiPesananWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiPesanan updateMany
+   */
+  export type AfiliasiPesananUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AfiliasiPesanans.
+     */
+    data: XOR<AfiliasiPesananUpdateManyMutationInput, AfiliasiPesananUncheckedUpdateManyInput>
+    /**
+     * Filter which AfiliasiPesanans to update
+     */
+    where?: AfiliasiPesananWhereInput
+    /**
+     * Limit how many AfiliasiPesanans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliasiPesanan updateManyAndReturn
+   */
+  export type AfiliasiPesananUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * The data used to update AfiliasiPesanans.
+     */
+    data: XOR<AfiliasiPesananUpdateManyMutationInput, AfiliasiPesananUncheckedUpdateManyInput>
+    /**
+     * Filter which AfiliasiPesanans to update
+     */
+    where?: AfiliasiPesananWhereInput
+    /**
+     * Limit how many AfiliasiPesanans to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AfiliasiPesanan upsert
+   */
+  export type AfiliasiPesananUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AfiliasiPesanan to update in case it exists.
+     */
+    where: AfiliasiPesananWhereUniqueInput
+    /**
+     * In case the AfiliasiPesanan found by the `where` argument doesn't exist, create a new AfiliasiPesanan with this data.
+     */
+    create: XOR<AfiliasiPesananCreateInput, AfiliasiPesananUncheckedCreateInput>
+    /**
+     * In case the AfiliasiPesanan was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AfiliasiPesananUpdateInput, AfiliasiPesananUncheckedUpdateInput>
+  }
+
+  /**
+   * AfiliasiPesanan delete
+   */
+  export type AfiliasiPesananDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+    /**
+     * Filter which AfiliasiPesanan to delete.
+     */
+    where: AfiliasiPesananWhereUniqueInput
+  }
+
+  /**
+   * AfiliasiPesanan deleteMany
+   */
+  export type AfiliasiPesananDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfiliasiPesanans to delete
+     */
+    where?: AfiliasiPesananWhereInput
+    /**
+     * Limit how many AfiliasiPesanans to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfiliasiPesanan without action
+   */
+  export type AfiliasiPesananDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfiliasiPesanan
+     */
+    select?: AfiliasiPesananSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfiliasiPesanan
+     */
+    omit?: AfiliasiPesananOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AfiliasiPesananInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -117251,6 +122075,61 @@ export namespace Prisma {
   };
 
   export type AksesUserScalarFieldEnum = (typeof AksesUserScalarFieldEnum)[keyof typeof AksesUserScalarFieldEnum]
+
+
+  export const AfiliatorScalarFieldEnum: {
+    id: 'id',
+    nama: 'nama',
+    alamat: 'alamat',
+    waNumber: 'waNumber',
+    bank: 'bank',
+    noRekening: 'noRekening',
+    passwordHash: 'passwordHash',
+    status: 'status',
+    createdAt: 'createdAt',
+    disetujuiAt: 'disetujuiAt',
+    disetujuiOleh: 'disetujuiOleh'
+  };
+
+  export type AfiliatorScalarFieldEnum = (typeof AfiliatorScalarFieldEnum)[keyof typeof AfiliatorScalarFieldEnum]
+
+
+  export const AfiliatorSesiScalarFieldEnum: {
+    id: 'id',
+    afiliatorId: 'afiliatorId',
+    tokenHash: 'tokenHash',
+    expiresAt: 'expiresAt',
+    createdAt: 'createdAt'
+  };
+
+  export type AfiliatorSesiScalarFieldEnum = (typeof AfiliatorSesiScalarFieldEnum)[keyof typeof AfiliatorSesiScalarFieldEnum]
+
+
+  export const AfiliasiProdukScalarFieldEnum: {
+    produkKey: 'produkKey',
+    diskon: 'diskon',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AfiliasiProdukScalarFieldEnum = (typeof AfiliasiProdukScalarFieldEnum)[keyof typeof AfiliasiProdukScalarFieldEnum]
+
+
+  export const AfiliasiPesananScalarFieldEnum: {
+    id: 'id',
+    afiliatorId: 'afiliatorId',
+    kode: 'kode',
+    invoice: 'invoice',
+    nama: 'nama',
+    telepon: 'telepon',
+    subtotal: 'subtotal',
+    untung: 'untung',
+    status: 'status',
+    items: 'items',
+    dibayarAt: 'dibayarAt',
+    createdAt: 'createdAt'
+  };
+
+  export type AfiliasiPesananScalarFieldEnum = (typeof AfiliasiPesananScalarFieldEnum)[keyof typeof AfiliasiPesananScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -124832,6 +129711,285 @@ export namespace Prisma {
     menuKey?: StringWithAggregatesFilter<"AksesUser"> | string
     level?: StringWithAggregatesFilter<"AksesUser"> | string
     updatedAt?: DateTimeWithAggregatesFilter<"AksesUser"> | Date | string
+  }
+
+  export type AfiliatorWhereInput = {
+    AND?: AfiliatorWhereInput | AfiliatorWhereInput[]
+    OR?: AfiliatorWhereInput[]
+    NOT?: AfiliatorWhereInput | AfiliatorWhereInput[]
+    id?: StringFilter<"Afiliator"> | string
+    nama?: StringFilter<"Afiliator"> | string
+    alamat?: StringFilter<"Afiliator"> | string
+    waNumber?: StringFilter<"Afiliator"> | string
+    bank?: StringFilter<"Afiliator"> | string
+    noRekening?: StringFilter<"Afiliator"> | string
+    passwordHash?: StringFilter<"Afiliator"> | string
+    status?: StringFilter<"Afiliator"> | string
+    createdAt?: DateTimeFilter<"Afiliator"> | Date | string
+    disetujuiAt?: DateTimeNullableFilter<"Afiliator"> | Date | string | null
+    disetujuiOleh?: StringNullableFilter<"Afiliator"> | string | null
+    sesi?: AfiliatorSesiListRelationFilter
+    pesanan?: AfiliasiPesananListRelationFilter
+  }
+
+  export type AfiliatorOrderByWithRelationInput = {
+    id?: SortOrder
+    nama?: SortOrder
+    alamat?: SortOrder
+    waNumber?: SortOrder
+    bank?: SortOrder
+    noRekening?: SortOrder
+    passwordHash?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    disetujuiAt?: SortOrderInput | SortOrder
+    disetujuiOleh?: SortOrderInput | SortOrder
+    sesi?: AfiliatorSesiOrderByRelationAggregateInput
+    pesanan?: AfiliasiPesananOrderByRelationAggregateInput
+  }
+
+  export type AfiliatorWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    waNumber?: string
+    AND?: AfiliatorWhereInput | AfiliatorWhereInput[]
+    OR?: AfiliatorWhereInput[]
+    NOT?: AfiliatorWhereInput | AfiliatorWhereInput[]
+    nama?: StringFilter<"Afiliator"> | string
+    alamat?: StringFilter<"Afiliator"> | string
+    bank?: StringFilter<"Afiliator"> | string
+    noRekening?: StringFilter<"Afiliator"> | string
+    passwordHash?: StringFilter<"Afiliator"> | string
+    status?: StringFilter<"Afiliator"> | string
+    createdAt?: DateTimeFilter<"Afiliator"> | Date | string
+    disetujuiAt?: DateTimeNullableFilter<"Afiliator"> | Date | string | null
+    disetujuiOleh?: StringNullableFilter<"Afiliator"> | string | null
+    sesi?: AfiliatorSesiListRelationFilter
+    pesanan?: AfiliasiPesananListRelationFilter
+  }, "id" | "waNumber">
+
+  export type AfiliatorOrderByWithAggregationInput = {
+    id?: SortOrder
+    nama?: SortOrder
+    alamat?: SortOrder
+    waNumber?: SortOrder
+    bank?: SortOrder
+    noRekening?: SortOrder
+    passwordHash?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    disetujuiAt?: SortOrderInput | SortOrder
+    disetujuiOleh?: SortOrderInput | SortOrder
+    _count?: AfiliatorCountOrderByAggregateInput
+    _max?: AfiliatorMaxOrderByAggregateInput
+    _min?: AfiliatorMinOrderByAggregateInput
+  }
+
+  export type AfiliatorScalarWhereWithAggregatesInput = {
+    AND?: AfiliatorScalarWhereWithAggregatesInput | AfiliatorScalarWhereWithAggregatesInput[]
+    OR?: AfiliatorScalarWhereWithAggregatesInput[]
+    NOT?: AfiliatorScalarWhereWithAggregatesInput | AfiliatorScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Afiliator"> | string
+    nama?: StringWithAggregatesFilter<"Afiliator"> | string
+    alamat?: StringWithAggregatesFilter<"Afiliator"> | string
+    waNumber?: StringWithAggregatesFilter<"Afiliator"> | string
+    bank?: StringWithAggregatesFilter<"Afiliator"> | string
+    noRekening?: StringWithAggregatesFilter<"Afiliator"> | string
+    passwordHash?: StringWithAggregatesFilter<"Afiliator"> | string
+    status?: StringWithAggregatesFilter<"Afiliator"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Afiliator"> | Date | string
+    disetujuiAt?: DateTimeNullableWithAggregatesFilter<"Afiliator"> | Date | string | null
+    disetujuiOleh?: StringNullableWithAggregatesFilter<"Afiliator"> | string | null
+  }
+
+  export type AfiliatorSesiWhereInput = {
+    AND?: AfiliatorSesiWhereInput | AfiliatorSesiWhereInput[]
+    OR?: AfiliatorSesiWhereInput[]
+    NOT?: AfiliatorSesiWhereInput | AfiliatorSesiWhereInput[]
+    id?: StringFilter<"AfiliatorSesi"> | string
+    afiliatorId?: StringFilter<"AfiliatorSesi"> | string
+    tokenHash?: StringFilter<"AfiliatorSesi"> | string
+    expiresAt?: DateTimeFilter<"AfiliatorSesi"> | Date | string
+    createdAt?: DateTimeFilter<"AfiliatorSesi"> | Date | string
+    afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
+  }
+
+  export type AfiliatorSesiOrderByWithRelationInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+    afiliator?: AfiliatorOrderByWithRelationInput
+  }
+
+  export type AfiliatorSesiWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    tokenHash?: string
+    AND?: AfiliatorSesiWhereInput | AfiliatorSesiWhereInput[]
+    OR?: AfiliatorSesiWhereInput[]
+    NOT?: AfiliatorSesiWhereInput | AfiliatorSesiWhereInput[]
+    afiliatorId?: StringFilter<"AfiliatorSesi"> | string
+    expiresAt?: DateTimeFilter<"AfiliatorSesi"> | Date | string
+    createdAt?: DateTimeFilter<"AfiliatorSesi"> | Date | string
+    afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
+  }, "id" | "tokenHash">
+
+  export type AfiliatorSesiOrderByWithAggregationInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+    _count?: AfiliatorSesiCountOrderByAggregateInput
+    _max?: AfiliatorSesiMaxOrderByAggregateInput
+    _min?: AfiliatorSesiMinOrderByAggregateInput
+  }
+
+  export type AfiliatorSesiScalarWhereWithAggregatesInput = {
+    AND?: AfiliatorSesiScalarWhereWithAggregatesInput | AfiliatorSesiScalarWhereWithAggregatesInput[]
+    OR?: AfiliatorSesiScalarWhereWithAggregatesInput[]
+    NOT?: AfiliatorSesiScalarWhereWithAggregatesInput | AfiliatorSesiScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AfiliatorSesi"> | string
+    afiliatorId?: StringWithAggregatesFilter<"AfiliatorSesi"> | string
+    tokenHash?: StringWithAggregatesFilter<"AfiliatorSesi"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"AfiliatorSesi"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"AfiliatorSesi"> | Date | string
+  }
+
+  export type AfiliasiProdukWhereInput = {
+    AND?: AfiliasiProdukWhereInput | AfiliasiProdukWhereInput[]
+    OR?: AfiliasiProdukWhereInput[]
+    NOT?: AfiliasiProdukWhereInput | AfiliasiProdukWhereInput[]
+    produkKey?: StringFilter<"AfiliasiProduk"> | string
+    diskon?: IntFilter<"AfiliasiProduk"> | number
+    updatedAt?: DateTimeFilter<"AfiliasiProduk"> | Date | string
+  }
+
+  export type AfiliasiProdukOrderByWithRelationInput = {
+    produkKey?: SortOrder
+    diskon?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AfiliasiProdukWhereUniqueInput = Prisma.AtLeast<{
+    produkKey?: string
+    AND?: AfiliasiProdukWhereInput | AfiliasiProdukWhereInput[]
+    OR?: AfiliasiProdukWhereInput[]
+    NOT?: AfiliasiProdukWhereInput | AfiliasiProdukWhereInput[]
+    diskon?: IntFilter<"AfiliasiProduk"> | number
+    updatedAt?: DateTimeFilter<"AfiliasiProduk"> | Date | string
+  }, "produkKey">
+
+  export type AfiliasiProdukOrderByWithAggregationInput = {
+    produkKey?: SortOrder
+    diskon?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AfiliasiProdukCountOrderByAggregateInput
+    _avg?: AfiliasiProdukAvgOrderByAggregateInput
+    _max?: AfiliasiProdukMaxOrderByAggregateInput
+    _min?: AfiliasiProdukMinOrderByAggregateInput
+    _sum?: AfiliasiProdukSumOrderByAggregateInput
+  }
+
+  export type AfiliasiProdukScalarWhereWithAggregatesInput = {
+    AND?: AfiliasiProdukScalarWhereWithAggregatesInput | AfiliasiProdukScalarWhereWithAggregatesInput[]
+    OR?: AfiliasiProdukScalarWhereWithAggregatesInput[]
+    NOT?: AfiliasiProdukScalarWhereWithAggregatesInput | AfiliasiProdukScalarWhereWithAggregatesInput[]
+    produkKey?: StringWithAggregatesFilter<"AfiliasiProduk"> | string
+    diskon?: IntWithAggregatesFilter<"AfiliasiProduk"> | number
+    updatedAt?: DateTimeWithAggregatesFilter<"AfiliasiProduk"> | Date | string
+  }
+
+  export type AfiliasiPesananWhereInput = {
+    AND?: AfiliasiPesananWhereInput | AfiliasiPesananWhereInput[]
+    OR?: AfiliasiPesananWhereInput[]
+    NOT?: AfiliasiPesananWhereInput | AfiliasiPesananWhereInput[]
+    id?: StringFilter<"AfiliasiPesanan"> | string
+    afiliatorId?: StringFilter<"AfiliasiPesanan"> | string
+    kode?: StringFilter<"AfiliasiPesanan"> | string
+    invoice?: StringFilter<"AfiliasiPesanan"> | string
+    nama?: StringFilter<"AfiliasiPesanan"> | string
+    telepon?: StringFilter<"AfiliasiPesanan"> | string
+    subtotal?: IntFilter<"AfiliasiPesanan"> | number
+    untung?: IntFilter<"AfiliasiPesanan"> | number
+    status?: StringFilter<"AfiliasiPesanan"> | string
+    items?: JsonFilter<"AfiliasiPesanan">
+    dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
+    createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
+    afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
+  }
+
+  export type AfiliasiPesananOrderByWithRelationInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    kode?: SortOrder
+    invoice?: SortOrder
+    nama?: SortOrder
+    telepon?: SortOrder
+    subtotal?: SortOrder
+    untung?: SortOrder
+    status?: SortOrder
+    items?: SortOrder
+    dibayarAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    afiliator?: AfiliatorOrderByWithRelationInput
+  }
+
+  export type AfiliasiPesananWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    kode?: string
+    AND?: AfiliasiPesananWhereInput | AfiliasiPesananWhereInput[]
+    OR?: AfiliasiPesananWhereInput[]
+    NOT?: AfiliasiPesananWhereInput | AfiliasiPesananWhereInput[]
+    afiliatorId?: StringFilter<"AfiliasiPesanan"> | string
+    invoice?: StringFilter<"AfiliasiPesanan"> | string
+    nama?: StringFilter<"AfiliasiPesanan"> | string
+    telepon?: StringFilter<"AfiliasiPesanan"> | string
+    subtotal?: IntFilter<"AfiliasiPesanan"> | number
+    untung?: IntFilter<"AfiliasiPesanan"> | number
+    status?: StringFilter<"AfiliasiPesanan"> | string
+    items?: JsonFilter<"AfiliasiPesanan">
+    dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
+    createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
+    afiliator?: XOR<AfiliatorScalarRelationFilter, AfiliatorWhereInput>
+  }, "id" | "kode">
+
+  export type AfiliasiPesananOrderByWithAggregationInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    kode?: SortOrder
+    invoice?: SortOrder
+    nama?: SortOrder
+    telepon?: SortOrder
+    subtotal?: SortOrder
+    untung?: SortOrder
+    status?: SortOrder
+    items?: SortOrder
+    dibayarAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AfiliasiPesananCountOrderByAggregateInput
+    _avg?: AfiliasiPesananAvgOrderByAggregateInput
+    _max?: AfiliasiPesananMaxOrderByAggregateInput
+    _min?: AfiliasiPesananMinOrderByAggregateInput
+    _sum?: AfiliasiPesananSumOrderByAggregateInput
+  }
+
+  export type AfiliasiPesananScalarWhereWithAggregatesInput = {
+    AND?: AfiliasiPesananScalarWhereWithAggregatesInput | AfiliasiPesananScalarWhereWithAggregatesInput[]
+    OR?: AfiliasiPesananScalarWhereWithAggregatesInput[]
+    NOT?: AfiliasiPesananScalarWhereWithAggregatesInput | AfiliasiPesananScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
+    afiliatorId?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
+    kode?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
+    invoice?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
+    nama?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
+    telepon?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
+    subtotal?: IntWithAggregatesFilter<"AfiliasiPesanan"> | number
+    untung?: IntWithAggregatesFilter<"AfiliasiPesanan"> | number
+    status?: StringWithAggregatesFilter<"AfiliasiPesanan"> | string
+    items?: JsonWithAggregatesFilter<"AfiliasiPesanan">
+    dibayarAt?: DateTimeNullableWithAggregatesFilter<"AfiliasiPesanan"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AfiliasiPesanan"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -133149,6 +138307,313 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AfiliatorCreateInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+    sesi?: AfiliatorSesiCreateNestedManyWithoutAfiliatorInput
+    pesanan?: AfiliasiPesananCreateNestedManyWithoutAfiliatorInput
+  }
+
+  export type AfiliatorUncheckedCreateInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+    sesi?: AfiliatorSesiUncheckedCreateNestedManyWithoutAfiliatorInput
+    pesanan?: AfiliasiPesananUncheckedCreateNestedManyWithoutAfiliatorInput
+  }
+
+  export type AfiliatorUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    sesi?: AfiliatorSesiUpdateManyWithoutAfiliatorNestedInput
+    pesanan?: AfiliasiPesananUpdateManyWithoutAfiliatorNestedInput
+  }
+
+  export type AfiliatorUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    sesi?: AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorNestedInput
+    pesanan?: AfiliasiPesananUncheckedUpdateManyWithoutAfiliatorNestedInput
+  }
+
+  export type AfiliatorCreateManyInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+  }
+
+  export type AfiliatorUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AfiliatorUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AfiliatorSesiCreateInput = {
+    id?: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdAt?: Date | string
+    afiliator: AfiliatorCreateNestedOneWithoutSesiInput
+  }
+
+  export type AfiliatorSesiUncheckedCreateInput = {
+    id?: string
+    afiliatorId: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AfiliatorSesiUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    afiliator?: AfiliatorUpdateOneRequiredWithoutSesiNestedInput
+  }
+
+  export type AfiliatorSesiUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    afiliatorId?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliatorSesiCreateManyInput = {
+    id?: string
+    afiliatorId: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AfiliatorSesiUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliatorSesiUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    afiliatorId?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiProdukCreateInput = {
+    produkKey: string
+    diskon?: number
+    updatedAt?: Date | string
+  }
+
+  export type AfiliasiProdukUncheckedCreateInput = {
+    produkKey: string
+    diskon?: number
+    updatedAt?: Date | string
+  }
+
+  export type AfiliasiProdukUpdateInput = {
+    produkKey?: StringFieldUpdateOperationsInput | string
+    diskon?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiProdukUncheckedUpdateInput = {
+    produkKey?: StringFieldUpdateOperationsInput | string
+    diskon?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiProdukCreateManyInput = {
+    produkKey: string
+    diskon?: number
+    updatedAt?: Date | string
+  }
+
+  export type AfiliasiProdukUpdateManyMutationInput = {
+    produkKey?: StringFieldUpdateOperationsInput | string
+    diskon?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiProdukUncheckedUpdateManyInput = {
+    produkKey?: StringFieldUpdateOperationsInput | string
+    diskon?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiPesananCreateInput = {
+    id?: string
+    kode: string
+    invoice: string
+    nama: string
+    telepon: string
+    subtotal: number
+    untung: number
+    status?: string
+    items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
+    createdAt?: Date | string
+    afiliator: AfiliatorCreateNestedOneWithoutPesananInput
+  }
+
+  export type AfiliasiPesananUncheckedCreateInput = {
+    id?: string
+    afiliatorId: string
+    kode: string
+    invoice: string
+    nama: string
+    telepon: string
+    subtotal: number
+    untung: number
+    status?: string
+    items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AfiliasiPesananUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    invoice?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    telepon?: StringFieldUpdateOperationsInput | string
+    subtotal?: IntFieldUpdateOperationsInput | number
+    untung?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    afiliator?: AfiliatorUpdateOneRequiredWithoutPesananNestedInput
+  }
+
+  export type AfiliasiPesananUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    afiliatorId?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    invoice?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    telepon?: StringFieldUpdateOperationsInput | string
+    subtotal?: IntFieldUpdateOperationsInput | number
+    untung?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiPesananCreateManyInput = {
+    id?: string
+    afiliatorId: string
+    kode: string
+    invoice: string
+    nama: string
+    telepon: string
+    subtotal: number
+    untung: number
+    status?: string
+    items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AfiliasiPesananUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    invoice?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    telepon?: StringFieldUpdateOperationsInput | string
+    subtotal?: IntFieldUpdateOperationsInput | number
+    untung?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiPesananUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    afiliatorId?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    invoice?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    telepon?: StringFieldUpdateOperationsInput | string
+    subtotal?: IntFieldUpdateOperationsInput | number
+    untung?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -137954,6 +143419,176 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type AfiliatorSesiListRelationFilter = {
+    every?: AfiliatorSesiWhereInput
+    some?: AfiliatorSesiWhereInput
+    none?: AfiliatorSesiWhereInput
+  }
+
+  export type AfiliasiPesananListRelationFilter = {
+    every?: AfiliasiPesananWhereInput
+    some?: AfiliasiPesananWhereInput
+    none?: AfiliasiPesananWhereInput
+  }
+
+  export type AfiliatorSesiOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AfiliasiPesananOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AfiliatorCountOrderByAggregateInput = {
+    id?: SortOrder
+    nama?: SortOrder
+    alamat?: SortOrder
+    waNumber?: SortOrder
+    bank?: SortOrder
+    noRekening?: SortOrder
+    passwordHash?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    disetujuiAt?: SortOrder
+    disetujuiOleh?: SortOrder
+  }
+
+  export type AfiliatorMaxOrderByAggregateInput = {
+    id?: SortOrder
+    nama?: SortOrder
+    alamat?: SortOrder
+    waNumber?: SortOrder
+    bank?: SortOrder
+    noRekening?: SortOrder
+    passwordHash?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    disetujuiAt?: SortOrder
+    disetujuiOleh?: SortOrder
+  }
+
+  export type AfiliatorMinOrderByAggregateInput = {
+    id?: SortOrder
+    nama?: SortOrder
+    alamat?: SortOrder
+    waNumber?: SortOrder
+    bank?: SortOrder
+    noRekening?: SortOrder
+    passwordHash?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    disetujuiAt?: SortOrder
+    disetujuiOleh?: SortOrder
+  }
+
+  export type AfiliatorScalarRelationFilter = {
+    is?: AfiliatorWhereInput
+    isNot?: AfiliatorWhereInput
+  }
+
+  export type AfiliatorSesiCountOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfiliatorSesiMaxOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfiliatorSesiMinOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfiliasiProdukCountOrderByAggregateInput = {
+    produkKey?: SortOrder
+    diskon?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AfiliasiProdukAvgOrderByAggregateInput = {
+    diskon?: SortOrder
+  }
+
+  export type AfiliasiProdukMaxOrderByAggregateInput = {
+    produkKey?: SortOrder
+    diskon?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AfiliasiProdukMinOrderByAggregateInput = {
+    produkKey?: SortOrder
+    diskon?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AfiliasiProdukSumOrderByAggregateInput = {
+    diskon?: SortOrder
+  }
+
+  export type AfiliasiPesananCountOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    kode?: SortOrder
+    invoice?: SortOrder
+    nama?: SortOrder
+    telepon?: SortOrder
+    subtotal?: SortOrder
+    untung?: SortOrder
+    status?: SortOrder
+    items?: SortOrder
+    dibayarAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfiliasiPesananAvgOrderByAggregateInput = {
+    subtotal?: SortOrder
+    untung?: SortOrder
+  }
+
+  export type AfiliasiPesananMaxOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    kode?: SortOrder
+    invoice?: SortOrder
+    nama?: SortOrder
+    telepon?: SortOrder
+    subtotal?: SortOrder
+    untung?: SortOrder
+    status?: SortOrder
+    dibayarAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfiliasiPesananMinOrderByAggregateInput = {
+    id?: SortOrder
+    afiliatorId?: SortOrder
+    kode?: SortOrder
+    invoice?: SortOrder
+    nama?: SortOrder
+    telepon?: SortOrder
+    subtotal?: SortOrder
+    untung?: SortOrder
+    status?: SortOrder
+    dibayarAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfiliasiPesananSumOrderByAggregateInput = {
+    subtotal?: SortOrder
+    untung?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -140191,6 +145826,118 @@ export namespace Prisma {
   export type PosApprovalUpdatephonesInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type AfiliatorSesiCreateNestedManyWithoutAfiliatorInput = {
+    create?: XOR<AfiliatorSesiCreateWithoutAfiliatorInput, AfiliatorSesiUncheckedCreateWithoutAfiliatorInput> | AfiliatorSesiCreateWithoutAfiliatorInput[] | AfiliatorSesiUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliatorSesiCreateOrConnectWithoutAfiliatorInput | AfiliatorSesiCreateOrConnectWithoutAfiliatorInput[]
+    createMany?: AfiliatorSesiCreateManyAfiliatorInputEnvelope
+    connect?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+  }
+
+  export type AfiliasiPesananCreateNestedManyWithoutAfiliatorInput = {
+    create?: XOR<AfiliasiPesananCreateWithoutAfiliatorInput, AfiliasiPesananUncheckedCreateWithoutAfiliatorInput> | AfiliasiPesananCreateWithoutAfiliatorInput[] | AfiliasiPesananUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliasiPesananCreateOrConnectWithoutAfiliatorInput | AfiliasiPesananCreateOrConnectWithoutAfiliatorInput[]
+    createMany?: AfiliasiPesananCreateManyAfiliatorInputEnvelope
+    connect?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+  }
+
+  export type AfiliatorSesiUncheckedCreateNestedManyWithoutAfiliatorInput = {
+    create?: XOR<AfiliatorSesiCreateWithoutAfiliatorInput, AfiliatorSesiUncheckedCreateWithoutAfiliatorInput> | AfiliatorSesiCreateWithoutAfiliatorInput[] | AfiliatorSesiUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliatorSesiCreateOrConnectWithoutAfiliatorInput | AfiliatorSesiCreateOrConnectWithoutAfiliatorInput[]
+    createMany?: AfiliatorSesiCreateManyAfiliatorInputEnvelope
+    connect?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+  }
+
+  export type AfiliasiPesananUncheckedCreateNestedManyWithoutAfiliatorInput = {
+    create?: XOR<AfiliasiPesananCreateWithoutAfiliatorInput, AfiliasiPesananUncheckedCreateWithoutAfiliatorInput> | AfiliasiPesananCreateWithoutAfiliatorInput[] | AfiliasiPesananUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliasiPesananCreateOrConnectWithoutAfiliatorInput | AfiliasiPesananCreateOrConnectWithoutAfiliatorInput[]
+    createMany?: AfiliasiPesananCreateManyAfiliatorInputEnvelope
+    connect?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+  }
+
+  export type AfiliatorSesiUpdateManyWithoutAfiliatorNestedInput = {
+    create?: XOR<AfiliatorSesiCreateWithoutAfiliatorInput, AfiliatorSesiUncheckedCreateWithoutAfiliatorInput> | AfiliatorSesiCreateWithoutAfiliatorInput[] | AfiliatorSesiUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliatorSesiCreateOrConnectWithoutAfiliatorInput | AfiliatorSesiCreateOrConnectWithoutAfiliatorInput[]
+    upsert?: AfiliatorSesiUpsertWithWhereUniqueWithoutAfiliatorInput | AfiliatorSesiUpsertWithWhereUniqueWithoutAfiliatorInput[]
+    createMany?: AfiliatorSesiCreateManyAfiliatorInputEnvelope
+    set?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+    disconnect?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+    delete?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+    connect?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+    update?: AfiliatorSesiUpdateWithWhereUniqueWithoutAfiliatorInput | AfiliatorSesiUpdateWithWhereUniqueWithoutAfiliatorInput[]
+    updateMany?: AfiliatorSesiUpdateManyWithWhereWithoutAfiliatorInput | AfiliatorSesiUpdateManyWithWhereWithoutAfiliatorInput[]
+    deleteMany?: AfiliatorSesiScalarWhereInput | AfiliatorSesiScalarWhereInput[]
+  }
+
+  export type AfiliasiPesananUpdateManyWithoutAfiliatorNestedInput = {
+    create?: XOR<AfiliasiPesananCreateWithoutAfiliatorInput, AfiliasiPesananUncheckedCreateWithoutAfiliatorInput> | AfiliasiPesananCreateWithoutAfiliatorInput[] | AfiliasiPesananUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliasiPesananCreateOrConnectWithoutAfiliatorInput | AfiliasiPesananCreateOrConnectWithoutAfiliatorInput[]
+    upsert?: AfiliasiPesananUpsertWithWhereUniqueWithoutAfiliatorInput | AfiliasiPesananUpsertWithWhereUniqueWithoutAfiliatorInput[]
+    createMany?: AfiliasiPesananCreateManyAfiliatorInputEnvelope
+    set?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+    disconnect?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+    delete?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+    connect?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+    update?: AfiliasiPesananUpdateWithWhereUniqueWithoutAfiliatorInput | AfiliasiPesananUpdateWithWhereUniqueWithoutAfiliatorInput[]
+    updateMany?: AfiliasiPesananUpdateManyWithWhereWithoutAfiliatorInput | AfiliasiPesananUpdateManyWithWhereWithoutAfiliatorInput[]
+    deleteMany?: AfiliasiPesananScalarWhereInput | AfiliasiPesananScalarWhereInput[]
+  }
+
+  export type AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorNestedInput = {
+    create?: XOR<AfiliatorSesiCreateWithoutAfiliatorInput, AfiliatorSesiUncheckedCreateWithoutAfiliatorInput> | AfiliatorSesiCreateWithoutAfiliatorInput[] | AfiliatorSesiUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliatorSesiCreateOrConnectWithoutAfiliatorInput | AfiliatorSesiCreateOrConnectWithoutAfiliatorInput[]
+    upsert?: AfiliatorSesiUpsertWithWhereUniqueWithoutAfiliatorInput | AfiliatorSesiUpsertWithWhereUniqueWithoutAfiliatorInput[]
+    createMany?: AfiliatorSesiCreateManyAfiliatorInputEnvelope
+    set?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+    disconnect?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+    delete?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+    connect?: AfiliatorSesiWhereUniqueInput | AfiliatorSesiWhereUniqueInput[]
+    update?: AfiliatorSesiUpdateWithWhereUniqueWithoutAfiliatorInput | AfiliatorSesiUpdateWithWhereUniqueWithoutAfiliatorInput[]
+    updateMany?: AfiliatorSesiUpdateManyWithWhereWithoutAfiliatorInput | AfiliatorSesiUpdateManyWithWhereWithoutAfiliatorInput[]
+    deleteMany?: AfiliatorSesiScalarWhereInput | AfiliatorSesiScalarWhereInput[]
+  }
+
+  export type AfiliasiPesananUncheckedUpdateManyWithoutAfiliatorNestedInput = {
+    create?: XOR<AfiliasiPesananCreateWithoutAfiliatorInput, AfiliasiPesananUncheckedCreateWithoutAfiliatorInput> | AfiliasiPesananCreateWithoutAfiliatorInput[] | AfiliasiPesananUncheckedCreateWithoutAfiliatorInput[]
+    connectOrCreate?: AfiliasiPesananCreateOrConnectWithoutAfiliatorInput | AfiliasiPesananCreateOrConnectWithoutAfiliatorInput[]
+    upsert?: AfiliasiPesananUpsertWithWhereUniqueWithoutAfiliatorInput | AfiliasiPesananUpsertWithWhereUniqueWithoutAfiliatorInput[]
+    createMany?: AfiliasiPesananCreateManyAfiliatorInputEnvelope
+    set?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+    disconnect?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+    delete?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+    connect?: AfiliasiPesananWhereUniqueInput | AfiliasiPesananWhereUniqueInput[]
+    update?: AfiliasiPesananUpdateWithWhereUniqueWithoutAfiliatorInput | AfiliasiPesananUpdateWithWhereUniqueWithoutAfiliatorInput[]
+    updateMany?: AfiliasiPesananUpdateManyWithWhereWithoutAfiliatorInput | AfiliasiPesananUpdateManyWithWhereWithoutAfiliatorInput[]
+    deleteMany?: AfiliasiPesananScalarWhereInput | AfiliasiPesananScalarWhereInput[]
+  }
+
+  export type AfiliatorCreateNestedOneWithoutSesiInput = {
+    create?: XOR<AfiliatorCreateWithoutSesiInput, AfiliatorUncheckedCreateWithoutSesiInput>
+    connectOrCreate?: AfiliatorCreateOrConnectWithoutSesiInput
+    connect?: AfiliatorWhereUniqueInput
+  }
+
+  export type AfiliatorUpdateOneRequiredWithoutSesiNestedInput = {
+    create?: XOR<AfiliatorCreateWithoutSesiInput, AfiliatorUncheckedCreateWithoutSesiInput>
+    connectOrCreate?: AfiliatorCreateOrConnectWithoutSesiInput
+    upsert?: AfiliatorUpsertWithoutSesiInput
+    connect?: AfiliatorWhereUniqueInput
+    update?: XOR<XOR<AfiliatorUpdateToOneWithWhereWithoutSesiInput, AfiliatorUpdateWithoutSesiInput>, AfiliatorUncheckedUpdateWithoutSesiInput>
+  }
+
+  export type AfiliatorCreateNestedOneWithoutPesananInput = {
+    create?: XOR<AfiliatorCreateWithoutPesananInput, AfiliatorUncheckedCreateWithoutPesananInput>
+    connectOrCreate?: AfiliatorCreateOrConnectWithoutPesananInput
+    connect?: AfiliatorWhereUniqueInput
+  }
+
+  export type AfiliatorUpdateOneRequiredWithoutPesananNestedInput = {
+    create?: XOR<AfiliatorCreateWithoutPesananInput, AfiliatorUncheckedCreateWithoutPesananInput>
+    connectOrCreate?: AfiliatorCreateOrConnectWithoutPesananInput
+    upsert?: AfiliatorUpsertWithoutPesananInput
+    connect?: AfiliatorWhereUniqueInput
+    update?: XOR<XOR<AfiliatorUpdateToOneWithWhereWithoutPesananInput, AfiliatorUpdateWithoutPesananInput>, AfiliatorUncheckedUpdateWithoutPesananInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -148445,6 +154192,281 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AfiliatorSesiCreateWithoutAfiliatorInput = {
+    id?: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AfiliatorSesiUncheckedCreateWithoutAfiliatorInput = {
+    id?: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AfiliatorSesiCreateOrConnectWithoutAfiliatorInput = {
+    where: AfiliatorSesiWhereUniqueInput
+    create: XOR<AfiliatorSesiCreateWithoutAfiliatorInput, AfiliatorSesiUncheckedCreateWithoutAfiliatorInput>
+  }
+
+  export type AfiliatorSesiCreateManyAfiliatorInputEnvelope = {
+    data: AfiliatorSesiCreateManyAfiliatorInput | AfiliatorSesiCreateManyAfiliatorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AfiliasiPesananCreateWithoutAfiliatorInput = {
+    id?: string
+    kode: string
+    invoice: string
+    nama: string
+    telepon: string
+    subtotal: number
+    untung: number
+    status?: string
+    items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AfiliasiPesananUncheckedCreateWithoutAfiliatorInput = {
+    id?: string
+    kode: string
+    invoice: string
+    nama: string
+    telepon: string
+    subtotal: number
+    untung: number
+    status?: string
+    items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AfiliasiPesananCreateOrConnectWithoutAfiliatorInput = {
+    where: AfiliasiPesananWhereUniqueInput
+    create: XOR<AfiliasiPesananCreateWithoutAfiliatorInput, AfiliasiPesananUncheckedCreateWithoutAfiliatorInput>
+  }
+
+  export type AfiliasiPesananCreateManyAfiliatorInputEnvelope = {
+    data: AfiliasiPesananCreateManyAfiliatorInput | AfiliasiPesananCreateManyAfiliatorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AfiliatorSesiUpsertWithWhereUniqueWithoutAfiliatorInput = {
+    where: AfiliatorSesiWhereUniqueInput
+    update: XOR<AfiliatorSesiUpdateWithoutAfiliatorInput, AfiliatorSesiUncheckedUpdateWithoutAfiliatorInput>
+    create: XOR<AfiliatorSesiCreateWithoutAfiliatorInput, AfiliatorSesiUncheckedCreateWithoutAfiliatorInput>
+  }
+
+  export type AfiliatorSesiUpdateWithWhereUniqueWithoutAfiliatorInput = {
+    where: AfiliatorSesiWhereUniqueInput
+    data: XOR<AfiliatorSesiUpdateWithoutAfiliatorInput, AfiliatorSesiUncheckedUpdateWithoutAfiliatorInput>
+  }
+
+  export type AfiliatorSesiUpdateManyWithWhereWithoutAfiliatorInput = {
+    where: AfiliatorSesiScalarWhereInput
+    data: XOR<AfiliatorSesiUpdateManyMutationInput, AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorInput>
+  }
+
+  export type AfiliatorSesiScalarWhereInput = {
+    AND?: AfiliatorSesiScalarWhereInput | AfiliatorSesiScalarWhereInput[]
+    OR?: AfiliatorSesiScalarWhereInput[]
+    NOT?: AfiliatorSesiScalarWhereInput | AfiliatorSesiScalarWhereInput[]
+    id?: StringFilter<"AfiliatorSesi"> | string
+    afiliatorId?: StringFilter<"AfiliatorSesi"> | string
+    tokenHash?: StringFilter<"AfiliatorSesi"> | string
+    expiresAt?: DateTimeFilter<"AfiliatorSesi"> | Date | string
+    createdAt?: DateTimeFilter<"AfiliatorSesi"> | Date | string
+  }
+
+  export type AfiliasiPesananUpsertWithWhereUniqueWithoutAfiliatorInput = {
+    where: AfiliasiPesananWhereUniqueInput
+    update: XOR<AfiliasiPesananUpdateWithoutAfiliatorInput, AfiliasiPesananUncheckedUpdateWithoutAfiliatorInput>
+    create: XOR<AfiliasiPesananCreateWithoutAfiliatorInput, AfiliasiPesananUncheckedCreateWithoutAfiliatorInput>
+  }
+
+  export type AfiliasiPesananUpdateWithWhereUniqueWithoutAfiliatorInput = {
+    where: AfiliasiPesananWhereUniqueInput
+    data: XOR<AfiliasiPesananUpdateWithoutAfiliatorInput, AfiliasiPesananUncheckedUpdateWithoutAfiliatorInput>
+  }
+
+  export type AfiliasiPesananUpdateManyWithWhereWithoutAfiliatorInput = {
+    where: AfiliasiPesananScalarWhereInput
+    data: XOR<AfiliasiPesananUpdateManyMutationInput, AfiliasiPesananUncheckedUpdateManyWithoutAfiliatorInput>
+  }
+
+  export type AfiliasiPesananScalarWhereInput = {
+    AND?: AfiliasiPesananScalarWhereInput | AfiliasiPesananScalarWhereInput[]
+    OR?: AfiliasiPesananScalarWhereInput[]
+    NOT?: AfiliasiPesananScalarWhereInput | AfiliasiPesananScalarWhereInput[]
+    id?: StringFilter<"AfiliasiPesanan"> | string
+    afiliatorId?: StringFilter<"AfiliasiPesanan"> | string
+    kode?: StringFilter<"AfiliasiPesanan"> | string
+    invoice?: StringFilter<"AfiliasiPesanan"> | string
+    nama?: StringFilter<"AfiliasiPesanan"> | string
+    telepon?: StringFilter<"AfiliasiPesanan"> | string
+    subtotal?: IntFilter<"AfiliasiPesanan"> | number
+    untung?: IntFilter<"AfiliasiPesanan"> | number
+    status?: StringFilter<"AfiliasiPesanan"> | string
+    items?: JsonFilter<"AfiliasiPesanan">
+    dibayarAt?: DateTimeNullableFilter<"AfiliasiPesanan"> | Date | string | null
+    createdAt?: DateTimeFilter<"AfiliasiPesanan"> | Date | string
+  }
+
+  export type AfiliatorCreateWithoutSesiInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+    pesanan?: AfiliasiPesananCreateNestedManyWithoutAfiliatorInput
+  }
+
+  export type AfiliatorUncheckedCreateWithoutSesiInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+    pesanan?: AfiliasiPesananUncheckedCreateNestedManyWithoutAfiliatorInput
+  }
+
+  export type AfiliatorCreateOrConnectWithoutSesiInput = {
+    where: AfiliatorWhereUniqueInput
+    create: XOR<AfiliatorCreateWithoutSesiInput, AfiliatorUncheckedCreateWithoutSesiInput>
+  }
+
+  export type AfiliatorUpsertWithoutSesiInput = {
+    update: XOR<AfiliatorUpdateWithoutSesiInput, AfiliatorUncheckedUpdateWithoutSesiInput>
+    create: XOR<AfiliatorCreateWithoutSesiInput, AfiliatorUncheckedCreateWithoutSesiInput>
+    where?: AfiliatorWhereInput
+  }
+
+  export type AfiliatorUpdateToOneWithWhereWithoutSesiInput = {
+    where?: AfiliatorWhereInput
+    data: XOR<AfiliatorUpdateWithoutSesiInput, AfiliatorUncheckedUpdateWithoutSesiInput>
+  }
+
+  export type AfiliatorUpdateWithoutSesiInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    pesanan?: AfiliasiPesananUpdateManyWithoutAfiliatorNestedInput
+  }
+
+  export type AfiliatorUncheckedUpdateWithoutSesiInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    pesanan?: AfiliasiPesananUncheckedUpdateManyWithoutAfiliatorNestedInput
+  }
+
+  export type AfiliatorCreateWithoutPesananInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+    sesi?: AfiliatorSesiCreateNestedManyWithoutAfiliatorInput
+  }
+
+  export type AfiliatorUncheckedCreateWithoutPesananInput = {
+    id?: string
+    nama: string
+    alamat: string
+    waNumber: string
+    bank: string
+    noRekening: string
+    passwordHash: string
+    status?: string
+    createdAt?: Date | string
+    disetujuiAt?: Date | string | null
+    disetujuiOleh?: string | null
+    sesi?: AfiliatorSesiUncheckedCreateNestedManyWithoutAfiliatorInput
+  }
+
+  export type AfiliatorCreateOrConnectWithoutPesananInput = {
+    where: AfiliatorWhereUniqueInput
+    create: XOR<AfiliatorCreateWithoutPesananInput, AfiliatorUncheckedCreateWithoutPesananInput>
+  }
+
+  export type AfiliatorUpsertWithoutPesananInput = {
+    update: XOR<AfiliatorUpdateWithoutPesananInput, AfiliatorUncheckedUpdateWithoutPesananInput>
+    create: XOR<AfiliatorCreateWithoutPesananInput, AfiliatorUncheckedCreateWithoutPesananInput>
+    where?: AfiliatorWhereInput
+  }
+
+  export type AfiliatorUpdateToOneWithWhereWithoutPesananInput = {
+    where?: AfiliatorWhereInput
+    data: XOR<AfiliatorUpdateWithoutPesananInput, AfiliatorUncheckedUpdateWithoutPesananInput>
+  }
+
+  export type AfiliatorUpdateWithoutPesananInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    sesi?: AfiliatorSesiUpdateManyWithoutAfiliatorNestedInput
+  }
+
+  export type AfiliatorUncheckedUpdateWithoutPesananInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    alamat?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    bank?: StringFieldUpdateOperationsInput | string
+    noRekening?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    disetujuiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disetujuiOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    sesi?: AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorNestedInput
+  }
+
   export type UserRoleCreateManyUserInput = {
     roleId: string
     assignedById?: string | null
@@ -150393,6 +156415,90 @@ export namespace Prisma {
     fisik?: IntFieldUpdateOperationsInput | number
     dihitung?: BoolFieldUpdateOperationsInput | boolean
     epcs?: OpnameItemUpdateepcsInput | string[]
+  }
+
+  export type AfiliatorSesiCreateManyAfiliatorInput = {
+    id?: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AfiliasiPesananCreateManyAfiliatorInput = {
+    id?: string
+    kode: string
+    invoice: string
+    nama: string
+    telepon: string
+    subtotal: number
+    untung: number
+    status?: string
+    items: JsonNullValueInput | InputJsonValue
+    dibayarAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AfiliatorSesiUpdateWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliatorSesiUncheckedUpdateWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliatorSesiUncheckedUpdateManyWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiPesananUpdateWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    invoice?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    telepon?: StringFieldUpdateOperationsInput | string
+    subtotal?: IntFieldUpdateOperationsInput | number
+    untung?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiPesananUncheckedUpdateWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    invoice?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    telepon?: StringFieldUpdateOperationsInput | string
+    subtotal?: IntFieldUpdateOperationsInput | number
+    untung?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfiliasiPesananUncheckedUpdateManyWithoutAfiliatorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    invoice?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    telepon?: StringFieldUpdateOperationsInput | string
+    subtotal?: IntFieldUpdateOperationsInput | number
+    untung?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    items?: JsonNullValueInput | InputJsonValue
+    dibayarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

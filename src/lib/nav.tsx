@@ -23,6 +23,7 @@ import {
   Boxes,
   Warehouse,
   Megaphone,
+  Handshake,
   Undo2,
   Star,
   AlertCircle,
@@ -91,6 +92,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Laporan Masuk", href: "/admin/laporan", icon: Inbox },
         ...(role === "BOSS" ? [{ label: "Keamanan Chat", href: "/admin/keamanan-chat", icon: ShieldAlert }] : []),
         { label: "Hak Akses Peran", href: "/admin/peran", icon: ShieldAlert },
+        { label: "Afiliator", href: "/admin/afiliator", icon: Handshake },
       ],
     });
   }
@@ -242,9 +244,9 @@ export function navForRoles(roles: RoleCode[], akses?: Record<string, Level>): N
       const k = keyOf.get(href);
       return !k || (akses[k] ?? "none") !== "none";
     };
-    for (const g of out) g.items = g.items.filter((i) => boleh(i.href) && (g.title === "WMS" || !keyOf.has(i.href) || i.href === "/admin/peran"));
+    for (const g of out) g.items = g.items.filter((i) => boleh(i.href) && (g.title === "WMS" || !keyOf.has(i.href) || i.href.startsWith("/admin/")));
     const diWms = new Set(out.find((g) => g.title === "WMS")?.items.map((i) => i.href) ?? []);
-    const ch = MENU.filter((m) => m.key !== "peran" && boleh(m.href) && !diWms.has(m.href)).map((m) => ({ label: m.label, href: m.href, icon: MENU_ICON[m.key] ?? Store }));
+    const ch = MENU.filter((m) => !m.href.startsWith("/admin/") && boleh(m.href) && !diWms.has(m.href)).map((m) => ({ label: m.label, href: m.href, icon: MENU_ICON[m.key] ?? Store }));
     if (ch.length) out.push({ title: "Tirtonic Channel", icon: Store, items: ch });
     for (let i = out.length - 1; i > 0; i--) if (!out[i].items.length) out.splice(i, 1);
   }
