@@ -19,6 +19,10 @@ export function Katalog({ produk }: { produk: ProdukAfiliasi[] }) {
     return k ? produk.filter((p) => `${p.nama} ${p.merek ?? ""}`.toLowerCase().includes(k)) : produk;
   }, [q, produk]);
 
+  // Unduh semua foto ril 1 produk (klik link satu per satu; browser bisa minta izin "unduh banyak file").
+  const unduhSemua = (p: ProdukAfiliasi) =>
+    p.foto.forEach((k, i) => setTimeout(() => { const a = document.createElement("a"); a.href = file(k, `${p.nama}-${i + 1}.jpg`); a.click(); }, i * 400));
+
   const tambah = (p: ProdukAfiliasi, v: VarianAfiliasi) => {
     setKeranjang((c) => (c.some((x) => x.productId === v.productId && x.variantId === v.variantId) ? c : [...c, { ...v, nama: p.nama, qty: 1, hargaJual: v.hargaWeb }]));
     setBuka(true);
@@ -38,11 +42,16 @@ export function Katalog({ produk }: { produk: ProdukAfiliasi[] }) {
           <div key={p.key} className="space-y-3 rounded-lg border p-3">
             <div className="flex gap-3">
               {p.gambar ? <img src={p.gambar} alt="" className="size-20 shrink-0 rounded-md object-cover" /> : <div className="size-20 shrink-0 rounded-md bg-muted" />}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-tight">{p.nama}</p>
                 {p.merek && <p className="text-12 text-muted-foreground">{p.merek}</p>}
                 {p.diskon > 0 && <p className="mt-1 inline-block rounded bg-success/15 px-1.5 text-12 font-semibold">Diskon affiliator {p.diskon}%</p>}
               </div>
+              {p.foto.length > 0 && (
+                <button type="button" onClick={() => unduhSemua(p)} title="Unduh semua foto produk" className="inline-flex h-8 shrink-0 items-center gap-1 self-start rounded-md border px-2 text-12 font-semibold">
+                  <Download className="size-4" /> Foto ({p.foto.length})
+                </button>
+              )}
             </div>
             {p.foto.length > 0 && (
               <div className="flex gap-2 overflow-x-auto">

@@ -24,6 +24,7 @@ export async function uploadFotoRil(fd: FormData): Promise<Res> {
     await prisma.fotoRil.create({ data: { produkKey, produkNama, key, createdById: userId } });
   }
   revalidatePath("/file-master");
+  revalidatePath("/media/foto-afiliasi");
   return { ok: true, message: `${files.length} foto tersimpan.` };
 }
 
@@ -32,5 +33,6 @@ export async function hapusFotoRil(id: string): Promise<Res> {
   await requireAuth();
   await prisma.fotoRil.delete({ where: { id } }).catch(() => null);
   revalidatePath("/file-master");
+  revalidatePath("/media/foto-afiliasi");
   return { ok: true, message: "Foto dihapus." };
 }
