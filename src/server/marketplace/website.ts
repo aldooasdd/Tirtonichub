@@ -219,6 +219,7 @@ export type WebChatOrder = {
   createdAt: string; expiresAt: string | null; paidAt: string | null; shippedAt: string | null; deliveredAt: string | null;
   ingat: ("ingat6" | "ingat20" | "kedaluwarsa")[]; bukti: string | null; url: string | null;
 };
+export const webPembeli = async () => (await hub<{ pembeli: { phone: string | null; email: string | null; nama: string | null; kota: string | null }[] }>({ query: { type: "pembeli" } })).pembeli;
 export const webChatOrders = async () => (await hub<{ orders: WebChatOrder[] }>({ query: { type: "chat-orders" } })).orders;
 export const webBuatChat = (chat: { nama: string; telepon: string; hubThread: string | null; catatan: string | null; items: { productId: string; variantId: string | null; qty: number; catatanSenar?: string | null; harga?: number }[] }) =>
   hub<{ ok: true; kode: string; invoice: string; url: string; subtotal: number }>({ body: { action: "chatOrder", chat } });

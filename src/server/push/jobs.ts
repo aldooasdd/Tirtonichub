@@ -81,7 +81,7 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens]) {
     try {
       await job(now);
     } catch (e) {
@@ -100,6 +100,12 @@ async function runChatOrder(now: Date) {
 async function runAutoLabel() {
   const { autoLabelTick } = await import("@/server/marketplace/auto-label");
   await autoLabelTick();
+}
+
+/** Pembeli (web, chat, POS) → Custom Audience Meta "Pelanggan Tirtonic", sekali sehari. */
+async function runAudiens(now: Date) {
+  const { audiensTick } = await import("@/server/meta-capi");
+  await audiensTick(now);
 }
 
 /** Pengingat WA H-1 event kalender. */

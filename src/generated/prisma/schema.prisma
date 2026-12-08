@@ -1710,3 +1710,21 @@ model AfiliasiPesanan {
 
   @@index([afiliatorId])
 }
+
+/// Chat WA yang dibuka dari iklan Click-to-WhatsApp (objek referral di pesan pertama webhook).
+/// Dipakai: label "Dari iklan" di Inbox + event Purchase/LeadSubmitted ke Meta (CAPI business messaging).
+model ChatReferral {
+  id        String   @id @default(cuid())
+  threadId  String? // InboxThread.id
+  wabaId    String // entry.id webhook = WhatsApp Business Account
+  accountId String // phone_number_id nomor Tirtonic
+  phone     String // nomor pelanggan (wa_id)
+  adId      String? // source_id
+  ctwaClid  String?
+  headline  String?
+  sourceUrl String?
+  at        DateTime @default(now())
+
+  @@index([threadId, at])
+  @@index([phone, at])
+}

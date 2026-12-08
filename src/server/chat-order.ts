@@ -88,6 +88,7 @@ export async function chatOrderTick(now = new Date()) {
   const list = await webChatOrders().catch(() => []);
   for (const o of list) {
     if (o.hubThread?.startsWith("a:")) await (await import("@/server/afiliasi")).sinkronStatusAfiliasi(o.kode, o.status);
+    await (await import("@/server/meta-capi")).capiChatOrder(o);
     if (o.status === "PENDING") {
       for (const j of o.ingat) if (j !== "kedaluwarsa") await kirimOtomatis(o, j);
       if (o.statusCek === "PERLU_CEK") await kabariCek(o);
