@@ -15,7 +15,6 @@ export async function setujuiTransfer(kode: string, bank: string): Promise<Res> 
   const ctx = await requireMenu("cek-transfer");
   try {
     await webSetujuiTransfer(kode, bank ? `Transfer ${bank}` : "Transfer bank");
-    await (await import("@/server/afiliasi")).komisiMasuk(kode).catch((e) => console.error("[afiliasi] komisi", e));
   } catch (e) {
     return { ok: false, message: err(e) };
   }

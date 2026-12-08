@@ -9,7 +9,7 @@ import { rateLimit } from "@/server/rate-limit";
 import { clientMeta } from "@/server/request-meta";
 import { sendGowa } from "@/server/wa";
 import { normPhone } from "@/lib/pos-rules";
-import { hitungUntung, LUNAS } from "@/lib/afiliasi";
+import { hitungUntung } from "@/lib/afiliasi";
 import { buatSesiAfiliator, hapusSesiAfiliator, katalogAfiliasi, requireAfiliator } from "@/server/afiliasi";
 
 type Res = { ok: boolean; message: string; url?: string };
@@ -136,7 +136,7 @@ export async function ajukanWithdraw(): Promise<Res> {
   const a = await requireAfiliator();
   if (await prisma.afiliasiWithdraw.findFirst({ where: { afiliatorId: a.id, status: "MENUNGGU" } }))
     return { ok: false, message: "Masih ada pengajuan withdraw yang menunggu transfer." };
-  const rows = await prisma.afiliasiPesanan.findMany({ where: { afiliatorId: a.id, status: { in: LUNAS }, dibayarAt: null, withdrawId: null }, select: { id: true, untung: true } });
+  const rows = await prisma.afiliasiPesanan.findMany({ where: { afiliatorId: a.id, status: "DELIVERED", dibayarAt: null, withdrawId: null }, select: { id: true, untung: true } });
   const jumlah = rows.reduce((s, r) => s + r.untung, 0);
   if (jumlah <= 0) return { ok: false, message: "Saldo kosong." };
   const w = await prisma.$transaction(async (tx) => {
