@@ -9,7 +9,7 @@ export default async function AfiliasiProdukPage() {
   const a = await requireAfiliator();
   const [produk, rows] = await Promise.all([
     katalogAfiliasi(),
-    prisma.afiliasiPesanan.findMany({ where: { afiliatorId: a.id }, select: { createdAt: true, status: true, untung: true, dibayarAt: true, items: true } }),
+    prisma.afiliasiPesanan.findMany({ where: { afiliatorId: a.id }, select: { createdAt: true, status: true, untung: true, subtotal: true, dibayarAt: true, items: true } }),
   ]);
   return (
     <div className="space-y-6">
