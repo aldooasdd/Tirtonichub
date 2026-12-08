@@ -24,7 +24,7 @@ export default async function AfiliatorPage({ searchParams }: { searchParams: Pr
       <div>
         <h1 className="text-20 font-semibold">Afiliator</h1>
         <p className="text-14 text-muted-foreground">
-          Portal affiliator: <a href="/afiliasi" target="_blank" className="underline">/afiliasi</a> (daftar & masuk). Affiliator jual di atas harga affiliator; selisihnya keuntungan mereka.
+          Portal affiliator: <a href="https://portal.tirtonichub.com" target="_blank" rel="noreferrer" className="underline">portal.tirtonichub.com</a> (daftar & masuk). Affiliator jual di atas harga affiliator; selisihnya keuntungan mereka.
         </p>
       </div>
       <div className="flex gap-1 border-b">

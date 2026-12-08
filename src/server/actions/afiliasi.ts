@@ -13,7 +13,7 @@ import { hitungUntung } from "@/lib/afiliasi";
 import { buatSesiAfiliator, hapusSesiAfiliator, katalogAfiliasi, requireAfiliator } from "@/server/afiliasi";
 
 type Res = { ok: boolean; message: string; url?: string };
-const BASE = () => (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
+const PORTAL = () => (process.env.PORTAL_URL || "https://portal.tirtonichub.com").replace(/\/$/, "");
 
 // ---------- Portal affiliator (publik) ----------
 
@@ -99,7 +99,7 @@ export async function putuskanAfiliator(id: string, setuju: boolean): Promise<Re
   await prisma.afiliator.update({ where: { id }, data: { status: setuju ? "AKTIF" : "DITOLAK", disetujuiAt: new Date(), disetujuiOleh: ctx.userId } });
   if (!setuju) await prisma.afiliatorSesi.deleteMany({ where: { afiliatorId: id } });
   const pesan = setuju
-    ? `Halo ${a.nama}, pendaftaran affiliator Tirtonic kamu sudah DISETUJUI 🎉\nMasuk di ${BASE()}/afiliasi pakai nomor WA ini & password yang kamu buat.`
+    ? `Halo ${a.nama}, pendaftaran affiliator Tirtonic kamu sudah DISETUJUI 🎉\nMasuk di ${PORTAL()} pakai nomor WA ini & password yang kamu buat.`
     : `Halo ${a.nama}, mohon maaf pendaftaran affiliator Tirtonic kamu belum bisa kami setujui.`;
   const terkirim = await sendGowa(a.waNumber, pesan).catch(() => false);
   revalidatePath("/channel/afiliator");

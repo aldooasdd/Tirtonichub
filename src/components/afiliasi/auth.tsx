@@ -3,20 +3,35 @@
 import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Phone, Lock, User, MapPin, Landmark, Hash } from "lucide-react";
 import { daftarAfiliator, masukAfiliator } from "@/server/actions/afiliasi";
 
-const field = "h-11 w-full rounded-xl border border-white/15 bg-white/10 px-4 text-white placeholder:text-white/50 outline-none focus:border-white/40";
-const btn = "h-11 w-full rounded-xl bg-white font-semibold text-black disabled:opacity-60";
+// Sama dengan login Tirtonichub (liquid glass).
+const field = "h-12 w-full rounded-2xl border border-white/15 bg-white/10 pl-11 pr-4 text-white placeholder:text-white/50 outline-none backdrop-blur-xl transition focus:border-white/40 focus:bg-white/15";
+const btn = "h-12 w-full rounded-2xl bg-black text-16 font-semibold text-white shadow-lg transition hover:bg-black/80 disabled:opacity-60";
+
+function Isian({ icon: Icon, area, ...p }: { icon: typeof Phone; area?: boolean } & React.InputHTMLAttributes<HTMLInputElement> & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <div className="relative">
+      <Icon className={`pointer-events-none absolute left-3.5 h-5 w-5 text-white/50 ${area ? "top-3.5" : "top-1/2 -translate-y-1/2"}`} />
+      {area ? <textarea {...p} className={`${field} h-24 py-3`} /> : <input {...p} className={field} />}
+    </div>
+  );
+}
 
 function Kartu({ judul, sub, children }: { judul: string; sub: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-[28px] border border-white/15 bg-white/10 p-6 shadow-2xl backdrop-blur-2xl">
-      <div className="mb-5 flex flex-col items-center">
-        <Image src="/logo-ball.png" alt="Tirtonic" width={40} height={40} className="size-10 object-contain" priority />
-        <h1 className="mt-3 text-20 font-semibold text-white">{judul}</h1>
+    <div className="relative overflow-hidden rounded-[28px] border border-white/15 bg-white/10 p-6 shadow-2xl backdrop-blur-2xl">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+      <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-white/20 blur-3xl" />
+      <div className="relative mb-6 flex flex-col items-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/15 shadow-lg backdrop-blur-xl">
+          <Image src="/logo-ball.png" alt="Tirtonic" width={40} height={40} className="h-10 w-10 object-contain" priority />
+        </div>
+        <h1 className="mt-4 text-24 font-semibold text-white">{judul}</h1>
         <p className="mt-1 text-center text-14 text-white/60">{sub}</p>
       </div>
-      {children}
+      <div className="relative">{children}</div>
     </div>
   );
 }
@@ -39,8 +54,8 @@ export function MasukAfiliator() {
           });
         }}
       >
-        <input className={field} inputMode="tel" placeholder="Nomor WA (08…)" value={wa} onChange={(e) => setWa(e.target.value)} required />
-        <input className={field} type="password" placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} required />
+        <Isian icon={Phone} inputMode="tel" autoComplete="tel" placeholder="Nomor WA (08…)" value={wa} onChange={(e) => setWa(e.target.value)} required />
+        <Isian icon={Lock} type="password" autoComplete="current-password" placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} required />
         {msg && <p className="text-14 text-red-300">{msg}</p>}
         <button className={btn} disabled={pending}>{pending ? "Masuk…" : "Masuk"}</button>
       </form>
@@ -74,12 +89,12 @@ export function DaftarAfiliator() {
           });
         }}
       >
-        <input className={field} placeholder="Nama lengkap" value={d.nama} onChange={set("nama")} required />
-        <textarea className={`${field} h-20 py-2`} placeholder="Alamat" value={d.alamat} onChange={set("alamat")} required />
-        <input className={field} inputMode="tel" placeholder="Nomor WA (08…)" value={d.wa} onChange={set("wa")} required />
-        <input className={field} placeholder="Bank (BCA, Mandiri, …)" value={d.bank} onChange={set("bank")} required />
-        <input className={field} inputMode="numeric" placeholder="Nomor rekening" value={d.noRekening} onChange={set("noRekening")} required />
-        <input className={field} type="password" placeholder="Buat password (min. 8 karakter)" minLength={8} value={d.password} onChange={set("password")} required />
+        <Isian icon={User} placeholder="Nama lengkap" value={d.nama} onChange={set("nama")} required />
+        <Isian icon={MapPin} area placeholder="Alamat" value={d.alamat} onChange={set("alamat")} required />
+        <Isian icon={Phone} inputMode="tel" placeholder="Nomor WA (08…)" value={d.wa} onChange={set("wa")} required />
+        <Isian icon={Landmark} placeholder="Bank (BCA, Mandiri, …)" value={d.bank} onChange={set("bank")} required />
+        <Isian icon={Hash} inputMode="numeric" placeholder="Nomor rekening" value={d.noRekening} onChange={set("noRekening")} required />
+        <Isian icon={Lock} type="password" autoComplete="new-password" placeholder="Buat password (min. 8 karakter)" minLength={8} value={d.password} onChange={set("password")} required />
         {msg && !msg.ok && <p className="text-14 text-red-300">{msg.text}</p>}
         <button className={btn} disabled={pending}>{pending ? "Mengirim…" : "Daftar"}</button>
       </form>
