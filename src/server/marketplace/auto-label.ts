@@ -1,4 +1,5 @@
 // Pesanan Shopee/Tokopedia baru → atur pengiriman otomatis (pickup) → PDF label dikirim ke grup WA online order.
+// Kurir instan/same day TIDAK diatur otomatis (grup dikabari, admin atur manual); labelnya tetap dikirim otomatis setelah diatur.
 // Jalan tiap menit dari pushTick (pesanan masuk DB lewat autoSyncTick tiap 10 menit).
 // Env AUTO_LABEL_GRUP: nama grup WA (dicari di GOWA) atau JID "…@g.us". Default "online order tirtonic". "off" = mati.
 // Hanya pesanan yang masuk setelah fitur aktif (MULAI) → pesanan lama tidak ikut diatur.
@@ -14,6 +15,8 @@ const MULAI = new Date("2026-12-07T16:00:00Z"); // 7 Des 2026 23.00 WIB
 const PERLU_KIRIM = ["READY_TO_SHIP", "AWAITING_SHIPMENT"];
 const SIAP_LABEL = ["PROCESSED", "AWAITING_COLLECTION"];
 const NAMA = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia" } as Record<string, string>;
+/** Kurir instan / same day (GoSend, Grab, Instant, Same Day): driver langsung dipesan saat atur kirim → admin atur manual saat barang siap. */
+export const kurirInstan = (kurir: string | null | undefined) => /instan|same ?day|gosend|go-send|grab/i.test(kurir ?? "");
 
 async function kunci(key: string) {
   try {
@@ -112,6 +115,10 @@ export async function autoLabelTick() {
       if (PERLU_KIRIM.includes(o.status)) {
         if (o.platform === "TOKOPEDIA" && (o.shippingType === "SELLER" || !o.packageId)) continue; // kirim sendiri / paket belum ada
         if (done.has(`autoship:${o.id}`) || !(await kunci(`autoship:${o.id}`))) continue;
+        if (kurirInstan(o.courier)) {
+          await gowaText(to, `⚡ Pesanan instan masuk: *${nama}*${o.courier ? ` (${o.courier})` : ""}\n${isi(o)}\nAtur pengiriman manual di Hub kalau barang sudah siap (driver langsung dipesan). Label dikirim otomatis setelahnya.`);
+          continue;
+        }
         try {
           if (o.platform === "SHOPEE") await aturShopee(c, o.orderSn);
           else await aturTiktok(c, o.packageId!);
