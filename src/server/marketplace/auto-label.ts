@@ -15,8 +15,8 @@ const MULAI = new Date("2026-12-07T16:00:00Z"); // 7 Des 2026 23.00 WIB
 const PERLU_KIRIM = ["READY_TO_SHIP", "AWAITING_SHIPMENT"];
 const SIAP_LABEL = ["PROCESSED", "AWAITING_COLLECTION"];
 const NAMA = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia" } as Record<string, string>;
-/** Kurir instan / same day (GoSend, Grab, Instant, Same Day): driver langsung dipesan saat atur kirim → admin atur manual saat barang siap. */
-export const kurirInstan = (kurir: string | null | undefined) => /instan|same ?day|gosend|go-send|grab/i.test(kurir ?? "");
+/** Kurir instan / same day (SPX Instant, GoSend/Gojek, Grab, Instant, Same Day): driver langsung dipesan saat atur kirim → admin atur manual saat barang siap. */
+export const kurirInstan = (kurir: string | null | undefined) => /instan|same[\s-]?day|gosend|go-send|gojek|grab/i.test(kurir ?? "");
 
 async function kunci(key: string) {
   try {
