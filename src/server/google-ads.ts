@@ -22,7 +22,7 @@ export function googleAuthUrl(state: string): string {
     client_id: process.env.GOOGLE_ADS_CLIENT_ID ?? "",
     redirect_uri: googleAdsRedirect(),
     response_type: "code",
-    scope: "https://www.googleapis.com/auth/adwords",
+    scope: "https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/datamanager", // datamanager = upload konversi (Data Manager API)
     access_type: "offline",
     prompt: "consent",
     state,
@@ -76,66 +76,83 @@ async function api(path: string, body: unknown): Promise<Row> {
 }
 const gaql = async (query: string): Promise<Row[]> => (await api("/googleAds:search", { query })).results ?? [];
 
-// --- Upload konversi "Pembelian" dari server (order web lunas) ---
-// Dedup dengan tag di browser lewat orderId = invoice (aksi konversi yang sama). Enhanced conversions: email + HP di-hash.
-// Env opsional GOOGLE_ADS_KONVERSI = ID aksi konversi; kosong = cari aksi bernama "Pembelian".
-
+// --- Upload konversi "Pembelian" dari server (order web lunas) lewat Data Manager API ---
+// (Google Ads API UploadClickConversions ditolak untuk integrasi baru.) Butuh: Data Manager API aktif di project Google Cloud
+// OAuth client + login ulang "Sambungkan Google" (scope datamanager). Dedup dengan tag browser: transactionId = invoice.
+// Env opsional GOOGLE_ADS_KONVERSI = ID aksi konversi (default "Pembelian" 7921034352).
 const sha = (v: string) => createHash("sha256").update(v).digest("hex");
-let aksi: string | null = null;
-async function aksiPembelian(): Promise<string> {
-  if (aksi) return aksi;
-  const id = digits(process.env.GOOGLE_ADS_KONVERSI);
-  if (id) return (aksi = `customers/${digits(process.env.GOOGLE_ADS_CUSTOMER_ID)}/conversionActions/${id}`);
-  const r = await gaql("SELECT conversion_action.resource_name FROM conversion_action WHERE conversion_action.name = 'Pembelian' AND conversion_action.status = 'ENABLED'");
-  if (!r[0]) throw new Error('Aksi konversi "Pembelian" tidak ditemukan');
-  return (aksi = r[0].conversionAction.resourceName as string);
-}
 
-/** Email Google: huruf kecil, gmail tanpa titik sebelum @. HP: +62… */
+/** Email: huruf kecil; gmail tanpa titik & tanpa +… sebelum @. HP: +62… */
 export function identitas(p: Pick<Purchase, "email" | "phone">) {
-  const out: { hashedEmail?: string; hashedPhoneNumber?: string }[] = [];
+  const out: ({ emailAddress: string } | { phoneNumber: string })[] = [];
   let e = p.email?.trim().toLowerCase();
-  if (e && e.includes("@")) {
+  if (e && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) {
     const [u, d] = e.split("@");
-    if (d === "gmail.com" || d === "googlemail.com") e = `${u.replace(/\./g, "")}@${d}`;
-    out.push({ hashedEmail: sha(e) });
+    if (d === "gmail.com" || d === "googlemail.com") e = `${u.split("+")[0].replace(/\./g, "")}@${d}`;
+    out.push({ emailAddress: sha(e) });
   }
   let ph = (p.phone ?? "").replace(/\D/g, "");
   if (ph.startsWith("0")) ph = "62" + ph.slice(1);
-  if (/^628\d{7,12}$/.test(ph)) out.push({ hashedPhoneNumber: sha(`+${ph}`) });
+  if (/^628\d{7,12}$/.test(ph)) out.push({ phoneNumber: sha(`+${ph}`) });
   return out;
 }
 
-const waktuWib = (iso: string) => new Date(Date.parse(iso) + 7 * 3600_000).toISOString().slice(0, 19).replace("T", " ") + "+07:00";
+const waktuWib = (iso: string) => new Date(Date.parse(iso) + 7 * 3600_000).toISOString().slice(0, 19) + "+07:00";
+
+async function aksesToken(): Promise<string> {
+  const auth = await prisma.googleAdsAuth.findUnique({ where: { id: "main" } });
+  if (!auth) throw new Error("BELUM_SAMBUNG");
+  const t = await token({ grant_type: "refresh_token", refresh_token: auth.refreshToken });
+  if (!t.access_token) throw new Error(`Login Google kedaluwarsa, sambungkan ulang (${t.error_description || t.error}).`);
+  return t.access_token;
+}
 
 export async function uploadPembelian(list: Purchase[]): Promise<void> {
   if (googleAdsSiap() || !(await prisma.googleAdsAuth.findUnique({ where: { id: "main" }, select: { id: true } }))) return;
   const baru: Purchase[] = [];
-  for (const p of list.filter((x) => Date.now() - Date.parse(x.paidAt) < 60 * 86_400_000)) {
+  for (const p of list.filter((x) => Date.now() - Date.parse(x.paidAt) < 60 * 86_400_000 && (x.gclid || identitas(x).length))) {
     try {
-      await prisma.pushLog.create({ data: { key: `gads:${p.sn}` } });
+      await prisma.pushLog.create({ data: { key: `gdm:${p.sn}` } });
       baru.push(p);
     } catch {} // sudah pernah
   }
   if (!baru.length) return;
   try {
-    const conversionAction = await aksiPembelian();
-    const j = await api(":uploadClickConversions", {
-      partialFailure: true,
-      conversions: baru.map((p) => ({
-        conversionAction,
-        conversionDateTime: waktuWib(p.paidAt),
-        conversionValue: p.value,
-        currencyCode: "IDR",
-        orderId: p.sn,
-        ...(p.gclid ? { gclid: p.gclid } : {}),
-        userIdentifiers: identitas(p),
-      })),
+    const cid = digits(process.env.GOOGLE_ADS_CUSTOMER_ID);
+    const login = digits(process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID);
+    const r = await fetch("https://datamanager.googleapis.com/v1/events:ingest", {
+      method: "POST",
+      headers: { authorization: `Bearer ${await aksesToken()}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        destinations: [{
+          operatingAccount: { accountType: "GOOGLE_ADS", accountId: cid },
+          ...(login ? { loginAccount: { accountType: "GOOGLE_ADS", accountId: login } } : {}),
+          productDestinationId: digits(process.env.GOOGLE_ADS_KONVERSI) || "7921034352",
+        }],
+        encoding: "HEX",
+        events: baru.map((p) => {
+          const ids = identitas(p);
+          return {
+            transactionId: p.sn,
+            eventTimestamp: waktuWib(p.paidAt),
+            eventSource: "WEB",
+            conversionValue: p.value,
+            currency: "IDR",
+            ...(p.gclid ? { adIdentifiers: { gclid: p.gclid } } : {}),
+            ...(ids.length ? { userData: { userIdentifiers: ids } } : {}),
+          };
+        }),
+      }),
+      signal: AbortSignal.timeout(30000),
+      cache: "no-store",
     });
-    // ponytail: baris yang ditolak (mis. tanpa gclid & tak cocok) cuma dicatat, tidak diulang
-    if (j.partialFailureError) console.error("[google-ads] sebagian ditolak:", j.partialFailureError.message);
+    const j = (await r.json().catch(() => ({}))) as Row;
+    if (!r.ok) throw new Error(j.error?.message || `HTTP ${r.status}`);
+    if (j.fieldWarnings?.length) console.warn("[google-ads] peringatan:", JSON.stringify(j.fieldWarnings).slice(0, 500));
+    console.log("[google-ads] terkirim", baru.length, j.requestId ?? "");
   } catch (e) {
-    await prisma.pushLog.deleteMany({ where: { key: { in: baru.map((p) => `gads:${p.sn}`) } } }); // gagal total → coba lagi sinkron berikutnya
+    // ponytail: gagal = satu batch utuh (Data Manager fast-fail) → coba lagi sinkron berikutnya; error permanen akan berulang tiap sinkron, cek log
+    await prisma.pushLog.deleteMany({ where: { key: { in: baru.map((p) => `gdm:${p.sn}`) } } });
     console.error("[google-ads] upload", e instanceof Error ? e.message : e);
   }
 }
