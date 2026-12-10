@@ -38,6 +38,8 @@ type WebOrder = {
   note: string | null;
   payment: string | null;
   channel?: string; // WEB | CHAT
+  kupon?: string | null;
+  diskon?: number;
   total: number;
   ongkir?: number; // hanya kind "order"
   paidAt?: string | null;
@@ -47,7 +49,10 @@ type WebOrder = {
   updatedAt: string;
 };
 
-export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?: Purchase })[]> {
+/** Data kabar grup online order untuk pesanan web (bukan chat) yang sudah lunas. */
+export type GrupWeb = { sn: string; preorder: boolean; paidAt: string; items: string[]; total: number; kupon: string | null; diskon: number; payment: string | null; nama: string; phone: string; address: string; note: string | null };
+
+export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?: Purchase; grup?: GrupWeb })[]> {
   const { orders } = await hub<{ orders: WebOrder[] }>({ query: { type: "orders", since: from.toISOString() } });
   return orders.map((o) => {
     const pickup = /^AMBIL DI TOKO/i.test(o.address);
@@ -79,6 +84,10 @@ export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?:
               phone: o.phone,
               items: o.items.map((i) => ({ item_id: i.id || i.name, item_name: i.name, price: i.price, quantity: i.qty })),
             }
+          : undefined,
+      grup:
+        o.channel !== "CHAT" && o.paidAt && o.status !== "CANCELLED"
+          ? { sn: o.sn, preorder: o.kind === "preorder", paidAt: o.paidAt, items: o.items.map((i) => `${i.qty}x ${i.name}`), total: o.total, kupon: o.kupon ?? null, diskon: o.diskon ?? 0, payment: o.payment, nama: o.buyer, phone: o.phone, address: o.address, note: o.note }
           : undefined,
       orderedAt: new Date(o.createdAt),
       updatedAt: new Date(o.updatedAt),
