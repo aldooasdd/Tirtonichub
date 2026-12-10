@@ -201,8 +201,9 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
                     <td className="p-3 text-right whitespace-nowrap tabular-nums">{min === max ? rupiah(min) : `${rupiah(min)} – ${rupiah(max)}`}</td>
                     <td className="p-3">
                       {(() => {
-                        // Sumber: Tokopedia; kalau produk tak ada di Tokopedia → Shopee.
-                        const toko = g.listings.find((l) => l.platform === "TOKOPEDIA" && !l.demo) ?? g.listings.find((l) => l.platform === "SHOPEE" && !l.demo);
+                        // Sumber: Tokopedia; kalau tak ada di Tokopedia / harganya 0 (draft) → Shopee.
+                        const ada = (p: string) => g.listings.find((l) => l.platform === p && !l.demo && l.maxPrice > 0);
+                        const toko = ada("TOKOPEDIA") ?? ada("SHOPEE");
                         const onWeb = g.listings.some((l) => l.platform === "WEBSITE");
                         return toko && kelola ? <PushWebButton itemId={toko.itemId} onWeb={onWeb} platform={toko.platform === "SHOPEE" ? "SHOPEE" : "TOKOPEDIA"} /> : <span className="text-12 text-muted-foreground">-</span>;
                       })()}
