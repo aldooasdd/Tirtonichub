@@ -1461,8 +1461,12 @@ exports.Prisma.AkAsetScalarFieldEnum = {
 exports.Prisma.AkHppScalarFieldEnum = {
   sku: 'sku',
   nama: 'nama',
-  qty: 'qty',
-  nilai: 'nilai',
+  kodeAcc: 'kodeAcc',
+  namaAcc: 'namaAcc',
+  hpp: 'hpp',
+  skor: 'skor',
+  status: 'status',
+  diputus: 'diputus',
   per: 'per'
 };
 

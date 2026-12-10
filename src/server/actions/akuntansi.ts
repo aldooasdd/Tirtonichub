@@ -8,6 +8,7 @@ import { requireAk, requireAuth } from "@/server/auth/rbac";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import * as baca from "@/lib/akuntansi/baca-accurate";
+import { siapkan, cocokkan } from "@/lib/akuntansi/cocok-nama";
 import { r2, susutBulan, akumulasi, type Baris } from "@/lib/akuntansi/aturan";
 import { simpanJurnal, setSetting, petaSemua, mulaiBuku, cutoff, awalHari, akhirHari, isTgl, n, tglWib } from "@/server/akuntansi";
 import { posting, SUMBER, type Sumber } from "@/server/akuntansi-otomatis";
@@ -115,22 +116,40 @@ async function imporSatu(jenis: baca.Jenis | null, rows: baca.Baris[], nama: str
     return `${baru.length} faktur ${jenis} awal (Rp${r2(f.reduce((s, x) => s + x.sisa, 0)).toLocaleString("id-ID")})`;
   }
   if (jenis === "persediaan") {
-    // HPP hanya untuk barang yang ada di Hub (SKU Produk Master); data produk lain tidak diambil.
+    // HPP hanya untuk varian Hub (punya SKU). Cocok lewat kode Accurate = SKU, atau nama barang (yang ragu dicek Finance).
     const { per, stok } = baca.bacaPersediaan(rows);
-    const items = await prisma.marketplaceItem.findMany({ where: { purgedAt: null }, select: { sku: true, localSku: true } });
-    const hub = new Set(items.map((i) => (i.localSku ?? i.sku ?? "").trim().toLowerCase()).filter(Boolean));
-    const g = new Map<string, { nama: string; qty: number; nilai: number }>();
+    const acc = new Map<string, { kode: string; nama: string; hpp: number }>();
     for (const x of stok) {
-      const k = x.kode.trim().toLowerCase();
-      if (!hub.has(k)) continue;
-      const y = g.get(k) ?? { nama: x.nama, qty: 0, nilai: 0 };
-      y.qty += x.qty;
-      y.nilai += x.nilai;
-      g.set(k, y);
+      const y = acc.get(x.kode);
+      if (!y) acc.set(x.kode, { kode: x.kode, nama: x.nama, hpp: x.hpp ?? 0 });
+      else if (!y.hpp && x.hpp) y.hpp = x.hpp;
     }
-    const data = [...g].filter(([, y]) => y.qty > 0 && y.nilai > 0).map(([sku, y]) => ({ sku, nama: y.nama.slice(0, 200), qty: y.qty, nilai: r2(y.nilai), per: (per ?? new Date()).toISOString().slice(0, 10) }));
+    const items = await prisma.marketplaceItem.findMany({ where: { purgedAt: null, deletedAt: null }, select: { sku: true, localSku: true, name: true, localName: true, variant: true } });
+    const hub = new Map<string, { sku: string; nama: string; varian: string | null }>();
+    for (const i of items) {
+      const sku = (i.localSku ?? i.sku ?? "").trim().toLowerCase();
+      if (sku && !hub.has(sku)) hub.set(sku, { sku, nama: i.localName ?? i.name, varian: i.variant });
+    }
+    const idx = siapkan([...acc.values()]);
+    const lama = new Map((await prisma.akHpp.findMany({ where: { diputus: true } })).map((h) => [h.sku, h]));
+    const tgl = (per ?? new Date()).toISOString().slice(0, 10);
+    const data = [];
+    let tanpaHpp = 0;
+    for (const h of hub.values()) {
+      const pasti = acc.get(h.sku);
+      const c = pasti ? { acc: pasti, skor: 1, ragu: false, hub: `${h.nama}${h.varian ? ` · ${h.varian}` : ""}` } : cocokkan(h, idx);
+      if (!c) continue;
+      if (!(c.acc.hpp > 0)) {
+        tanpaHpp++;
+        continue;
+      }
+      const l = lama.get(h.sku);
+      const tetap = l && l.kodeAcc === c.acc.kode; // keputusan Finance untuk pasangan yang sama dipertahankan
+      data.push({ sku: h.sku, nama: c.hub.slice(0, 300), kodeAcc: c.acc.kode, namaAcc: c.acc.nama.slice(0, 300), hpp: c.acc.hpp, skor: c.skor, status: tetap ? l.status : c.ragu ? "CEK" : "OK", diputus: !!tetap, per: tgl });
+    }
     await prisma.$transaction([prisma.akHpp.deleteMany(), prisma.akHpp.createMany({ data })]);
-    return `HPP ${data.length} barang Hub (dari ${new Set(stok.map((x) => x.kode)).size} barang di Accurate; sisanya tidak ada di Hub, dilewati)`;
+    const ok = data.filter((d) => d.status === "OK").length, cek = data.filter((d) => d.status === "CEK").length;
+    return `HPP: ${ok} varian Hub cocok, ${cek} perlu dicek di HPP Barang, ${tanpaHpp} cocok tapi Accurate tidak punya HPP-nya (dari ${hub.size} varian ber-SKU)`;
   }
   return `${nama}: jenis file tidak dikenali`;
 }
@@ -333,4 +352,15 @@ export async function bukukanTertinggal() {
   await catat("ak_penyusutan_tertinggal", {});
   revalidatePath("/akuntansi", "layout");
   balik("/akuntansi/aset", "Penyusutan tertinggal dibukukan.");
+}
+
+// ---------- HPP barang: keputusan Finance untuk pasangan ragu ----------
+export async function putuskanHpp(form: FormData) {
+  await requireAk("finance");
+  const status = str(form, "status") === "OK" ? "OK" : "TOLAK";
+  const skus = form.getAll("sku").map(String).filter(Boolean);
+  if (skus.length) await prisma.akHpp.updateMany({ where: { sku: { in: skus } }, data: { status, diputus: true } });
+  await catat("ak_hpp_putus", { status, jumlah: skus.length });
+  revalidatePath("/akuntansi/hpp");
+  balik(str(form, "balik") || "/akuntansi/hpp", `${skus.length} pasangan ${status === "OK" ? "dipakai" : "ditolak"}.`);
 }

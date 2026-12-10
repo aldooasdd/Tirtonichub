@@ -131,25 +131,28 @@ export function bacaFaktur(rows: Baris[], jenis: "utang" | "piutang"): FakturRow
   return out;
 }
 
-export type StokRow = { kode: string; nama: string; qty: number; nilai: number };
-/** Nilai Persediaan: saldo akhir (kuantitas & nilai terakhir di baris sub-header) per kode barang. */
+export type StokRow = { kode: string; nama: string; qty: number; nilai: number; hpp: number | null };
+/** Nilai Persediaan: saldo akhir per kode barang + HPP/unit (saldo akhir, lalu keluar, masuk, saldo awal: yang pertama ada). */
 export function bacaPersediaan(rows: Baris[]): { per: Date | null; stok: StokRow[] } {
   let per: Date | null = null;
-  let c: { kode: number; nama: number; q: number; v: number } | null = null;
+  let c: { kode: number; nama: number; pasang: [number, number][] } | null = null;
   const out: StokRow[] = [];
   for (const r of rows) {
     const t = r.map(teks);
     const judul = t.find((x) => /s\/d/.test(x));
     if (judul && !per) per = tglTeks(judul.split("s/d")[1]);
     if (t.includes("Kode Barang") && t.includes("Kuantitas")) {
-      const q = t.lastIndexOf("Kuantitas");
-      c = { kode: kolom(r, "Kode Barang"), nama: kolom(r, "Nama Barang"), q, v: t.indexOf("Nilai", q) };
+      const pasang = t.flatMap((x, i) => (x === "Kuantitas" ? [[i, t.indexOf("Nilai", i)] as [number, number]] : []));
+      c = { kode: kolom(r, "Kode Barang"), nama: kolom(r, "Nama Barang"), pasang };
       continue;
     }
     if (!c) continue;
     const kode = t[c.kode];
     if (!kode || kode === "Kode Barang" || /^Total/.test(t[c.nama] ?? "")) continue;
-    out.push({ kode, nama: t[c.nama], qty: angka(r[c.q]), nilai: angka(r[c.v]) });
+    // Kolom dari kanan: saldo akhir, keluar, masuk, saldo awal (jumlah pasangan bisa kurang).
+    const [akhir, keluar, masuk, awal] = c.pasang.map(([q, v]) => ({ q: angka(r[q]), v: angka(r[v]) })).reverse();
+    const hppDari = [akhir, keluar, masuk, awal].find((x) => x && x.q > 0 && x.v > 0);
+    out.push({ kode, nama: t[c.nama], qty: akhir?.q ?? 0, nilai: akhir?.v ?? 0, hpp: hppDari ? Math.round((hppDari.v / hppDari.q) * 100) / 100 : null });
   }
   return { per, stok: out };
 }

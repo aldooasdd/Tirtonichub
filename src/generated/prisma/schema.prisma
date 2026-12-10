@@ -1860,11 +1860,18 @@ model AkAset {
   aktif     Boolean  @default(true)
 }
 
-/// HPP per barang dari laporan Nilai Persediaan Accurate (hanya SKU yang ada di Hub). Dipakai bila barang belum punya modal dari nota Purchasing.
+/// HPP per varian Hub dari Nilai Persediaan Accurate, dicocokkan lewat kode = SKU atau nama barang.
+/// status: OK (dipakai) | CEK (ragu, tunggu Finance) | TOLAK. diputus = keputusan Finance (dipertahankan saat impor ulang).
 model AkHpp {
-  sku   String  @id // huruf kecil, = SKU Hub (Kode Barang Accurate)
-  nama  String?
-  qty   Decimal @db.Decimal(20, 4)
-  nilai Decimal @db.Decimal(20, 2) // nilai saldo akhir; HPP/unit = nilai / qty
-  per   String // tanggal laporan YYYY-MM-DD
+  sku     String  @id // SKU Hub, huruf kecil
+  nama    String // nama + varian di Hub
+  kodeAcc String
+  namaAcc String
+  hpp     Decimal @db.Decimal(20, 2)
+  skor    Float
+  status  String
+  diputus Boolean @default(false)
+  per     String // tanggal laporan YYYY-MM-DD
+
+  @@index([status])
 }
