@@ -46,7 +46,7 @@ export async function imporAccurate(form: FormData) {
   const ctx = await requireAk("finance");
   const files = form.getAll("file").filter((f): f is File => f instanceof File && f.size > 0);
   if (!files.length) balik("/akuntansi/impor", "Pilih file .xlsx dari Accurate.", false);
-  const urut: baca.Jenis[] = ["akun", "neraca", "pemasok", "aset", "utang", "piutang"];
+  const urut: baca.Jenis[] = ["akun", "neraca", "pemasok", "aset", "utang", "piutang", "persediaan"];
   const isi: { jenis: baca.Jenis | null; nama: string; rows: baca.Baris[] }[] = [];
   for (const f of files) {
     try {
@@ -113,6 +113,24 @@ async function imporSatu(jenis: baca.Jenis | null, rows: baca.Baris[], nama: str
     const baru = f.filter((x) => !ada.has(x.no));
     await prisma.akFaktur.createMany({ data: baru.map((x) => ({ jenis: j, no: x.no, pihak: x.pihak || "-", tanggal: x.tanggal, jatuhTempo: x.jatuhTempo, total: x.total, sisaAwal: x.sisa, awal: true, userId })) });
     return `${baru.length} faktur ${jenis} awal (Rp${r2(f.reduce((s, x) => s + x.sisa, 0)).toLocaleString("id-ID")})`;
+  }
+  if (jenis === "persediaan") {
+    // HPP hanya untuk barang yang ada di Hub (SKU Produk Master); data produk lain tidak diambil.
+    const { per, stok } = baca.bacaPersediaan(rows);
+    const items = await prisma.marketplaceItem.findMany({ where: { purgedAt: null }, select: { sku: true, localSku: true } });
+    const hub = new Set(items.map((i) => (i.localSku ?? i.sku ?? "").trim().toLowerCase()).filter(Boolean));
+    const g = new Map<string, { nama: string; qty: number; nilai: number }>();
+    for (const x of stok) {
+      const k = x.kode.trim().toLowerCase();
+      if (!hub.has(k)) continue;
+      const y = g.get(k) ?? { nama: x.nama, qty: 0, nilai: 0 };
+      y.qty += x.qty;
+      y.nilai += x.nilai;
+      g.set(k, y);
+    }
+    const data = [...g].filter(([, y]) => y.qty > 0 && y.nilai > 0).map(([sku, y]) => ({ sku, nama: y.nama.slice(0, 200), qty: y.qty, nilai: r2(y.nilai), per: (per ?? new Date()).toISOString().slice(0, 10) }));
+    await prisma.$transaction([prisma.akHpp.deleteMany(), prisma.akHpp.createMany({ data })]);
+    return `HPP ${data.length} barang Hub (dari ${new Set(stok.map((x) => x.kode)).size} barang di Accurate; sisanya tidak ada di Hub, dilewati)`;
   }
   return `${nama}: jenis file tidak dikenali`;
 }

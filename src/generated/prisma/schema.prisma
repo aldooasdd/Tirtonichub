@@ -1859,3 +1859,12 @@ model AkAset {
   akunBeban String
   aktif     Boolean  @default(true)
 }
+
+/// HPP per barang dari laporan Nilai Persediaan Accurate (hanya SKU yang ada di Hub). Dipakai bila barang belum punya modal dari nota Purchasing.
+model AkHpp {
+  sku   String  @id // huruf kecil, = SKU Hub (Kode Barang Accurate)
+  nama  String?
+  qty   Decimal @db.Decimal(20, 4)
+  nilai Decimal @db.Decimal(20, 2) // nilai saldo akhir; HPP/unit = nilai / qty
+  per   String // tanggal laporan YYYY-MM-DD
+}

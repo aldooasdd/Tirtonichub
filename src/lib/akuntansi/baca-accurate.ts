@@ -23,7 +23,7 @@ export function tglTeks(s: string): Date | null {
   return m && m[2].toLowerCase() in BULAN ? new Date(Date.UTC(+m[3], BULAN[m[2].toLowerCase()], +m[1])) : null;
 }
 
-export type Jenis = "akun" | "neraca" | "pemasok" | "aset" | "utang" | "piutang";
+export type Jenis = "akun" | "neraca" | "pemasok" | "aset" | "utang" | "piutang" | "persediaan";
 
 /** Kenali jenis file dari judul / header. */
 export function kenali(rows: Baris[]): Jenis | null {
@@ -32,6 +32,7 @@ export function kenali(rows: Baris[]): Jenis | null {
   if (atas.includes("ID Pemasok")) return "pemasok";
   if (atas.includes("Kode Aset")) return "aset";
   if (atas.includes("Neraca Percobaan")) return "neraca";
+  if (atas.includes("Nilai Persediaan")) return "persediaan";
   if (atas.includes("Faktur Belum Lunas")) return rows.flat().map(teks).includes("Piutang") ? "piutang" : "utang";
   return null;
 }
@@ -128,4 +129,27 @@ export function bacaFaktur(rows: Baris[], jenis: "utang" | "piutang"): FakturRow
     if (nama && !t.some((x) => /^Tercetak|^Halaman|^ACCURATE|^Faktur Belum|^Per Tgl|^Cabang|Tirtonic Tennis Store/.test(x))) pihak = nama;
   }
   return out;
+}
+
+export type StokRow = { kode: string; nama: string; qty: number; nilai: number };
+/** Nilai Persediaan: saldo akhir (kuantitas & nilai terakhir di baris sub-header) per kode barang. */
+export function bacaPersediaan(rows: Baris[]): { per: Date | null; stok: StokRow[] } {
+  let per: Date | null = null;
+  let c: { kode: number; nama: number; q: number; v: number } | null = null;
+  const out: StokRow[] = [];
+  for (const r of rows) {
+    const t = r.map(teks);
+    const judul = t.find((x) => /s\/d/.test(x));
+    if (judul && !per) per = tglTeks(judul.split("s/d")[1]);
+    if (t.includes("Kode Barang") && t.includes("Kuantitas")) {
+      const q = t.lastIndexOf("Kuantitas");
+      c = { kode: kolom(r, "Kode Barang"), nama: kolom(r, "Nama Barang"), q, v: t.indexOf("Nilai", q) };
+      continue;
+    }
+    if (!c) continue;
+    const kode = t[c.kode];
+    if (!kode || kode === "Kode Barang" || /^Total/.test(t[c.nama] ?? "")) continue;
+    out.push({ kode, nama: t[c.nama], qty: angka(r[c.q]), nilai: angka(r[c.v]) });
+  }
+  return { per, stok: out };
 }
