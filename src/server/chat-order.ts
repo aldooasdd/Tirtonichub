@@ -95,12 +95,41 @@ export async function chatOrderTick(now = new Date()) {
     } else if (o.status === "CANCELLED" && !o.paidAt) {
       if (o.expiresAt && new Date(o.expiresAt) <= now) await kirimOtomatis(o, "kedaluwarsa");
     } else if (o.paidAt) {
+      await kabariGrup(o);
       await kirimOtomatis(o, "dibayar");
       if (ambil(o) && o.status === "PAID") await kirimOtomatis(o, "siap");
       if (o.resi && (o.status === "SHIPPED" || o.status === "DELIVERED")) await kirimOtomatis(o, "resi");
       if (o.status === "DELIVERED" && o.deliveredAt && now.getTime() - new Date(o.deliveredAt).getTime() >= 86_400_000) await kirimOtomatis(o, "diterima");
     }
   }
+}
+
+const MULAI_GRUP = new Date("2026-12-10T07:20:00Z"); // pesanan lunas sebelum fitur aktif tidak dikabarkan
+
+/** Pesanan chat lunas (Yupi "masuk" / Cek Transfer / gateway) → kabar ke grup WA online order, sekali per pesanan. */
+async function kabariGrup(o: WebChatOrder) {
+  if (!o.paidAt || new Date(o.paidAt) < MULAI_GRUP) return;
+  const { grup } = await import("@/server/marketplace/auto-label");
+  const to = await grup();
+  if (!to) return;
+  const key = `chat:${o.kode}:grup`;
+  try {
+    await prisma.pushLog.create({ data: { key } });
+  } catch {
+    return; // sudah dikabarkan
+  }
+  const afiliator = o.hubThread?.startsWith("a:")
+    ? (await prisma.afiliator.findUnique({ where: { id: o.hubThread.slice(2) }, select: { nama: true } }))?.nama
+    : null;
+  const teks = [
+    `🛒 *Pesanan web LUNAS* · ${o.invoice}${afiliator ? ` (affiliator: ${afiliator})` : ""}`,
+    `${o.nama} · ${o.telepon}`,
+    ...(o.items ?? []).map((i) => `${i.qty}x ${i.nama}${i.varian ? ` (${i.varian})` : ""}`),
+    ambil(o) ? `Ambil di toko: ${cabangDari(o)}` : `Kurir: ${o.kurir || "-"}\nAlamat: ${o.alamat}`,
+    `Total ${rp(o.total)}`,
+  ].join("\n");
+  const { gowaText } = await import("@/server/wa");
+  if (!(await gowaText(to, teks).catch(() => false))) await prisma.pushLog.delete({ where: { key } }).catch(() => null); // ulang tick berikutnya
 }
 
 /** Balasan WA Direksi Yupi ke nomor Tirtonichub: "masuk" → transfer disetujui otomatis (pesanan lunas).

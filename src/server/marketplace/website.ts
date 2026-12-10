@@ -221,6 +221,7 @@ export type WebChatOrder = {
   subtotal: number; ongkir: number; kodeUnik: number; total: number;
   createdAt: string; expiresAt: string | null; paidAt: string | null; shippedAt: string | null; deliveredAt: string | null;
   ingat: ("ingat6" | "ingat20" | "kedaluwarsa")[]; bukti: string | null; url: string | null;
+  items?: { nama: string; varian: string | null; qty: number }[]; // web lama belum kirim
 };
 export const webPembeli = async () => (await hub<{ pembeli: { phone: string | null; email: string | null; nama: string | null; kota: string | null }[] }>({ query: { type: "pembeli" } })).pembeli;
 export const webChatOrders = async () => (await hub<{ orders: WebChatOrder[] }>({ query: { type: "chat-orders" } })).orders;

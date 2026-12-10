@@ -82,7 +82,8 @@ let jalan = false;
 const cobaLabel = new Map<string, number>(); // id → terakhir coba (label belum siap: ulang tiap 5 menit)
 let grupCache: { jid: string; at: number } | null = null;
 
-async function grup(): Promise<string | null> {
+/** JID grup WA online order (AUTO_LABEL_GRUP, bawaan "online order tirtonic"); null = mati / tak ketemu. */
+export async function grup(): Promise<string | null> {
   const v = (process.env.AUTO_LABEL_GRUP ?? "online order tirtonic").trim();
   if (!v || v.toLowerCase() === "off") return null;
   if (v.endsWith("@g.us")) return v;
