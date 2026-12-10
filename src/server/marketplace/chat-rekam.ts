@@ -32,7 +32,7 @@ export async function rekamChatMp(now = new Date()) {
         const msgs =
           platform === "SHOPEE"
             ? await shopeeMessages(s.accessToken, s.shopId, c.id)
-            : await tiktokMessages(s.accessToken, s.cipher ?? "", c.id, { baca: false, n: 50 });
+            : await tiktokMessages(s.accessToken, s.cipher ?? "", c.id, { baca: false, n: 10 }); // ponytail: maks 10 per halaman di API TikTok; dicek tiap 10 mnt jadi cukup, page_token kalau chat ramai terpotong
         await simpan(platform, c.id, c.name, msgs);
         terakhir.set(key, c.at);
       }
