@@ -118,8 +118,12 @@ export async function gowaImage(to: string, caption: string, url: string): Promi
   return !!res?.ok;
 }
 
-/** Foto produk pesanan ke grup (bantu orang packing): cukup 1 foto (barang pertama yang punya foto), caption "2x Nama". */
+/** Foto produk pesanan ke grup (bantu orang packing): 1 foto per produk, caption "2x Nama". Foto sama dilewati, maks 10. */
 export async function kirimFotoBarang(to: string, items: { name?: string | null; qty?: number | null; image?: string | null }[]) {
-  const i = items.find((x) => x.image);
-  if (i?.image) await gowaImage(to, `${i.qty ?? 1}x ${i.name ?? "-"}`, i.image).catch(() => false);
+  const sudah = new Set<string>();
+  for (const i of items) {
+    if (!i.image || sudah.has(i.image) || sudah.size >= 10) continue;
+    sudah.add(i.image);
+    await gowaImage(to, `${i.qty ?? 1}x ${i.name ?? "-"}`, i.image).catch(() => false);
+  }
 }
