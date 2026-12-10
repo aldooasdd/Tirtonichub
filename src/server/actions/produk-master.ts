@@ -14,7 +14,7 @@ import { updateItem as updateShopeeItem } from "@/server/marketplace/shopee-prod
 import { partialEditProduct } from "@/server/marketplace/tiktok-product";
 import { bolehUbah } from "@/lib/flags";
 import { pushSkus } from "@/server/marketplace/push-sku";
-import { pushTokopediaToWebCore } from "@/server/marketplace/website-import";
+import { pushMarketplaceToWebCore } from "@/server/marketplace/website-import";
 
 type Res = { ok: boolean; message?: string };
 
@@ -130,12 +130,12 @@ export async function restoreProduct(platform: string, itemId: string): Promise<
   return { ok: true, message: "Produk dipulihkan." };
 }
 
-/** Tombol "Export ke Web" per produk di Produk Master: kirim 1 produk Tokopedia ke tirtonic.com. */
-export async function pushProductToWeb(itemId: string): Promise<Res> {
+/** Tombol "Export ke Web" per produk di Produk Master: kirim 1 produk Tokopedia (atau Shopee kalau tak ada di Tokopedia) ke tirtonic.com. */
+export async function pushProductToWeb(itemId: string, platform: "TOKOPEDIA" | "SHOPEE" = "TOKOPEDIA"): Promise<Res> {
   await requireMenu("produk");
-  const r = await pushTokopediaToWebCore([itemId]);
-  if (r.total === 0) return { ok: false, message: "Produk Tokopedia tidak ditemukan / nonaktif." };
-  if (r.total > 0) await log("produk_ke_web", `TOKOPEDIA:${itemId}`, { created: r.created, updated: r.updated });
+  const r = await pushMarketplaceToWebCore(platform === "SHOPEE" ? "SHOPEE" : "TOKOPEDIA", [itemId]);
+  if (r.total === 0) return { ok: false, message: `Produk ${platform === "SHOPEE" ? "Shopee" : "Tokopedia"} tidak ditemukan / nonaktif.` };
+  if (r.total > 0) await log("produk_ke_web", `${platform}:${itemId}`, { created: r.created, updated: r.updated });
   revalidatePath("/channel/produk");
   if (r.failed.length) return { ok: false, message: r.failed[0] };
   return { ok: true, message: r.created ? "Masuk ke web." : "Diperbarui di web (ditimpa)." };
