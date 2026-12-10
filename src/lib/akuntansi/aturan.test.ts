@@ -89,5 +89,19 @@ test("baca nilai persediaan: ambil saldo akhir, lewati baris total", () => {
     [null, "Total Nama Barang", "Total Nama Barang", 2, 100, 1, 50],
   ];
   assert.equal(kenali(rows), "persediaan");
-  assert.deepEqual(bacaPersediaan(rows).stok, [{ kode: "107484", nama: "Senar A", qty: 1, nilai: 50 }]);
+  assert.deepEqual(bacaPersediaan(rows).stok, [{ kode: "107484", nama: "Senar A", qty: 1, nilai: 50, hpp: 50 }]);
+});
+
+test("cocok nama: varian & angka wajib sama, nama mirip merek lain ditolak", async () => {
+  const { siapkan, cocokkan } = await import("./cocok-nama");
+  const idx = siapkan([
+    { kode: "1", nama: "Grip Babolat Myover Tacky - Biru", hpp: 21000 },
+    { kode: "2", nama: "Grip Babolat Myover Tacky - Hitam", hpp: 21000 },
+    { kode: "3", nama: "Grip Ibuki ION Tacky - Biru", hpp: 20000 },
+    { kode: "4", nama: "Raket Babolat Pure Drive - 100/300g", hpp: 2_000_000 },
+  ]);
+  const c = cocokkan({ sku: "s", nama: "Grip Tenis Babolat Myover Tacky Grip Tennis Overgrip Original", varian: "Warna: Biru" }, idx);
+  assert.equal(c?.acc.kode, "1");
+  assert.equal(c?.ragu, false);
+  assert.equal(cocokkan({ sku: "s", nama: "Raket Tenis Babolat Pure Drive Racket", varian: "Berat: 285g" }, idx), null);
 });

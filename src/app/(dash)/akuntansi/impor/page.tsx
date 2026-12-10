@@ -11,7 +11,7 @@ const FILE = [
   ["Aset Tetap", "Aset Tetap → Ekspor ke Excel", "aset"],
   ["Faktur Belum Lunas (Utang)", "Daftar Laporan → Utang → Faktur Belum Lunas, per tanggal yang sama dengan neraca", "utang"],
   ["Faktur Belum Lunas (Piutang)", "Daftar Laporan → Piutang → Faktur Belum Lunas, per tanggal yang sama", "piutang"],
-  ["Nilai Persediaan (HPP)", "Daftar Laporan → Persediaan → Nilai Persediaan, semua kategori. Hanya HPP barang yang SKU-nya ada di Hub yang diambil", "persediaan"],
+  ["Nilai Persediaan (HPP)", "Daftar Laporan → Persediaan → Nilai Persediaan, semua kategori, periode panjang (mis. 1 Jan s/d hari ini) supaya barang yang sempat keluar-masuk punya HPP. Dicocokkan ke varian Hub lewat SKU atau nama; yang ragu dicek di HPP Barang", "persediaan"],
 ] as const;
 
 export default async function ImporPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {

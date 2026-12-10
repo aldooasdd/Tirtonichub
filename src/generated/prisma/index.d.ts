@@ -579,7 +579,8 @@ export type AkBayar = $Result.DefaultSelection<Prisma.$AkBayarPayload>
 export type AkAset = $Result.DefaultSelection<Prisma.$AkAsetPayload>
 /**
  * Model AkHpp
- * HPP per barang dari laporan Nilai Persediaan Accurate (hanya SKU yang ada di Hub). Dipakai bila barang belum punya modal dari nota Purchasing.
+ * HPP per varian Hub dari Nilai Persediaan Accurate, dicocokkan lewat kode = SKU atau nama barang.
+ * status: OK (dipakai) | CEK (ragu, tunggu Finance) | TOLAK. diputus = keputusan Finance (dipertahankan saat impor ulang).
  */
 export type AkHpp = $Result.DefaultSelection<Prisma.$AkHppPayload>
 
@@ -133875,72 +133876,96 @@ export namespace Prisma {
   }
 
   export type AkHppAvgAggregateOutputType = {
-    qty: Decimal | null
-    nilai: Decimal | null
+    hpp: Decimal | null
+    skor: number | null
   }
 
   export type AkHppSumAggregateOutputType = {
-    qty: Decimal | null
-    nilai: Decimal | null
+    hpp: Decimal | null
+    skor: number | null
   }
 
   export type AkHppMinAggregateOutputType = {
     sku: string | null
     nama: string | null
-    qty: Decimal | null
-    nilai: Decimal | null
+    kodeAcc: string | null
+    namaAcc: string | null
+    hpp: Decimal | null
+    skor: number | null
+    status: string | null
+    diputus: boolean | null
     per: string | null
   }
 
   export type AkHppMaxAggregateOutputType = {
     sku: string | null
     nama: string | null
-    qty: Decimal | null
-    nilai: Decimal | null
+    kodeAcc: string | null
+    namaAcc: string | null
+    hpp: Decimal | null
+    skor: number | null
+    status: string | null
+    diputus: boolean | null
     per: string | null
   }
 
   export type AkHppCountAggregateOutputType = {
     sku: number
     nama: number
-    qty: number
-    nilai: number
+    kodeAcc: number
+    namaAcc: number
+    hpp: number
+    skor: number
+    status: number
+    diputus: number
     per: number
     _all: number
   }
 
 
   export type AkHppAvgAggregateInputType = {
-    qty?: true
-    nilai?: true
+    hpp?: true
+    skor?: true
   }
 
   export type AkHppSumAggregateInputType = {
-    qty?: true
-    nilai?: true
+    hpp?: true
+    skor?: true
   }
 
   export type AkHppMinAggregateInputType = {
     sku?: true
     nama?: true
-    qty?: true
-    nilai?: true
+    kodeAcc?: true
+    namaAcc?: true
+    hpp?: true
+    skor?: true
+    status?: true
+    diputus?: true
     per?: true
   }
 
   export type AkHppMaxAggregateInputType = {
     sku?: true
     nama?: true
-    qty?: true
-    nilai?: true
+    kodeAcc?: true
+    namaAcc?: true
+    hpp?: true
+    skor?: true
+    status?: true
+    diputus?: true
     per?: true
   }
 
   export type AkHppCountAggregateInputType = {
     sku?: true
     nama?: true
-    qty?: true
-    nilai?: true
+    kodeAcc?: true
+    namaAcc?: true
+    hpp?: true
+    skor?: true
+    status?: true
+    diputus?: true
     per?: true
     _all?: true
   }
@@ -134033,9 +134058,13 @@ export namespace Prisma {
 
   export type AkHppGroupByOutputType = {
     sku: string
-    nama: string | null
-    qty: Decimal
-    nilai: Decimal
+    nama: string
+    kodeAcc: string
+    namaAcc: string
+    hpp: Decimal
+    skor: number
+    status: string
+    diputus: boolean
     per: string
     _count: AkHppCountAggregateOutputType | null
     _avg: AkHppAvgAggregateOutputType | null
@@ -134061,45 +134090,65 @@ export namespace Prisma {
   export type AkHppSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     sku?: boolean
     nama?: boolean
-    qty?: boolean
-    nilai?: boolean
+    kodeAcc?: boolean
+    namaAcc?: boolean
+    hpp?: boolean
+    skor?: boolean
+    status?: boolean
+    diputus?: boolean
     per?: boolean
   }, ExtArgs["result"]["akHpp"]>
 
   export type AkHppSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     sku?: boolean
     nama?: boolean
-    qty?: boolean
-    nilai?: boolean
+    kodeAcc?: boolean
+    namaAcc?: boolean
+    hpp?: boolean
+    skor?: boolean
+    status?: boolean
+    diputus?: boolean
     per?: boolean
   }, ExtArgs["result"]["akHpp"]>
 
   export type AkHppSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     sku?: boolean
     nama?: boolean
-    qty?: boolean
-    nilai?: boolean
+    kodeAcc?: boolean
+    namaAcc?: boolean
+    hpp?: boolean
+    skor?: boolean
+    status?: boolean
+    diputus?: boolean
     per?: boolean
   }, ExtArgs["result"]["akHpp"]>
 
   export type AkHppSelectScalar = {
     sku?: boolean
     nama?: boolean
-    qty?: boolean
-    nilai?: boolean
+    kodeAcc?: boolean
+    namaAcc?: boolean
+    hpp?: boolean
+    skor?: boolean
+    status?: boolean
+    diputus?: boolean
     per?: boolean
   }
 
-  export type AkHppOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"sku" | "nama" | "qty" | "nilai" | "per", ExtArgs["result"]["akHpp"]>
+  export type AkHppOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"sku" | "nama" | "kodeAcc" | "namaAcc" | "hpp" | "skor" | "status" | "diputus" | "per", ExtArgs["result"]["akHpp"]>
 
   export type $AkHppPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AkHpp"
     objects: {}
     scalars: $Extensions.GetPayloadResult<{
       sku: string
-      nama: string | null
-      qty: Prisma.Decimal
-      nilai: Prisma.Decimal
+      nama: string
+      kodeAcc: string
+      namaAcc: string
+      hpp: Prisma.Decimal
+      skor: number
+      status: string
+      diputus: boolean
       per: string
     }, ExtArgs["result"]["akHpp"]>
     composites: {}
@@ -134526,8 +134575,12 @@ export namespace Prisma {
   interface AkHppFieldRefs {
     readonly sku: FieldRef<"AkHpp", 'String'>
     readonly nama: FieldRef<"AkHpp", 'String'>
-    readonly qty: FieldRef<"AkHpp", 'Decimal'>
-    readonly nilai: FieldRef<"AkHpp", 'Decimal'>
+    readonly kodeAcc: FieldRef<"AkHpp", 'String'>
+    readonly namaAcc: FieldRef<"AkHpp", 'String'>
+    readonly hpp: FieldRef<"AkHpp", 'Decimal'>
+    readonly skor: FieldRef<"AkHpp", 'Float'>
+    readonly status: FieldRef<"AkHpp", 'String'>
+    readonly diputus: FieldRef<"AkHpp", 'Boolean'>
     readonly per: FieldRef<"AkHpp", 'String'>
   }
     
@@ -136582,8 +136635,12 @@ export namespace Prisma {
   export const AkHppScalarFieldEnum: {
     sku: 'sku',
     nama: 'nama',
-    qty: 'qty',
-    nilai: 'nilai',
+    kodeAcc: 'kodeAcc',
+    namaAcc: 'namaAcc',
+    hpp: 'hpp',
+    skor: 'skor',
+    status: 'status',
+    diputus: 'diputus',
     per: 'per'
   };
 
@@ -145249,17 +145306,25 @@ export namespace Prisma {
     OR?: AkHppWhereInput[]
     NOT?: AkHppWhereInput | AkHppWhereInput[]
     sku?: StringFilter<"AkHpp"> | string
-    nama?: StringNullableFilter<"AkHpp"> | string | null
-    qty?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
-    nilai?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    nama?: StringFilter<"AkHpp"> | string
+    kodeAcc?: StringFilter<"AkHpp"> | string
+    namaAcc?: StringFilter<"AkHpp"> | string
+    hpp?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    skor?: FloatFilter<"AkHpp"> | number
+    status?: StringFilter<"AkHpp"> | string
+    diputus?: BoolFilter<"AkHpp"> | boolean
     per?: StringFilter<"AkHpp"> | string
   }
 
   export type AkHppOrderByWithRelationInput = {
     sku?: SortOrder
-    nama?: SortOrderInput | SortOrder
-    qty?: SortOrder
-    nilai?: SortOrder
+    nama?: SortOrder
+    kodeAcc?: SortOrder
+    namaAcc?: SortOrder
+    hpp?: SortOrder
+    skor?: SortOrder
+    status?: SortOrder
+    diputus?: SortOrder
     per?: SortOrder
   }
 
@@ -145268,17 +145333,25 @@ export namespace Prisma {
     AND?: AkHppWhereInput | AkHppWhereInput[]
     OR?: AkHppWhereInput[]
     NOT?: AkHppWhereInput | AkHppWhereInput[]
-    nama?: StringNullableFilter<"AkHpp"> | string | null
-    qty?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
-    nilai?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    nama?: StringFilter<"AkHpp"> | string
+    kodeAcc?: StringFilter<"AkHpp"> | string
+    namaAcc?: StringFilter<"AkHpp"> | string
+    hpp?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    skor?: FloatFilter<"AkHpp"> | number
+    status?: StringFilter<"AkHpp"> | string
+    diputus?: BoolFilter<"AkHpp"> | boolean
     per?: StringFilter<"AkHpp"> | string
   }, "sku">
 
   export type AkHppOrderByWithAggregationInput = {
     sku?: SortOrder
-    nama?: SortOrderInput | SortOrder
-    qty?: SortOrder
-    nilai?: SortOrder
+    nama?: SortOrder
+    kodeAcc?: SortOrder
+    namaAcc?: SortOrder
+    hpp?: SortOrder
+    skor?: SortOrder
+    status?: SortOrder
+    diputus?: SortOrder
     per?: SortOrder
     _count?: AkHppCountOrderByAggregateInput
     _avg?: AkHppAvgOrderByAggregateInput
@@ -145292,9 +145365,13 @@ export namespace Prisma {
     OR?: AkHppScalarWhereWithAggregatesInput[]
     NOT?: AkHppScalarWhereWithAggregatesInput | AkHppScalarWhereWithAggregatesInput[]
     sku?: StringWithAggregatesFilter<"AkHpp"> | string
-    nama?: StringNullableWithAggregatesFilter<"AkHpp"> | string | null
-    qty?: DecimalWithAggregatesFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
-    nilai?: DecimalWithAggregatesFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    nama?: StringWithAggregatesFilter<"AkHpp"> | string
+    kodeAcc?: StringWithAggregatesFilter<"AkHpp"> | string
+    namaAcc?: StringWithAggregatesFilter<"AkHpp"> | string
+    hpp?: DecimalWithAggregatesFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    skor?: FloatWithAggregatesFilter<"AkHpp"> | number
+    status?: StringWithAggregatesFilter<"AkHpp"> | string
+    diputus?: BoolWithAggregatesFilter<"AkHpp"> | boolean
     per?: StringWithAggregatesFilter<"AkHpp"> | string
   }
 
@@ -154788,57 +154865,85 @@ export namespace Prisma {
 
   export type AkHppCreateInput = {
     sku: string
-    nama?: string | null
-    qty: Decimal | DecimalJsLike | number | string
-    nilai: Decimal | DecimalJsLike | number | string
+    nama: string
+    kodeAcc: string
+    namaAcc: string
+    hpp: Decimal | DecimalJsLike | number | string
+    skor: number
+    status: string
+    diputus?: boolean
     per: string
   }
 
   export type AkHppUncheckedCreateInput = {
     sku: string
-    nama?: string | null
-    qty: Decimal | DecimalJsLike | number | string
-    nilai: Decimal | DecimalJsLike | number | string
+    nama: string
+    kodeAcc: string
+    namaAcc: string
+    hpp: Decimal | DecimalJsLike | number | string
+    skor: number
+    status: string
+    diputus?: boolean
     per: string
   }
 
   export type AkHppUpdateInput = {
     sku?: StringFieldUpdateOperationsInput | string
-    nama?: NullableStringFieldUpdateOperationsInput | string | null
-    qty?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    nilai?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nama?: StringFieldUpdateOperationsInput | string
+    kodeAcc?: StringFieldUpdateOperationsInput | string
+    namaAcc?: StringFieldUpdateOperationsInput | string
+    hpp?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    skor?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    diputus?: BoolFieldUpdateOperationsInput | boolean
     per?: StringFieldUpdateOperationsInput | string
   }
 
   export type AkHppUncheckedUpdateInput = {
     sku?: StringFieldUpdateOperationsInput | string
-    nama?: NullableStringFieldUpdateOperationsInput | string | null
-    qty?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    nilai?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nama?: StringFieldUpdateOperationsInput | string
+    kodeAcc?: StringFieldUpdateOperationsInput | string
+    namaAcc?: StringFieldUpdateOperationsInput | string
+    hpp?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    skor?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    diputus?: BoolFieldUpdateOperationsInput | boolean
     per?: StringFieldUpdateOperationsInput | string
   }
 
   export type AkHppCreateManyInput = {
     sku: string
-    nama?: string | null
-    qty: Decimal | DecimalJsLike | number | string
-    nilai: Decimal | DecimalJsLike | number | string
+    nama: string
+    kodeAcc: string
+    namaAcc: string
+    hpp: Decimal | DecimalJsLike | number | string
+    skor: number
+    status: string
+    diputus?: boolean
     per: string
   }
 
   export type AkHppUpdateManyMutationInput = {
     sku?: StringFieldUpdateOperationsInput | string
-    nama?: NullableStringFieldUpdateOperationsInput | string | null
-    qty?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    nilai?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nama?: StringFieldUpdateOperationsInput | string
+    kodeAcc?: StringFieldUpdateOperationsInput | string
+    namaAcc?: StringFieldUpdateOperationsInput | string
+    hpp?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    skor?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    diputus?: BoolFieldUpdateOperationsInput | boolean
     per?: StringFieldUpdateOperationsInput | string
   }
 
   export type AkHppUncheckedUpdateManyInput = {
     sku?: StringFieldUpdateOperationsInput | string
-    nama?: NullableStringFieldUpdateOperationsInput | string | null
-    qty?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    nilai?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nama?: StringFieldUpdateOperationsInput | string
+    kodeAcc?: StringFieldUpdateOperationsInput | string
+    namaAcc?: StringFieldUpdateOperationsInput | string
+    hpp?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    skor?: FloatFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    diputus?: BoolFieldUpdateOperationsInput | boolean
     per?: StringFieldUpdateOperationsInput | string
   }
 
@@ -160353,35 +160458,47 @@ export namespace Prisma {
   export type AkHppCountOrderByAggregateInput = {
     sku?: SortOrder
     nama?: SortOrder
-    qty?: SortOrder
-    nilai?: SortOrder
+    kodeAcc?: SortOrder
+    namaAcc?: SortOrder
+    hpp?: SortOrder
+    skor?: SortOrder
+    status?: SortOrder
+    diputus?: SortOrder
     per?: SortOrder
   }
 
   export type AkHppAvgOrderByAggregateInput = {
-    qty?: SortOrder
-    nilai?: SortOrder
+    hpp?: SortOrder
+    skor?: SortOrder
   }
 
   export type AkHppMaxOrderByAggregateInput = {
     sku?: SortOrder
     nama?: SortOrder
-    qty?: SortOrder
-    nilai?: SortOrder
+    kodeAcc?: SortOrder
+    namaAcc?: SortOrder
+    hpp?: SortOrder
+    skor?: SortOrder
+    status?: SortOrder
+    diputus?: SortOrder
     per?: SortOrder
   }
 
   export type AkHppMinOrderByAggregateInput = {
     sku?: SortOrder
     nama?: SortOrder
-    qty?: SortOrder
-    nilai?: SortOrder
+    kodeAcc?: SortOrder
+    namaAcc?: SortOrder
+    hpp?: SortOrder
+    skor?: SortOrder
+    status?: SortOrder
+    diputus?: SortOrder
     per?: SortOrder
   }
 
   export type AkHppSumOrderByAggregateInput = {
-    qty?: SortOrder
-    nilai?: SortOrder
+    hpp?: SortOrder
+    skor?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {
