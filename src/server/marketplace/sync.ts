@@ -179,6 +179,7 @@ export async function syncOrders(platform: Platform, days = 7): Promise<{ total:
   const from = new Date(Date.now() - days * 86400_000);
   let orders: MpOrder[];
   let beli: Purchase[] = [];
+  let grupWeb: website.GrupWeb[] = [];
   if (shop.shopId === DEMO) {
     orders = Array.from({ length: 1 + Math.floor(Math.random() * 2) }, () => demoOrder(platform, new Date()));
   } else if (platform === "SHOPEE") {
@@ -187,10 +188,12 @@ export async function syncOrders(platform: Platform, days = 7): Promise<{ total:
     const w = await website.websiteOrders(from);
     orders = w;
     beli = w.flatMap((o) => (o.purchase ? [o.purchase] : []));
+    grupWeb = w.flatMap((o) => (o.grup ? [o.grup] : []));
   } else {
     orders = await tiktok.tiktokOrders(shop.accessToken, shop.cipher ?? "", from);
   }
   const baru = await upsertOrders(platform, shop.shopId, orders, true);
+  if (grupWeb.length) await (await import("@/server/marketplace/grup-web")).kabariGrupWeb(grupWeb).catch((e) => console.error("[grup-web]", e));
   if (beli.length) await kirimPurchase(beli).catch((e) => console.error("[ga4]", e));
   if (beli.length) await (await import("@/server/google-ads")).uploadPembelian(beli).catch((e) => console.error("[google-ads]", e));
 
