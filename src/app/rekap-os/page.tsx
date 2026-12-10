@@ -195,7 +195,9 @@ export default async function RekapOsPage({ searchParams }: { searchParams: Prom
         {chat.mulaiMp && new Date(chat.mulaiMp) > new Date(`${bulan}-01T00:00:00+07:00`) && (
           <Catatan>Chat Shopee & Tokopedia mulai direkam {new Date(chat.mulaiMp).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}; data sebelum tanggal itu tidak tersedia.</Catatan>
         )}
-        <Sub judul="Rata-rata Waktu Balas" sub="Dari pesan pelanggan pertama yang menunggu sampai dibalas admin (balasan otomatis tidak dihitung)" />
+      </Slide>
+
+      <Slide judul="Rata-rata Waktu Balas" sub="Dari pesan pelanggan pertama yang menunggu sampai dibalas admin (balasan otomatis tidak dihitung)" n={++n} {...p}>
         <div className="grid grid-cols-2 gap-8">
           <Batang data={chat.baris.filter((b) => b.rata !== null).map((b) => ({ label: b.label, nilai: b.rata ?? 0, teks: durasi(b.rata) }))} />
           <Tabel kolom={["Kanal", "Rata-rata", "Median", "Dibalas", "Tak dibalas ≤24 jam"]} baris={chat.baris.map((b) => [b.label, durasi(b.rata), durasi(b.median), num(b.dibalas), num(b.tidakDibalas)])} />
