@@ -11,6 +11,8 @@ export const kata = (s: string) =>
     .split(/[^a-z0-9.]+/)
     .map((w) => w.replace(/^\.+|\.+$/g, ""))
     .filter((w) => w && !BUANG.has(w));
+// Kata pembeda varian: kalau ada di nama Accurate tapi tidak di Hub, pasti barang lain (Black ≠ Green, Alu Power ≠ Alu Power Soft).
+const PEMBEDA = new Set("hitam black putih white merah red biru blue hijau green kuning yellow pink orange oranye ungu purple violet abu grey gray navy silver gold emas coklat brown cream krem beige tosca mint lime peach soft lite light pro junior jr women men wanita pria kids anak".split(" "));
 const angka = (w: string[]) => w.filter((x) => /\d/.test(x));
 
 export type Acc = { kode: string; nama: string; hpp: number };
@@ -39,6 +41,7 @@ export function cocokkan(h: Hub, idx: ReturnType<typeof siapkan>): Cocok {
     // Varian Hub (warna/ukuran) dan semua angka di kedua sisi harus sama.
     if (wVarian.some((x) => !w.has(x))) continue;
     if (angka([...w]).some((x) => !semua.has(x))) continue;
+    if ([...w].some((x) => PEMBEDA.has(x) && !semua.has(x))) continue;
     const kena = [...w].filter((x) => semua.has(x)).length;
     // Nama Accurate ringkas: hampir semua katanya harus ada di nama Hub. Sedikit bonus bila nama Hub juga ringkas.
     const skor = (kena / w.size) * 0.9 + (kena / semua.size) * 0.1;
@@ -49,5 +52,5 @@ export function cocokkan(h: Hub, idx: ReturnType<typeof siapkan>): Cocok {
   }
   if (!best || best.skor < 0.7) return null;
   const skor = Math.round(best.skor * 100) / 100;
-  return { sku: h.sku, hub: `${h.nama}${h.varian ? ` · ${h.varian}` : ""}`, acc: idx.daftar[best.i].a, skor, ragu: skor < 0.92 || kedua >= best.skor - 0.02 };
+  return { sku: h.sku, hub: `${h.nama}${h.varian ? ` · ${h.varian}` : ""}`, acc: idx.daftar[best.i].a, skor, ragu: idx.daftar[best.i].w.size !== [...idx.daftar[best.i].w].filter((x) => semua.has(x)).length || kedua >= best.skor - 0.02 };
 }

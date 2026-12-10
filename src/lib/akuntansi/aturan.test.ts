@@ -104,4 +104,7 @@ test("cocok nama: varian & angka wajib sama, nama mirip merek lain ditolak", asy
   assert.equal(c?.acc.kode, "1");
   assert.equal(c?.ragu, false);
   assert.equal(cocokkan({ sku: "s", nama: "Raket Tenis Babolat Pure Drive Racket", varian: "Berat: 285g" }, idx), null);
+  const idx2 = siapkan([{ kode: "9", nama: "Raket Prince Beast x Smiley Green Limited Edition - 100/300gr", hpp: 1 }, { kode: "8", nama: "Senar Luxilon Alu Power Soft - 1.25mm", hpp: 1 }]);
+  assert.equal(cocokkan({ sku: "s", nama: "Raket Tenis Prince Beast x Smiley Black Limited Edition Tennis Racket", varian: "Varian: 100/300gr" }, idx2), null);
+  assert.equal(cocokkan({ sku: "s", nama: "Luxilon Alu Power (1.25mm)", varian: "1.25mm" }, idx2), null);
 });
