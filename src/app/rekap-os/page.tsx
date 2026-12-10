@@ -22,14 +22,34 @@ function Slide({ judul, sub, children, bulan, n }: { judul: string; sub?: string
           <h2 className="text-[22px] font-bold" style={{ color: C.tua }}>{judul}</h2>
           {sub && <p className="text-[12px]" style={{ color: C.abu }}>{sub}</p>}
         </div>
-        <img src="/logo-ball.png" alt="" className="size-9" />
+        <Wordmark />
       </header>
       <div className="mt-5 flex-1">{children}</div>
       <footer className="flex items-center justify-between text-[10px]" style={{ color: C.abu }}>
         <span>Rekap Order Specialist · {namaBulan(bulan)} · hal. {n}</span>
-        <span className="flex items-center gap-1.5"><img src="/icon.svg" alt="" className="size-3.5" />© {bulan.slice(0, 4)} Tirtonichub. All rights reserved.</span>
+        <span className="flex items-center gap-1.5"><img src="/logo-ball.png" alt="" className="size-3.5" />© {bulan.slice(0, 4)} Tirtonichub. All rights reserved.</span>
       </footer>
     </section>
+  );
+}
+
+/** Logo "Tirtonichub." (bola putih + teks) di kotak hitam, pojok kanan atas tiap halaman. */
+function Wordmark() {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-black px-3 py-1.5">
+      <img src="/logo-ball.png" alt="" className="size-5 invert" />
+      <span className="text-[14px] font-semibold text-white">Tirtonichub.</span>
+    </span>
+  );
+}
+
+/** Sub-bagian dalam 1 halaman (2 topik per halaman supaya tidak ada halaman setengah kosong). */
+function Sub({ judul, sub }: { judul: string; sub?: string }) {
+  return (
+    <div className="mt-6 mb-3 border-t pt-4" style={{ borderColor: C.latar }}>
+      <h3 className="text-[16px] font-bold" style={{ color: C.tua }}>{judul}</h3>
+      {sub && <p className="text-[11px]" style={{ color: C.abu }}>{sub}</p>}
+    </div>
   );
 }
 
@@ -157,6 +177,14 @@ export default async function RekapOsPage({ searchParams }: { searchParams: Prom
           <Kpi label="Omzet" nilai={rpS(pesanan.omzet)} ket="semua kanal, di luar batal" />
           <Kpi label="Biaya iklan" nilai={rpS(totalIklan.biaya)} ket={totalIklan.biaya ? `ROAS ${(totalIklan.omzet / totalIklan.biaya).toFixed(1).replace(".", ",")}×` : "-"} />
         </div>
+        <Sub judul="Pesanan & Omzet per Marketplace" sub="Pesanan dibuat di bulan ini, di luar batal / belum bayar" />
+        <div className="grid grid-cols-[1fr_1.2fr] gap-8">
+          <Donat data={pesanan.baris.map((b) => ({ label: NAMA_KANAL[b.platform] ?? b.platform, nilai: b.omzet }))} tengah={rpS(pesanan.omzet)} />
+          <Tabel
+            kolom={["Kanal", "Pesanan", "Omzet", "Porsi", "Batal"]}
+            baris={[...pesanan.baris.map((b) => [NAMA_KANAL[b.platform] ?? b.platform, num(b.order), rp(b.omzet), pct(b.omzet, pesanan.omzet), num(b.batal)]), ["Total", num(pesanan.order), rp(pesanan.omzet), "100%", num(pesanan.batal)]]}
+          />
+        </div>
       </Slide>
 
       <Slide judul="Jumlah Chat per Kanal" sub="Percakapan dengan minimal 1 pesan masuk dari pelanggan" n={++n} {...p}>
@@ -167,9 +195,7 @@ export default async function RekapOsPage({ searchParams }: { searchParams: Prom
         {chat.mulaiMp && new Date(chat.mulaiMp) > new Date(`${bulan}-01T00:00:00+07:00`) && (
           <Catatan>Chat Shopee & Tokopedia mulai direkam {new Date(chat.mulaiMp).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}; data sebelum tanggal itu tidak tersedia.</Catatan>
         )}
-      </Slide>
-
-      <Slide judul="Rata-rata Waktu Balas" sub="Dari pesan pelanggan pertama yang menunggu sampai dibalas admin (balasan otomatis tidak dihitung)" n={++n} {...p}>
+        <Sub judul="Rata-rata Waktu Balas" sub="Dari pesan pelanggan pertama yang menunggu sampai dibalas admin (balasan otomatis tidak dihitung)" />
         <div className="grid grid-cols-2 gap-8">
           <Batang data={chat.baris.filter((b) => b.rata !== null).map((b) => ({ label: NAMA_KANAL[b.kanal], nilai: b.rata ?? 0, teks: durasi(b.rata) }))} />
           <Tabel kolom={["Kanal", "Rata-rata", "Median", "Dibalas", "Tak dibalas ≤24 jam"]} baris={chat.baris.map((b) => [NAMA_KANAL[b.kanal], durasi(b.rata), durasi(b.median), num(b.dibalas), num(b.tidakDibalas)])} />
@@ -184,19 +210,21 @@ export default async function RekapOsPage({ searchParams }: { searchParams: Prom
           <Kpi label="Total closing" nilai={num(closing.chatClosing + closing.pesananChat)} />
           <Kpi label="Closing rate" nilai={pct(closing.chatClosing + closing.pesananChat, chat.total.chat)} ket="dari total chat" />
         </div>
-        <div className="mt-6 max-w-xl">
+        <div className="mt-4 max-w-xl">
           <Batang data={Object.entries(closing.perKanal).map(([k, v]) => ({ label: NAMA_KANAL[k] ?? k, nilai: v, teks: `${num(v)} closing` }))} />
         </div>
-      </Slide>
-
-      <Slide judul="Pesanan & Omzet per Marketplace" sub="Pesanan dibuat di bulan ini, di luar batal / belum bayar" n={++n} {...p}>
-        <div className="grid grid-cols-[1fr_1.2fr] gap-8">
-          <Donat data={pesanan.baris.map((b) => ({ label: NAMA_KANAL[b.platform] ?? b.platform, nilai: b.omzet }))} tengah={rpS(pesanan.omzet)} />
-          <Tabel
-            kolom={["Kanal", "Pesanan", "Omzet", "Porsi", "Batal"]}
-            baris={[...pesanan.baris.map((b) => [NAMA_KANAL[b.platform] ?? b.platform, num(b.order), rp(b.omzet), pct(b.omzet, pesanan.omzet), num(b.batal)]), ["Total", num(pesanan.order), rp(pesanan.omzet), "100%", num(pesanan.batal)]]}
-          />
+        <Sub judul="Komentar Instagram" sub="Komentar di postingan IG yang masuk ke Inbox" />
+        <div className="grid grid-cols-3 gap-4">
+          <Kpi label="Komentar masuk" nilai={num(komentar.komentar)} />
+          <Kpi label="Akun berkomentar" nilai={num(komentar.orang)} />
+          <Kpi label="Dibalas" nilai={num(komentar.dibalas)} ket={`${pct(komentar.dibalas, komentar.orang)} dari akun berkomentar`} />
         </div>
+        {komentar.contoh.length > 0 && (
+          <div className="mt-6">
+            <p className="mb-2 text-[12px] font-semibold" style={{ color: C.tua }}>Contoh komentar terbaru</p>
+            <ul className="space-y-1.5 text-[12px]">{komentar.contoh.map((t, i) => <li key={i} className="rounded-lg px-3 py-2" style={{ background: C.latar }}>“{t}”</li>)}</ul>
+          </div>
+        )}
       </Slide>
 
       <Slide judul="Performa Iklan" sub="Biaya, omzet dari iklan, dan ROAS per platform" n={++n} {...p}>
@@ -237,20 +265,6 @@ export default async function RekapOsPage({ searchParams }: { searchParams: Prom
         </div>
       </Slide>
 
-      <Slide judul="Komentar Instagram" sub="Komentar di postingan IG yang masuk ke Inbox" n={++n} {...p}>
-        <div className="grid grid-cols-3 gap-4">
-          <Kpi label="Komentar masuk" nilai={num(komentar.komentar)} />
-          <Kpi label="Akun berkomentar" nilai={num(komentar.orang)} />
-          <Kpi label="Dibalas" nilai={num(komentar.dibalas)} ket={`${pct(komentar.dibalas, komentar.orang)} dari akun berkomentar`} />
-        </div>
-        {komentar.contoh.length > 0 && (
-          <div className="mt-6">
-            <p className="mb-2 text-[12px] font-semibold" style={{ color: C.tua }}>Contoh komentar terbaru</p>
-            <ul className="space-y-1.5 text-[12px]">{komentar.contoh.map((t, i) => <li key={i} className="rounded-lg px-3 py-2" style={{ background: C.latar }}>“{t}”</li>)}</ul>
-          </div>
-        )}
-      </Slide>
-
       <Slide judul="Ulasan Marketplace" sub="Ulasan pembeli yang masuk di bulan ini" n={++n} {...p}>
         <div className="grid grid-cols-2 gap-8">
           <div className="space-y-3">
@@ -275,6 +289,7 @@ export default async function RekapOsPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       </Slide>
+
     </main>
   );
 }
