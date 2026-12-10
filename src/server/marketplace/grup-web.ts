@@ -1,7 +1,7 @@
 // Pesanan tirtonic.com (checkout web, bukan chat) lunas → kabar ke grup WA online order lewat WA Tirtonichub (GOWA).
 // Pengganti node "Kirim WA Grup Offline Order" di n8n (Notifikasi WA Pesanan). Sekali per pesanan (PushLog), jalan saat sinkron pesanan web.
 import { prisma } from "@/server/db";
-import { gowaText } from "@/server/wa";
+import { gowaText, kirimFotoBarang } from "@/server/wa";
 import { grup } from "./auto-label";
 import type { GrupWeb } from "./website";
 
@@ -38,5 +38,6 @@ export async function kabariGrupWeb(list: GrupWeb[]) {
       continue; // sudah dikabarkan
     }
     if (!(await gowaText(to, teksGrupWeb(o)).catch(() => false))) await prisma.pushLog.delete({ where: { key } }).catch(() => null); // ulang sinkron berikutnya
+    else await kirimFotoBarang(to, o.foto);
   }
 }

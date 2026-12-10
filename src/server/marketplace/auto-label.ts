@@ -9,7 +9,7 @@ import { activeShop, fresh, DEMO } from "./sync";
 import * as lg from "./shopee-logistics";
 import * as tt from "./tiktok-ops";
 import { call as ttCall } from "./tiktok";
-import { gowaFile, gowaText, cariGrup } from "@/server/wa";
+import { gowaFile, gowaText, cariGrup, kirimFotoBarang } from "@/server/wa";
 
 const MULAI = new Date("2026-12-07T16:00:00Z"); // 7 Des 2026 23.00 WIB
 const PERLU_KIRIM = ["READY_TO_SHIP", "AWAITING_SHIPMENT"];
@@ -141,7 +141,7 @@ export async function autoLabelTick() {
         const caption = [`*${nama}*`, resi ? `Resi: ${resi}` : null, o.courier ? `Kurir: ${o.courier}` : null, isi(o), o.buyerNote ? `Catatan pembeli: ${o.buyerNote}` : null].filter(Boolean).join("\n");
         if (!(await gowaFile(to, caption, data, `Label ${o.orderSn}.pdf`))) {
           await prisma.pushLog.delete({ where: { key: `label:${o.id}` } }).catch(() => null); // coba lagi tick berikutnya
-        }
+        } else await kirimFotoBarang(to, (o.items as { name?: string; qty?: number; image?: string | null }[] | null) ?? []);
       } catch (e) {
         console.error("[auto-label] label", nama, e instanceof Error ? e.message : e); // resi/label belum siap → ulang
       }
