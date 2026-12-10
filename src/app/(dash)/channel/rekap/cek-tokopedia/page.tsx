@@ -23,7 +23,7 @@ function daftar(): Cek[] {
     { nama: "Statistik toko (202405)", path: "/analytics/202405/shop/performance", query: rentang },
     { nama: "Performa produk (202509)", path: "/analytics/202509/shop_products/performance", query: { ...rentang, page_size: 5 } },
     { nama: "Performa produk (202405)", path: "/analytics/202405/shop_products/performance", query: { ...rentang, page_size: 5 } },
-    { nama: "Promosi/voucher", path: "/promotion/202309/activities/search", method: "POST", query: { page_size: 5 }, body: {} },
+    { nama: "Promosi/voucher", path: "/promotion/202309/activities/search", method: "POST", body: { page_size: 5 } },
     { nama: "Afiliasi: pesanan kreator", path: "/affiliate_seller/202410/orders/search", method: "POST", query: { page_size: 5 }, body: {} },
     { nama: "Ulasan produk", path: "/product/202309/reviews/search", method: "POST", query: { page_size: 5 }, body: {} },
     { nama: "Kesehatan toko", path: "/seller/202309/performance", query: {} },
