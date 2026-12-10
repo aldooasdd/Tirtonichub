@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import type { RoleCode } from "@/generated/prisma";
-import { ROLE_LABELS } from "@/lib/roles";
+import { ROLE_LABELS, roleCls } from "@/lib/roles";
 import {
   Card,
   CardContent,
@@ -30,7 +30,7 @@ export function RoleChooser({ roles }: { roles: RoleCode[] }) {
             disabled={pending}
             onClick={() => start(() => selectRoleAction(r).then(() => {}))}
           >
-            {ROLE_LABELS[r as keyof typeof ROLE_LABELS]}
+            <span className={roleCls(r)}>{ROLE_LABELS[r as keyof typeof ROLE_LABELS]}</span>
           </Button>
         ))}
       </CardContent>

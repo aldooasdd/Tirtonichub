@@ -15,6 +15,10 @@ const HEAD_BRANCH_ROLES: RoleCode[] = ["BOSS", "ADMIN", "HEAD_BRANCH"]; // ACC p
 const CHANNEL_ROLES: RoleCode[] = ["BOSS", "ADMIN"];
 const PRODUK_ROLES: RoleCode[] = [...CHANNEL_ROLES, "STOCK_ROOM"]; // Produk Master saja (Stock Room ikut)
 const WMS_ROLES: RoleCode[] = ["BOSS", "ADMIN", "WMS", "STOCK_ROOM"]; // WMS: gudang (kartu stok, transfer, opname, packing)
+// Akuntansi uji coba (src/lib/roles.ts AK_*_ROLES).
+const AK_FINANCE_ROLES: RoleCode[] = ["BOSS", "ADMIN", "FINANCE_UJI"];
+const AK_GUDANG_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "WMS_UJI"];
+const AK_KASIR_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "KASIR_UJI"];
 const REPORT_ROLES: RoleCode[] = ["BOSS", "ADMIN"]; // nerima laporan error/pertanyaan dari karyawan
 
 /** Izin murni (tanpa DB/next) — bisa diuji langsung. */
@@ -39,6 +43,9 @@ export const can = {
   manageChannel: (role: RoleCode) => CHANNEL_ROLES.includes(role),
   manageProduk: (role: RoleCode) => PRODUK_ROLES.includes(role),
   manageWms: (role: RoleCode) => WMS_ROLES.includes(role),
+  akFinance: (role: RoleCode) => AK_FINANCE_ROLES.includes(role),
+  akGudang: (role: RoleCode) => AK_GUDANG_ROLES.includes(role),
+  akKasir: (role: RoleCode) => AK_KASIR_ROLES.includes(role),
 
   /** Atur role tertentu di akun targetUserId. Anti-eskalasi (PRD §3). */
   assignRole(

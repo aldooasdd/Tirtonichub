@@ -1,0 +1,94 @@
+import { requireAk } from "@/server/auth/rbac";
+import { prisma } from "@/server/db";
+import { akunPilihan, petaSemua, PETA_TETAP, hariIni, cutoff } from "@/server/akuntansi";
+import { simpanPeta } from "@/server/actions/akuntansi";
+import { SUMBER, type Sumber } from "@/server/akuntansi-otomatis";
+import { kota } from "@/lib/akuntansi/aturan";
+import { PostingForm } from "@/components/akuntansi/posting-form";
+import { Judul, Pesan, Kotak, Belum, inputCls, tombolCls, awalBulan } from "@/components/akuntansi/ui";
+
+const LABEL: Record<string, string> = {
+  penjualan: "Penjualan", diskon: "Diskon penjualan", piutang: "Piutang pelanggan (kurang bayar)", hpp: "Beban pokok penjualan (HPP)", persediaan: "Persediaan (lainnya)",
+  belumtagih: "Utang pembelian belum ditagih", utang: "Utang usaha", ppnmasukan: "PPN masukan", ppnkeluaran: "PPN keluaran", mpadj: "Penyesuaian marketplace",
+  "beban:lain": "Pengeluaran tanpa kategori",
+};
+const label = (k: string) => {
+  if (LABEL[k]) return LABEL[k];
+  const [a, b, c] = k.split(":");
+  if (a === "persediaan") return `Persediaan ${b}`;
+  if (a === "bayar") return `Terima ${b}${c ? ` · ${c}` : ""}`;
+  if (a === "setor") return `Setor tunai ke bank · ${b}`;
+  if (a === "bank") return `Rekening ${b} (pengeluaran)`;
+  if (a === "mp") return `Saldo ${b}`;
+  if (a === "mpfee") return `Potongan ${b}`;
+  if (a === "cair") return `Rekening tujuan dana ${b}`;
+  if (a === "beban") return `Pengeluaran: ${b}`;
+  return k;
+};
+
+export default async function OtomatisPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+  await requireAk("finance");
+  const sp = await searchParams;
+  if (!(await cutoff())) return (<div className="space-y-5"><Judul judul="Jurnal Otomatis" /><Belum /></div>);
+  const [akun, peta, cabang, kategori, terakhir] = await Promise.all([
+    akunPilihan(),
+    petaSemua(),
+    prisma.branch.findMany({ select: { name: true }, orderBy: { name: "asc" } }),
+    prisma.cashout.groupBy({ by: ["category"], where: { approvedAt: { not: null } }, _count: true }),
+    prisma.akSetting.findUnique({ where: { key: "posting:terakhir" } }),
+  ]);
+  const lap = terakhir ? (JSON.parse(terakhir.value) as { kurang: Record<string, number>; tanpaModal: string[]; tanpaModalJumlah: number }) : null;
+  const kota2 = cabang.map((b) => kota(b.name));
+  const kunci = [
+    ...PETA_TETAP,
+    ...kota2.flatMap((k) => [`bayar:Tunai:${k}`, `setor:${k}`]),
+    ...["Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer", "QRIS"].map((m) => `bayar:${m}`),
+    ...["MANDIRI", "BCA", "BRI"].map((b) => `bank:${b}`),
+    "cair:SHOPEE", "cair:TOKOPEDIA",
+    ...kategori.map((c) => `beban:${c.category ?? "-"}`),
+    ...Object.keys(lap?.kurang ?? {}).filter((k) => !k.includes(" ")),
+    ...[...peta.keys()].filter((k) => !k.startsWith("aset:") && k !== "modal"),
+  ];
+  const semua = [...new Set(kunci)];
+  const kosong = semua.filter((k) => !peta.get(k));
+  return (
+    <div className="space-y-5">
+      <Judul judul="Jurnal Otomatis" ket="Transaksi Hub (kasir, online, pengeluaran, setoran, marketplace, barang masuk) dibukukan jadi jurnal sesuai peta akun." />
+      <Pesan sp={sp} />
+      <Kotak judul="Bukukan transaksi">
+        <PostingForm dari={awalBulan()} sampai={hariIni()} sumber={Object.keys(SUMBER) as Sumber[]} balik="/akuntansi/otomatis" />
+      </Kotak>
+      {lap && (lap.tanpaModalJumlah > 0 || Object.keys(lap.kurang).length > 0) && (
+        <Kotak judul="Perlu dilengkapi">
+          {Object.keys(lap.kurang).length > 0 && <p className="text-14">Akun belum dipetakan: {Object.entries(lap.kurang).map(([k, v]) => `${label(k)} (${v})`).join(", ")}</p>}
+          {lap.tanpaModalJumlah > 0 && (
+            <p className="mt-2 text-14 text-muted-foreground">
+              {lap.tanpaModalJumlah} barang terjual belum punya harga modal di Hub (nota Purchasing), jadi HPP-nya belum dibukukan: {lap.tanpaModal.slice(0, 15).join(", ")}{lap.tanpaModalJumlah > 15 ? ", …" : ""}
+            </p>
+          )}
+        </Kotak>
+      )}
+      <Kotak judul={`Peta akun${kosong.length ? ` · ${kosong.length} belum diisi` : ""}`}>
+        <form action={simpanPeta} className="space-y-2">
+          <datalist id="peta-akun">{akun.map((a) => <option key={a.kode} value={a.kode}>{a.nama}</option>)}</datalist>
+          <div className="grid gap-x-6 gap-y-2 lg:grid-cols-2">
+            {semua.map((k) => (
+              <label key={k} className="flex items-center gap-3 text-14">
+                <span className={`flex-1 ${peta.get(k) ? "" : "text-red-600"}`}>{label(k)}</span>
+                <select name={`peta:${k}`} defaultValue={peta.get(k) ?? ""} className={`${inputCls} w-64`}>
+                  <option value="">Belum dipetakan</option>
+                  {akun.map((a) => <option key={a.kode} value={a.kode}>{a.kode} {a.nama}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-end gap-2 border-t pt-3">
+            <input name="kunciBaru" placeholder="Kunci lain, mis. bayar:Shopee" className={`${inputCls} w-64`} />
+            <input name="akunBaru" list="peta-akun" placeholder="Kode akun" className={`${inputCls} w-32`} />
+            <button className={tombolCls}>Simpan peta</button>
+          </div>
+        </form>
+      </Kotak>
+    </div>
+  );
+}

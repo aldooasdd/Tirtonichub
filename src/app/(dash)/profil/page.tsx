@@ -1,6 +1,6 @@
 import { requireAuth } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
-import { ROLE_LABELS } from "@/lib/roles";
+import { ROLE_LABELS, roleCls } from "@/lib/roles";
 import { ProfilForm } from "@/components/profil-form";
 import { PasswordForm } from "@/components/profil-password";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +27,7 @@ export default async function ProfilPage() {
         <div className="mt-4 flex flex-wrap gap-1">
           {user.roles.map((r) => (
             <Badge key={r.role.code} variant="secondary">
-              {ROLE_LABELS[r.role.code]}
+              <span className={roleCls(r.role.code)}>{ROLE_LABELS[r.role.code]}</span>
             </Badge>
           ))}
         </div>

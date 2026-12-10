@@ -34,9 +34,12 @@ import {
   ArrowLeftRight,
   PackageCheck,
   PackagePlus,
+  BookOpen,
+  Scale,
+  Landmark,
   type LucideIcon,
 } from "lucide-react";
-import { HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
+import { AK_FINANCE_ROLES, AK_GUDANG_ROLES, AK_KASIR_ROLES, HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
 import { ABSEN_ON } from "./flags";
 import { MENU, type Level } from "./akses";
 
@@ -52,6 +55,8 @@ export type NavItem = {
 
 export type NavGroup = {
   title?: string;
+  /** role uji coba akuntansi: judul & ikon kuning, terpisah dari grup asli bernama sama */
+  uji?: boolean;
   icon?: LucideIcon; // ikon di header grup (role)
   items: NavItem[];
 };
@@ -130,6 +135,44 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Settlement Marketplace", href: "/finance/online", icon: Wallet },
         { label: "Sinkronisasi Accurate", href: "/finance/sinkronisasi", icon: FileText },
       ],
+    });
+  }
+
+  // Uji coba akuntansi pengganti Accurate (grup kuning, nama sama dengan role asli).
+  if (AK_FINANCE_ROLES.includes(role)) {
+    groups.push({
+      title: "Finance",
+      uji: true,
+      icon: Landmark,
+      items: [
+        { label: "Ringkasan", href: "/akuntansi", icon: Home },
+        { label: "Jurnal", href: "/akuntansi/jurnal", icon: BookOpen },
+        { label: "Jurnal Otomatis", href: "/akuntansi/otomatis", icon: ArrowLeftRight },
+        { label: "Buku Besar", href: "/akuntansi/buku-besar", icon: ScrollText },
+        { label: "Neraca", href: "/akuntansi/neraca", icon: Scale },
+        { label: "Laba Rugi", href: "/akuntansi/laba-rugi", icon: FileText },
+        { label: "Utang", href: "/akuntansi/utang", icon: Wallet },
+        { label: "Piutang", href: "/akuntansi/piutang", icon: Receipt },
+        { label: "Aset Tetap", href: "/akuntansi/aset", icon: Building2 },
+        { label: "Daftar Akun", href: "/akuntansi/akun", icon: ClipboardList },
+        { label: "Impor Accurate", href: "/akuntansi/impor", icon: PackagePlus },
+      ],
+    });
+  }
+  if (AK_GUDANG_ROLES.includes(role)) {
+    groups.push({
+      title: "WMS",
+      uji: true,
+      icon: PackageSearch,
+      items: [{ label: "Barang Masuk & Nilai", href: "/akuntansi/gudang", icon: PackagePlus }],
+    });
+  }
+  if (AK_KASIR_ROLES.includes(role)) {
+    groups.push({
+      title: "Kasir",
+      uji: true,
+      icon: ShoppingCart,
+      items: [{ label: "Penjualan & Kas", href: "/akuntansi/kasir", icon: Receipt }],
     });
   }
 
@@ -227,10 +270,10 @@ export function navForRoles(roles: RoleCode[], akses?: Record<string, Level>): N
   const byKey = new Map<string, NavGroup>();
   for (const role of roles) {
     for (const g of navForRole(role)) {
-      const key = g.title ?? "__umum__";
+      const key = (g.title ?? "__umum__") + (g.uji ? "·uji" : "");
       let grp = byKey.get(key);
       if (!grp) {
-        grp = { title: g.title, icon: g.icon, items: [] };
+        grp = { title: g.title, uji: g.uji, icon: g.icon, items: [] };
         byKey.set(key, grp);
         out.push(grp);
       }
@@ -246,7 +289,7 @@ export function navForRoles(roles: RoleCode[], akses?: Record<string, Level>): N
       return !k || (akses[k] ?? "none") !== "none";
     };
     for (const g of out) g.items = g.items.filter((i) => boleh(i.href) && (g.title === "WMS" || !keyOf.has(i.href) || i.href.startsWith("/admin/")));
-    const diWms = new Set(out.find((g) => g.title === "WMS")?.items.map((i) => i.href) ?? []);
+    const diWms = new Set(out.find((g) => g.title === "WMS" && !g.uji)?.items.map((i) => i.href) ?? []);
     const ch = MENU.filter((m) => !m.href.startsWith("/admin/") && boleh(m.href) && !diWms.has(m.href)).map((m) => ({ label: m.label, href: m.href, icon: MENU_ICON[m.key] ?? Store }));
     if (ch.length) out.push({ title: "Tirtonic Channel", icon: Store, items: ch });
     for (let i = out.length - 1; i > 0; i--) if (!out[i].items.length) out.splice(i, 1);

@@ -1371,6 +1371,93 @@ exports.Prisma.MpChatPesanScalarFieldEnum = {
   at: 'at'
 };
 
+exports.Prisma.AkAkunScalarFieldEnum = {
+  kode: 'kode',
+  nama: 'nama',
+  tipe: 'tipe',
+  induk: 'induk',
+  mataUang: 'mataUang',
+  saldoAwal: 'saldoAwal',
+  aktif: 'aktif'
+};
+
+exports.Prisma.AkSettingScalarFieldEnum = {
+  key: 'key',
+  value: 'value'
+};
+
+exports.Prisma.AkJurnalScalarFieldEnum = {
+  id: 'id',
+  no: 'no',
+  tanggal: 'tanggal',
+  ket: 'ket',
+  sumber: 'sumber',
+  refId: 'refId',
+  cabang: 'cabang',
+  userId: 'userId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AkJurnalBarisScalarFieldEnum = {
+  id: 'id',
+  jurnalId: 'jurnalId',
+  akun: 'akun',
+  debit: 'debit',
+  kredit: 'kredit',
+  ket: 'ket'
+};
+
+exports.Prisma.AkPemasokScalarFieldEnum = {
+  id: 'id',
+  kode: 'kode',
+  nama: 'nama',
+  mataUang: 'mataUang',
+  termin: 'termin',
+  npwp: 'npwp'
+};
+
+exports.Prisma.AkFakturScalarFieldEnum = {
+  id: 'id',
+  jenis: 'jenis',
+  no: 'no',
+  pihak: 'pihak',
+  tanggal: 'tanggal',
+  jatuhTempo: 'jatuhTempo',
+  total: 'total',
+  sisaAwal: 'sisaAwal',
+  ket: 'ket',
+  awal: 'awal',
+  userId: 'userId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AkBayarScalarFieldEnum = {
+  id: 'id',
+  fakturId: 'fakturId',
+  tanggal: 'tanggal',
+  jumlah: 'jumlah',
+  akunKas: 'akunKas',
+  userId: 'userId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AkAsetScalarFieldEnum = {
+  id: 'id',
+  kode: 'kode',
+  nama: 'nama',
+  kategori: 'kategori',
+  cabang: 'cabang',
+  qty: 'qty',
+  tglPakai: 'tglPakai',
+  harga: 'harga',
+  nilaiSisa: 'nilaiSisa',
+  umurBulan: 'umurBulan',
+  akunAset: 'akunAset',
+  akunAkum: 'akunAkum',
+  akunBeban: 'akunBeban',
+  aktif: 'aktif'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1411,7 +1498,10 @@ exports.RoleCode = exports.$Enums.RoleCode = {
   ORDER_SPECIALIST: 'ORDER_SPECIALIST',
   ADMIN: 'ADMIN',
   CHANNEL: 'CHANNEL',
-  WMS: 'WMS'
+  WMS: 'WMS',
+  FINANCE_UJI: 'FINANCE_UJI',
+  WMS_UJI: 'WMS_UJI',
+  KASIR_UJI: 'KASIR_UJI'
 };
 
 exports.AttendanceStatus = exports.$Enums.AttendanceStatus = {
@@ -1566,7 +1656,15 @@ exports.Prisma.ModelName = {
   AfiliasiProduk: 'AfiliasiProduk',
   AfiliasiPesanan: 'AfiliasiPesanan',
   ChatReferral: 'ChatReferral',
-  MpChatPesan: 'MpChatPesan'
+  MpChatPesan: 'MpChatPesan',
+  AkAkun: 'AkAkun',
+  AkSetting: 'AkSetting',
+  AkJurnal: 'AkJurnal',
+  AkJurnalBaris: 'AkJurnalBaris',
+  AkPemasok: 'AkPemasok',
+  AkFaktur: 'AkFaktur',
+  AkBayar: 'AkBayar',
+  AkAset: 'AkAset'
 };
 
 /**

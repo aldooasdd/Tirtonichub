@@ -152,3 +152,11 @@ export async function requireGudang(): Promise<AuthContext> {
   assert(ctx.allRoles.some((r) => can.manageChannel(r) || can.manageWms(r)));
   return ctx;
 }
+
+/** Akuntansi uji coba. bagian: finance (semua) | gudang | kasir. */
+export async function requireAk(bagian: "finance" | "gudang" | "kasir" = "finance"): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  const f = bagian === "gudang" ? can.akGudang : bagian === "kasir" ? can.akKasir : can.akFinance;
+  assert(ctx.allRoles.some(f));
+  return ctx;
+}

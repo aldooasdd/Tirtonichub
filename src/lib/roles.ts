@@ -10,6 +10,9 @@ export const ROLE_CODES = [
   "ADMIN",
   "CHANNEL", // lama: dihapus 7 Des 2026 (brief hak akses), tak bisa ditugaskan lagi
   "WMS",
+  "FINANCE_UJI", // uji coba akuntansi pengganti Accurate: nama sama, label kuning
+  "WMS_UJI",
+  "KASIR_UJI",
 ] as const;
 
 /** Role yang bisa ditugaskan (CHANNEL lama tidak). */
@@ -29,7 +32,20 @@ export const ROLE_LABELS: Record<RoleCode, string> = {
   ADMIN: "Admin",
   CHANNEL: "Tirtonic Channel (lama)",
   WMS: "WMS",
+  FINANCE_UJI: "Finance",
+  WMS_UJI: "WMS",
+  KASIR_UJI: "Kasir",
 };
+
+/** Role uji coba akuntansi (pengganti Accurate): nama sama dengan role asli, tampil kuning. */
+export const ROLE_UJI: RoleCode[] = ["FINANCE_UJI", "WMS_UJI", "KASIR_UJI"];
+export const UJI_CLS = "text-yellow-500 dark:text-yellow-400";
+/** Kelas teks label role (kuning untuk role uji coba). */
+export const roleCls = (r: string) => ((ROLE_UJI as string[]).includes(r) ? UJI_CLS : "");
+/** Akuntansi uji coba: Finance kuning pegang semua; WMS/Kasir kuning bagiannya saja. */
+export const AK_FINANCE_ROLES: RoleCode[] = ["BOSS", "ADMIN", "FINANCE_UJI"];
+export const AK_GUDANG_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "WMS_UJI"];
+export const AK_KASIR_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "KASIR_UJI"];
 
 // Admin = super user (akses penuh seperti BOSS) → ikut di semua modul.
 /** Role yang punya modul HR (kelola karyawan, rekap, approval, dll). */

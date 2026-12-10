@@ -1,0 +1,218 @@
+// Aturan akuntansi murni (tanpa DB): pengelompokan akun, jurnal otomatis dari transaksi Hub, penyusutan.
+// Saldo = debit − kredit (akun kredit bersaldo negatif, sama seperti ekspor Accurate).
+
+export type Baris = { akun: string; debit: number; kredit: number; ket?: string };
+export type Draft = { tanggal: Date; ket: string; cabang?: string | null; baris: Baris[] };
+
+export const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Jurnal seimbang & tidak kosong. Baris nol dibuang, baris debit+kredit di akun sama digabung. */
+export function rapikan(baris: Baris[]): Baris[] {
+  const m = new Map<string, Baris>();
+  for (const b of baris) {
+    const k = `${b.akun}|${b.ket ?? ""}`;
+    const x = m.get(k) ?? { akun: b.akun, debit: 0, kredit: 0, ket: b.ket };
+    x.debit += b.debit;
+    x.kredit += b.kredit;
+    m.set(k, x);
+  }
+  return [...m.values()]
+    .map((b) => {
+      const n = r2(b.debit - b.kredit);
+      return { ...b, debit: n > 0 ? n : 0, kredit: n < 0 ? -n : 0 };
+    })
+    .filter((b) => b.debit || b.kredit);
+}
+export const selisih = (baris: Baris[]) => r2(baris.reduce((s, b) => s + b.debit - b.kredit, 0));
+
+// ---- Kelompok akun (tipe Accurate) ----
+export const KELOMPOK = {
+  aset: ["BANK", "AREC", "INTR", "OCAS", "FASS", "DEPR"],
+  kewajiban: ["APAY", "OCLY", "LTLY"],
+  ekuitas: ["EQTY"],
+  pendapatan: ["REVE"],
+  hpp: ["COGS"],
+  beban: ["EXPS"],
+  pendapatanLain: ["OINC"],
+  bebanLain: ["OEXP"],
+} as const;
+export const TIPE_LABEL: Record<string, string> = {
+  BANK: "Kas & Bank", AREC: "Piutang", INTR: "Persediaan", OCAS: "Aset Lancar Lainnya", FASS: "Aset Tetap", DEPR: "Akumulasi Penyusutan",
+  APAY: "Utang Usaha", OCLY: "Kewajiban Lancar Lainnya", LTLY: "Kewajiban Jangka Panjang", EQTY: "Ekuitas",
+  REVE: "Pendapatan", COGS: "Beban Pokok Penjualan", EXPS: "Beban Operasional", OINC: "Pendapatan Lain", OEXP: "Beban Lain",
+};
+const LABA_RUGI = new Set<string>([...KELOMPOK.pendapatan, ...KELOMPOK.hpp, ...KELOMPOK.beban, ...KELOMPOK.pendapatanLain, ...KELOMPOK.bebanLain]);
+export const isLabaRugi = (tipe: string) => LABA_RUGI.has(tipe);
+
+export type AkunSaldo = { kode: string; nama: string; tipe: string; saldo: number };
+
+/** Laba rugi dari saldo/mutasi akun laba-rugi. Angka positif = untung. */
+export function labaRugi(akun: AkunSaldo[]) {
+  const jumlah = (tipe: readonly string[]) => r2(akun.filter((a) => tipe.includes(a.tipe)).reduce((s, a) => s + a.saldo, 0));
+  const pendapatan = -jumlah(KELOMPOK.pendapatan);
+  const hpp = jumlah(KELOMPOK.hpp);
+  const beban = jumlah(KELOMPOK.beban);
+  const lainMasuk = -jumlah(KELOMPOK.pendapatanLain);
+  const lainKeluar = jumlah(KELOMPOK.bebanLain);
+  const kotor = r2(pendapatan - hpp);
+  const usaha = r2(kotor - beban);
+  return { pendapatan, hpp, kotor, beban, usaha, lainMasuk, lainKeluar, bersih: r2(usaha + lainMasuk - lainKeluar) };
+}
+
+/** Neraca: aset = kewajiban + ekuitas (+ laba berjalan dari semua akun laba rugi). */
+export function neraca(akun: AkunSaldo[]) {
+  const jumlah = (tipe: readonly string[]) => r2(akun.filter((a) => tipe.includes(a.tipe)).reduce((s, a) => s + a.saldo, 0));
+  const aset = jumlah(KELOMPOK.aset);
+  const kewajiban = -jumlah(KELOMPOK.kewajiban);
+  const ekuitas = -jumlah(KELOMPOK.ekuitas);
+  const labaBerjalan = labaRugi(akun.filter((a) => isLabaRugi(a.tipe))).bersih;
+  return { aset, kewajiban, ekuitas, labaBerjalan, selisih: r2(aset - kewajiban - ekuitas - labaBerjalan) };
+}
+
+// ---- Peta akun: kunci transaksi → kode akun (diisi Finance di halaman Jurnal Otomatis) ----
+export type Peta = (kunci: string) => string | null;
+
+/** Kunci peta dengan cadangan: "bayar:Tunai:Jogja" → coba itu, lalu "bayar:Tunai". */
+export function cari(peta: Peta, ...kunci: string[]): { akun: string | null; kunci: string } {
+  for (const k of kunci) {
+    const a = peta(k);
+    if (a) return { akun: a, kunci: k };
+  }
+  return { akun: null, kunci: kunci[0] };
+}
+
+export type Hasil = { draft: Draft | null; kurang: string[] };
+
+function jadi(d: Draft, kurang: string[]): Hasil {
+  if (kurang.length) return { draft: null, kurang };
+  const baris = rapikan(d.baris);
+  if (!baris.length) return { draft: null, kurang: [] };
+  if (selisih(baris)) return { draft: null, kurang: [`tidak seimbang ${selisih(baris)}`] };
+  return { draft: { ...d, baris }, kurang: [] };
+}
+
+/** Nama cabang pendek: "Tirtonic Cabang Jogja" → "Jogja". */
+export const kota = (s: string | null | undefined) => (s ?? "").replace(/^Tirtonic\s+(Cabang\s+)?/i, "").trim() || "-";
+
+export type Jual = {
+  notaNo: string | null; soldAt: Date; branchName: string | null; channel: string;
+  subtotal: number; grandTotal: number; payments: { method: string; amount: number }[];
+  items: { sku?: string | null; name: string; qty: number; kategori: string }[];
+};
+
+/** Penjualan (nota kasir / penjualan online yang sudah ACC Finance). HPP dari harga modal Hub per SKU. */
+export function jurnalJual(j: Jual, peta: Peta, modal: (sku: string) => number | null): Hasil & { tanpaModal: string[] } {
+  const kurang: string[] = [];
+  const baris: Baris[] = [];
+  const cab = kota(j.branchName);
+  const ambil = (...k: string[]) => {
+    const r = cari(peta, ...k);
+    if (!r.akun) kurang.push(r.kunci);
+    return r.akun ?? "";
+  };
+  const bruto = j.subtotal > 0 ? j.subtotal : j.grandTotal;
+  const diskon = r2(bruto - j.grandTotal);
+  let dibayar = 0;
+  for (const p of j.payments) {
+    if (!p.amount) continue;
+    dibayar += p.amount;
+    baris.push({ akun: ambil(`bayar:${p.method}:${cab}`, `bayar:${p.method}`), debit: p.amount, kredit: 0 });
+  }
+  if (diskon > 0) baris.push({ akun: ambil("diskon"), debit: diskon, kredit: 0 });
+  const kurangBayar = r2(j.grandTotal - dibayar);
+  if (kurangBayar) baris.push({ akun: ambil("piutang"), debit: kurangBayar, kredit: 0 }); // negatif → kredit (lebih bayar)
+  baris.push({ akun: ambil("penjualan"), debit: 0, kredit: bruto });
+
+  const tanpaModal: string[] = [];
+  for (const it of j.items) {
+    const m = it.sku ? modal(it.sku) : null;
+    if (m == null) {
+      tanpaModal.push(it.sku || it.name);
+      continue;
+    }
+    const n = r2(m * it.qty);
+    baris.push({ akun: ambil("hpp"), debit: n, kredit: 0 });
+    baris.push({ akun: ambil(`persediaan:${it.kategori}`, "persediaan"), debit: 0, kredit: n });
+  }
+  const ket = `Penjualan ${j.channel === "online" ? "online" : cab} ${j.notaNo ?? ""}`.trim();
+  return { ...jadi({ tanggal: j.soldAt, ket, cabang: cab, baris }, [...new Set(kurang)]), tanpaModal };
+}
+
+export type Keluar = { spentAt: Date; amount: number; description: string; category: string | null; source: string; branchName: string | null };
+/** Pengeluaran / pembelian kas (Input Pembelian) yang sudah ACC. */
+export function jurnalKeluar(k: Keluar, peta: Peta): Hasil {
+  const cab = kota(k.branchName);
+  const beban = cari(peta, `beban:${k.category ?? "-"}`, "beban:lain");
+  const kas = k.source === "KASIR" ? cari(peta, `bayar:Tunai:${cab}`, "bayar:Tunai") : cari(peta, `bank:${k.source}`);
+  const kurang = [beban, kas].filter((x) => !x.akun).map((x) => x.kunci);
+  return jadi({ tanggal: k.spentAt, ket: `${k.category ?? "Pengeluaran"}: ${k.description}`.slice(0, 200), cabang: cab, baris: [
+    { akun: beban.akun ?? "", debit: k.amount, kredit: 0 },
+    { akun: kas.akun ?? "", debit: 0, kredit: k.amount },
+  ] }, kurang);
+}
+
+/** Setor tunai kasir ke bank. */
+export function jurnalSetor(s: { depositedAt: Date; amount: number; branchName: string }, peta: Peta): Hasil {
+  const cab = kota(s.branchName);
+  const bank = cari(peta, `setor:${cab}`, "setor");
+  const kas = cari(peta, `bayar:Tunai:${cab}`, "bayar:Tunai");
+  const kurang = [bank, kas].filter((x) => !x.akun).map((x) => x.kunci);
+  return jadi({ tanggal: s.depositedAt, ket: `Setor tunai ${cab}`, cabang: cab, baris: [
+    { akun: bank.akun ?? "", debit: s.amount, kredit: 0 },
+    { akun: kas.akun ?? "", debit: 0, kredit: s.amount },
+  ] }, kurang);
+}
+
+/** Potongan marketplace per settlement (penjualan kotornya sudah masuk dari penjualan online). */
+export function jurnalMpFee(p: { platform: string; refId: string; fee: number; adjustment: number; paidAt: Date }, peta: Peta): Hasil {
+  const mp = cari(peta, `mp:${p.platform}`);
+  const fee = cari(peta, `mpfee:${p.platform}`);
+  const adj = cari(peta, "mpadj");
+  const baris: Baris[] = [
+    { akun: fee.akun ?? "", debit: p.fee, kredit: 0 },
+    { akun: mp.akun ?? "", debit: 0, kredit: p.fee },
+  ];
+  if (p.adjustment) baris.push({ akun: mp.akun ?? "", debit: p.adjustment, kredit: 0 }, { akun: adj.akun ?? "", debit: 0, kredit: p.adjustment });
+  const kurang = [mp, fee, ...(p.adjustment ? [adj] : [])].filter((x) => !x.akun).map((x) => x.kunci);
+  return jadi({ tanggal: p.paidAt, ket: `Potongan ${p.platform} ${p.refId}`, baris }, kurang);
+}
+
+/** Dana marketplace cair ke rekening bank. */
+export function jurnalMpCair(t: { platform: string; paymentId: string; amount: number; paidTime: Date }, peta: Peta): Hasil {
+  const mp = cari(peta, `mp:${t.platform}`);
+  const bank = cari(peta, `cair:${t.platform}`);
+  const kurang = [mp, bank].filter((x) => !x.akun).map((x) => x.kunci);
+  return jadi({ tanggal: t.paidTime, ket: `Dana ${t.platform} cair ${t.paymentId}`, baris: [
+    { akun: bank.akun ?? "", debit: t.amount, kredit: 0 },
+    { akun: mp.akun ?? "", debit: 0, kredit: t.amount },
+  ] }, kurang);
+}
+
+/** Barang lolos QC masuk stok: persediaan bertambah, utang pembelian belum ditagih (faktur menyusul). */
+export function jurnalTerima(b: { batchId: string; supplier: string | null; qcAt: Date; items: { nilai: number; kategori: string }[] }, peta: Peta): Hasil {
+  const kurang: string[] = [];
+  const baris: Baris[] = [];
+  const belum = cari(peta, "belumtagih");
+  if (!belum.akun) kurang.push(belum.kunci);
+  let total = 0;
+  for (const it of b.items) {
+    const p = cari(peta, `persediaan:${it.kategori}`, "persediaan");
+    if (!p.akun) kurang.push(p.kunci);
+    baris.push({ akun: p.akun ?? "", debit: it.nilai, kredit: 0 });
+    total += it.nilai;
+  }
+  baris.push({ akun: belum.akun ?? "", debit: 0, kredit: r2(total) });
+  return jadi({ tanggal: b.qcAt, ket: `Barang masuk${b.supplier ? ` dari ${b.supplier}` : ""}`, baris }, [...new Set(kurang)]);
+}
+
+// ---- Aset tetap: garis lurus per bulan ----
+export type Aset = { harga: number; nilaiSisa: number; umurBulan: number; tglPakai: Date };
+const bulanKe = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
+export const susutBulanan = (a: Aset) => (a.umurBulan > 0 ? r2((a.harga - a.nilaiSisa) / a.umurBulan) : 0);
+/** Akumulasi penyusutan s/d akhir bulan `per` (bulan pakai ikut dihitung, sama seperti Accurate). */
+export function akumulasi(a: Aset, per: Date): number {
+  const n = Math.min(a.umurBulan, Math.max(0, bulanKe(per) - bulanKe(a.tglPakai) + 1));
+  return n >= a.umurBulan ? r2(a.harga - a.nilaiSisa) : r2(susutBulanan(a) * n);
+}
+/** Penyusutan satu bulan (0 bila belum dipakai / sudah habis). */
+export const susutBulan = (a: Aset, bulan: Date) => r2(akumulasi(a, bulan) - akumulasi(a, new Date(Date.UTC(bulan.getUTCFullYear(), bulan.getUTCMonth(), 0))));
