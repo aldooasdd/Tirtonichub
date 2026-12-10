@@ -16,6 +16,10 @@ import { gowaAkun } from "@/server/gowa-inbox";
 export const KANAL_CHAT = ["WA", "IG", "FB", "SHOPEE", "TOKOPEDIA"] as const;
 export const NAMA_KANAL: Record<string, string> = { WA: "WhatsApp", IG: "Instagram DM", FB: "Facebook", SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "tirtonic.com", POS: "Toko (POS)" };
 const BATAL = ["UNPAID", "CANCELLED", "IN_CANCEL"];
+// Status pesanan: belum bayar (bukan omzet), batal, retur (Shopee TO_RETURN) — dipisah supaya angka laporan presisi.
+const BELUM_BAYAR = ["UNPAID"];
+const BATAL_SAJA = ["CANCELLED", "IN_CANCEL"];
+const RETUR = ["TO_RETURN", "RETURNED", "REFUNDED"];
 const err = (e: unknown) => (e instanceof Error ? e.message : "Gagal mengambil data.");
 const otomatis = (t: string) => /^\[(Otomatis|Auto DM)\]/.test(t);
 const tgl = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10); // WIB yyyy-mm-dd
@@ -92,18 +96,22 @@ async function rekapClosing(dari: Date, sampai: Date) {
 }
 
 async function rekapPesanan(dari: Date, sampai: Date) {
-  const rows = await prisma.marketplaceOrder.groupBy({ by: ["platform", "status"], where: { orderedAt: { gte: dari, lt: sampai } }, _count: true, _sum: { total: true } });
-  const per: Record<string, { order: number; omzet: number; batal: number }> = {};
+  // data contoh (toko DEMO) tidak dihitung
+  const rows = await prisma.marketplaceOrder.groupBy({ by: ["platform", "status"], where: { orderedAt: { gte: dari, lt: sampai }, shopId: { not: DEMO } }, _count: true, _sum: { total: true } });
+  const per: Record<string, { order: number; omzet: number; batal: number; belumBayar: number; retur: number }> = {};
   for (const r of rows) {
-    const p = (per[r.platform] ??= { order: 0, omzet: 0, batal: 0 });
-    if (BATAL.includes(r.status)) p.batal += r._count;
+    const p = (per[r.platform] ??= { order: 0, omzet: 0, batal: 0, belumBayar: 0, retur: 0 });
+    if (BELUM_BAYAR.includes(r.status)) p.belumBayar += r._count;
+    else if (BATAL_SAJA.includes(r.status)) p.batal += r._count;
+    else if (RETUR.includes(r.status)) p.retur += r._count;
     else {
       p.order += r._count;
       p.omzet += r._sum.total ?? 0;
     }
   }
   const baris = Object.entries(per).map(([platform, v]) => ({ platform, ...v })).sort((a, b) => b.omzet - a.omzet);
-  return { baris, order: baris.reduce((a, b) => a + b.order, 0), omzet: baris.reduce((a, b) => a + b.omzet, 0), batal: baris.reduce((a, b) => a + b.batal, 0) };
+  const jml = (k: "order" | "omzet" | "batal" | "belumBayar" | "retur") => baris.reduce((a, b) => a + b[k], 0);
+  return { baris, order: jml("order"), omzet: jml("omzet"), batal: jml("batal"), belumBayar: jml("belumBayar"), retur: jml("retur") };
 }
 
 async function rekapIklan(from: string, to: string): Promise<BarisIklan[]> {
