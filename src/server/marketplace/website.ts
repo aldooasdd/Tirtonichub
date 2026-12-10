@@ -50,7 +50,7 @@ type WebOrder = {
 };
 
 /** Data kabar grup online order untuk pesanan web (bukan chat) yang sudah lunas. */
-export type GrupWeb = { sn: string; preorder: boolean; paidAt: string; items: string[]; total: number; kupon: string | null; diskon: number; payment: string | null; nama: string; phone: string; address: string; note: string | null };
+export type GrupWeb = { sn: string; preorder: boolean; paidAt: string; items: string[]; foto: { name: string; qty: number; image: string | null }[]; total: number; kupon: string | null; diskon: number; payment: string | null; nama: string; phone: string; address: string; note: string | null };
 
 export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?: Purchase; grup?: GrupWeb })[]> {
   const { orders } = await hub<{ orders: WebOrder[] }>({ query: { type: "orders", since: from.toISOString() } });
@@ -87,7 +87,7 @@ export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?:
           : undefined,
       grup:
         o.channel !== "CHAT" && o.paidAt && o.status !== "CANCELLED"
-          ? { sn: o.sn, preorder: o.kind === "preorder", paidAt: o.paidAt, items: o.items.map((i) => `${i.qty}x ${i.name}`), total: o.total, kupon: o.kupon ?? null, diskon: o.diskon ?? 0, payment: o.payment, nama: o.buyer, phone: o.phone, address: o.address, note: o.note }
+          ? { sn: o.sn, preorder: o.kind === "preorder", paidAt: o.paidAt, items: o.items.map((i) => `${i.qty}x ${i.name}`), foto: o.items, total: o.total, kupon: o.kupon ?? null, diskon: o.diskon ?? 0, payment: o.payment, nama: o.buyer, phone: o.phone, address: o.address, note: o.note }
           : undefined,
       orderedAt: new Date(o.createdAt),
       updatedAt: new Date(o.updatedAt),
@@ -230,7 +230,7 @@ export type WebChatOrder = {
   subtotal: number; ongkir: number; kodeUnik: number; total: number;
   createdAt: string; expiresAt: string | null; paidAt: string | null; shippedAt: string | null; deliveredAt: string | null;
   ingat: ("ingat6" | "ingat20" | "kedaluwarsa")[]; bukti: string | null; url: string | null;
-  items?: { nama: string; varian: string | null; qty: number }[]; // web lama belum kirim
+  items?: { nama: string; varian: string | null; qty: number; gambar?: string | null }[]; // web lama belum kirim
 };
 export const webPembeli = async () => (await hub<{ pembeli: { phone: string | null; email: string | null; nama: string | null; kota: string | null }[] }>({ query: { type: "pembeli" } })).pembeli;
 export const webChatOrders = async () => (await hub<{ orders: WebChatOrder[] }>({ query: { type: "chat-orders" } })).orders;

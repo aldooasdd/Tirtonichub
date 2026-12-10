@@ -102,3 +102,28 @@ export async function cariGrup(nama: string): Promise<string | null> {
   const gs = j?.results?.data ?? [];
   return (gs.find((g) => g.Name?.toLowerCase() === n) ?? gs.find((g) => g.Name?.toLowerCase().includes(n)))?.JID ?? null;
 }
+
+/** Kirim 1 foto (URL) ke grup/nomor lewat GOWA /send/image. URL relatif ("/…") = file tirtonic.com. */
+export async function gowaImage(to: string, caption: string, url: string): Promise<boolean> {
+  const base = gowaBase();
+  if (!base || !url) return false;
+  const src = url.startsWith("/") ? (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "") + url : url;
+  const img = await fetch(src, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+  if (!img?.ok) return false;
+  const fd = new FormData();
+  fd.set("phone", tujuan(to));
+  fd.set("caption", caption);
+  fd.set("image", new Blob([await img.arrayBuffer()], { type: img.headers.get("content-type") || "image/jpeg" }), "produk.jpg");
+  const res = await fetch(`${base}/send/image`, { method: "POST", headers: gowaAuth(process.env.GOWA_BASIC_AUTH), body: fd, signal: AbortSignal.timeout(60000) }).catch(() => null);
+  return !!res?.ok;
+}
+
+/** Foto produk pesanan ke grup (bantu orang packing): 1 foto per barang, caption "2x Nama". Maks 8, foto sama dilewati. */
+export async function kirimFotoBarang(to: string, items: { name?: string | null; qty?: number | null; image?: string | null }[]) {
+  const sudah = new Set<string>();
+  for (const i of items) {
+    if (!i.image || sudah.has(i.image) || sudah.size >= 8) continue;
+    sudah.add(i.image);
+    await gowaImage(to, `${i.qty ?? 1}x ${i.name ?? "-"}`, i.image).catch(() => false);
+  }
+}

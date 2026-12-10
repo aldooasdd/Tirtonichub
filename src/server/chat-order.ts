@@ -128,8 +128,9 @@ async function kabariGrup(o: WebChatOrder) {
     ambil(o) ? `Ambil di toko: ${cabangDari(o)}` : `Kurir: ${o.kurir || "-"}\nAlamat: ${o.alamat}`,
     `Total ${rp(o.total)}`,
   ].join("\n");
-  const { gowaText } = await import("@/server/wa");
+  const { gowaText, kirimFotoBarang } = await import("@/server/wa");
   if (!(await gowaText(to, teks).catch(() => false))) await prisma.pushLog.delete({ where: { key } }).catch(() => null); // ulang tick berikutnya
+  else await kirimFotoBarang(to, (o.items ?? []).map((i) => ({ name: i.varian ? `${i.nama} (${i.varian})` : i.nama, qty: i.qty, image: i.gambar })));
 }
 
 /** Balasan WA Direksi Yupi ke nomor Tirtonichub: "masuk" → transfer disetujui otomatis (pesanan lunas).
