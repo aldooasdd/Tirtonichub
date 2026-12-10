@@ -10,7 +10,7 @@ import type { ProdukChat } from "@/server/inbox-satu";
 // ponytail: daftar emoji tetap (teks biasa, aman untuk WA/IG/Shopee/Tokopedia); pakai library picker kalau butuh pencarian.
 const EMOJI = "😊 😀 😁 😄 🤗 🙏 👍 👌 👏 🙌 💪 ✨ 🎾 🏆 🔥 ❤️ 💯 ✅ 📦 🚚 🛍️ 🎁 💰 🤔 😅 😂 🥰 😍 😉 🙂 😔 😢 😮 👋 🤝 ⏰ 📍 ☺️ 🙏🏻 😁🙌".split(" ");
 
-export type Pesan = { id: string; dir: "in" | "out" | "sys"; text: string; img: string | null; at: number; by: string | null; error: string | null; quote?: string | null; aksi?: "wa" | "dm" | null };
+export type Pesan = { id: string; dir: "in" | "out" | "sys"; text: string; img: string | null; at: number; by: string | null; error: string | null; quote?: string | null; quoteImg?: string | null; aksi?: "wa" | "dm" | null };
 
 /** Tombol per pesan: Balas (kutip, WA) & Teruskan ke chat lain. Balas dikirim ke Composer lewat event "inbox-balas". */
 export function AksiPesan({ id, text, balas, kiri }: { id: string; text: string; balas: boolean; kiri: boolean }) {
