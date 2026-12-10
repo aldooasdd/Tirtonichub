@@ -1,4 +1,4 @@
-// Pindahkan produk Tokopedia di Produk Master ke tirtonic.com (lewat /api/hub action "import").
+// Pindahkan produk Tokopedia / Shopee di Produk Master ke tirtonic.com (lewat /api/hub action "import").
 import { prisma } from "@/server/db";
 import { bolehUbah } from "@/lib/flags";
 import { DEMO } from "./sync";
@@ -20,18 +20,20 @@ function splitVariant(label: string): { warna: string; ukuran: string } {
 
 type PushResult = { ok: boolean; message: string; total: number; created: number; updated: number; skipped: number; failed: string[] };
 
-/** Kirim SEMUA produk Tokopedia di Produk Master ke tirtonic.com (detail + varian + stok).
- *  Upsert per produk (ref TOKOPEDIA:<itemId>) → aman diulang untuk update. Produk web bernama sama
+/** Kirim produk Tokopedia (bawaan) / Shopee di Produk Master ke tirtonic.com (detail + varian + stok).
+ *  Upsert per produk (ref <PLATFORM>:<itemId>) → aman diulang untuk update. Produk web bernama sama
  *  (dibuat manual) ditimpa oleh web. */
-export async function pushTokopediaToWebCore(itemIds?: string[]): Promise<PushResult> {
+export const pushTokopediaToWebCore = (itemIds?: string[]) => pushMarketplaceToWebCore("TOKOPEDIA", itemIds);
+
+export async function pushMarketplaceToWebCore(platform: "TOKOPEDIA" | "SHOPEE", itemIds?: string[]): Promise<PushResult> {
   if (!websiteReady()) return { ok: false, message: "POINTS_API_SECRET belum diset — Tirtonichub belum tersambung ke tirtonic.com.", total: -1, created: 0, updated: 0, skipped: 0, failed: [] };
 
   const [items, details] = await Promise.all([
     prisma.marketplaceItem.findMany({
-      where: { platform: "TOKOPEDIA", deletedAt: null, shopId: { not: DEMO }, NOT: { skuStatus: "DEACTIVATED" }, ...(itemIds ? { itemId: { in: itemIds } } : {}) },
+      where: { platform, deletedAt: null, shopId: { not: DEMO }, NOT: { skuStatus: "DEACTIVATED" }, ...(itemIds ? { itemId: { in: itemIds } } : {}) },
       orderBy: { modelId: "asc" },
     }),
-    prisma.marketplaceProduct.findMany({ where: { platform: "TOKOPEDIA", ...(itemIds ? { productId: { in: itemIds } } : {}) } }),
+    prisma.marketplaceProduct.findMany({ where: { platform, ...(itemIds ? { productId: { in: itemIds } } : {}) } }),
   ]);
   const det = new Map(details.map((d) => [d.productId, d]));
   const groups = new Map<string, typeof items>();
@@ -42,7 +44,7 @@ export async function pushTokopediaToWebCore(itemIds?: string[]): Promise<PushRe
     const first = vs[0];
     const name = first.localName ?? d?.title ?? (first.variant && first.name.endsWith(` - ${first.variant}`) ? first.name.slice(0, -(first.variant.length + 3)) : first.name);
     const images = Array.isArray(d?.images) ? (d.images as unknown[]).map(String) : [];
-    const base = { ref: `TOKOPEDIA:${itemId}`, name, brand: d?.brand ?? null, category: d?.category ?? null, description: d?.description ?? null, weightGram: toGram(d?.weight) };
+    const base = { ref: `${platform}:${itemId}`, name, brand: d?.brand ?? null, category: d?.category ?? null, description: d?.description ?? null, weightGram: toGram(d?.weight) };
     const single = vs.length === 1 && !first.variant;
     if (single) return { ...base, images: images.length ? images : [first.image].filter(Boolean) as string[], price: first.price, stock: first.stock };
     return {
@@ -67,7 +69,7 @@ export async function pushTokopediaToWebCore(itemIds?: string[]): Promise<PushRe
       }
     }));
   }
-  const msg = `${payloads.length} produk Tokopedia → tirtonic.com: ${created} baru, ${updated} diperbarui${failed.length ? `, ${failed.length} gagal (${failed.slice(0, 3).join("; ")})` : ""}.`;
+  const msg = `${payloads.length} produk ${platform === "SHOPEE" ? "Shopee" : "Tokopedia"} → tirtonic.com: ${created} baru, ${updated} diperbarui${failed.length ? `, ${failed.length} gagal (${failed.slice(0, 3).join("; ")})` : ""}.`;
   return { ok: failed.length === 0, message: msg, total: payloads.length, created, updated, skipped, failed };
 }
 
