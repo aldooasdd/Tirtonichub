@@ -173,16 +173,16 @@ export default async function RekapOsPage({ searchParams }: { searchParams: Prom
           <Kpi label="Total chat" nilai={num(chat.total.chat)} ket={`${num(chat.total.pesan)} pesan masuk`} />
           <Kpi label="Rata-rata waktu balas" nilai={durasi(chat.total.rata)} ket={`median ${durasi(chat.total.median)}`} />
           <Kpi label="Chat closing" nilai={num(closing.chatClosing + closing.pesananChat)} ket={`${pct(closing.chatClosing + closing.pesananChat, chat.total.chat)} dari chat`} />
-          <Kpi label="Jumlah pesanan" nilai={num(pesanan.order)} ket={`${num(pesanan.batal)} batal`} />
-          <Kpi label="Omzet" nilai={rpS(pesanan.omzet)} ket="semua kanal, di luar batal" />
+          <Kpi label="Jumlah pesanan" nilai={num(pesanan.order)} ket={`${num(pesanan.batal)} batal · ${num(pesanan.belumBayar)} belum bayar · ${num(pesanan.retur)} retur`} />
+          <Kpi label="Omzet" nilai={rpS(pesanan.omzet)} ket="semua kanal, di luar batal / belum bayar / retur" />
           <Kpi label="Biaya iklan" nilai={rpS(totalIklan.biaya)} ket={totalIklan.biaya ? `ROAS ${(totalIklan.omzet / totalIklan.biaya).toFixed(1).replace(".", ",")}×` : "-"} />
         </div>
-        <Sub judul="Pesanan & Omzet per Marketplace" sub="Pesanan dibuat di bulan ini, di luar batal / belum bayar" />
+        <Sub judul="Pesanan & Omzet per Marketplace" sub="Pesanan dibuat di bulan ini; omzet di luar batal, belum bayar & retur" />
         <div className="grid grid-cols-[1fr_1.2fr] gap-8">
           <Donat data={pesanan.baris.map((b) => ({ label: NAMA_KANAL[b.platform] ?? b.platform, nilai: b.omzet }))} tengah={rpS(pesanan.omzet)} />
           <Tabel
-            kolom={["Kanal", "Pesanan", "Omzet", "Porsi", "Batal"]}
-            baris={[...pesanan.baris.map((b) => [NAMA_KANAL[b.platform] ?? b.platform, num(b.order), rp(b.omzet), pct(b.omzet, pesanan.omzet), num(b.batal)]), ["Total", num(pesanan.order), rp(pesanan.omzet), "100%", num(pesanan.batal)]]}
+            kolom={["Kanal", "Pesanan", "Omzet", "Porsi", "Batal", "Belum bayar", "Retur"]}
+            baris={[...pesanan.baris.map((b) => [NAMA_KANAL[b.platform] ?? b.platform, num(b.order), rp(b.omzet), pct(b.omzet, pesanan.omzet), num(b.batal), num(b.belumBayar), num(b.retur)]), ["Total", num(pesanan.order), rp(pesanan.omzet), "100%", num(pesanan.batal), num(pesanan.belumBayar), num(pesanan.retur)]]}
           />
         </div>
       </Slide>
