@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { jurnalJual, jurnalKeluar, jurnalTerima, rapikan, selisih, neraca, labaRugi, akumulasi, susutBulan, kota, type Peta } from "./aturan";
-import { bacaNeraca, bacaFaktur, kenali } from "./baca-accurate";
+import { bacaNeraca, bacaFaktur, bacaPersediaan, kenali } from "./baca-accurate";
 
 const PETA: Record<string, string> = { "bayar:Tunai:Jogja": "110110", "bayar:QRIS": "110122", penjualan: "400001", diskon: "400004", piutang: "110310", hpp: "5101", "persediaan:Raket": "110410", persediaan: "110401", belumtagih: "210203", "beban:Bensin": "600003" };
 const peta: Peta = (k) => PETA[k] ?? null;
@@ -78,4 +78,16 @@ test("baca neraca percobaan & faktur Accurate (kolom geser antar halaman)", () =
     [null, "Asics", "Asics"], [null, null, "PI.1", "2026-10-09", "2026-10-09", 500, 300], [null, null, null, null, null, 500, 300],
   ], "utang");
   assert.deepEqual(f.map((x) => [x.pihak, x.no, x.sisa]), [["Asics", "PI.1", 300]]);
+});
+
+test("baca nilai persediaan: ambil saldo akhir, lewati baris total", () => {
+  const rows = [
+    [null, "Nilai Persediaan"], [null, "Dari 01 Des 2026 s/d 10 Des 2026"],
+    [null, "Nama Barang", "Kode Barang", "Saldo Awal", "Saldo Awal", "Saldo Akhir", "Saldo Akhir"],
+    [null, "Nama Barang", "Kode Barang", "Kuantitas", "Nilai", "Kuantitas", "Nilai"],
+    [null, "Senar A", "107484", 2, 100, 1, 50],
+    [null, "Total Nama Barang", "Total Nama Barang", 2, 100, 1, 50],
+  ];
+  assert.equal(kenali(rows), "persediaan");
+  assert.deepEqual(bacaPersediaan(rows).stok, [{ kode: "107484", nama: "Senar A", qty: 1, nilai: 50 }]);
 });

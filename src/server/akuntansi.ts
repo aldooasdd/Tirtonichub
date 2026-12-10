@@ -143,8 +143,10 @@ export async function akunPilihan() {
   return akun.filter((a) => !induk.has(a.kode)).map(({ kode, nama, tipe }) => ({ kode, nama, tipe }));
 }
 
-/** Harga modal rata-rata per SKU (huruf kecil) dari nota Purchasing yang lolos QC (Rupiah). */
+/** Harga modal per SKU (huruf kecil): rata-rata nota Purchasing lolos QC (Rupiah); bila belum ada, HPP Accurate (Nilai Persediaan). */
 export async function modalPerSku(): Promise<Map<string, number>> {
+  // ponytail: modal Hub menang penuh atas HPP Accurate; rata-rata tertimbang gabungan (stok lama + beli baru) bila selisihnya terasa.
+  const acc = await prisma.akHpp.findMany();
   const rows = await prisma.rawProduct.findMany({ where: { status: "STOCK", currency: "IDR", sku: { not: null }, unitPrice: { gt: 0 } }, select: { sku: true, qty: true, unitPrice: true } });
   const t = new Map<string, { q: number; v: number }>();
   for (const r of rows) {
@@ -154,5 +156,7 @@ export async function modalPerSku(): Promise<Map<string, number>> {
     x.v += r.qty * r.unitPrice;
     t.set(k, x);
   }
-  return new Map([...t].filter(([, x]) => x.q > 0).map(([k, x]) => [k, r2(x.v / x.q)]));
+  const m = new Map(acc.map((h) => [h.sku, r2(n(h.nilai) / n(h.qty))]));
+  for (const [k, x] of t) if (x.q > 0) m.set(k, r2(x.v / x.q));
+  return m;
 }

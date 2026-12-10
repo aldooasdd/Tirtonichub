@@ -577,6 +577,11 @@ export type AkBayar = $Result.DefaultSelection<Prisma.$AkBayarPayload>
  * Aset tetap, susut garis lurus per bulan. akumAwal = akumulasi s/d cutoff.
  */
 export type AkAset = $Result.DefaultSelection<Prisma.$AkAsetPayload>
+/**
+ * Model AkHpp
+ * HPP per barang dari laporan Nilai Persediaan Accurate (hanya SKU yang ada di Hub). Dipakai bila barang belum punya modal dari nota Purchasing.
+ */
+export type AkHpp = $Result.DefaultSelection<Prisma.$AkHppPayload>
 
 /**
  * Enums
@@ -1932,6 +1937,16 @@ export class PrismaClient<
     * ```
     */
   get akAset(): Prisma.AkAsetDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akHpp`: Exposes CRUD operations for the **AkHpp** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkHpps
+    * const akHpps = await prisma.akHpp.findMany()
+    * ```
+    */
+  get akHpp(): Prisma.AkHppDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2483,7 +2498,8 @@ export namespace Prisma {
     AkPemasok: 'AkPemasok',
     AkFaktur: 'AkFaktur',
     AkBayar: 'AkBayar',
-    AkAset: 'AkAset'
+    AkAset: 'AkAset',
+    AkHpp: 'AkHpp'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2502,7 +2518,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -10720,6 +10736,80 @@ export namespace Prisma {
           }
         }
       }
+      AkHpp: {
+        payload: Prisma.$AkHppPayload<ExtArgs>
+        fields: Prisma.AkHppFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkHppFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkHppFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>
+          }
+          findFirst: {
+            args: Prisma.AkHppFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkHppFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>
+          }
+          findMany: {
+            args: Prisma.AkHppFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>[]
+          }
+          create: {
+            args: Prisma.AkHppCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>
+          }
+          createMany: {
+            args: Prisma.AkHppCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkHppCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>[]
+          }
+          delete: {
+            args: Prisma.AkHppDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>
+          }
+          update: {
+            args: Prisma.AkHppUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkHppDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkHppUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkHppUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkHppUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkHppPayload>
+          }
+          aggregate: {
+            args: Prisma.AkHppAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkHpp>
+          }
+          groupBy: {
+            args: Prisma.AkHppGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkHppGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkHppCountArgs<ExtArgs>
+            result: $Utils.Optional<AkHppCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -10927,6 +11017,7 @@ export namespace Prisma {
     akFaktur?: AkFakturOmit
     akBayar?: AkBayarOmit
     akAset?: AkAsetOmit
+    akHpp?: AkHppOmit
   }
 
   /* Types for Logging */
@@ -133772,6 +133863,1039 @@ export namespace Prisma {
 
 
   /**
+   * Model AkHpp
+   */
+
+  export type AggregateAkHpp = {
+    _count: AkHppCountAggregateOutputType | null
+    _avg: AkHppAvgAggregateOutputType | null
+    _sum: AkHppSumAggregateOutputType | null
+    _min: AkHppMinAggregateOutputType | null
+    _max: AkHppMaxAggregateOutputType | null
+  }
+
+  export type AkHppAvgAggregateOutputType = {
+    qty: Decimal | null
+    nilai: Decimal | null
+  }
+
+  export type AkHppSumAggregateOutputType = {
+    qty: Decimal | null
+    nilai: Decimal | null
+  }
+
+  export type AkHppMinAggregateOutputType = {
+    sku: string | null
+    nama: string | null
+    qty: Decimal | null
+    nilai: Decimal | null
+    per: string | null
+  }
+
+  export type AkHppMaxAggregateOutputType = {
+    sku: string | null
+    nama: string | null
+    qty: Decimal | null
+    nilai: Decimal | null
+    per: string | null
+  }
+
+  export type AkHppCountAggregateOutputType = {
+    sku: number
+    nama: number
+    qty: number
+    nilai: number
+    per: number
+    _all: number
+  }
+
+
+  export type AkHppAvgAggregateInputType = {
+    qty?: true
+    nilai?: true
+  }
+
+  export type AkHppSumAggregateInputType = {
+    qty?: true
+    nilai?: true
+  }
+
+  export type AkHppMinAggregateInputType = {
+    sku?: true
+    nama?: true
+    qty?: true
+    nilai?: true
+    per?: true
+  }
+
+  export type AkHppMaxAggregateInputType = {
+    sku?: true
+    nama?: true
+    qty?: true
+    nilai?: true
+    per?: true
+  }
+
+  export type AkHppCountAggregateInputType = {
+    sku?: true
+    nama?: true
+    qty?: true
+    nilai?: true
+    per?: true
+    _all?: true
+  }
+
+  export type AkHppAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkHpp to aggregate.
+     */
+    where?: AkHppWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkHpps to fetch.
+     */
+    orderBy?: AkHppOrderByWithRelationInput | AkHppOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkHppWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkHpps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkHpps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkHpps
+    **/
+    _count?: true | AkHppCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AkHppAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AkHppSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkHppMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkHppMaxAggregateInputType
+  }
+
+  export type GetAkHppAggregateType<T extends AkHppAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkHpp]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkHpp[P]>
+      : GetScalarType<T[P], AggregateAkHpp[P]>
+  }
+
+
+
+
+  export type AkHppGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkHppWhereInput
+    orderBy?: AkHppOrderByWithAggregationInput | AkHppOrderByWithAggregationInput[]
+    by: AkHppScalarFieldEnum[] | AkHppScalarFieldEnum
+    having?: AkHppScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkHppCountAggregateInputType | true
+    _avg?: AkHppAvgAggregateInputType
+    _sum?: AkHppSumAggregateInputType
+    _min?: AkHppMinAggregateInputType
+    _max?: AkHppMaxAggregateInputType
+  }
+
+  export type AkHppGroupByOutputType = {
+    sku: string
+    nama: string | null
+    qty: Decimal
+    nilai: Decimal
+    per: string
+    _count: AkHppCountAggregateOutputType | null
+    _avg: AkHppAvgAggregateOutputType | null
+    _sum: AkHppSumAggregateOutputType | null
+    _min: AkHppMinAggregateOutputType | null
+    _max: AkHppMaxAggregateOutputType | null
+  }
+
+  type GetAkHppGroupByPayload<T extends AkHppGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkHppGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkHppGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkHppGroupByOutputType[P]>
+            : GetScalarType<T[P], AkHppGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkHppSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    sku?: boolean
+    nama?: boolean
+    qty?: boolean
+    nilai?: boolean
+    per?: boolean
+  }, ExtArgs["result"]["akHpp"]>
+
+  export type AkHppSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    sku?: boolean
+    nama?: boolean
+    qty?: boolean
+    nilai?: boolean
+    per?: boolean
+  }, ExtArgs["result"]["akHpp"]>
+
+  export type AkHppSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    sku?: boolean
+    nama?: boolean
+    qty?: boolean
+    nilai?: boolean
+    per?: boolean
+  }, ExtArgs["result"]["akHpp"]>
+
+  export type AkHppSelectScalar = {
+    sku?: boolean
+    nama?: boolean
+    qty?: boolean
+    nilai?: boolean
+    per?: boolean
+  }
+
+  export type AkHppOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"sku" | "nama" | "qty" | "nilai" | "per", ExtArgs["result"]["akHpp"]>
+
+  export type $AkHppPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkHpp"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      sku: string
+      nama: string | null
+      qty: Prisma.Decimal
+      nilai: Prisma.Decimal
+      per: string
+    }, ExtArgs["result"]["akHpp"]>
+    composites: {}
+  }
+
+  type AkHppGetPayload<S extends boolean | null | undefined | AkHppDefaultArgs> = $Result.GetResult<Prisma.$AkHppPayload, S>
+
+  type AkHppCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkHppFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkHppCountAggregateInputType | true
+    }
+
+  export interface AkHppDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkHpp'], meta: { name: 'AkHpp' } }
+    /**
+     * Find zero or one AkHpp that matches the filter.
+     * @param {AkHppFindUniqueArgs} args - Arguments to find a AkHpp
+     * @example
+     * // Get one AkHpp
+     * const akHpp = await prisma.akHpp.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkHppFindUniqueArgs>(args: SelectSubset<T, AkHppFindUniqueArgs<ExtArgs>>): Prisma__AkHppClient<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkHpp that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkHppFindUniqueOrThrowArgs} args - Arguments to find a AkHpp
+     * @example
+     * // Get one AkHpp
+     * const akHpp = await prisma.akHpp.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkHppFindUniqueOrThrowArgs>(args: SelectSubset<T, AkHppFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkHppClient<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkHpp that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkHppFindFirstArgs} args - Arguments to find a AkHpp
+     * @example
+     * // Get one AkHpp
+     * const akHpp = await prisma.akHpp.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkHppFindFirstArgs>(args?: SelectSubset<T, AkHppFindFirstArgs<ExtArgs>>): Prisma__AkHppClient<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkHpp that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkHppFindFirstOrThrowArgs} args - Arguments to find a AkHpp
+     * @example
+     * // Get one AkHpp
+     * const akHpp = await prisma.akHpp.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkHppFindFirstOrThrowArgs>(args?: SelectSubset<T, AkHppFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkHppClient<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkHpps that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkHppFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkHpps
+     * const akHpps = await prisma.akHpp.findMany()
+     * 
+     * // Get first 10 AkHpps
+     * const akHpps = await prisma.akHpp.findMany({ take: 10 })
+     * 
+     * // Only select the `sku`
+     * const akHppWithSkuOnly = await prisma.akHpp.findMany({ select: { sku: true } })
+     * 
+     */
+    findMany<T extends AkHppFindManyArgs>(args?: SelectSubset<T, AkHppFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkHpp.
+     * @param {AkHppCreateArgs} args - Arguments to create a AkHpp.
+     * @example
+     * // Create one AkHpp
+     * const AkHpp = await prisma.akHpp.create({
+     *   data: {
+     *     // ... data to create a AkHpp
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkHppCreateArgs>(args: SelectSubset<T, AkHppCreateArgs<ExtArgs>>): Prisma__AkHppClient<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkHpps.
+     * @param {AkHppCreateManyArgs} args - Arguments to create many AkHpps.
+     * @example
+     * // Create many AkHpps
+     * const akHpp = await prisma.akHpp.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkHppCreateManyArgs>(args?: SelectSubset<T, AkHppCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkHpps and returns the data saved in the database.
+     * @param {AkHppCreateManyAndReturnArgs} args - Arguments to create many AkHpps.
+     * @example
+     * // Create many AkHpps
+     * const akHpp = await prisma.akHpp.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkHpps and only return the `sku`
+     * const akHppWithSkuOnly = await prisma.akHpp.createManyAndReturn({
+     *   select: { sku: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkHppCreateManyAndReturnArgs>(args?: SelectSubset<T, AkHppCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkHpp.
+     * @param {AkHppDeleteArgs} args - Arguments to delete one AkHpp.
+     * @example
+     * // Delete one AkHpp
+     * const AkHpp = await prisma.akHpp.delete({
+     *   where: {
+     *     // ... filter to delete one AkHpp
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkHppDeleteArgs>(args: SelectSubset<T, AkHppDeleteArgs<ExtArgs>>): Prisma__AkHppClient<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkHpp.
+     * @param {AkHppUpdateArgs} args - Arguments to update one AkHpp.
+     * @example
+     * // Update one AkHpp
+     * const akHpp = await prisma.akHpp.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkHppUpdateArgs>(args: SelectSubset<T, AkHppUpdateArgs<ExtArgs>>): Prisma__AkHppClient<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkHpps.
+     * @param {AkHppDeleteManyArgs} args - Arguments to filter AkHpps to delete.
+     * @example
+     * // Delete a few AkHpps
+     * const { count } = await prisma.akHpp.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkHppDeleteManyArgs>(args?: SelectSubset<T, AkHppDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkHpps.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkHppUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkHpps
+     * const akHpp = await prisma.akHpp.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkHppUpdateManyArgs>(args: SelectSubset<T, AkHppUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkHpps and returns the data updated in the database.
+     * @param {AkHppUpdateManyAndReturnArgs} args - Arguments to update many AkHpps.
+     * @example
+     * // Update many AkHpps
+     * const akHpp = await prisma.akHpp.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkHpps and only return the `sku`
+     * const akHppWithSkuOnly = await prisma.akHpp.updateManyAndReturn({
+     *   select: { sku: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkHppUpdateManyAndReturnArgs>(args: SelectSubset<T, AkHppUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkHpp.
+     * @param {AkHppUpsertArgs} args - Arguments to update or create a AkHpp.
+     * @example
+     * // Update or create a AkHpp
+     * const akHpp = await prisma.akHpp.upsert({
+     *   create: {
+     *     // ... data to create a AkHpp
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkHpp we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkHppUpsertArgs>(args: SelectSubset<T, AkHppUpsertArgs<ExtArgs>>): Prisma__AkHppClient<$Result.GetResult<Prisma.$AkHppPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkHpps.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkHppCountArgs} args - Arguments to filter AkHpps to count.
+     * @example
+     * // Count the number of AkHpps
+     * const count = await prisma.akHpp.count({
+     *   where: {
+     *     // ... the filter for the AkHpps we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkHppCountArgs>(
+      args?: Subset<T, AkHppCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkHppCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkHpp.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkHppAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkHppAggregateArgs>(args: Subset<T, AkHppAggregateArgs>): Prisma.PrismaPromise<GetAkHppAggregateType<T>>
+
+    /**
+     * Group by AkHpp.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkHppGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkHppGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkHppGroupByArgs['orderBy'] }
+        : { orderBy?: AkHppGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkHppGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkHppGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkHpp model
+   */
+  readonly fields: AkHppFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkHpp.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkHppClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkHpp model
+   */
+  interface AkHppFieldRefs {
+    readonly sku: FieldRef<"AkHpp", 'String'>
+    readonly nama: FieldRef<"AkHpp", 'String'>
+    readonly qty: FieldRef<"AkHpp", 'Decimal'>
+    readonly nilai: FieldRef<"AkHpp", 'Decimal'>
+    readonly per: FieldRef<"AkHpp", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkHpp findUnique
+   */
+  export type AkHppFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * Filter, which AkHpp to fetch.
+     */
+    where: AkHppWhereUniqueInput
+  }
+
+  /**
+   * AkHpp findUniqueOrThrow
+   */
+  export type AkHppFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * Filter, which AkHpp to fetch.
+     */
+    where: AkHppWhereUniqueInput
+  }
+
+  /**
+   * AkHpp findFirst
+   */
+  export type AkHppFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * Filter, which AkHpp to fetch.
+     */
+    where?: AkHppWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkHpps to fetch.
+     */
+    orderBy?: AkHppOrderByWithRelationInput | AkHppOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkHpps.
+     */
+    cursor?: AkHppWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkHpps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkHpps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkHpps.
+     */
+    distinct?: AkHppScalarFieldEnum | AkHppScalarFieldEnum[]
+  }
+
+  /**
+   * AkHpp findFirstOrThrow
+   */
+  export type AkHppFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * Filter, which AkHpp to fetch.
+     */
+    where?: AkHppWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkHpps to fetch.
+     */
+    orderBy?: AkHppOrderByWithRelationInput | AkHppOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkHpps.
+     */
+    cursor?: AkHppWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkHpps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkHpps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkHpps.
+     */
+    distinct?: AkHppScalarFieldEnum | AkHppScalarFieldEnum[]
+  }
+
+  /**
+   * AkHpp findMany
+   */
+  export type AkHppFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * Filter, which AkHpps to fetch.
+     */
+    where?: AkHppWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkHpps to fetch.
+     */
+    orderBy?: AkHppOrderByWithRelationInput | AkHppOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkHpps.
+     */
+    cursor?: AkHppWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkHpps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkHpps.
+     */
+    skip?: number
+    distinct?: AkHppScalarFieldEnum | AkHppScalarFieldEnum[]
+  }
+
+  /**
+   * AkHpp create
+   */
+  export type AkHppCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AkHpp.
+     */
+    data: XOR<AkHppCreateInput, AkHppUncheckedCreateInput>
+  }
+
+  /**
+   * AkHpp createMany
+   */
+  export type AkHppCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkHpps.
+     */
+    data: AkHppCreateManyInput | AkHppCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkHpp createManyAndReturn
+   */
+  export type AkHppCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkHpps.
+     */
+    data: AkHppCreateManyInput | AkHppCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkHpp update
+   */
+  export type AkHppUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AkHpp.
+     */
+    data: XOR<AkHppUpdateInput, AkHppUncheckedUpdateInput>
+    /**
+     * Choose, which AkHpp to update.
+     */
+    where: AkHppWhereUniqueInput
+  }
+
+  /**
+   * AkHpp updateMany
+   */
+  export type AkHppUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkHpps.
+     */
+    data: XOR<AkHppUpdateManyMutationInput, AkHppUncheckedUpdateManyInput>
+    /**
+     * Filter which AkHpps to update
+     */
+    where?: AkHppWhereInput
+    /**
+     * Limit how many AkHpps to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkHpp updateManyAndReturn
+   */
+  export type AkHppUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * The data used to update AkHpps.
+     */
+    data: XOR<AkHppUpdateManyMutationInput, AkHppUncheckedUpdateManyInput>
+    /**
+     * Filter which AkHpps to update
+     */
+    where?: AkHppWhereInput
+    /**
+     * Limit how many AkHpps to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkHpp upsert
+   */
+  export type AkHppUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AkHpp to update in case it exists.
+     */
+    where: AkHppWhereUniqueInput
+    /**
+     * In case the AkHpp found by the `where` argument doesn't exist, create a new AkHpp with this data.
+     */
+    create: XOR<AkHppCreateInput, AkHppUncheckedCreateInput>
+    /**
+     * In case the AkHpp was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkHppUpdateInput, AkHppUncheckedUpdateInput>
+  }
+
+  /**
+   * AkHpp delete
+   */
+  export type AkHppDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+    /**
+     * Filter which AkHpp to delete.
+     */
+    where: AkHppWhereUniqueInput
+  }
+
+  /**
+   * AkHpp deleteMany
+   */
+  export type AkHppDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkHpps to delete
+     */
+    where?: AkHppWhereInput
+    /**
+     * Limit how many AkHpps to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkHpp without action
+   */
+  export type AkHppDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkHpp
+     */
+    select?: AkHppSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkHpp
+     */
+    omit?: AkHppOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -135453,6 +136577,17 @@ export namespace Prisma {
   };
 
   export type AkAsetScalarFieldEnum = (typeof AkAsetScalarFieldEnum)[keyof typeof AkAsetScalarFieldEnum]
+
+
+  export const AkHppScalarFieldEnum: {
+    sku: 'sku',
+    nama: 'nama',
+    qty: 'qty',
+    nilai: 'nilai',
+    per: 'per'
+  };
+
+  export type AkHppScalarFieldEnum = (typeof AkHppScalarFieldEnum)[keyof typeof AkHppScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -144107,6 +145242,60 @@ export namespace Prisma {
     akunAkum?: StringWithAggregatesFilter<"AkAset"> | string
     akunBeban?: StringWithAggregatesFilter<"AkAset"> | string
     aktif?: BoolWithAggregatesFilter<"AkAset"> | boolean
+  }
+
+  export type AkHppWhereInput = {
+    AND?: AkHppWhereInput | AkHppWhereInput[]
+    OR?: AkHppWhereInput[]
+    NOT?: AkHppWhereInput | AkHppWhereInput[]
+    sku?: StringFilter<"AkHpp"> | string
+    nama?: StringNullableFilter<"AkHpp"> | string | null
+    qty?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    nilai?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    per?: StringFilter<"AkHpp"> | string
+  }
+
+  export type AkHppOrderByWithRelationInput = {
+    sku?: SortOrder
+    nama?: SortOrderInput | SortOrder
+    qty?: SortOrder
+    nilai?: SortOrder
+    per?: SortOrder
+  }
+
+  export type AkHppWhereUniqueInput = Prisma.AtLeast<{
+    sku?: string
+    AND?: AkHppWhereInput | AkHppWhereInput[]
+    OR?: AkHppWhereInput[]
+    NOT?: AkHppWhereInput | AkHppWhereInput[]
+    nama?: StringNullableFilter<"AkHpp"> | string | null
+    qty?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    nilai?: DecimalFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    per?: StringFilter<"AkHpp"> | string
+  }, "sku">
+
+  export type AkHppOrderByWithAggregationInput = {
+    sku?: SortOrder
+    nama?: SortOrderInput | SortOrder
+    qty?: SortOrder
+    nilai?: SortOrder
+    per?: SortOrder
+    _count?: AkHppCountOrderByAggregateInput
+    _avg?: AkHppAvgOrderByAggregateInput
+    _max?: AkHppMaxOrderByAggregateInput
+    _min?: AkHppMinOrderByAggregateInput
+    _sum?: AkHppSumOrderByAggregateInput
+  }
+
+  export type AkHppScalarWhereWithAggregatesInput = {
+    AND?: AkHppScalarWhereWithAggregatesInput | AkHppScalarWhereWithAggregatesInput[]
+    OR?: AkHppScalarWhereWithAggregatesInput[]
+    NOT?: AkHppScalarWhereWithAggregatesInput | AkHppScalarWhereWithAggregatesInput[]
+    sku?: StringWithAggregatesFilter<"AkHpp"> | string
+    nama?: StringNullableWithAggregatesFilter<"AkHpp"> | string | null
+    qty?: DecimalWithAggregatesFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    nilai?: DecimalWithAggregatesFilter<"AkHpp"> | Decimal | DecimalJsLike | number | string
+    per?: StringWithAggregatesFilter<"AkHpp"> | string
   }
 
   export type UserCreateInput = {
@@ -153597,6 +154786,62 @@ export namespace Prisma {
     aktif?: BoolFieldUpdateOperationsInput | boolean
   }
 
+  export type AkHppCreateInput = {
+    sku: string
+    nama?: string | null
+    qty: Decimal | DecimalJsLike | number | string
+    nilai: Decimal | DecimalJsLike | number | string
+    per: string
+  }
+
+  export type AkHppUncheckedCreateInput = {
+    sku: string
+    nama?: string | null
+    qty: Decimal | DecimalJsLike | number | string
+    nilai: Decimal | DecimalJsLike | number | string
+    per: string
+  }
+
+  export type AkHppUpdateInput = {
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    qty?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nilai?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    per?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AkHppUncheckedUpdateInput = {
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    qty?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nilai?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    per?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AkHppCreateManyInput = {
+    sku: string
+    nama?: string | null
+    qty: Decimal | DecimalJsLike | number | string
+    nilai: Decimal | DecimalJsLike | number | string
+    per: string
+  }
+
+  export type AkHppUpdateManyMutationInput = {
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    qty?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nilai?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    per?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AkHppUncheckedUpdateManyInput = {
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    qty?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nilai?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    per?: StringFieldUpdateOperationsInput | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -159103,6 +160348,40 @@ export namespace Prisma {
     harga?: SortOrder
     nilaiSisa?: SortOrder
     umurBulan?: SortOrder
+  }
+
+  export type AkHppCountOrderByAggregateInput = {
+    sku?: SortOrder
+    nama?: SortOrder
+    qty?: SortOrder
+    nilai?: SortOrder
+    per?: SortOrder
+  }
+
+  export type AkHppAvgOrderByAggregateInput = {
+    qty?: SortOrder
+    nilai?: SortOrder
+  }
+
+  export type AkHppMaxOrderByAggregateInput = {
+    sku?: SortOrder
+    nama?: SortOrder
+    qty?: SortOrder
+    nilai?: SortOrder
+    per?: SortOrder
+  }
+
+  export type AkHppMinOrderByAggregateInput = {
+    sku?: SortOrder
+    nama?: SortOrder
+    qty?: SortOrder
+    nilai?: SortOrder
+    per?: SortOrder
+  }
+
+  export type AkHppSumOrderByAggregateInput = {
+    qty?: SortOrder
+    nilai?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {

@@ -1458,6 +1458,14 @@ exports.Prisma.AkAsetScalarFieldEnum = {
   aktif: 'aktif'
 };
 
+exports.Prisma.AkHppScalarFieldEnum = {
+  sku: 'sku',
+  nama: 'nama',
+  qty: 'qty',
+  nilai: 'nilai',
+  per: 'per'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1664,7 +1672,8 @@ exports.Prisma.ModelName = {
   AkPemasok: 'AkPemasok',
   AkFaktur: 'AkFaktur',
   AkBayar: 'AkBayar',
-  AkAset: 'AkAset'
+  AkAset: 'AkAset',
+  AkHpp: 'AkHpp'
 };
 
 /**
