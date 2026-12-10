@@ -18,7 +18,6 @@ export default async function HppPage({ searchParams }: { searchParams: Promise<
     prisma.akHpp.findMany({
       where: { status: tab, ...(q ? { OR: [{ nama: { contains: q, mode: "insensitive" } }, { namaAcc: { contains: q, mode: "insensitive" } }, { sku: { contains: q.toLowerCase() } }] } : {}) },
       orderBy: [{ skor: "desc" }, { nama: "asc" }],
-      take: 300,
     }),
   ]);
   const jml = (s: string) => hitung.find((h) => h.status === s)?._count ?? 0;
@@ -49,7 +48,7 @@ export default async function HppPage({ searchParams }: { searchParams: Promise<
             <Tabel kolom={["", "Barang di Hub", "Barang di Accurate", "HPP/unit", "Kecocokan"]} angka={[3, 4]}>
               {rows.map((r) => (
                 <tr key={r.sku} className="align-top">
-                  <td><input type="checkbox" name="sku" value={r.sku} form={formId} defaultChecked={tab === "CEK" && r.skor >= 0.85} aria-label={`Pilih ${r.nama}`} /></td>
+                  <td><input type="checkbox" name="sku" value={r.sku} form={formId} defaultChecked={tab === "CEK" && r.skor >= 0.99} aria-label={`Pilih ${r.nama}`} /></td>
                   <td>{r.nama}<div className="text-12 text-muted-foreground">{r.sku}</div></td>
                   <td>{r.namaAcc}<div className="text-12 text-muted-foreground">{r.kodeAcc}</div></td>
                   <td className="n">{rp(n(r.hpp))}</td>
@@ -57,7 +56,6 @@ export default async function HppPage({ searchParams }: { searchParams: Promise<
                 </tr>
               ))}
             </Tabel>
-            {rows.length === 300 && <p className="mt-2 text-13 text-muted-foreground">Menampilkan 300 teratas. Pakai pencarian untuk yang lain.</p>}
           </>
         )}
       </Kotak>
