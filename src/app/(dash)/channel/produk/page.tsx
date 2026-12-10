@@ -163,7 +163,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
                 return (
                   <tr key={g.key} className="border-b align-top last:border-b-0 hover:bg-muted/40">
                     <td className="p-3 pt-6">
-                      {kelola && <input type="checkbox" name="pick" value={g.listings.map((l) => `${l.platform}:${l.itemId}`).join(",")} aria-label={`Pilih ${g.title}`} className="size-4" />}
+                      {kelola && <input type="checkbox" name="pick" value={g.listings.flatMap((l) => l.ids).join(",")} aria-label={`Pilih ${g.title}`} className="size-4" />}
                     </td>
                     <td className="p-3">
                       <Link href={`/channel/produk/${first.platform}/${first.itemId}`} className="flex items-center gap-3">
