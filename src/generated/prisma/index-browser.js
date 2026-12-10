@@ -1361,6 +1361,16 @@ exports.Prisma.ChatReferralScalarFieldEnum = {
   at: 'at'
 };
 
+exports.Prisma.MpChatPesanScalarFieldEnum = {
+  id: 'id',
+  platform: 'platform',
+  convId: 'convId',
+  buyer: 'buyer',
+  mine: 'mine',
+  system: 'system',
+  at: 'at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1555,7 +1565,8 @@ exports.Prisma.ModelName = {
   AfiliatorSesi: 'AfiliatorSesi',
   AfiliasiProduk: 'AfiliasiProduk',
   AfiliasiPesanan: 'AfiliasiPesanan',
-  ChatReferral: 'ChatReferral'
+  ChatReferral: 'ChatReferral',
+  MpChatPesan: 'MpChatPesan'
 };
 
 /**

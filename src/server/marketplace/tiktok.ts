@@ -538,17 +538,17 @@ export async function tiktokConversations(token: string, cipher: string): Promis
   });
 }
 
-export async function tiktokMessages(token: string, cipher: string, convId: string): Promise<MpMsg[]> {
+export async function tiktokMessages(token: string, cipher: string, convId: string, opt: { baca?: boolean; n?: number } = {}): Promise<MpMsg[]> {
   const d = await call<{
     messages?: { id: string; type: string; content?: string; plaintext?: string; create_time: number; is_visible?: boolean; sender?: { role?: string } }[];
   }>(`/customer_service/202309/conversations/${encodeURIComponent(convId)}/messages`, {
     token,
     cipher,
     // locale id-ID → pesan sistem sudah Bahasa Indonesia; plaintext → isi kartu produk/pesanan terbaca.
-    query: { page_size: 10, sort_order: "DESC", sort_field: "create_time", locale: "id-ID", need_plaintext: "true", time_zone: "Asia/Jakarta" },
+    query: { page_size: opt.n ?? 10, sort_order: "DESC", sort_field: "create_time", locale: "id-ID", need_plaintext: "true", time_zone: "Asia/Jakarta" },
   });
   // Tandai sudah dibaca (gagal tak masalah).
-  void call(`/customer_service/202309/conversations/${encodeURIComponent(convId)}/messages/read`, { method: "POST", token, cipher, body: {} }).catch(() => null);
+  if (opt.baca !== false) void call(`/customer_service/202309/conversations/${encodeURIComponent(convId)}/messages/read`, { method: "POST", token, cipher, body: {} }).catch(() => null);
   return (d.messages ?? [])
     .filter((m) => m.is_visible !== false)
     .map((m) => ({

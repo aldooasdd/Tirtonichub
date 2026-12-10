@@ -1728,3 +1728,17 @@ model ChatReferral {
   @@index([threadId, at])
   @@index([phone, at])
 }
+
+/// Rekam chat Shopee/Tokopedia (untuk Rekap Order Specialist: jumlah chat & waktu balas). Diisi job tiap 10 menit.
+model MpChatPesan {
+  id       String   @id // "<platform>:<messageId>"
+  platform String // SHOPEE | TOKOPEDIA
+  convId   String
+  buyer    String?
+  mine     Boolean // diketik toko / CS
+  system   Boolean  @default(false) // robot / sistem marketplace
+  at       DateTime
+
+  @@index([platform, at])
+  @@index([convId, at])
+}

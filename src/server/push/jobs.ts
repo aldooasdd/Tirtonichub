@@ -81,7 +81,7 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runRekamChat]) {
     try {
       await job(now);
     } catch (e) {
@@ -100,6 +100,12 @@ async function runChatOrder(now: Date) {
 async function runAutoLabel() {
   const { autoLabelTick } = await import("@/server/marketplace/auto-label");
   await autoLabelTick();
+}
+
+/** Chat Shopee/Tokopedia → MpChatPesan (Rekap Order Specialist), tiap 10 menit. */
+async function runRekamChat(now: Date) {
+  const { rekamChatMp } = await import("@/server/marketplace/chat-rekam");
+  await rekamChatMp(now);
 }
 
 /** Pembeli (web, chat, POS) → Custom Audience Meta "Pelanggan Tirtonic", sekali sehari. */
