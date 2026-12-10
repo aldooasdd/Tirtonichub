@@ -189,16 +189,16 @@ export default async function RekapOsPage({ searchParams }: { searchParams: Prom
 
       <Slide judul="Jumlah Chat per Kanal" sub="Percakapan dengan minimal 1 pesan masuk dari pelanggan" n={++n} {...p}>
         <div className="grid grid-cols-2 gap-8">
-          <Batang data={chat.baris.map((b) => ({ label: NAMA_KANAL[b.kanal], nilai: b.chat, teks: `${num(b.chat)} chat` }))} />
-          <Tabel kolom={["Kanal", "Chat", "Pesan masuk"]} baris={[...chat.baris.map((b) => [NAMA_KANAL[b.kanal], num(b.chat), num(b.pesan)]), ["Total", num(chat.total.chat), num(chat.total.pesan)]]} />
+          <Batang data={chat.baris.map((b) => ({ label: b.label, nilai: b.chat, teks: `${num(b.chat)} chat` }))} />
+          <Tabel kolom={["Kanal", "Chat", "Pesan masuk"]} baris={[...chat.baris.map((b) => [b.label, num(b.chat), num(b.pesan)]), ["Total", num(chat.total.chat), num(chat.total.pesan)]]} />
         </div>
         {chat.mulaiMp && new Date(chat.mulaiMp) > new Date(`${bulan}-01T00:00:00+07:00`) && (
           <Catatan>Chat Shopee & Tokopedia mulai direkam {new Date(chat.mulaiMp).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}; data sebelum tanggal itu tidak tersedia.</Catatan>
         )}
         <Sub judul="Rata-rata Waktu Balas" sub="Dari pesan pelanggan pertama yang menunggu sampai dibalas admin (balasan otomatis tidak dihitung)" />
         <div className="grid grid-cols-2 gap-8">
-          <Batang data={chat.baris.filter((b) => b.rata !== null).map((b) => ({ label: NAMA_KANAL[b.kanal], nilai: b.rata ?? 0, teks: durasi(b.rata) }))} />
-          <Tabel kolom={["Kanal", "Rata-rata", "Median", "Dibalas", "Tak dibalas ≤24 jam"]} baris={chat.baris.map((b) => [NAMA_KANAL[b.kanal], durasi(b.rata), durasi(b.median), num(b.dibalas), num(b.tidakDibalas)])} />
+          <Batang data={chat.baris.filter((b) => b.rata !== null).map((b) => ({ label: b.label, nilai: b.rata ?? 0, teks: durasi(b.rata) }))} />
+          <Tabel kolom={["Kanal", "Rata-rata", "Median", "Dibalas", "Tak dibalas ≤24 jam"]} baris={chat.baris.map((b) => [b.label, durasi(b.rata), durasi(b.median), num(b.dibalas), num(b.tidakDibalas)])} />
         </div>
         <Catatan>Semakin pendek batang, semakin cepat balasan. Rata-rata semua kanal: {durasi(chat.total.rata)}.</Catatan>
       </Slide>

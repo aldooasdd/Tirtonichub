@@ -11,6 +11,7 @@ import { metaAds } from "@/server/meta-ads";
 import { googleAds, googleAdsSiap } from "@/server/google-ads";
 import { tiktokAdsSiap, tiktokKampanye } from "@/server/tiktok-ads";
 import { rentangBulan, waktuBalas, type Msg } from "@/lib/rekap";
+import { gowaAkun } from "@/server/gowa-inbox";
 
 export const KANAL_CHAT = ["WA", "IG", "FB", "SHOPEE", "TOKOPEDIA"] as const;
 export const NAMA_KANAL: Record<string, string> = { WA: "WhatsApp", IG: "Instagram DM", FB: "Facebook", SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "tirtonic.com", POS: "Toko (POS)" };
@@ -19,7 +20,7 @@ const err = (e: unknown) => (e instanceof Error ? e.message : "Gagal mengambil d
 const otomatis = (t: string) => /^\[(Otomatis|Auto DM)\]/.test(t);
 const tgl = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10); // WIB yyyy-mm-dd
 
-export type BarisChat = { kanal: string; chat: number; pesan: number; rata: number | null; median: number | null; dibalas: number; tidakDibalas: number };
+export type BarisChat = { kanal: string; label: string; chat: number; pesan: number; rata: number | null; median: number | null; dibalas: number; tidakDibalas: number };
 export type BarisIklan = { kanal: string; ok: boolean; error?: string; biaya: number; omzet: number; order: number; klik: number; impresi: number; kampanye: { nama: string; biaya: number; omzet: number; order: number }[] };
 export type Rekap = Awaited<ReturnType<typeof hitung>>;
 
@@ -45,18 +46,29 @@ async function rekapChat(dari: Date, sampai: Date) {
   const [inbox, mp] = await Promise.all([
     prisma.inboxMessage.findMany({
       where: { at: { gte: dari, lt: sampai }, thread: { channel: { in: ["WA", "IG", "FB"] } } },
-      select: { threadId: true, dir: true, text: true, at: true, thread: { select: { channel: true } } },
+      select: { threadId: true, dir: true, text: true, at: true, thread: { select: { channel: true, accountId: true } } },
     }),
     prisma.mpChatPesan.findMany({ where: { at: { gte: dari, lt: sampai } }, select: { platform: true, convId: true, mine: true, system: true, at: true } }),
   ]);
   const per: Record<string, Msg[]> = {};
-  for (const m of inbox) (per[m.thread.channel] ??= []).push({ thread: m.threadId, masuk: m.dir === "in", at: m.at.getTime(), otomatis: m.dir === "out" && otomatis(m.text) });
+  // WA dipisah per nomor: GOWA "gowa:n" = Admin 1/2 (label GOWA_INBOX), selain itu = nomor resmi Meta (Customer Care).
+  const akun = gowaAkun();
+  const labelWa = (id: string) => (id.startsWith("gowa:") ? `WA ${akun.find((a) => `gowa:${a.n}` === id)?.label ?? id.slice(5)}` : "WA Customer Care");
+  const label: Record<string, string> = {};
+  const kunci = (ch: string, acc: string) => {
+    if (ch !== "WA") return ch;
+    const k = `WA:${acc}`;
+    label[k] ??= labelWa(acc);
+    return k;
+  };
+  for (const m of inbox) (per[kunci(m.thread.channel, m.thread.accountId)] ??= []).push({ thread: m.threadId, masuk: m.dir === "in", at: m.at.getTime(), otomatis: m.dir === "out" && otomatis(m.text) });
   for (const m of mp) if (!(m.system && !m.mine)) (per[m.platform] ??= []).push({ thread: m.convId, masuk: !m.mine && !m.system, at: m.at.getTime(), otomatis: m.system });
-  const baris: BarisChat[] = KANAL_CHAT.map((k) => {
+  const kanal = [...Object.keys(label).sort((a, b) => label[a].localeCompare(label[b])), ...KANAL_CHAT.filter((k) => k !== "WA")];
+  const baris: BarisChat[] = kanal.map((k) => {
     const list = per[k] ?? [];
     const masuk = list.filter((m) => m.masuk);
     const w = waktuBalas(list);
-    return { kanal: k, chat: new Set(masuk.map((m) => m.thread)).size, pesan: masuk.length, rata: w.rata, median: w.median, dibalas: w.n, tidakDibalas: w.tidakDibalas };
+    return { kanal: k, label: label[k] ?? NAMA_KANAL[k] ?? k, chat: new Set(masuk.map((m) => m.thread)).size, pesan: masuk.length, rata: w.rata, median: w.median, dibalas: w.n, tidakDibalas: w.tidakDibalas };
   });
   const semua = waktuBalas(Object.values(per).flat());
   const mulaiMp = await prisma.mpChatPesan.findFirst({ orderBy: { at: "asc" }, select: { at: true } });
