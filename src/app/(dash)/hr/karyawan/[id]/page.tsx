@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { requireHr } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
-import { ROLE_LABELS } from "@/lib/roles";
+import { ROLE_LABELS, roleCls } from "@/lib/roles";
 import { fmtWIB } from "@/lib/datetime";
 import { REQ_TYPE_LABEL, REQ_STATUS_LABEL, statusBadgeVariant } from "@/lib/request-labels";
 import { Badge } from "@/components/ui/badge";
@@ -128,7 +128,7 @@ export default async function KaryawanDetailPage({
               <div className="flex flex-wrap gap-2">
                 {user.roles.map((r) => (
                   <Badge key={r.role.code} variant="secondary">
-                    {ROLE_LABELS[r.role.code]}
+                    <span className={roleCls(r.role.code)}>{ROLE_LABELS[r.role.code]}</span>
                   </Badge>
                 ))}
               </div>

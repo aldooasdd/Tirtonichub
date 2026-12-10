@@ -23,6 +23,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { avatarColor } from "@/lib/avatar-color";
+import { UJI_CLS } from "@/lib/roles";
 import { navForRoles, GROUP_COLOR } from "@/lib/nav";
 import { useActiveRole, useSessionUser } from "./active-role-context";
 import { ThemeToggle } from "./theme-toggle";
@@ -79,15 +80,16 @@ export function Header() {
             )}
             {roleGroups.map((group, i) => {
               const Icon = group.icon;
-              const open = !closed[group.title!] || group.items.some((it) => isActive(it.href));
+              const gk = group.title! + (group.uji ? "·uji" : "");
+          const open = !closed[gk] || group.items.some((it) => isActive(it.href));
               return (
                 <div key={i} className="mb-2">
                   <button
-                    onClick={() => toggle(group.title!)}
+                    onClick={() => toggle(gk)}
                     className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-14 font-medium transition-colors hover:bg-accent"
                   >
-                    {Icon && <Icon className={cn("h-[18px] w-[18px]", GROUP_COLOR[group.title!])} />}
-                    <span className="flex-1 text-left">{group.title}</span>
+                    {Icon && <Icon className={cn("h-[18px] w-[18px]", group.uji ? UJI_CLS : GROUP_COLOR[group.title!])} />}
+                    <span className={cn("flex-1 text-left", group.uji && UJI_CLS)}>{group.title}</span>
                     <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", !open && "-rotate-90")} />
                   </button>
                   {open && (

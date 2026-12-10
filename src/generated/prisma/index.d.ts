@@ -537,6 +537,46 @@ export type ChatReferral = $Result.DefaultSelection<Prisma.$ChatReferralPayload>
  * Rekam chat Shopee/Tokopedia (untuk Rekap Order Specialist: jumlah chat & waktu balas). Diisi job tiap 10 menit.
  */
 export type MpChatPesan = $Result.DefaultSelection<Prisma.$MpChatPesanPayload>
+/**
+ * Model AkAkun
+ * 
+ */
+export type AkAkun = $Result.DefaultSelection<Prisma.$AkAkunPayload>
+/**
+ * Model AkSetting
+ * 
+ */
+export type AkSetting = $Result.DefaultSelection<Prisma.$AkSettingPayload>
+/**
+ * Model AkJurnal
+ * 
+ */
+export type AkJurnal = $Result.DefaultSelection<Prisma.$AkJurnalPayload>
+/**
+ * Model AkJurnalBaris
+ * 
+ */
+export type AkJurnalBaris = $Result.DefaultSelection<Prisma.$AkJurnalBarisPayload>
+/**
+ * Model AkPemasok
+ * 
+ */
+export type AkPemasok = $Result.DefaultSelection<Prisma.$AkPemasokPayload>
+/**
+ * Model AkFaktur
+ * Faktur beli (utang) / jual (piutang). awal = dari saldo Accurate (sudah ada di saldo awal, tanpa jurnal).
+ */
+export type AkFaktur = $Result.DefaultSelection<Prisma.$AkFakturPayload>
+/**
+ * Model AkBayar
+ * 
+ */
+export type AkBayar = $Result.DefaultSelection<Prisma.$AkBayarPayload>
+/**
+ * Model AkAset
+ * Aset tetap, susut garis lurus per bulan. akumAwal = akumulasi s/d cutoff.
+ */
+export type AkAset = $Result.DefaultSelection<Prisma.$AkAsetPayload>
 
 /**
  * Enums
@@ -553,7 +593,10 @@ export namespace $Enums {
   ORDER_SPECIALIST: 'ORDER_SPECIALIST',
   ADMIN: 'ADMIN',
   CHANNEL: 'CHANNEL',
-  WMS: 'WMS'
+  WMS: 'WMS',
+  FINANCE_UJI: 'FINANCE_UJI',
+  WMS_UJI: 'WMS_UJI',
+  KASIR_UJI: 'KASIR_UJI'
 };
 
 export type RoleCode = (typeof RoleCode)[keyof typeof RoleCode]
@@ -1809,6 +1852,86 @@ export class PrismaClient<
     * ```
     */
   get mpChatPesan(): Prisma.MpChatPesanDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akAkun`: Exposes CRUD operations for the **AkAkun** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkAkuns
+    * const akAkuns = await prisma.akAkun.findMany()
+    * ```
+    */
+  get akAkun(): Prisma.AkAkunDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akSetting`: Exposes CRUD operations for the **AkSetting** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkSettings
+    * const akSettings = await prisma.akSetting.findMany()
+    * ```
+    */
+  get akSetting(): Prisma.AkSettingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akJurnal`: Exposes CRUD operations for the **AkJurnal** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkJurnals
+    * const akJurnals = await prisma.akJurnal.findMany()
+    * ```
+    */
+  get akJurnal(): Prisma.AkJurnalDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akJurnalBaris`: Exposes CRUD operations for the **AkJurnalBaris** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkJurnalBarises
+    * const akJurnalBarises = await prisma.akJurnalBaris.findMany()
+    * ```
+    */
+  get akJurnalBaris(): Prisma.AkJurnalBarisDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akPemasok`: Exposes CRUD operations for the **AkPemasok** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkPemasoks
+    * const akPemasoks = await prisma.akPemasok.findMany()
+    * ```
+    */
+  get akPemasok(): Prisma.AkPemasokDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akFaktur`: Exposes CRUD operations for the **AkFaktur** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkFakturs
+    * const akFakturs = await prisma.akFaktur.findMany()
+    * ```
+    */
+  get akFaktur(): Prisma.AkFakturDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akBayar`: Exposes CRUD operations for the **AkBayar** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkBayars
+    * const akBayars = await prisma.akBayar.findMany()
+    * ```
+    */
+  get akBayar(): Prisma.AkBayarDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.akAset`: Exposes CRUD operations for the **AkAset** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AkAsets
+    * const akAsets = await prisma.akAset.findMany()
+    * ```
+    */
+  get akAset(): Prisma.AkAsetDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2352,7 +2475,15 @@ export namespace Prisma {
     AfiliasiProduk: 'AfiliasiProduk',
     AfiliasiPesanan: 'AfiliasiPesanan',
     ChatReferral: 'ChatReferral',
-    MpChatPesan: 'MpChatPesan'
+    MpChatPesan: 'MpChatPesan',
+    AkAkun: 'AkAkun',
+    AkSetting: 'AkSetting',
+    AkJurnal: 'AkJurnal',
+    AkJurnalBaris: 'AkJurnalBaris',
+    AkPemasok: 'AkPemasok',
+    AkFaktur: 'AkFaktur',
+    AkBayar: 'AkBayar',
+    AkAset: 'AkAset'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2371,7 +2502,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -9997,6 +10128,598 @@ export namespace Prisma {
           }
         }
       }
+      AkAkun: {
+        payload: Prisma.$AkAkunPayload<ExtArgs>
+        fields: Prisma.AkAkunFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkAkunFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkAkunFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>
+          }
+          findFirst: {
+            args: Prisma.AkAkunFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkAkunFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>
+          }
+          findMany: {
+            args: Prisma.AkAkunFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>[]
+          }
+          create: {
+            args: Prisma.AkAkunCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>
+          }
+          createMany: {
+            args: Prisma.AkAkunCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkAkunCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>[]
+          }
+          delete: {
+            args: Prisma.AkAkunDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>
+          }
+          update: {
+            args: Prisma.AkAkunUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkAkunDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkAkunUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkAkunUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkAkunUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAkunPayload>
+          }
+          aggregate: {
+            args: Prisma.AkAkunAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkAkun>
+          }
+          groupBy: {
+            args: Prisma.AkAkunGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkAkunGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkAkunCountArgs<ExtArgs>
+            result: $Utils.Optional<AkAkunCountAggregateOutputType> | number
+          }
+        }
+      }
+      AkSetting: {
+        payload: Prisma.$AkSettingPayload<ExtArgs>
+        fields: Prisma.AkSettingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkSettingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkSettingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>
+          }
+          findFirst: {
+            args: Prisma.AkSettingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkSettingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>
+          }
+          findMany: {
+            args: Prisma.AkSettingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>[]
+          }
+          create: {
+            args: Prisma.AkSettingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>
+          }
+          createMany: {
+            args: Prisma.AkSettingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkSettingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>[]
+          }
+          delete: {
+            args: Prisma.AkSettingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>
+          }
+          update: {
+            args: Prisma.AkSettingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkSettingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkSettingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkSettingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkSettingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkSettingPayload>
+          }
+          aggregate: {
+            args: Prisma.AkSettingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkSetting>
+          }
+          groupBy: {
+            args: Prisma.AkSettingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkSettingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkSettingCountArgs<ExtArgs>
+            result: $Utils.Optional<AkSettingCountAggregateOutputType> | number
+          }
+        }
+      }
+      AkJurnal: {
+        payload: Prisma.$AkJurnalPayload<ExtArgs>
+        fields: Prisma.AkJurnalFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkJurnalFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkJurnalFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>
+          }
+          findFirst: {
+            args: Prisma.AkJurnalFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkJurnalFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>
+          }
+          findMany: {
+            args: Prisma.AkJurnalFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>[]
+          }
+          create: {
+            args: Prisma.AkJurnalCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>
+          }
+          createMany: {
+            args: Prisma.AkJurnalCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkJurnalCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>[]
+          }
+          delete: {
+            args: Prisma.AkJurnalDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>
+          }
+          update: {
+            args: Prisma.AkJurnalUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkJurnalDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkJurnalUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkJurnalUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkJurnalUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalPayload>
+          }
+          aggregate: {
+            args: Prisma.AkJurnalAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkJurnal>
+          }
+          groupBy: {
+            args: Prisma.AkJurnalGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkJurnalGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkJurnalCountArgs<ExtArgs>
+            result: $Utils.Optional<AkJurnalCountAggregateOutputType> | number
+          }
+        }
+      }
+      AkJurnalBaris: {
+        payload: Prisma.$AkJurnalBarisPayload<ExtArgs>
+        fields: Prisma.AkJurnalBarisFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkJurnalBarisFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkJurnalBarisFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>
+          }
+          findFirst: {
+            args: Prisma.AkJurnalBarisFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkJurnalBarisFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>
+          }
+          findMany: {
+            args: Prisma.AkJurnalBarisFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>[]
+          }
+          create: {
+            args: Prisma.AkJurnalBarisCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>
+          }
+          createMany: {
+            args: Prisma.AkJurnalBarisCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkJurnalBarisCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>[]
+          }
+          delete: {
+            args: Prisma.AkJurnalBarisDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>
+          }
+          update: {
+            args: Prisma.AkJurnalBarisUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkJurnalBarisDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkJurnalBarisUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkJurnalBarisUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkJurnalBarisUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkJurnalBarisPayload>
+          }
+          aggregate: {
+            args: Prisma.AkJurnalBarisAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkJurnalBaris>
+          }
+          groupBy: {
+            args: Prisma.AkJurnalBarisGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkJurnalBarisGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkJurnalBarisCountArgs<ExtArgs>
+            result: $Utils.Optional<AkJurnalBarisCountAggregateOutputType> | number
+          }
+        }
+      }
+      AkPemasok: {
+        payload: Prisma.$AkPemasokPayload<ExtArgs>
+        fields: Prisma.AkPemasokFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkPemasokFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkPemasokFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>
+          }
+          findFirst: {
+            args: Prisma.AkPemasokFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkPemasokFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>
+          }
+          findMany: {
+            args: Prisma.AkPemasokFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>[]
+          }
+          create: {
+            args: Prisma.AkPemasokCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>
+          }
+          createMany: {
+            args: Prisma.AkPemasokCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkPemasokCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>[]
+          }
+          delete: {
+            args: Prisma.AkPemasokDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>
+          }
+          update: {
+            args: Prisma.AkPemasokUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkPemasokDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkPemasokUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkPemasokUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkPemasokUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkPemasokPayload>
+          }
+          aggregate: {
+            args: Prisma.AkPemasokAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkPemasok>
+          }
+          groupBy: {
+            args: Prisma.AkPemasokGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkPemasokGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkPemasokCountArgs<ExtArgs>
+            result: $Utils.Optional<AkPemasokCountAggregateOutputType> | number
+          }
+        }
+      }
+      AkFaktur: {
+        payload: Prisma.$AkFakturPayload<ExtArgs>
+        fields: Prisma.AkFakturFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkFakturFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkFakturFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>
+          }
+          findFirst: {
+            args: Prisma.AkFakturFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkFakturFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>
+          }
+          findMany: {
+            args: Prisma.AkFakturFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>[]
+          }
+          create: {
+            args: Prisma.AkFakturCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>
+          }
+          createMany: {
+            args: Prisma.AkFakturCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkFakturCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>[]
+          }
+          delete: {
+            args: Prisma.AkFakturDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>
+          }
+          update: {
+            args: Prisma.AkFakturUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkFakturDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkFakturUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkFakturUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkFakturUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkFakturPayload>
+          }
+          aggregate: {
+            args: Prisma.AkFakturAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkFaktur>
+          }
+          groupBy: {
+            args: Prisma.AkFakturGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkFakturGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkFakturCountArgs<ExtArgs>
+            result: $Utils.Optional<AkFakturCountAggregateOutputType> | number
+          }
+        }
+      }
+      AkBayar: {
+        payload: Prisma.$AkBayarPayload<ExtArgs>
+        fields: Prisma.AkBayarFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkBayarFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkBayarFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>
+          }
+          findFirst: {
+            args: Prisma.AkBayarFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkBayarFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>
+          }
+          findMany: {
+            args: Prisma.AkBayarFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>[]
+          }
+          create: {
+            args: Prisma.AkBayarCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>
+          }
+          createMany: {
+            args: Prisma.AkBayarCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkBayarCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>[]
+          }
+          delete: {
+            args: Prisma.AkBayarDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>
+          }
+          update: {
+            args: Prisma.AkBayarUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkBayarDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkBayarUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkBayarUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkBayarUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkBayarPayload>
+          }
+          aggregate: {
+            args: Prisma.AkBayarAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkBayar>
+          }
+          groupBy: {
+            args: Prisma.AkBayarGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkBayarGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkBayarCountArgs<ExtArgs>
+            result: $Utils.Optional<AkBayarCountAggregateOutputType> | number
+          }
+        }
+      }
+      AkAset: {
+        payload: Prisma.$AkAsetPayload<ExtArgs>
+        fields: Prisma.AkAsetFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AkAsetFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AkAsetFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>
+          }
+          findFirst: {
+            args: Prisma.AkAsetFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AkAsetFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>
+          }
+          findMany: {
+            args: Prisma.AkAsetFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>[]
+          }
+          create: {
+            args: Prisma.AkAsetCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>
+          }
+          createMany: {
+            args: Prisma.AkAsetCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AkAsetCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>[]
+          }
+          delete: {
+            args: Prisma.AkAsetDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>
+          }
+          update: {
+            args: Prisma.AkAsetUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>
+          }
+          deleteMany: {
+            args: Prisma.AkAsetDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AkAsetUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AkAsetUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>[]
+          }
+          upsert: {
+            args: Prisma.AkAsetUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AkAsetPayload>
+          }
+          aggregate: {
+            args: Prisma.AkAsetAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAkAset>
+          }
+          groupBy: {
+            args: Prisma.AkAsetGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AkAsetGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AkAsetCountArgs<ExtArgs>
+            result: $Utils.Optional<AkAsetCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -10196,6 +10919,14 @@ export namespace Prisma {
     afiliasiPesanan?: AfiliasiPesananOmit
     chatReferral?: ChatReferralOmit
     mpChatPesan?: MpChatPesanOmit
+    akAkun?: AkAkunOmit
+    akSetting?: AkSettingOmit
+    akJurnal?: AkJurnalOmit
+    akJurnalBaris?: AkJurnalBarisOmit
+    akPemasok?: AkPemasokOmit
+    akFaktur?: AkFakturOmit
+    akBayar?: AkBayarOmit
+    akAset?: AkAsetOmit
   }
 
   /* Types for Logging */
@@ -10874,6 +11605,99 @@ export namespace Prisma {
    */
   export type AfiliatorCountOutputTypeCountWithdrawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AfiliasiWithdrawWhereInput
+  }
+
+
+  /**
+   * Count Type AkAkunCountOutputType
+   */
+
+  export type AkAkunCountOutputType = {
+    baris: number
+  }
+
+  export type AkAkunCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    baris?: boolean | AkAkunCountOutputTypeCountBarisArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * AkAkunCountOutputType without action
+   */
+  export type AkAkunCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkunCountOutputType
+     */
+    select?: AkAkunCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AkAkunCountOutputType without action
+   */
+  export type AkAkunCountOutputTypeCountBarisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkJurnalBarisWhereInput
+  }
+
+
+  /**
+   * Count Type AkJurnalCountOutputType
+   */
+
+  export type AkJurnalCountOutputType = {
+    baris: number
+  }
+
+  export type AkJurnalCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    baris?: boolean | AkJurnalCountOutputTypeCountBarisArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * AkJurnalCountOutputType without action
+   */
+  export type AkJurnalCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalCountOutputType
+     */
+    select?: AkJurnalCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AkJurnalCountOutputType without action
+   */
+  export type AkJurnalCountOutputTypeCountBarisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkJurnalBarisWhereInput
+  }
+
+
+  /**
+   * Count Type AkFakturCountOutputType
+   */
+
+  export type AkFakturCountOutputType = {
+    bayar: number
+  }
+
+  export type AkFakturCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bayar?: boolean | AkFakturCountOutputTypeCountBayarArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * AkFakturCountOutputType without action
+   */
+  export type AkFakturCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFakturCountOutputType
+     */
+    select?: AkFakturCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AkFakturCountOutputType without action
+   */
+  export type AkFakturCountOutputTypeCountBayarArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkBayarWhereInput
   }
 
 
@@ -124140,6 +124964,8814 @@ export namespace Prisma {
 
 
   /**
+   * Model AkAkun
+   */
+
+  export type AggregateAkAkun = {
+    _count: AkAkunCountAggregateOutputType | null
+    _avg: AkAkunAvgAggregateOutputType | null
+    _sum: AkAkunSumAggregateOutputType | null
+    _min: AkAkunMinAggregateOutputType | null
+    _max: AkAkunMaxAggregateOutputType | null
+  }
+
+  export type AkAkunAvgAggregateOutputType = {
+    saldoAwal: Decimal | null
+  }
+
+  export type AkAkunSumAggregateOutputType = {
+    saldoAwal: Decimal | null
+  }
+
+  export type AkAkunMinAggregateOutputType = {
+    kode: string | null
+    nama: string | null
+    tipe: string | null
+    induk: string | null
+    mataUang: string | null
+    saldoAwal: Decimal | null
+    aktif: boolean | null
+  }
+
+  export type AkAkunMaxAggregateOutputType = {
+    kode: string | null
+    nama: string | null
+    tipe: string | null
+    induk: string | null
+    mataUang: string | null
+    saldoAwal: Decimal | null
+    aktif: boolean | null
+  }
+
+  export type AkAkunCountAggregateOutputType = {
+    kode: number
+    nama: number
+    tipe: number
+    induk: number
+    mataUang: number
+    saldoAwal: number
+    aktif: number
+    _all: number
+  }
+
+
+  export type AkAkunAvgAggregateInputType = {
+    saldoAwal?: true
+  }
+
+  export type AkAkunSumAggregateInputType = {
+    saldoAwal?: true
+  }
+
+  export type AkAkunMinAggregateInputType = {
+    kode?: true
+    nama?: true
+    tipe?: true
+    induk?: true
+    mataUang?: true
+    saldoAwal?: true
+    aktif?: true
+  }
+
+  export type AkAkunMaxAggregateInputType = {
+    kode?: true
+    nama?: true
+    tipe?: true
+    induk?: true
+    mataUang?: true
+    saldoAwal?: true
+    aktif?: true
+  }
+
+  export type AkAkunCountAggregateInputType = {
+    kode?: true
+    nama?: true
+    tipe?: true
+    induk?: true
+    mataUang?: true
+    saldoAwal?: true
+    aktif?: true
+    _all?: true
+  }
+
+  export type AkAkunAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkAkun to aggregate.
+     */
+    where?: AkAkunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkAkuns to fetch.
+     */
+    orderBy?: AkAkunOrderByWithRelationInput | AkAkunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkAkunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkAkuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkAkuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkAkuns
+    **/
+    _count?: true | AkAkunCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AkAkunAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AkAkunSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkAkunMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkAkunMaxAggregateInputType
+  }
+
+  export type GetAkAkunAggregateType<T extends AkAkunAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkAkun]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkAkun[P]>
+      : GetScalarType<T[P], AggregateAkAkun[P]>
+  }
+
+
+
+
+  export type AkAkunGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkAkunWhereInput
+    orderBy?: AkAkunOrderByWithAggregationInput | AkAkunOrderByWithAggregationInput[]
+    by: AkAkunScalarFieldEnum[] | AkAkunScalarFieldEnum
+    having?: AkAkunScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkAkunCountAggregateInputType | true
+    _avg?: AkAkunAvgAggregateInputType
+    _sum?: AkAkunSumAggregateInputType
+    _min?: AkAkunMinAggregateInputType
+    _max?: AkAkunMaxAggregateInputType
+  }
+
+  export type AkAkunGroupByOutputType = {
+    kode: string
+    nama: string
+    tipe: string
+    induk: string | null
+    mataUang: string
+    saldoAwal: Decimal
+    aktif: boolean
+    _count: AkAkunCountAggregateOutputType | null
+    _avg: AkAkunAvgAggregateOutputType | null
+    _sum: AkAkunSumAggregateOutputType | null
+    _min: AkAkunMinAggregateOutputType | null
+    _max: AkAkunMaxAggregateOutputType | null
+  }
+
+  type GetAkAkunGroupByPayload<T extends AkAkunGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkAkunGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkAkunGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkAkunGroupByOutputType[P]>
+            : GetScalarType<T[P], AkAkunGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkAkunSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    kode?: boolean
+    nama?: boolean
+    tipe?: boolean
+    induk?: boolean
+    mataUang?: boolean
+    saldoAwal?: boolean
+    aktif?: boolean
+    baris?: boolean | AkAkun$barisArgs<ExtArgs>
+    _count?: boolean | AkAkunCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akAkun"]>
+
+  export type AkAkunSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    kode?: boolean
+    nama?: boolean
+    tipe?: boolean
+    induk?: boolean
+    mataUang?: boolean
+    saldoAwal?: boolean
+    aktif?: boolean
+  }, ExtArgs["result"]["akAkun"]>
+
+  export type AkAkunSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    kode?: boolean
+    nama?: boolean
+    tipe?: boolean
+    induk?: boolean
+    mataUang?: boolean
+    saldoAwal?: boolean
+    aktif?: boolean
+  }, ExtArgs["result"]["akAkun"]>
+
+  export type AkAkunSelectScalar = {
+    kode?: boolean
+    nama?: boolean
+    tipe?: boolean
+    induk?: boolean
+    mataUang?: boolean
+    saldoAwal?: boolean
+    aktif?: boolean
+  }
+
+  export type AkAkunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"kode" | "nama" | "tipe" | "induk" | "mataUang" | "saldoAwal" | "aktif", ExtArgs["result"]["akAkun"]>
+  export type AkAkunInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    baris?: boolean | AkAkun$barisArgs<ExtArgs>
+    _count?: boolean | AkAkunCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type AkAkunIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type AkAkunIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $AkAkunPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkAkun"
+    objects: {
+      baris: Prisma.$AkJurnalBarisPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      kode: string
+      nama: string
+      tipe: string
+      induk: string | null
+      mataUang: string
+      saldoAwal: Prisma.Decimal
+      aktif: boolean
+    }, ExtArgs["result"]["akAkun"]>
+    composites: {}
+  }
+
+  type AkAkunGetPayload<S extends boolean | null | undefined | AkAkunDefaultArgs> = $Result.GetResult<Prisma.$AkAkunPayload, S>
+
+  type AkAkunCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkAkunFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkAkunCountAggregateInputType | true
+    }
+
+  export interface AkAkunDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkAkun'], meta: { name: 'AkAkun' } }
+    /**
+     * Find zero or one AkAkun that matches the filter.
+     * @param {AkAkunFindUniqueArgs} args - Arguments to find a AkAkun
+     * @example
+     * // Get one AkAkun
+     * const akAkun = await prisma.akAkun.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkAkunFindUniqueArgs>(args: SelectSubset<T, AkAkunFindUniqueArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkAkun that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkAkunFindUniqueOrThrowArgs} args - Arguments to find a AkAkun
+     * @example
+     * // Get one AkAkun
+     * const akAkun = await prisma.akAkun.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkAkunFindUniqueOrThrowArgs>(args: SelectSubset<T, AkAkunFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkAkun that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAkunFindFirstArgs} args - Arguments to find a AkAkun
+     * @example
+     * // Get one AkAkun
+     * const akAkun = await prisma.akAkun.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkAkunFindFirstArgs>(args?: SelectSubset<T, AkAkunFindFirstArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkAkun that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAkunFindFirstOrThrowArgs} args - Arguments to find a AkAkun
+     * @example
+     * // Get one AkAkun
+     * const akAkun = await prisma.akAkun.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkAkunFindFirstOrThrowArgs>(args?: SelectSubset<T, AkAkunFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkAkuns that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAkunFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkAkuns
+     * const akAkuns = await prisma.akAkun.findMany()
+     * 
+     * // Get first 10 AkAkuns
+     * const akAkuns = await prisma.akAkun.findMany({ take: 10 })
+     * 
+     * // Only select the `kode`
+     * const akAkunWithKodeOnly = await prisma.akAkun.findMany({ select: { kode: true } })
+     * 
+     */
+    findMany<T extends AkAkunFindManyArgs>(args?: SelectSubset<T, AkAkunFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkAkun.
+     * @param {AkAkunCreateArgs} args - Arguments to create a AkAkun.
+     * @example
+     * // Create one AkAkun
+     * const AkAkun = await prisma.akAkun.create({
+     *   data: {
+     *     // ... data to create a AkAkun
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkAkunCreateArgs>(args: SelectSubset<T, AkAkunCreateArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkAkuns.
+     * @param {AkAkunCreateManyArgs} args - Arguments to create many AkAkuns.
+     * @example
+     * // Create many AkAkuns
+     * const akAkun = await prisma.akAkun.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkAkunCreateManyArgs>(args?: SelectSubset<T, AkAkunCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkAkuns and returns the data saved in the database.
+     * @param {AkAkunCreateManyAndReturnArgs} args - Arguments to create many AkAkuns.
+     * @example
+     * // Create many AkAkuns
+     * const akAkun = await prisma.akAkun.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkAkuns and only return the `kode`
+     * const akAkunWithKodeOnly = await prisma.akAkun.createManyAndReturn({
+     *   select: { kode: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkAkunCreateManyAndReturnArgs>(args?: SelectSubset<T, AkAkunCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkAkun.
+     * @param {AkAkunDeleteArgs} args - Arguments to delete one AkAkun.
+     * @example
+     * // Delete one AkAkun
+     * const AkAkun = await prisma.akAkun.delete({
+     *   where: {
+     *     // ... filter to delete one AkAkun
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkAkunDeleteArgs>(args: SelectSubset<T, AkAkunDeleteArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkAkun.
+     * @param {AkAkunUpdateArgs} args - Arguments to update one AkAkun.
+     * @example
+     * // Update one AkAkun
+     * const akAkun = await prisma.akAkun.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkAkunUpdateArgs>(args: SelectSubset<T, AkAkunUpdateArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkAkuns.
+     * @param {AkAkunDeleteManyArgs} args - Arguments to filter AkAkuns to delete.
+     * @example
+     * // Delete a few AkAkuns
+     * const { count } = await prisma.akAkun.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkAkunDeleteManyArgs>(args?: SelectSubset<T, AkAkunDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkAkuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAkunUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkAkuns
+     * const akAkun = await prisma.akAkun.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkAkunUpdateManyArgs>(args: SelectSubset<T, AkAkunUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkAkuns and returns the data updated in the database.
+     * @param {AkAkunUpdateManyAndReturnArgs} args - Arguments to update many AkAkuns.
+     * @example
+     * // Update many AkAkuns
+     * const akAkun = await prisma.akAkun.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkAkuns and only return the `kode`
+     * const akAkunWithKodeOnly = await prisma.akAkun.updateManyAndReturn({
+     *   select: { kode: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkAkunUpdateManyAndReturnArgs>(args: SelectSubset<T, AkAkunUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkAkun.
+     * @param {AkAkunUpsertArgs} args - Arguments to update or create a AkAkun.
+     * @example
+     * // Update or create a AkAkun
+     * const akAkun = await prisma.akAkun.upsert({
+     *   create: {
+     *     // ... data to create a AkAkun
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkAkun we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkAkunUpsertArgs>(args: SelectSubset<T, AkAkunUpsertArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkAkuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAkunCountArgs} args - Arguments to filter AkAkuns to count.
+     * @example
+     * // Count the number of AkAkuns
+     * const count = await prisma.akAkun.count({
+     *   where: {
+     *     // ... the filter for the AkAkuns we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkAkunCountArgs>(
+      args?: Subset<T, AkAkunCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkAkunCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkAkun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAkunAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkAkunAggregateArgs>(args: Subset<T, AkAkunAggregateArgs>): Prisma.PrismaPromise<GetAkAkunAggregateType<T>>
+
+    /**
+     * Group by AkAkun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAkunGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkAkunGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkAkunGroupByArgs['orderBy'] }
+        : { orderBy?: AkAkunGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkAkunGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkAkunGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkAkun model
+   */
+  readonly fields: AkAkunFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkAkun.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkAkunClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    baris<T extends AkAkun$barisArgs<ExtArgs> = {}>(args?: Subset<T, AkAkun$barisArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkAkun model
+   */
+  interface AkAkunFieldRefs {
+    readonly kode: FieldRef<"AkAkun", 'String'>
+    readonly nama: FieldRef<"AkAkun", 'String'>
+    readonly tipe: FieldRef<"AkAkun", 'String'>
+    readonly induk: FieldRef<"AkAkun", 'String'>
+    readonly mataUang: FieldRef<"AkAkun", 'String'>
+    readonly saldoAwal: FieldRef<"AkAkun", 'Decimal'>
+    readonly aktif: FieldRef<"AkAkun", 'Boolean'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkAkun findUnique
+   */
+  export type AkAkunFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * Filter, which AkAkun to fetch.
+     */
+    where: AkAkunWhereUniqueInput
+  }
+
+  /**
+   * AkAkun findUniqueOrThrow
+   */
+  export type AkAkunFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * Filter, which AkAkun to fetch.
+     */
+    where: AkAkunWhereUniqueInput
+  }
+
+  /**
+   * AkAkun findFirst
+   */
+  export type AkAkunFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * Filter, which AkAkun to fetch.
+     */
+    where?: AkAkunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkAkuns to fetch.
+     */
+    orderBy?: AkAkunOrderByWithRelationInput | AkAkunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkAkuns.
+     */
+    cursor?: AkAkunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkAkuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkAkuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkAkuns.
+     */
+    distinct?: AkAkunScalarFieldEnum | AkAkunScalarFieldEnum[]
+  }
+
+  /**
+   * AkAkun findFirstOrThrow
+   */
+  export type AkAkunFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * Filter, which AkAkun to fetch.
+     */
+    where?: AkAkunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkAkuns to fetch.
+     */
+    orderBy?: AkAkunOrderByWithRelationInput | AkAkunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkAkuns.
+     */
+    cursor?: AkAkunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkAkuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkAkuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkAkuns.
+     */
+    distinct?: AkAkunScalarFieldEnum | AkAkunScalarFieldEnum[]
+  }
+
+  /**
+   * AkAkun findMany
+   */
+  export type AkAkunFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * Filter, which AkAkuns to fetch.
+     */
+    where?: AkAkunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkAkuns to fetch.
+     */
+    orderBy?: AkAkunOrderByWithRelationInput | AkAkunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkAkuns.
+     */
+    cursor?: AkAkunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkAkuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkAkuns.
+     */
+    skip?: number
+    distinct?: AkAkunScalarFieldEnum | AkAkunScalarFieldEnum[]
+  }
+
+  /**
+   * AkAkun create
+   */
+  export type AkAkunCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AkAkun.
+     */
+    data: XOR<AkAkunCreateInput, AkAkunUncheckedCreateInput>
+  }
+
+  /**
+   * AkAkun createMany
+   */
+  export type AkAkunCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkAkuns.
+     */
+    data: AkAkunCreateManyInput | AkAkunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkAkun createManyAndReturn
+   */
+  export type AkAkunCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkAkuns.
+     */
+    data: AkAkunCreateManyInput | AkAkunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkAkun update
+   */
+  export type AkAkunUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AkAkun.
+     */
+    data: XOR<AkAkunUpdateInput, AkAkunUncheckedUpdateInput>
+    /**
+     * Choose, which AkAkun to update.
+     */
+    where: AkAkunWhereUniqueInput
+  }
+
+  /**
+   * AkAkun updateMany
+   */
+  export type AkAkunUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkAkuns.
+     */
+    data: XOR<AkAkunUpdateManyMutationInput, AkAkunUncheckedUpdateManyInput>
+    /**
+     * Filter which AkAkuns to update
+     */
+    where?: AkAkunWhereInput
+    /**
+     * Limit how many AkAkuns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkAkun updateManyAndReturn
+   */
+  export type AkAkunUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * The data used to update AkAkuns.
+     */
+    data: XOR<AkAkunUpdateManyMutationInput, AkAkunUncheckedUpdateManyInput>
+    /**
+     * Filter which AkAkuns to update
+     */
+    where?: AkAkunWhereInput
+    /**
+     * Limit how many AkAkuns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkAkun upsert
+   */
+  export type AkAkunUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AkAkun to update in case it exists.
+     */
+    where: AkAkunWhereUniqueInput
+    /**
+     * In case the AkAkun found by the `where` argument doesn't exist, create a new AkAkun with this data.
+     */
+    create: XOR<AkAkunCreateInput, AkAkunUncheckedCreateInput>
+    /**
+     * In case the AkAkun was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkAkunUpdateInput, AkAkunUncheckedUpdateInput>
+  }
+
+  /**
+   * AkAkun delete
+   */
+  export type AkAkunDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+    /**
+     * Filter which AkAkun to delete.
+     */
+    where: AkAkunWhereUniqueInput
+  }
+
+  /**
+   * AkAkun deleteMany
+   */
+  export type AkAkunDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkAkuns to delete
+     */
+    where?: AkAkunWhereInput
+    /**
+     * Limit how many AkAkuns to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkAkun.baris
+   */
+  export type AkAkun$barisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    where?: AkJurnalBarisWhereInput
+    orderBy?: AkJurnalBarisOrderByWithRelationInput | AkJurnalBarisOrderByWithRelationInput[]
+    cursor?: AkJurnalBarisWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AkJurnalBarisScalarFieldEnum | AkJurnalBarisScalarFieldEnum[]
+  }
+
+  /**
+   * AkAkun without action
+   */
+  export type AkAkunDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAkun
+     */
+    select?: AkAkunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAkun
+     */
+    omit?: AkAkunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkAkunInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AkSetting
+   */
+
+  export type AggregateAkSetting = {
+    _count: AkSettingCountAggregateOutputType | null
+    _min: AkSettingMinAggregateOutputType | null
+    _max: AkSettingMaxAggregateOutputType | null
+  }
+
+  export type AkSettingMinAggregateOutputType = {
+    key: string | null
+    value: string | null
+  }
+
+  export type AkSettingMaxAggregateOutputType = {
+    key: string | null
+    value: string | null
+  }
+
+  export type AkSettingCountAggregateOutputType = {
+    key: number
+    value: number
+    _all: number
+  }
+
+
+  export type AkSettingMinAggregateInputType = {
+    key?: true
+    value?: true
+  }
+
+  export type AkSettingMaxAggregateInputType = {
+    key?: true
+    value?: true
+  }
+
+  export type AkSettingCountAggregateInputType = {
+    key?: true
+    value?: true
+    _all?: true
+  }
+
+  export type AkSettingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkSetting to aggregate.
+     */
+    where?: AkSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkSettings to fetch.
+     */
+    orderBy?: AkSettingOrderByWithRelationInput | AkSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkSettings
+    **/
+    _count?: true | AkSettingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkSettingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkSettingMaxAggregateInputType
+  }
+
+  export type GetAkSettingAggregateType<T extends AkSettingAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkSetting]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkSetting[P]>
+      : GetScalarType<T[P], AggregateAkSetting[P]>
+  }
+
+
+
+
+  export type AkSettingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkSettingWhereInput
+    orderBy?: AkSettingOrderByWithAggregationInput | AkSettingOrderByWithAggregationInput[]
+    by: AkSettingScalarFieldEnum[] | AkSettingScalarFieldEnum
+    having?: AkSettingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkSettingCountAggregateInputType | true
+    _min?: AkSettingMinAggregateInputType
+    _max?: AkSettingMaxAggregateInputType
+  }
+
+  export type AkSettingGroupByOutputType = {
+    key: string
+    value: string
+    _count: AkSettingCountAggregateOutputType | null
+    _min: AkSettingMinAggregateOutputType | null
+    _max: AkSettingMaxAggregateOutputType | null
+  }
+
+  type GetAkSettingGroupByPayload<T extends AkSettingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkSettingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkSettingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkSettingGroupByOutputType[P]>
+            : GetScalarType<T[P], AkSettingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkSettingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    value?: boolean
+  }, ExtArgs["result"]["akSetting"]>
+
+  export type AkSettingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    value?: boolean
+  }, ExtArgs["result"]["akSetting"]>
+
+  export type AkSettingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    key?: boolean
+    value?: boolean
+  }, ExtArgs["result"]["akSetting"]>
+
+  export type AkSettingSelectScalar = {
+    key?: boolean
+    value?: boolean
+  }
+
+  export type AkSettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"key" | "value", ExtArgs["result"]["akSetting"]>
+
+  export type $AkSettingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkSetting"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      key: string
+      value: string
+    }, ExtArgs["result"]["akSetting"]>
+    composites: {}
+  }
+
+  type AkSettingGetPayload<S extends boolean | null | undefined | AkSettingDefaultArgs> = $Result.GetResult<Prisma.$AkSettingPayload, S>
+
+  type AkSettingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkSettingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkSettingCountAggregateInputType | true
+    }
+
+  export interface AkSettingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkSetting'], meta: { name: 'AkSetting' } }
+    /**
+     * Find zero or one AkSetting that matches the filter.
+     * @param {AkSettingFindUniqueArgs} args - Arguments to find a AkSetting
+     * @example
+     * // Get one AkSetting
+     * const akSetting = await prisma.akSetting.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkSettingFindUniqueArgs>(args: SelectSubset<T, AkSettingFindUniqueArgs<ExtArgs>>): Prisma__AkSettingClient<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkSetting that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkSettingFindUniqueOrThrowArgs} args - Arguments to find a AkSetting
+     * @example
+     * // Get one AkSetting
+     * const akSetting = await prisma.akSetting.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkSettingFindUniqueOrThrowArgs>(args: SelectSubset<T, AkSettingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkSettingClient<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkSetting that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkSettingFindFirstArgs} args - Arguments to find a AkSetting
+     * @example
+     * // Get one AkSetting
+     * const akSetting = await prisma.akSetting.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkSettingFindFirstArgs>(args?: SelectSubset<T, AkSettingFindFirstArgs<ExtArgs>>): Prisma__AkSettingClient<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkSetting that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkSettingFindFirstOrThrowArgs} args - Arguments to find a AkSetting
+     * @example
+     * // Get one AkSetting
+     * const akSetting = await prisma.akSetting.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkSettingFindFirstOrThrowArgs>(args?: SelectSubset<T, AkSettingFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkSettingClient<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkSettings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkSettingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkSettings
+     * const akSettings = await prisma.akSetting.findMany()
+     * 
+     * // Get first 10 AkSettings
+     * const akSettings = await prisma.akSetting.findMany({ take: 10 })
+     * 
+     * // Only select the `key`
+     * const akSettingWithKeyOnly = await prisma.akSetting.findMany({ select: { key: true } })
+     * 
+     */
+    findMany<T extends AkSettingFindManyArgs>(args?: SelectSubset<T, AkSettingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkSetting.
+     * @param {AkSettingCreateArgs} args - Arguments to create a AkSetting.
+     * @example
+     * // Create one AkSetting
+     * const AkSetting = await prisma.akSetting.create({
+     *   data: {
+     *     // ... data to create a AkSetting
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkSettingCreateArgs>(args: SelectSubset<T, AkSettingCreateArgs<ExtArgs>>): Prisma__AkSettingClient<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkSettings.
+     * @param {AkSettingCreateManyArgs} args - Arguments to create many AkSettings.
+     * @example
+     * // Create many AkSettings
+     * const akSetting = await prisma.akSetting.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkSettingCreateManyArgs>(args?: SelectSubset<T, AkSettingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkSettings and returns the data saved in the database.
+     * @param {AkSettingCreateManyAndReturnArgs} args - Arguments to create many AkSettings.
+     * @example
+     * // Create many AkSettings
+     * const akSetting = await prisma.akSetting.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkSettings and only return the `key`
+     * const akSettingWithKeyOnly = await prisma.akSetting.createManyAndReturn({
+     *   select: { key: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkSettingCreateManyAndReturnArgs>(args?: SelectSubset<T, AkSettingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkSetting.
+     * @param {AkSettingDeleteArgs} args - Arguments to delete one AkSetting.
+     * @example
+     * // Delete one AkSetting
+     * const AkSetting = await prisma.akSetting.delete({
+     *   where: {
+     *     // ... filter to delete one AkSetting
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkSettingDeleteArgs>(args: SelectSubset<T, AkSettingDeleteArgs<ExtArgs>>): Prisma__AkSettingClient<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkSetting.
+     * @param {AkSettingUpdateArgs} args - Arguments to update one AkSetting.
+     * @example
+     * // Update one AkSetting
+     * const akSetting = await prisma.akSetting.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkSettingUpdateArgs>(args: SelectSubset<T, AkSettingUpdateArgs<ExtArgs>>): Prisma__AkSettingClient<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkSettings.
+     * @param {AkSettingDeleteManyArgs} args - Arguments to filter AkSettings to delete.
+     * @example
+     * // Delete a few AkSettings
+     * const { count } = await prisma.akSetting.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkSettingDeleteManyArgs>(args?: SelectSubset<T, AkSettingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkSettingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkSettings
+     * const akSetting = await prisma.akSetting.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkSettingUpdateManyArgs>(args: SelectSubset<T, AkSettingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkSettings and returns the data updated in the database.
+     * @param {AkSettingUpdateManyAndReturnArgs} args - Arguments to update many AkSettings.
+     * @example
+     * // Update many AkSettings
+     * const akSetting = await prisma.akSetting.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkSettings and only return the `key`
+     * const akSettingWithKeyOnly = await prisma.akSetting.updateManyAndReturn({
+     *   select: { key: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkSettingUpdateManyAndReturnArgs>(args: SelectSubset<T, AkSettingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkSetting.
+     * @param {AkSettingUpsertArgs} args - Arguments to update or create a AkSetting.
+     * @example
+     * // Update or create a AkSetting
+     * const akSetting = await prisma.akSetting.upsert({
+     *   create: {
+     *     // ... data to create a AkSetting
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkSetting we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkSettingUpsertArgs>(args: SelectSubset<T, AkSettingUpsertArgs<ExtArgs>>): Prisma__AkSettingClient<$Result.GetResult<Prisma.$AkSettingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkSettingCountArgs} args - Arguments to filter AkSettings to count.
+     * @example
+     * // Count the number of AkSettings
+     * const count = await prisma.akSetting.count({
+     *   where: {
+     *     // ... the filter for the AkSettings we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkSettingCountArgs>(
+      args?: Subset<T, AkSettingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkSettingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkSetting.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkSettingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkSettingAggregateArgs>(args: Subset<T, AkSettingAggregateArgs>): Prisma.PrismaPromise<GetAkSettingAggregateType<T>>
+
+    /**
+     * Group by AkSetting.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkSettingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkSettingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkSettingGroupByArgs['orderBy'] }
+        : { orderBy?: AkSettingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkSettingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkSettingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkSetting model
+   */
+  readonly fields: AkSettingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkSetting.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkSettingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkSetting model
+   */
+  interface AkSettingFieldRefs {
+    readonly key: FieldRef<"AkSetting", 'String'>
+    readonly value: FieldRef<"AkSetting", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkSetting findUnique
+   */
+  export type AkSettingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which AkSetting to fetch.
+     */
+    where: AkSettingWhereUniqueInput
+  }
+
+  /**
+   * AkSetting findUniqueOrThrow
+   */
+  export type AkSettingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which AkSetting to fetch.
+     */
+    where: AkSettingWhereUniqueInput
+  }
+
+  /**
+   * AkSetting findFirst
+   */
+  export type AkSettingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which AkSetting to fetch.
+     */
+    where?: AkSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkSettings to fetch.
+     */
+    orderBy?: AkSettingOrderByWithRelationInput | AkSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkSettings.
+     */
+    cursor?: AkSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkSettings.
+     */
+    distinct?: AkSettingScalarFieldEnum | AkSettingScalarFieldEnum[]
+  }
+
+  /**
+   * AkSetting findFirstOrThrow
+   */
+  export type AkSettingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which AkSetting to fetch.
+     */
+    where?: AkSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkSettings to fetch.
+     */
+    orderBy?: AkSettingOrderByWithRelationInput | AkSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkSettings.
+     */
+    cursor?: AkSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkSettings.
+     */
+    distinct?: AkSettingScalarFieldEnum | AkSettingScalarFieldEnum[]
+  }
+
+  /**
+   * AkSetting findMany
+   */
+  export type AkSettingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which AkSettings to fetch.
+     */
+    where?: AkSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkSettings to fetch.
+     */
+    orderBy?: AkSettingOrderByWithRelationInput | AkSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkSettings.
+     */
+    cursor?: AkSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkSettings.
+     */
+    skip?: number
+    distinct?: AkSettingScalarFieldEnum | AkSettingScalarFieldEnum[]
+  }
+
+  /**
+   * AkSetting create
+   */
+  export type AkSettingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AkSetting.
+     */
+    data: XOR<AkSettingCreateInput, AkSettingUncheckedCreateInput>
+  }
+
+  /**
+   * AkSetting createMany
+   */
+  export type AkSettingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkSettings.
+     */
+    data: AkSettingCreateManyInput | AkSettingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkSetting createManyAndReturn
+   */
+  export type AkSettingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkSettings.
+     */
+    data: AkSettingCreateManyInput | AkSettingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkSetting update
+   */
+  export type AkSettingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AkSetting.
+     */
+    data: XOR<AkSettingUpdateInput, AkSettingUncheckedUpdateInput>
+    /**
+     * Choose, which AkSetting to update.
+     */
+    where: AkSettingWhereUniqueInput
+  }
+
+  /**
+   * AkSetting updateMany
+   */
+  export type AkSettingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkSettings.
+     */
+    data: XOR<AkSettingUpdateManyMutationInput, AkSettingUncheckedUpdateManyInput>
+    /**
+     * Filter which AkSettings to update
+     */
+    where?: AkSettingWhereInput
+    /**
+     * Limit how many AkSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkSetting updateManyAndReturn
+   */
+  export type AkSettingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * The data used to update AkSettings.
+     */
+    data: XOR<AkSettingUpdateManyMutationInput, AkSettingUncheckedUpdateManyInput>
+    /**
+     * Filter which AkSettings to update
+     */
+    where?: AkSettingWhereInput
+    /**
+     * Limit how many AkSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkSetting upsert
+   */
+  export type AkSettingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AkSetting to update in case it exists.
+     */
+    where: AkSettingWhereUniqueInput
+    /**
+     * In case the AkSetting found by the `where` argument doesn't exist, create a new AkSetting with this data.
+     */
+    create: XOR<AkSettingCreateInput, AkSettingUncheckedCreateInput>
+    /**
+     * In case the AkSetting was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkSettingUpdateInput, AkSettingUncheckedUpdateInput>
+  }
+
+  /**
+   * AkSetting delete
+   */
+  export type AkSettingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+    /**
+     * Filter which AkSetting to delete.
+     */
+    where: AkSettingWhereUniqueInput
+  }
+
+  /**
+   * AkSetting deleteMany
+   */
+  export type AkSettingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkSettings to delete
+     */
+    where?: AkSettingWhereInput
+    /**
+     * Limit how many AkSettings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkSetting without action
+   */
+  export type AkSettingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkSetting
+     */
+    select?: AkSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkSetting
+     */
+    omit?: AkSettingOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AkJurnal
+   */
+
+  export type AggregateAkJurnal = {
+    _count: AkJurnalCountAggregateOutputType | null
+    _min: AkJurnalMinAggregateOutputType | null
+    _max: AkJurnalMaxAggregateOutputType | null
+  }
+
+  export type AkJurnalMinAggregateOutputType = {
+    id: string | null
+    no: string | null
+    tanggal: Date | null
+    ket: string | null
+    sumber: string | null
+    refId: string | null
+    cabang: string | null
+    userId: string | null
+    createdAt: Date | null
+  }
+
+  export type AkJurnalMaxAggregateOutputType = {
+    id: string | null
+    no: string | null
+    tanggal: Date | null
+    ket: string | null
+    sumber: string | null
+    refId: string | null
+    cabang: string | null
+    userId: string | null
+    createdAt: Date | null
+  }
+
+  export type AkJurnalCountAggregateOutputType = {
+    id: number
+    no: number
+    tanggal: number
+    ket: number
+    sumber: number
+    refId: number
+    cabang: number
+    userId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AkJurnalMinAggregateInputType = {
+    id?: true
+    no?: true
+    tanggal?: true
+    ket?: true
+    sumber?: true
+    refId?: true
+    cabang?: true
+    userId?: true
+    createdAt?: true
+  }
+
+  export type AkJurnalMaxAggregateInputType = {
+    id?: true
+    no?: true
+    tanggal?: true
+    ket?: true
+    sumber?: true
+    refId?: true
+    cabang?: true
+    userId?: true
+    createdAt?: true
+  }
+
+  export type AkJurnalCountAggregateInputType = {
+    id?: true
+    no?: true
+    tanggal?: true
+    ket?: true
+    sumber?: true
+    refId?: true
+    cabang?: true
+    userId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AkJurnalAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkJurnal to aggregate.
+     */
+    where?: AkJurnalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkJurnals to fetch.
+     */
+    orderBy?: AkJurnalOrderByWithRelationInput | AkJurnalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkJurnalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkJurnals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkJurnals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkJurnals
+    **/
+    _count?: true | AkJurnalCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkJurnalMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkJurnalMaxAggregateInputType
+  }
+
+  export type GetAkJurnalAggregateType<T extends AkJurnalAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkJurnal]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkJurnal[P]>
+      : GetScalarType<T[P], AggregateAkJurnal[P]>
+  }
+
+
+
+
+  export type AkJurnalGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkJurnalWhereInput
+    orderBy?: AkJurnalOrderByWithAggregationInput | AkJurnalOrderByWithAggregationInput[]
+    by: AkJurnalScalarFieldEnum[] | AkJurnalScalarFieldEnum
+    having?: AkJurnalScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkJurnalCountAggregateInputType | true
+    _min?: AkJurnalMinAggregateInputType
+    _max?: AkJurnalMaxAggregateInputType
+  }
+
+  export type AkJurnalGroupByOutputType = {
+    id: string
+    no: string
+    tanggal: Date
+    ket: string
+    sumber: string
+    refId: string | null
+    cabang: string | null
+    userId: string | null
+    createdAt: Date
+    _count: AkJurnalCountAggregateOutputType | null
+    _min: AkJurnalMinAggregateOutputType | null
+    _max: AkJurnalMaxAggregateOutputType | null
+  }
+
+  type GetAkJurnalGroupByPayload<T extends AkJurnalGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkJurnalGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkJurnalGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkJurnalGroupByOutputType[P]>
+            : GetScalarType<T[P], AkJurnalGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkJurnalSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    tanggal?: boolean
+    ket?: boolean
+    sumber?: boolean
+    refId?: boolean
+    cabang?: boolean
+    userId?: boolean
+    createdAt?: boolean
+    baris?: boolean | AkJurnal$barisArgs<ExtArgs>
+    _count?: boolean | AkJurnalCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akJurnal"]>
+
+  export type AkJurnalSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    tanggal?: boolean
+    ket?: boolean
+    sumber?: boolean
+    refId?: boolean
+    cabang?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["akJurnal"]>
+
+  export type AkJurnalSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    tanggal?: boolean
+    ket?: boolean
+    sumber?: boolean
+    refId?: boolean
+    cabang?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["akJurnal"]>
+
+  export type AkJurnalSelectScalar = {
+    id?: boolean
+    no?: boolean
+    tanggal?: boolean
+    ket?: boolean
+    sumber?: boolean
+    refId?: boolean
+    cabang?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }
+
+  export type AkJurnalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "no" | "tanggal" | "ket" | "sumber" | "refId" | "cabang" | "userId" | "createdAt", ExtArgs["result"]["akJurnal"]>
+  export type AkJurnalInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    baris?: boolean | AkJurnal$barisArgs<ExtArgs>
+    _count?: boolean | AkJurnalCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type AkJurnalIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type AkJurnalIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $AkJurnalPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkJurnal"
+    objects: {
+      baris: Prisma.$AkJurnalBarisPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      no: string
+      tanggal: Date
+      ket: string
+      sumber: string
+      refId: string | null
+      cabang: string | null
+      userId: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["akJurnal"]>
+    composites: {}
+  }
+
+  type AkJurnalGetPayload<S extends boolean | null | undefined | AkJurnalDefaultArgs> = $Result.GetResult<Prisma.$AkJurnalPayload, S>
+
+  type AkJurnalCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkJurnalFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkJurnalCountAggregateInputType | true
+    }
+
+  export interface AkJurnalDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkJurnal'], meta: { name: 'AkJurnal' } }
+    /**
+     * Find zero or one AkJurnal that matches the filter.
+     * @param {AkJurnalFindUniqueArgs} args - Arguments to find a AkJurnal
+     * @example
+     * // Get one AkJurnal
+     * const akJurnal = await prisma.akJurnal.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkJurnalFindUniqueArgs>(args: SelectSubset<T, AkJurnalFindUniqueArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkJurnal that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkJurnalFindUniqueOrThrowArgs} args - Arguments to find a AkJurnal
+     * @example
+     * // Get one AkJurnal
+     * const akJurnal = await prisma.akJurnal.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkJurnalFindUniqueOrThrowArgs>(args: SelectSubset<T, AkJurnalFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkJurnal that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalFindFirstArgs} args - Arguments to find a AkJurnal
+     * @example
+     * // Get one AkJurnal
+     * const akJurnal = await prisma.akJurnal.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkJurnalFindFirstArgs>(args?: SelectSubset<T, AkJurnalFindFirstArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkJurnal that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalFindFirstOrThrowArgs} args - Arguments to find a AkJurnal
+     * @example
+     * // Get one AkJurnal
+     * const akJurnal = await prisma.akJurnal.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkJurnalFindFirstOrThrowArgs>(args?: SelectSubset<T, AkJurnalFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkJurnals that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkJurnals
+     * const akJurnals = await prisma.akJurnal.findMany()
+     * 
+     * // Get first 10 AkJurnals
+     * const akJurnals = await prisma.akJurnal.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const akJurnalWithIdOnly = await prisma.akJurnal.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AkJurnalFindManyArgs>(args?: SelectSubset<T, AkJurnalFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkJurnal.
+     * @param {AkJurnalCreateArgs} args - Arguments to create a AkJurnal.
+     * @example
+     * // Create one AkJurnal
+     * const AkJurnal = await prisma.akJurnal.create({
+     *   data: {
+     *     // ... data to create a AkJurnal
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkJurnalCreateArgs>(args: SelectSubset<T, AkJurnalCreateArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkJurnals.
+     * @param {AkJurnalCreateManyArgs} args - Arguments to create many AkJurnals.
+     * @example
+     * // Create many AkJurnals
+     * const akJurnal = await prisma.akJurnal.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkJurnalCreateManyArgs>(args?: SelectSubset<T, AkJurnalCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkJurnals and returns the data saved in the database.
+     * @param {AkJurnalCreateManyAndReturnArgs} args - Arguments to create many AkJurnals.
+     * @example
+     * // Create many AkJurnals
+     * const akJurnal = await prisma.akJurnal.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkJurnals and only return the `id`
+     * const akJurnalWithIdOnly = await prisma.akJurnal.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkJurnalCreateManyAndReturnArgs>(args?: SelectSubset<T, AkJurnalCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkJurnal.
+     * @param {AkJurnalDeleteArgs} args - Arguments to delete one AkJurnal.
+     * @example
+     * // Delete one AkJurnal
+     * const AkJurnal = await prisma.akJurnal.delete({
+     *   where: {
+     *     // ... filter to delete one AkJurnal
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkJurnalDeleteArgs>(args: SelectSubset<T, AkJurnalDeleteArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkJurnal.
+     * @param {AkJurnalUpdateArgs} args - Arguments to update one AkJurnal.
+     * @example
+     * // Update one AkJurnal
+     * const akJurnal = await prisma.akJurnal.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkJurnalUpdateArgs>(args: SelectSubset<T, AkJurnalUpdateArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkJurnals.
+     * @param {AkJurnalDeleteManyArgs} args - Arguments to filter AkJurnals to delete.
+     * @example
+     * // Delete a few AkJurnals
+     * const { count } = await prisma.akJurnal.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkJurnalDeleteManyArgs>(args?: SelectSubset<T, AkJurnalDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkJurnals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkJurnals
+     * const akJurnal = await prisma.akJurnal.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkJurnalUpdateManyArgs>(args: SelectSubset<T, AkJurnalUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkJurnals and returns the data updated in the database.
+     * @param {AkJurnalUpdateManyAndReturnArgs} args - Arguments to update many AkJurnals.
+     * @example
+     * // Update many AkJurnals
+     * const akJurnal = await prisma.akJurnal.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkJurnals and only return the `id`
+     * const akJurnalWithIdOnly = await prisma.akJurnal.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkJurnalUpdateManyAndReturnArgs>(args: SelectSubset<T, AkJurnalUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkJurnal.
+     * @param {AkJurnalUpsertArgs} args - Arguments to update or create a AkJurnal.
+     * @example
+     * // Update or create a AkJurnal
+     * const akJurnal = await prisma.akJurnal.upsert({
+     *   create: {
+     *     // ... data to create a AkJurnal
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkJurnal we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkJurnalUpsertArgs>(args: SelectSubset<T, AkJurnalUpsertArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkJurnals.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalCountArgs} args - Arguments to filter AkJurnals to count.
+     * @example
+     * // Count the number of AkJurnals
+     * const count = await prisma.akJurnal.count({
+     *   where: {
+     *     // ... the filter for the AkJurnals we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkJurnalCountArgs>(
+      args?: Subset<T, AkJurnalCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkJurnalCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkJurnal.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkJurnalAggregateArgs>(args: Subset<T, AkJurnalAggregateArgs>): Prisma.PrismaPromise<GetAkJurnalAggregateType<T>>
+
+    /**
+     * Group by AkJurnal.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkJurnalGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkJurnalGroupByArgs['orderBy'] }
+        : { orderBy?: AkJurnalGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkJurnalGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkJurnalGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkJurnal model
+   */
+  readonly fields: AkJurnalFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkJurnal.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkJurnalClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    baris<T extends AkJurnal$barisArgs<ExtArgs> = {}>(args?: Subset<T, AkJurnal$barisArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkJurnal model
+   */
+  interface AkJurnalFieldRefs {
+    readonly id: FieldRef<"AkJurnal", 'String'>
+    readonly no: FieldRef<"AkJurnal", 'String'>
+    readonly tanggal: FieldRef<"AkJurnal", 'DateTime'>
+    readonly ket: FieldRef<"AkJurnal", 'String'>
+    readonly sumber: FieldRef<"AkJurnal", 'String'>
+    readonly refId: FieldRef<"AkJurnal", 'String'>
+    readonly cabang: FieldRef<"AkJurnal", 'String'>
+    readonly userId: FieldRef<"AkJurnal", 'String'>
+    readonly createdAt: FieldRef<"AkJurnal", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkJurnal findUnique
+   */
+  export type AkJurnalFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnal to fetch.
+     */
+    where: AkJurnalWhereUniqueInput
+  }
+
+  /**
+   * AkJurnal findUniqueOrThrow
+   */
+  export type AkJurnalFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnal to fetch.
+     */
+    where: AkJurnalWhereUniqueInput
+  }
+
+  /**
+   * AkJurnal findFirst
+   */
+  export type AkJurnalFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnal to fetch.
+     */
+    where?: AkJurnalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkJurnals to fetch.
+     */
+    orderBy?: AkJurnalOrderByWithRelationInput | AkJurnalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkJurnals.
+     */
+    cursor?: AkJurnalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkJurnals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkJurnals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkJurnals.
+     */
+    distinct?: AkJurnalScalarFieldEnum | AkJurnalScalarFieldEnum[]
+  }
+
+  /**
+   * AkJurnal findFirstOrThrow
+   */
+  export type AkJurnalFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnal to fetch.
+     */
+    where?: AkJurnalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkJurnals to fetch.
+     */
+    orderBy?: AkJurnalOrderByWithRelationInput | AkJurnalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkJurnals.
+     */
+    cursor?: AkJurnalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkJurnals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkJurnals.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkJurnals.
+     */
+    distinct?: AkJurnalScalarFieldEnum | AkJurnalScalarFieldEnum[]
+  }
+
+  /**
+   * AkJurnal findMany
+   */
+  export type AkJurnalFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnals to fetch.
+     */
+    where?: AkJurnalWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkJurnals to fetch.
+     */
+    orderBy?: AkJurnalOrderByWithRelationInput | AkJurnalOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkJurnals.
+     */
+    cursor?: AkJurnalWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkJurnals from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkJurnals.
+     */
+    skip?: number
+    distinct?: AkJurnalScalarFieldEnum | AkJurnalScalarFieldEnum[]
+  }
+
+  /**
+   * AkJurnal create
+   */
+  export type AkJurnalCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AkJurnal.
+     */
+    data: XOR<AkJurnalCreateInput, AkJurnalUncheckedCreateInput>
+  }
+
+  /**
+   * AkJurnal createMany
+   */
+  export type AkJurnalCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkJurnals.
+     */
+    data: AkJurnalCreateManyInput | AkJurnalCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkJurnal createManyAndReturn
+   */
+  export type AkJurnalCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkJurnals.
+     */
+    data: AkJurnalCreateManyInput | AkJurnalCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkJurnal update
+   */
+  export type AkJurnalUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AkJurnal.
+     */
+    data: XOR<AkJurnalUpdateInput, AkJurnalUncheckedUpdateInput>
+    /**
+     * Choose, which AkJurnal to update.
+     */
+    where: AkJurnalWhereUniqueInput
+  }
+
+  /**
+   * AkJurnal updateMany
+   */
+  export type AkJurnalUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkJurnals.
+     */
+    data: XOR<AkJurnalUpdateManyMutationInput, AkJurnalUncheckedUpdateManyInput>
+    /**
+     * Filter which AkJurnals to update
+     */
+    where?: AkJurnalWhereInput
+    /**
+     * Limit how many AkJurnals to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkJurnal updateManyAndReturn
+   */
+  export type AkJurnalUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * The data used to update AkJurnals.
+     */
+    data: XOR<AkJurnalUpdateManyMutationInput, AkJurnalUncheckedUpdateManyInput>
+    /**
+     * Filter which AkJurnals to update
+     */
+    where?: AkJurnalWhereInput
+    /**
+     * Limit how many AkJurnals to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkJurnal upsert
+   */
+  export type AkJurnalUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AkJurnal to update in case it exists.
+     */
+    where: AkJurnalWhereUniqueInput
+    /**
+     * In case the AkJurnal found by the `where` argument doesn't exist, create a new AkJurnal with this data.
+     */
+    create: XOR<AkJurnalCreateInput, AkJurnalUncheckedCreateInput>
+    /**
+     * In case the AkJurnal was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkJurnalUpdateInput, AkJurnalUncheckedUpdateInput>
+  }
+
+  /**
+   * AkJurnal delete
+   */
+  export type AkJurnalDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+    /**
+     * Filter which AkJurnal to delete.
+     */
+    where: AkJurnalWhereUniqueInput
+  }
+
+  /**
+   * AkJurnal deleteMany
+   */
+  export type AkJurnalDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkJurnals to delete
+     */
+    where?: AkJurnalWhereInput
+    /**
+     * Limit how many AkJurnals to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkJurnal.baris
+   */
+  export type AkJurnal$barisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    where?: AkJurnalBarisWhereInput
+    orderBy?: AkJurnalBarisOrderByWithRelationInput | AkJurnalBarisOrderByWithRelationInput[]
+    cursor?: AkJurnalBarisWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AkJurnalBarisScalarFieldEnum | AkJurnalBarisScalarFieldEnum[]
+  }
+
+  /**
+   * AkJurnal without action
+   */
+  export type AkJurnalDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnal
+     */
+    select?: AkJurnalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnal
+     */
+    omit?: AkJurnalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AkJurnalBaris
+   */
+
+  export type AggregateAkJurnalBaris = {
+    _count: AkJurnalBarisCountAggregateOutputType | null
+    _avg: AkJurnalBarisAvgAggregateOutputType | null
+    _sum: AkJurnalBarisSumAggregateOutputType | null
+    _min: AkJurnalBarisMinAggregateOutputType | null
+    _max: AkJurnalBarisMaxAggregateOutputType | null
+  }
+
+  export type AkJurnalBarisAvgAggregateOutputType = {
+    debit: Decimal | null
+    kredit: Decimal | null
+  }
+
+  export type AkJurnalBarisSumAggregateOutputType = {
+    debit: Decimal | null
+    kredit: Decimal | null
+  }
+
+  export type AkJurnalBarisMinAggregateOutputType = {
+    id: string | null
+    jurnalId: string | null
+    akun: string | null
+    debit: Decimal | null
+    kredit: Decimal | null
+    ket: string | null
+  }
+
+  export type AkJurnalBarisMaxAggregateOutputType = {
+    id: string | null
+    jurnalId: string | null
+    akun: string | null
+    debit: Decimal | null
+    kredit: Decimal | null
+    ket: string | null
+  }
+
+  export type AkJurnalBarisCountAggregateOutputType = {
+    id: number
+    jurnalId: number
+    akun: number
+    debit: number
+    kredit: number
+    ket: number
+    _all: number
+  }
+
+
+  export type AkJurnalBarisAvgAggregateInputType = {
+    debit?: true
+    kredit?: true
+  }
+
+  export type AkJurnalBarisSumAggregateInputType = {
+    debit?: true
+    kredit?: true
+  }
+
+  export type AkJurnalBarisMinAggregateInputType = {
+    id?: true
+    jurnalId?: true
+    akun?: true
+    debit?: true
+    kredit?: true
+    ket?: true
+  }
+
+  export type AkJurnalBarisMaxAggregateInputType = {
+    id?: true
+    jurnalId?: true
+    akun?: true
+    debit?: true
+    kredit?: true
+    ket?: true
+  }
+
+  export type AkJurnalBarisCountAggregateInputType = {
+    id?: true
+    jurnalId?: true
+    akun?: true
+    debit?: true
+    kredit?: true
+    ket?: true
+    _all?: true
+  }
+
+  export type AkJurnalBarisAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkJurnalBaris to aggregate.
+     */
+    where?: AkJurnalBarisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkJurnalBarises to fetch.
+     */
+    orderBy?: AkJurnalBarisOrderByWithRelationInput | AkJurnalBarisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkJurnalBarisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkJurnalBarises from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkJurnalBarises.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkJurnalBarises
+    **/
+    _count?: true | AkJurnalBarisCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AkJurnalBarisAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AkJurnalBarisSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkJurnalBarisMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkJurnalBarisMaxAggregateInputType
+  }
+
+  export type GetAkJurnalBarisAggregateType<T extends AkJurnalBarisAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkJurnalBaris]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkJurnalBaris[P]>
+      : GetScalarType<T[P], AggregateAkJurnalBaris[P]>
+  }
+
+
+
+
+  export type AkJurnalBarisGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkJurnalBarisWhereInput
+    orderBy?: AkJurnalBarisOrderByWithAggregationInput | AkJurnalBarisOrderByWithAggregationInput[]
+    by: AkJurnalBarisScalarFieldEnum[] | AkJurnalBarisScalarFieldEnum
+    having?: AkJurnalBarisScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkJurnalBarisCountAggregateInputType | true
+    _avg?: AkJurnalBarisAvgAggregateInputType
+    _sum?: AkJurnalBarisSumAggregateInputType
+    _min?: AkJurnalBarisMinAggregateInputType
+    _max?: AkJurnalBarisMaxAggregateInputType
+  }
+
+  export type AkJurnalBarisGroupByOutputType = {
+    id: string
+    jurnalId: string
+    akun: string
+    debit: Decimal
+    kredit: Decimal
+    ket: string | null
+    _count: AkJurnalBarisCountAggregateOutputType | null
+    _avg: AkJurnalBarisAvgAggregateOutputType | null
+    _sum: AkJurnalBarisSumAggregateOutputType | null
+    _min: AkJurnalBarisMinAggregateOutputType | null
+    _max: AkJurnalBarisMaxAggregateOutputType | null
+  }
+
+  type GetAkJurnalBarisGroupByPayload<T extends AkJurnalBarisGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkJurnalBarisGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkJurnalBarisGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkJurnalBarisGroupByOutputType[P]>
+            : GetScalarType<T[P], AkJurnalBarisGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkJurnalBarisSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jurnalId?: boolean
+    akun?: boolean
+    debit?: boolean
+    kredit?: boolean
+    ket?: boolean
+    jurnal?: boolean | AkJurnalDefaultArgs<ExtArgs>
+    akunRef?: boolean | AkAkunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akJurnalBaris"]>
+
+  export type AkJurnalBarisSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jurnalId?: boolean
+    akun?: boolean
+    debit?: boolean
+    kredit?: boolean
+    ket?: boolean
+    jurnal?: boolean | AkJurnalDefaultArgs<ExtArgs>
+    akunRef?: boolean | AkAkunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akJurnalBaris"]>
+
+  export type AkJurnalBarisSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jurnalId?: boolean
+    akun?: boolean
+    debit?: boolean
+    kredit?: boolean
+    ket?: boolean
+    jurnal?: boolean | AkJurnalDefaultArgs<ExtArgs>
+    akunRef?: boolean | AkAkunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akJurnalBaris"]>
+
+  export type AkJurnalBarisSelectScalar = {
+    id?: boolean
+    jurnalId?: boolean
+    akun?: boolean
+    debit?: boolean
+    kredit?: boolean
+    ket?: boolean
+  }
+
+  export type AkJurnalBarisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jurnalId" | "akun" | "debit" | "kredit" | "ket", ExtArgs["result"]["akJurnalBaris"]>
+  export type AkJurnalBarisInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jurnal?: boolean | AkJurnalDefaultArgs<ExtArgs>
+    akunRef?: boolean | AkAkunDefaultArgs<ExtArgs>
+  }
+  export type AkJurnalBarisIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jurnal?: boolean | AkJurnalDefaultArgs<ExtArgs>
+    akunRef?: boolean | AkAkunDefaultArgs<ExtArgs>
+  }
+  export type AkJurnalBarisIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jurnal?: boolean | AkJurnalDefaultArgs<ExtArgs>
+    akunRef?: boolean | AkAkunDefaultArgs<ExtArgs>
+  }
+
+  export type $AkJurnalBarisPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkJurnalBaris"
+    objects: {
+      jurnal: Prisma.$AkJurnalPayload<ExtArgs>
+      akunRef: Prisma.$AkAkunPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      jurnalId: string
+      akun: string
+      debit: Prisma.Decimal
+      kredit: Prisma.Decimal
+      ket: string | null
+    }, ExtArgs["result"]["akJurnalBaris"]>
+    composites: {}
+  }
+
+  type AkJurnalBarisGetPayload<S extends boolean | null | undefined | AkJurnalBarisDefaultArgs> = $Result.GetResult<Prisma.$AkJurnalBarisPayload, S>
+
+  type AkJurnalBarisCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkJurnalBarisFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkJurnalBarisCountAggregateInputType | true
+    }
+
+  export interface AkJurnalBarisDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkJurnalBaris'], meta: { name: 'AkJurnalBaris' } }
+    /**
+     * Find zero or one AkJurnalBaris that matches the filter.
+     * @param {AkJurnalBarisFindUniqueArgs} args - Arguments to find a AkJurnalBaris
+     * @example
+     * // Get one AkJurnalBaris
+     * const akJurnalBaris = await prisma.akJurnalBaris.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkJurnalBarisFindUniqueArgs>(args: SelectSubset<T, AkJurnalBarisFindUniqueArgs<ExtArgs>>): Prisma__AkJurnalBarisClient<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkJurnalBaris that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkJurnalBarisFindUniqueOrThrowArgs} args - Arguments to find a AkJurnalBaris
+     * @example
+     * // Get one AkJurnalBaris
+     * const akJurnalBaris = await prisma.akJurnalBaris.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkJurnalBarisFindUniqueOrThrowArgs>(args: SelectSubset<T, AkJurnalBarisFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkJurnalBarisClient<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkJurnalBaris that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalBarisFindFirstArgs} args - Arguments to find a AkJurnalBaris
+     * @example
+     * // Get one AkJurnalBaris
+     * const akJurnalBaris = await prisma.akJurnalBaris.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkJurnalBarisFindFirstArgs>(args?: SelectSubset<T, AkJurnalBarisFindFirstArgs<ExtArgs>>): Prisma__AkJurnalBarisClient<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkJurnalBaris that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalBarisFindFirstOrThrowArgs} args - Arguments to find a AkJurnalBaris
+     * @example
+     * // Get one AkJurnalBaris
+     * const akJurnalBaris = await prisma.akJurnalBaris.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkJurnalBarisFindFirstOrThrowArgs>(args?: SelectSubset<T, AkJurnalBarisFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkJurnalBarisClient<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkJurnalBarises that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalBarisFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkJurnalBarises
+     * const akJurnalBarises = await prisma.akJurnalBaris.findMany()
+     * 
+     * // Get first 10 AkJurnalBarises
+     * const akJurnalBarises = await prisma.akJurnalBaris.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const akJurnalBarisWithIdOnly = await prisma.akJurnalBaris.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AkJurnalBarisFindManyArgs>(args?: SelectSubset<T, AkJurnalBarisFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkJurnalBaris.
+     * @param {AkJurnalBarisCreateArgs} args - Arguments to create a AkJurnalBaris.
+     * @example
+     * // Create one AkJurnalBaris
+     * const AkJurnalBaris = await prisma.akJurnalBaris.create({
+     *   data: {
+     *     // ... data to create a AkJurnalBaris
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkJurnalBarisCreateArgs>(args: SelectSubset<T, AkJurnalBarisCreateArgs<ExtArgs>>): Prisma__AkJurnalBarisClient<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkJurnalBarises.
+     * @param {AkJurnalBarisCreateManyArgs} args - Arguments to create many AkJurnalBarises.
+     * @example
+     * // Create many AkJurnalBarises
+     * const akJurnalBaris = await prisma.akJurnalBaris.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkJurnalBarisCreateManyArgs>(args?: SelectSubset<T, AkJurnalBarisCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkJurnalBarises and returns the data saved in the database.
+     * @param {AkJurnalBarisCreateManyAndReturnArgs} args - Arguments to create many AkJurnalBarises.
+     * @example
+     * // Create many AkJurnalBarises
+     * const akJurnalBaris = await prisma.akJurnalBaris.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkJurnalBarises and only return the `id`
+     * const akJurnalBarisWithIdOnly = await prisma.akJurnalBaris.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkJurnalBarisCreateManyAndReturnArgs>(args?: SelectSubset<T, AkJurnalBarisCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkJurnalBaris.
+     * @param {AkJurnalBarisDeleteArgs} args - Arguments to delete one AkJurnalBaris.
+     * @example
+     * // Delete one AkJurnalBaris
+     * const AkJurnalBaris = await prisma.akJurnalBaris.delete({
+     *   where: {
+     *     // ... filter to delete one AkJurnalBaris
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkJurnalBarisDeleteArgs>(args: SelectSubset<T, AkJurnalBarisDeleteArgs<ExtArgs>>): Prisma__AkJurnalBarisClient<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkJurnalBaris.
+     * @param {AkJurnalBarisUpdateArgs} args - Arguments to update one AkJurnalBaris.
+     * @example
+     * // Update one AkJurnalBaris
+     * const akJurnalBaris = await prisma.akJurnalBaris.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkJurnalBarisUpdateArgs>(args: SelectSubset<T, AkJurnalBarisUpdateArgs<ExtArgs>>): Prisma__AkJurnalBarisClient<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkJurnalBarises.
+     * @param {AkJurnalBarisDeleteManyArgs} args - Arguments to filter AkJurnalBarises to delete.
+     * @example
+     * // Delete a few AkJurnalBarises
+     * const { count } = await prisma.akJurnalBaris.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkJurnalBarisDeleteManyArgs>(args?: SelectSubset<T, AkJurnalBarisDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkJurnalBarises.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalBarisUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkJurnalBarises
+     * const akJurnalBaris = await prisma.akJurnalBaris.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkJurnalBarisUpdateManyArgs>(args: SelectSubset<T, AkJurnalBarisUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkJurnalBarises and returns the data updated in the database.
+     * @param {AkJurnalBarisUpdateManyAndReturnArgs} args - Arguments to update many AkJurnalBarises.
+     * @example
+     * // Update many AkJurnalBarises
+     * const akJurnalBaris = await prisma.akJurnalBaris.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkJurnalBarises and only return the `id`
+     * const akJurnalBarisWithIdOnly = await prisma.akJurnalBaris.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkJurnalBarisUpdateManyAndReturnArgs>(args: SelectSubset<T, AkJurnalBarisUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkJurnalBaris.
+     * @param {AkJurnalBarisUpsertArgs} args - Arguments to update or create a AkJurnalBaris.
+     * @example
+     * // Update or create a AkJurnalBaris
+     * const akJurnalBaris = await prisma.akJurnalBaris.upsert({
+     *   create: {
+     *     // ... data to create a AkJurnalBaris
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkJurnalBaris we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkJurnalBarisUpsertArgs>(args: SelectSubset<T, AkJurnalBarisUpsertArgs<ExtArgs>>): Prisma__AkJurnalBarisClient<$Result.GetResult<Prisma.$AkJurnalBarisPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkJurnalBarises.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalBarisCountArgs} args - Arguments to filter AkJurnalBarises to count.
+     * @example
+     * // Count the number of AkJurnalBarises
+     * const count = await prisma.akJurnalBaris.count({
+     *   where: {
+     *     // ... the filter for the AkJurnalBarises we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkJurnalBarisCountArgs>(
+      args?: Subset<T, AkJurnalBarisCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkJurnalBarisCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkJurnalBaris.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalBarisAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkJurnalBarisAggregateArgs>(args: Subset<T, AkJurnalBarisAggregateArgs>): Prisma.PrismaPromise<GetAkJurnalBarisAggregateType<T>>
+
+    /**
+     * Group by AkJurnalBaris.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkJurnalBarisGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkJurnalBarisGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkJurnalBarisGroupByArgs['orderBy'] }
+        : { orderBy?: AkJurnalBarisGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkJurnalBarisGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkJurnalBarisGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkJurnalBaris model
+   */
+  readonly fields: AkJurnalBarisFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkJurnalBaris.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkJurnalBarisClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    jurnal<T extends AkJurnalDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AkJurnalDefaultArgs<ExtArgs>>): Prisma__AkJurnalClient<$Result.GetResult<Prisma.$AkJurnalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    akunRef<T extends AkAkunDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AkAkunDefaultArgs<ExtArgs>>): Prisma__AkAkunClient<$Result.GetResult<Prisma.$AkAkunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkJurnalBaris model
+   */
+  interface AkJurnalBarisFieldRefs {
+    readonly id: FieldRef<"AkJurnalBaris", 'String'>
+    readonly jurnalId: FieldRef<"AkJurnalBaris", 'String'>
+    readonly akun: FieldRef<"AkJurnalBaris", 'String'>
+    readonly debit: FieldRef<"AkJurnalBaris", 'Decimal'>
+    readonly kredit: FieldRef<"AkJurnalBaris", 'Decimal'>
+    readonly ket: FieldRef<"AkJurnalBaris", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkJurnalBaris findUnique
+   */
+  export type AkJurnalBarisFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnalBaris to fetch.
+     */
+    where: AkJurnalBarisWhereUniqueInput
+  }
+
+  /**
+   * AkJurnalBaris findUniqueOrThrow
+   */
+  export type AkJurnalBarisFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnalBaris to fetch.
+     */
+    where: AkJurnalBarisWhereUniqueInput
+  }
+
+  /**
+   * AkJurnalBaris findFirst
+   */
+  export type AkJurnalBarisFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnalBaris to fetch.
+     */
+    where?: AkJurnalBarisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkJurnalBarises to fetch.
+     */
+    orderBy?: AkJurnalBarisOrderByWithRelationInput | AkJurnalBarisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkJurnalBarises.
+     */
+    cursor?: AkJurnalBarisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkJurnalBarises from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkJurnalBarises.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkJurnalBarises.
+     */
+    distinct?: AkJurnalBarisScalarFieldEnum | AkJurnalBarisScalarFieldEnum[]
+  }
+
+  /**
+   * AkJurnalBaris findFirstOrThrow
+   */
+  export type AkJurnalBarisFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnalBaris to fetch.
+     */
+    where?: AkJurnalBarisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkJurnalBarises to fetch.
+     */
+    orderBy?: AkJurnalBarisOrderByWithRelationInput | AkJurnalBarisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkJurnalBarises.
+     */
+    cursor?: AkJurnalBarisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkJurnalBarises from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkJurnalBarises.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkJurnalBarises.
+     */
+    distinct?: AkJurnalBarisScalarFieldEnum | AkJurnalBarisScalarFieldEnum[]
+  }
+
+  /**
+   * AkJurnalBaris findMany
+   */
+  export type AkJurnalBarisFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * Filter, which AkJurnalBarises to fetch.
+     */
+    where?: AkJurnalBarisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkJurnalBarises to fetch.
+     */
+    orderBy?: AkJurnalBarisOrderByWithRelationInput | AkJurnalBarisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkJurnalBarises.
+     */
+    cursor?: AkJurnalBarisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkJurnalBarises from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkJurnalBarises.
+     */
+    skip?: number
+    distinct?: AkJurnalBarisScalarFieldEnum | AkJurnalBarisScalarFieldEnum[]
+  }
+
+  /**
+   * AkJurnalBaris create
+   */
+  export type AkJurnalBarisCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AkJurnalBaris.
+     */
+    data: XOR<AkJurnalBarisCreateInput, AkJurnalBarisUncheckedCreateInput>
+  }
+
+  /**
+   * AkJurnalBaris createMany
+   */
+  export type AkJurnalBarisCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkJurnalBarises.
+     */
+    data: AkJurnalBarisCreateManyInput | AkJurnalBarisCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkJurnalBaris createManyAndReturn
+   */
+  export type AkJurnalBarisCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkJurnalBarises.
+     */
+    data: AkJurnalBarisCreateManyInput | AkJurnalBarisCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AkJurnalBaris update
+   */
+  export type AkJurnalBarisUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AkJurnalBaris.
+     */
+    data: XOR<AkJurnalBarisUpdateInput, AkJurnalBarisUncheckedUpdateInput>
+    /**
+     * Choose, which AkJurnalBaris to update.
+     */
+    where: AkJurnalBarisWhereUniqueInput
+  }
+
+  /**
+   * AkJurnalBaris updateMany
+   */
+  export type AkJurnalBarisUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkJurnalBarises.
+     */
+    data: XOR<AkJurnalBarisUpdateManyMutationInput, AkJurnalBarisUncheckedUpdateManyInput>
+    /**
+     * Filter which AkJurnalBarises to update
+     */
+    where?: AkJurnalBarisWhereInput
+    /**
+     * Limit how many AkJurnalBarises to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkJurnalBaris updateManyAndReturn
+   */
+  export type AkJurnalBarisUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * The data used to update AkJurnalBarises.
+     */
+    data: XOR<AkJurnalBarisUpdateManyMutationInput, AkJurnalBarisUncheckedUpdateManyInput>
+    /**
+     * Filter which AkJurnalBarises to update
+     */
+    where?: AkJurnalBarisWhereInput
+    /**
+     * Limit how many AkJurnalBarises to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AkJurnalBaris upsert
+   */
+  export type AkJurnalBarisUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AkJurnalBaris to update in case it exists.
+     */
+    where: AkJurnalBarisWhereUniqueInput
+    /**
+     * In case the AkJurnalBaris found by the `where` argument doesn't exist, create a new AkJurnalBaris with this data.
+     */
+    create: XOR<AkJurnalBarisCreateInput, AkJurnalBarisUncheckedCreateInput>
+    /**
+     * In case the AkJurnalBaris was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkJurnalBarisUpdateInput, AkJurnalBarisUncheckedUpdateInput>
+  }
+
+  /**
+   * AkJurnalBaris delete
+   */
+  export type AkJurnalBarisDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+    /**
+     * Filter which AkJurnalBaris to delete.
+     */
+    where: AkJurnalBarisWhereUniqueInput
+  }
+
+  /**
+   * AkJurnalBaris deleteMany
+   */
+  export type AkJurnalBarisDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkJurnalBarises to delete
+     */
+    where?: AkJurnalBarisWhereInput
+    /**
+     * Limit how many AkJurnalBarises to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkJurnalBaris without action
+   */
+  export type AkJurnalBarisDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkJurnalBaris
+     */
+    select?: AkJurnalBarisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkJurnalBaris
+     */
+    omit?: AkJurnalBarisOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkJurnalBarisInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AkPemasok
+   */
+
+  export type AggregateAkPemasok = {
+    _count: AkPemasokCountAggregateOutputType | null
+    _min: AkPemasokMinAggregateOutputType | null
+    _max: AkPemasokMaxAggregateOutputType | null
+  }
+
+  export type AkPemasokMinAggregateOutputType = {
+    id: string | null
+    kode: string | null
+    nama: string | null
+    mataUang: string | null
+    termin: string | null
+    npwp: string | null
+  }
+
+  export type AkPemasokMaxAggregateOutputType = {
+    id: string | null
+    kode: string | null
+    nama: string | null
+    mataUang: string | null
+    termin: string | null
+    npwp: string | null
+  }
+
+  export type AkPemasokCountAggregateOutputType = {
+    id: number
+    kode: number
+    nama: number
+    mataUang: number
+    termin: number
+    npwp: number
+    _all: number
+  }
+
+
+  export type AkPemasokMinAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    mataUang?: true
+    termin?: true
+    npwp?: true
+  }
+
+  export type AkPemasokMaxAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    mataUang?: true
+    termin?: true
+    npwp?: true
+  }
+
+  export type AkPemasokCountAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    mataUang?: true
+    termin?: true
+    npwp?: true
+    _all?: true
+  }
+
+  export type AkPemasokAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkPemasok to aggregate.
+     */
+    where?: AkPemasokWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkPemasoks to fetch.
+     */
+    orderBy?: AkPemasokOrderByWithRelationInput | AkPemasokOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkPemasokWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkPemasoks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkPemasoks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkPemasoks
+    **/
+    _count?: true | AkPemasokCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkPemasokMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkPemasokMaxAggregateInputType
+  }
+
+  export type GetAkPemasokAggregateType<T extends AkPemasokAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkPemasok]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkPemasok[P]>
+      : GetScalarType<T[P], AggregateAkPemasok[P]>
+  }
+
+
+
+
+  export type AkPemasokGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkPemasokWhereInput
+    orderBy?: AkPemasokOrderByWithAggregationInput | AkPemasokOrderByWithAggregationInput[]
+    by: AkPemasokScalarFieldEnum[] | AkPemasokScalarFieldEnum
+    having?: AkPemasokScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkPemasokCountAggregateInputType | true
+    _min?: AkPemasokMinAggregateInputType
+    _max?: AkPemasokMaxAggregateInputType
+  }
+
+  export type AkPemasokGroupByOutputType = {
+    id: string
+    kode: string
+    nama: string
+    mataUang: string
+    termin: string | null
+    npwp: string | null
+    _count: AkPemasokCountAggregateOutputType | null
+    _min: AkPemasokMinAggregateOutputType | null
+    _max: AkPemasokMaxAggregateOutputType | null
+  }
+
+  type GetAkPemasokGroupByPayload<T extends AkPemasokGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkPemasokGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkPemasokGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkPemasokGroupByOutputType[P]>
+            : GetScalarType<T[P], AkPemasokGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkPemasokSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    mataUang?: boolean
+    termin?: boolean
+    npwp?: boolean
+  }, ExtArgs["result"]["akPemasok"]>
+
+  export type AkPemasokSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    mataUang?: boolean
+    termin?: boolean
+    npwp?: boolean
+  }, ExtArgs["result"]["akPemasok"]>
+
+  export type AkPemasokSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    mataUang?: boolean
+    termin?: boolean
+    npwp?: boolean
+  }, ExtArgs["result"]["akPemasok"]>
+
+  export type AkPemasokSelectScalar = {
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    mataUang?: boolean
+    termin?: boolean
+    npwp?: boolean
+  }
+
+  export type AkPemasokOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kode" | "nama" | "mataUang" | "termin" | "npwp", ExtArgs["result"]["akPemasok"]>
+
+  export type $AkPemasokPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkPemasok"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      kode: string
+      nama: string
+      mataUang: string
+      termin: string | null
+      npwp: string | null
+    }, ExtArgs["result"]["akPemasok"]>
+    composites: {}
+  }
+
+  type AkPemasokGetPayload<S extends boolean | null | undefined | AkPemasokDefaultArgs> = $Result.GetResult<Prisma.$AkPemasokPayload, S>
+
+  type AkPemasokCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkPemasokFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkPemasokCountAggregateInputType | true
+    }
+
+  export interface AkPemasokDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkPemasok'], meta: { name: 'AkPemasok' } }
+    /**
+     * Find zero or one AkPemasok that matches the filter.
+     * @param {AkPemasokFindUniqueArgs} args - Arguments to find a AkPemasok
+     * @example
+     * // Get one AkPemasok
+     * const akPemasok = await prisma.akPemasok.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkPemasokFindUniqueArgs>(args: SelectSubset<T, AkPemasokFindUniqueArgs<ExtArgs>>): Prisma__AkPemasokClient<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkPemasok that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkPemasokFindUniqueOrThrowArgs} args - Arguments to find a AkPemasok
+     * @example
+     * // Get one AkPemasok
+     * const akPemasok = await prisma.akPemasok.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkPemasokFindUniqueOrThrowArgs>(args: SelectSubset<T, AkPemasokFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkPemasokClient<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkPemasok that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkPemasokFindFirstArgs} args - Arguments to find a AkPemasok
+     * @example
+     * // Get one AkPemasok
+     * const akPemasok = await prisma.akPemasok.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkPemasokFindFirstArgs>(args?: SelectSubset<T, AkPemasokFindFirstArgs<ExtArgs>>): Prisma__AkPemasokClient<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkPemasok that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkPemasokFindFirstOrThrowArgs} args - Arguments to find a AkPemasok
+     * @example
+     * // Get one AkPemasok
+     * const akPemasok = await prisma.akPemasok.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkPemasokFindFirstOrThrowArgs>(args?: SelectSubset<T, AkPemasokFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkPemasokClient<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkPemasoks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkPemasokFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkPemasoks
+     * const akPemasoks = await prisma.akPemasok.findMany()
+     * 
+     * // Get first 10 AkPemasoks
+     * const akPemasoks = await prisma.akPemasok.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const akPemasokWithIdOnly = await prisma.akPemasok.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AkPemasokFindManyArgs>(args?: SelectSubset<T, AkPemasokFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkPemasok.
+     * @param {AkPemasokCreateArgs} args - Arguments to create a AkPemasok.
+     * @example
+     * // Create one AkPemasok
+     * const AkPemasok = await prisma.akPemasok.create({
+     *   data: {
+     *     // ... data to create a AkPemasok
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkPemasokCreateArgs>(args: SelectSubset<T, AkPemasokCreateArgs<ExtArgs>>): Prisma__AkPemasokClient<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkPemasoks.
+     * @param {AkPemasokCreateManyArgs} args - Arguments to create many AkPemasoks.
+     * @example
+     * // Create many AkPemasoks
+     * const akPemasok = await prisma.akPemasok.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkPemasokCreateManyArgs>(args?: SelectSubset<T, AkPemasokCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkPemasoks and returns the data saved in the database.
+     * @param {AkPemasokCreateManyAndReturnArgs} args - Arguments to create many AkPemasoks.
+     * @example
+     * // Create many AkPemasoks
+     * const akPemasok = await prisma.akPemasok.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkPemasoks and only return the `id`
+     * const akPemasokWithIdOnly = await prisma.akPemasok.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkPemasokCreateManyAndReturnArgs>(args?: SelectSubset<T, AkPemasokCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkPemasok.
+     * @param {AkPemasokDeleteArgs} args - Arguments to delete one AkPemasok.
+     * @example
+     * // Delete one AkPemasok
+     * const AkPemasok = await prisma.akPemasok.delete({
+     *   where: {
+     *     // ... filter to delete one AkPemasok
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkPemasokDeleteArgs>(args: SelectSubset<T, AkPemasokDeleteArgs<ExtArgs>>): Prisma__AkPemasokClient<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkPemasok.
+     * @param {AkPemasokUpdateArgs} args - Arguments to update one AkPemasok.
+     * @example
+     * // Update one AkPemasok
+     * const akPemasok = await prisma.akPemasok.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkPemasokUpdateArgs>(args: SelectSubset<T, AkPemasokUpdateArgs<ExtArgs>>): Prisma__AkPemasokClient<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkPemasoks.
+     * @param {AkPemasokDeleteManyArgs} args - Arguments to filter AkPemasoks to delete.
+     * @example
+     * // Delete a few AkPemasoks
+     * const { count } = await prisma.akPemasok.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkPemasokDeleteManyArgs>(args?: SelectSubset<T, AkPemasokDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkPemasoks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkPemasokUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkPemasoks
+     * const akPemasok = await prisma.akPemasok.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkPemasokUpdateManyArgs>(args: SelectSubset<T, AkPemasokUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkPemasoks and returns the data updated in the database.
+     * @param {AkPemasokUpdateManyAndReturnArgs} args - Arguments to update many AkPemasoks.
+     * @example
+     * // Update many AkPemasoks
+     * const akPemasok = await prisma.akPemasok.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkPemasoks and only return the `id`
+     * const akPemasokWithIdOnly = await prisma.akPemasok.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkPemasokUpdateManyAndReturnArgs>(args: SelectSubset<T, AkPemasokUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkPemasok.
+     * @param {AkPemasokUpsertArgs} args - Arguments to update or create a AkPemasok.
+     * @example
+     * // Update or create a AkPemasok
+     * const akPemasok = await prisma.akPemasok.upsert({
+     *   create: {
+     *     // ... data to create a AkPemasok
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkPemasok we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkPemasokUpsertArgs>(args: SelectSubset<T, AkPemasokUpsertArgs<ExtArgs>>): Prisma__AkPemasokClient<$Result.GetResult<Prisma.$AkPemasokPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkPemasoks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkPemasokCountArgs} args - Arguments to filter AkPemasoks to count.
+     * @example
+     * // Count the number of AkPemasoks
+     * const count = await prisma.akPemasok.count({
+     *   where: {
+     *     // ... the filter for the AkPemasoks we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkPemasokCountArgs>(
+      args?: Subset<T, AkPemasokCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkPemasokCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkPemasok.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkPemasokAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkPemasokAggregateArgs>(args: Subset<T, AkPemasokAggregateArgs>): Prisma.PrismaPromise<GetAkPemasokAggregateType<T>>
+
+    /**
+     * Group by AkPemasok.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkPemasokGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkPemasokGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkPemasokGroupByArgs['orderBy'] }
+        : { orderBy?: AkPemasokGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkPemasokGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkPemasokGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkPemasok model
+   */
+  readonly fields: AkPemasokFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkPemasok.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkPemasokClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkPemasok model
+   */
+  interface AkPemasokFieldRefs {
+    readonly id: FieldRef<"AkPemasok", 'String'>
+    readonly kode: FieldRef<"AkPemasok", 'String'>
+    readonly nama: FieldRef<"AkPemasok", 'String'>
+    readonly mataUang: FieldRef<"AkPemasok", 'String'>
+    readonly termin: FieldRef<"AkPemasok", 'String'>
+    readonly npwp: FieldRef<"AkPemasok", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkPemasok findUnique
+   */
+  export type AkPemasokFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * Filter, which AkPemasok to fetch.
+     */
+    where: AkPemasokWhereUniqueInput
+  }
+
+  /**
+   * AkPemasok findUniqueOrThrow
+   */
+  export type AkPemasokFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * Filter, which AkPemasok to fetch.
+     */
+    where: AkPemasokWhereUniqueInput
+  }
+
+  /**
+   * AkPemasok findFirst
+   */
+  export type AkPemasokFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * Filter, which AkPemasok to fetch.
+     */
+    where?: AkPemasokWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkPemasoks to fetch.
+     */
+    orderBy?: AkPemasokOrderByWithRelationInput | AkPemasokOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkPemasoks.
+     */
+    cursor?: AkPemasokWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkPemasoks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkPemasoks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkPemasoks.
+     */
+    distinct?: AkPemasokScalarFieldEnum | AkPemasokScalarFieldEnum[]
+  }
+
+  /**
+   * AkPemasok findFirstOrThrow
+   */
+  export type AkPemasokFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * Filter, which AkPemasok to fetch.
+     */
+    where?: AkPemasokWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkPemasoks to fetch.
+     */
+    orderBy?: AkPemasokOrderByWithRelationInput | AkPemasokOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkPemasoks.
+     */
+    cursor?: AkPemasokWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkPemasoks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkPemasoks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkPemasoks.
+     */
+    distinct?: AkPemasokScalarFieldEnum | AkPemasokScalarFieldEnum[]
+  }
+
+  /**
+   * AkPemasok findMany
+   */
+  export type AkPemasokFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * Filter, which AkPemasoks to fetch.
+     */
+    where?: AkPemasokWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkPemasoks to fetch.
+     */
+    orderBy?: AkPemasokOrderByWithRelationInput | AkPemasokOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkPemasoks.
+     */
+    cursor?: AkPemasokWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkPemasoks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkPemasoks.
+     */
+    skip?: number
+    distinct?: AkPemasokScalarFieldEnum | AkPemasokScalarFieldEnum[]
+  }
+
+  /**
+   * AkPemasok create
+   */
+  export type AkPemasokCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AkPemasok.
+     */
+    data: XOR<AkPemasokCreateInput, AkPemasokUncheckedCreateInput>
+  }
+
+  /**
+   * AkPemasok createMany
+   */
+  export type AkPemasokCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkPemasoks.
+     */
+    data: AkPemasokCreateManyInput | AkPemasokCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkPemasok createManyAndReturn
+   */
+  export type AkPemasokCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkPemasoks.
+     */
+    data: AkPemasokCreateManyInput | AkPemasokCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkPemasok update
+   */
+  export type AkPemasokUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AkPemasok.
+     */
+    data: XOR<AkPemasokUpdateInput, AkPemasokUncheckedUpdateInput>
+    /**
+     * Choose, which AkPemasok to update.
+     */
+    where: AkPemasokWhereUniqueInput
+  }
+
+  /**
+   * AkPemasok updateMany
+   */
+  export type AkPemasokUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkPemasoks.
+     */
+    data: XOR<AkPemasokUpdateManyMutationInput, AkPemasokUncheckedUpdateManyInput>
+    /**
+     * Filter which AkPemasoks to update
+     */
+    where?: AkPemasokWhereInput
+    /**
+     * Limit how many AkPemasoks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkPemasok updateManyAndReturn
+   */
+  export type AkPemasokUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * The data used to update AkPemasoks.
+     */
+    data: XOR<AkPemasokUpdateManyMutationInput, AkPemasokUncheckedUpdateManyInput>
+    /**
+     * Filter which AkPemasoks to update
+     */
+    where?: AkPemasokWhereInput
+    /**
+     * Limit how many AkPemasoks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkPemasok upsert
+   */
+  export type AkPemasokUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AkPemasok to update in case it exists.
+     */
+    where: AkPemasokWhereUniqueInput
+    /**
+     * In case the AkPemasok found by the `where` argument doesn't exist, create a new AkPemasok with this data.
+     */
+    create: XOR<AkPemasokCreateInput, AkPemasokUncheckedCreateInput>
+    /**
+     * In case the AkPemasok was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkPemasokUpdateInput, AkPemasokUncheckedUpdateInput>
+  }
+
+  /**
+   * AkPemasok delete
+   */
+  export type AkPemasokDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+    /**
+     * Filter which AkPemasok to delete.
+     */
+    where: AkPemasokWhereUniqueInput
+  }
+
+  /**
+   * AkPemasok deleteMany
+   */
+  export type AkPemasokDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkPemasoks to delete
+     */
+    where?: AkPemasokWhereInput
+    /**
+     * Limit how many AkPemasoks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkPemasok without action
+   */
+  export type AkPemasokDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkPemasok
+     */
+    select?: AkPemasokSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkPemasok
+     */
+    omit?: AkPemasokOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AkFaktur
+   */
+
+  export type AggregateAkFaktur = {
+    _count: AkFakturCountAggregateOutputType | null
+    _avg: AkFakturAvgAggregateOutputType | null
+    _sum: AkFakturSumAggregateOutputType | null
+    _min: AkFakturMinAggregateOutputType | null
+    _max: AkFakturMaxAggregateOutputType | null
+  }
+
+  export type AkFakturAvgAggregateOutputType = {
+    total: Decimal | null
+    sisaAwal: Decimal | null
+  }
+
+  export type AkFakturSumAggregateOutputType = {
+    total: Decimal | null
+    sisaAwal: Decimal | null
+  }
+
+  export type AkFakturMinAggregateOutputType = {
+    id: string | null
+    jenis: string | null
+    no: string | null
+    pihak: string | null
+    tanggal: Date | null
+    jatuhTempo: Date | null
+    total: Decimal | null
+    sisaAwal: Decimal | null
+    ket: string | null
+    awal: boolean | null
+    userId: string | null
+    createdAt: Date | null
+  }
+
+  export type AkFakturMaxAggregateOutputType = {
+    id: string | null
+    jenis: string | null
+    no: string | null
+    pihak: string | null
+    tanggal: Date | null
+    jatuhTempo: Date | null
+    total: Decimal | null
+    sisaAwal: Decimal | null
+    ket: string | null
+    awal: boolean | null
+    userId: string | null
+    createdAt: Date | null
+  }
+
+  export type AkFakturCountAggregateOutputType = {
+    id: number
+    jenis: number
+    no: number
+    pihak: number
+    tanggal: number
+    jatuhTempo: number
+    total: number
+    sisaAwal: number
+    ket: number
+    awal: number
+    userId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AkFakturAvgAggregateInputType = {
+    total?: true
+    sisaAwal?: true
+  }
+
+  export type AkFakturSumAggregateInputType = {
+    total?: true
+    sisaAwal?: true
+  }
+
+  export type AkFakturMinAggregateInputType = {
+    id?: true
+    jenis?: true
+    no?: true
+    pihak?: true
+    tanggal?: true
+    jatuhTempo?: true
+    total?: true
+    sisaAwal?: true
+    ket?: true
+    awal?: true
+    userId?: true
+    createdAt?: true
+  }
+
+  export type AkFakturMaxAggregateInputType = {
+    id?: true
+    jenis?: true
+    no?: true
+    pihak?: true
+    tanggal?: true
+    jatuhTempo?: true
+    total?: true
+    sisaAwal?: true
+    ket?: true
+    awal?: true
+    userId?: true
+    createdAt?: true
+  }
+
+  export type AkFakturCountAggregateInputType = {
+    id?: true
+    jenis?: true
+    no?: true
+    pihak?: true
+    tanggal?: true
+    jatuhTempo?: true
+    total?: true
+    sisaAwal?: true
+    ket?: true
+    awal?: true
+    userId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AkFakturAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkFaktur to aggregate.
+     */
+    where?: AkFakturWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkFakturs to fetch.
+     */
+    orderBy?: AkFakturOrderByWithRelationInput | AkFakturOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkFakturWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkFakturs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkFakturs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkFakturs
+    **/
+    _count?: true | AkFakturCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AkFakturAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AkFakturSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkFakturMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkFakturMaxAggregateInputType
+  }
+
+  export type GetAkFakturAggregateType<T extends AkFakturAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkFaktur]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkFaktur[P]>
+      : GetScalarType<T[P], AggregateAkFaktur[P]>
+  }
+
+
+
+
+  export type AkFakturGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkFakturWhereInput
+    orderBy?: AkFakturOrderByWithAggregationInput | AkFakturOrderByWithAggregationInput[]
+    by: AkFakturScalarFieldEnum[] | AkFakturScalarFieldEnum
+    having?: AkFakturScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkFakturCountAggregateInputType | true
+    _avg?: AkFakturAvgAggregateInputType
+    _sum?: AkFakturSumAggregateInputType
+    _min?: AkFakturMinAggregateInputType
+    _max?: AkFakturMaxAggregateInputType
+  }
+
+  export type AkFakturGroupByOutputType = {
+    id: string
+    jenis: string
+    no: string
+    pihak: string
+    tanggal: Date
+    jatuhTempo: Date | null
+    total: Decimal
+    sisaAwal: Decimal | null
+    ket: string | null
+    awal: boolean
+    userId: string | null
+    createdAt: Date
+    _count: AkFakturCountAggregateOutputType | null
+    _avg: AkFakturAvgAggregateOutputType | null
+    _sum: AkFakturSumAggregateOutputType | null
+    _min: AkFakturMinAggregateOutputType | null
+    _max: AkFakturMaxAggregateOutputType | null
+  }
+
+  type GetAkFakturGroupByPayload<T extends AkFakturGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkFakturGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkFakturGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkFakturGroupByOutputType[P]>
+            : GetScalarType<T[P], AkFakturGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkFakturSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jenis?: boolean
+    no?: boolean
+    pihak?: boolean
+    tanggal?: boolean
+    jatuhTempo?: boolean
+    total?: boolean
+    sisaAwal?: boolean
+    ket?: boolean
+    awal?: boolean
+    userId?: boolean
+    createdAt?: boolean
+    bayar?: boolean | AkFaktur$bayarArgs<ExtArgs>
+    _count?: boolean | AkFakturCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akFaktur"]>
+
+  export type AkFakturSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jenis?: boolean
+    no?: boolean
+    pihak?: boolean
+    tanggal?: boolean
+    jatuhTempo?: boolean
+    total?: boolean
+    sisaAwal?: boolean
+    ket?: boolean
+    awal?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["akFaktur"]>
+
+  export type AkFakturSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jenis?: boolean
+    no?: boolean
+    pihak?: boolean
+    tanggal?: boolean
+    jatuhTempo?: boolean
+    total?: boolean
+    sisaAwal?: boolean
+    ket?: boolean
+    awal?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["akFaktur"]>
+
+  export type AkFakturSelectScalar = {
+    id?: boolean
+    jenis?: boolean
+    no?: boolean
+    pihak?: boolean
+    tanggal?: boolean
+    jatuhTempo?: boolean
+    total?: boolean
+    sisaAwal?: boolean
+    ket?: boolean
+    awal?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }
+
+  export type AkFakturOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jenis" | "no" | "pihak" | "tanggal" | "jatuhTempo" | "total" | "sisaAwal" | "ket" | "awal" | "userId" | "createdAt", ExtArgs["result"]["akFaktur"]>
+  export type AkFakturInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bayar?: boolean | AkFaktur$bayarArgs<ExtArgs>
+    _count?: boolean | AkFakturCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type AkFakturIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type AkFakturIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $AkFakturPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkFaktur"
+    objects: {
+      bayar: Prisma.$AkBayarPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      jenis: string
+      no: string
+      pihak: string
+      tanggal: Date
+      jatuhTempo: Date | null
+      total: Prisma.Decimal
+      sisaAwal: Prisma.Decimal | null
+      ket: string | null
+      awal: boolean
+      userId: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["akFaktur"]>
+    composites: {}
+  }
+
+  type AkFakturGetPayload<S extends boolean | null | undefined | AkFakturDefaultArgs> = $Result.GetResult<Prisma.$AkFakturPayload, S>
+
+  type AkFakturCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkFakturFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkFakturCountAggregateInputType | true
+    }
+
+  export interface AkFakturDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkFaktur'], meta: { name: 'AkFaktur' } }
+    /**
+     * Find zero or one AkFaktur that matches the filter.
+     * @param {AkFakturFindUniqueArgs} args - Arguments to find a AkFaktur
+     * @example
+     * // Get one AkFaktur
+     * const akFaktur = await prisma.akFaktur.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkFakturFindUniqueArgs>(args: SelectSubset<T, AkFakturFindUniqueArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkFaktur that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkFakturFindUniqueOrThrowArgs} args - Arguments to find a AkFaktur
+     * @example
+     * // Get one AkFaktur
+     * const akFaktur = await prisma.akFaktur.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkFakturFindUniqueOrThrowArgs>(args: SelectSubset<T, AkFakturFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkFaktur that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkFakturFindFirstArgs} args - Arguments to find a AkFaktur
+     * @example
+     * // Get one AkFaktur
+     * const akFaktur = await prisma.akFaktur.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkFakturFindFirstArgs>(args?: SelectSubset<T, AkFakturFindFirstArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkFaktur that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkFakturFindFirstOrThrowArgs} args - Arguments to find a AkFaktur
+     * @example
+     * // Get one AkFaktur
+     * const akFaktur = await prisma.akFaktur.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkFakturFindFirstOrThrowArgs>(args?: SelectSubset<T, AkFakturFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkFakturs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkFakturFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkFakturs
+     * const akFakturs = await prisma.akFaktur.findMany()
+     * 
+     * // Get first 10 AkFakturs
+     * const akFakturs = await prisma.akFaktur.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const akFakturWithIdOnly = await prisma.akFaktur.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AkFakturFindManyArgs>(args?: SelectSubset<T, AkFakturFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkFaktur.
+     * @param {AkFakturCreateArgs} args - Arguments to create a AkFaktur.
+     * @example
+     * // Create one AkFaktur
+     * const AkFaktur = await prisma.akFaktur.create({
+     *   data: {
+     *     // ... data to create a AkFaktur
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkFakturCreateArgs>(args: SelectSubset<T, AkFakturCreateArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkFakturs.
+     * @param {AkFakturCreateManyArgs} args - Arguments to create many AkFakturs.
+     * @example
+     * // Create many AkFakturs
+     * const akFaktur = await prisma.akFaktur.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkFakturCreateManyArgs>(args?: SelectSubset<T, AkFakturCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkFakturs and returns the data saved in the database.
+     * @param {AkFakturCreateManyAndReturnArgs} args - Arguments to create many AkFakturs.
+     * @example
+     * // Create many AkFakturs
+     * const akFaktur = await prisma.akFaktur.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkFakturs and only return the `id`
+     * const akFakturWithIdOnly = await prisma.akFaktur.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkFakturCreateManyAndReturnArgs>(args?: SelectSubset<T, AkFakturCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkFaktur.
+     * @param {AkFakturDeleteArgs} args - Arguments to delete one AkFaktur.
+     * @example
+     * // Delete one AkFaktur
+     * const AkFaktur = await prisma.akFaktur.delete({
+     *   where: {
+     *     // ... filter to delete one AkFaktur
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkFakturDeleteArgs>(args: SelectSubset<T, AkFakturDeleteArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkFaktur.
+     * @param {AkFakturUpdateArgs} args - Arguments to update one AkFaktur.
+     * @example
+     * // Update one AkFaktur
+     * const akFaktur = await prisma.akFaktur.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkFakturUpdateArgs>(args: SelectSubset<T, AkFakturUpdateArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkFakturs.
+     * @param {AkFakturDeleteManyArgs} args - Arguments to filter AkFakturs to delete.
+     * @example
+     * // Delete a few AkFakturs
+     * const { count } = await prisma.akFaktur.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkFakturDeleteManyArgs>(args?: SelectSubset<T, AkFakturDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkFakturs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkFakturUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkFakturs
+     * const akFaktur = await prisma.akFaktur.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkFakturUpdateManyArgs>(args: SelectSubset<T, AkFakturUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkFakturs and returns the data updated in the database.
+     * @param {AkFakturUpdateManyAndReturnArgs} args - Arguments to update many AkFakturs.
+     * @example
+     * // Update many AkFakturs
+     * const akFaktur = await prisma.akFaktur.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkFakturs and only return the `id`
+     * const akFakturWithIdOnly = await prisma.akFaktur.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkFakturUpdateManyAndReturnArgs>(args: SelectSubset<T, AkFakturUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkFaktur.
+     * @param {AkFakturUpsertArgs} args - Arguments to update or create a AkFaktur.
+     * @example
+     * // Update or create a AkFaktur
+     * const akFaktur = await prisma.akFaktur.upsert({
+     *   create: {
+     *     // ... data to create a AkFaktur
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkFaktur we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkFakturUpsertArgs>(args: SelectSubset<T, AkFakturUpsertArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkFakturs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkFakturCountArgs} args - Arguments to filter AkFakturs to count.
+     * @example
+     * // Count the number of AkFakturs
+     * const count = await prisma.akFaktur.count({
+     *   where: {
+     *     // ... the filter for the AkFakturs we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkFakturCountArgs>(
+      args?: Subset<T, AkFakturCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkFakturCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkFaktur.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkFakturAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkFakturAggregateArgs>(args: Subset<T, AkFakturAggregateArgs>): Prisma.PrismaPromise<GetAkFakturAggregateType<T>>
+
+    /**
+     * Group by AkFaktur.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkFakturGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkFakturGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkFakturGroupByArgs['orderBy'] }
+        : { orderBy?: AkFakturGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkFakturGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkFakturGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkFaktur model
+   */
+  readonly fields: AkFakturFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkFaktur.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkFakturClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    bayar<T extends AkFaktur$bayarArgs<ExtArgs> = {}>(args?: Subset<T, AkFaktur$bayarArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkFaktur model
+   */
+  interface AkFakturFieldRefs {
+    readonly id: FieldRef<"AkFaktur", 'String'>
+    readonly jenis: FieldRef<"AkFaktur", 'String'>
+    readonly no: FieldRef<"AkFaktur", 'String'>
+    readonly pihak: FieldRef<"AkFaktur", 'String'>
+    readonly tanggal: FieldRef<"AkFaktur", 'DateTime'>
+    readonly jatuhTempo: FieldRef<"AkFaktur", 'DateTime'>
+    readonly total: FieldRef<"AkFaktur", 'Decimal'>
+    readonly sisaAwal: FieldRef<"AkFaktur", 'Decimal'>
+    readonly ket: FieldRef<"AkFaktur", 'String'>
+    readonly awal: FieldRef<"AkFaktur", 'Boolean'>
+    readonly userId: FieldRef<"AkFaktur", 'String'>
+    readonly createdAt: FieldRef<"AkFaktur", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkFaktur findUnique
+   */
+  export type AkFakturFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * Filter, which AkFaktur to fetch.
+     */
+    where: AkFakturWhereUniqueInput
+  }
+
+  /**
+   * AkFaktur findUniqueOrThrow
+   */
+  export type AkFakturFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * Filter, which AkFaktur to fetch.
+     */
+    where: AkFakturWhereUniqueInput
+  }
+
+  /**
+   * AkFaktur findFirst
+   */
+  export type AkFakturFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * Filter, which AkFaktur to fetch.
+     */
+    where?: AkFakturWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkFakturs to fetch.
+     */
+    orderBy?: AkFakturOrderByWithRelationInput | AkFakturOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkFakturs.
+     */
+    cursor?: AkFakturWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkFakturs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkFakturs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkFakturs.
+     */
+    distinct?: AkFakturScalarFieldEnum | AkFakturScalarFieldEnum[]
+  }
+
+  /**
+   * AkFaktur findFirstOrThrow
+   */
+  export type AkFakturFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * Filter, which AkFaktur to fetch.
+     */
+    where?: AkFakturWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkFakturs to fetch.
+     */
+    orderBy?: AkFakturOrderByWithRelationInput | AkFakturOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkFakturs.
+     */
+    cursor?: AkFakturWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkFakturs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkFakturs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkFakturs.
+     */
+    distinct?: AkFakturScalarFieldEnum | AkFakturScalarFieldEnum[]
+  }
+
+  /**
+   * AkFaktur findMany
+   */
+  export type AkFakturFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * Filter, which AkFakturs to fetch.
+     */
+    where?: AkFakturWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkFakturs to fetch.
+     */
+    orderBy?: AkFakturOrderByWithRelationInput | AkFakturOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkFakturs.
+     */
+    cursor?: AkFakturWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkFakturs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkFakturs.
+     */
+    skip?: number
+    distinct?: AkFakturScalarFieldEnum | AkFakturScalarFieldEnum[]
+  }
+
+  /**
+   * AkFaktur create
+   */
+  export type AkFakturCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AkFaktur.
+     */
+    data: XOR<AkFakturCreateInput, AkFakturUncheckedCreateInput>
+  }
+
+  /**
+   * AkFaktur createMany
+   */
+  export type AkFakturCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkFakturs.
+     */
+    data: AkFakturCreateManyInput | AkFakturCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkFaktur createManyAndReturn
+   */
+  export type AkFakturCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkFakturs.
+     */
+    data: AkFakturCreateManyInput | AkFakturCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkFaktur update
+   */
+  export type AkFakturUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AkFaktur.
+     */
+    data: XOR<AkFakturUpdateInput, AkFakturUncheckedUpdateInput>
+    /**
+     * Choose, which AkFaktur to update.
+     */
+    where: AkFakturWhereUniqueInput
+  }
+
+  /**
+   * AkFaktur updateMany
+   */
+  export type AkFakturUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkFakturs.
+     */
+    data: XOR<AkFakturUpdateManyMutationInput, AkFakturUncheckedUpdateManyInput>
+    /**
+     * Filter which AkFakturs to update
+     */
+    where?: AkFakturWhereInput
+    /**
+     * Limit how many AkFakturs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkFaktur updateManyAndReturn
+   */
+  export type AkFakturUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * The data used to update AkFakturs.
+     */
+    data: XOR<AkFakturUpdateManyMutationInput, AkFakturUncheckedUpdateManyInput>
+    /**
+     * Filter which AkFakturs to update
+     */
+    where?: AkFakturWhereInput
+    /**
+     * Limit how many AkFakturs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkFaktur upsert
+   */
+  export type AkFakturUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AkFaktur to update in case it exists.
+     */
+    where: AkFakturWhereUniqueInput
+    /**
+     * In case the AkFaktur found by the `where` argument doesn't exist, create a new AkFaktur with this data.
+     */
+    create: XOR<AkFakturCreateInput, AkFakturUncheckedCreateInput>
+    /**
+     * In case the AkFaktur was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkFakturUpdateInput, AkFakturUncheckedUpdateInput>
+  }
+
+  /**
+   * AkFaktur delete
+   */
+  export type AkFakturDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+    /**
+     * Filter which AkFaktur to delete.
+     */
+    where: AkFakturWhereUniqueInput
+  }
+
+  /**
+   * AkFaktur deleteMany
+   */
+  export type AkFakturDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkFakturs to delete
+     */
+    where?: AkFakturWhereInput
+    /**
+     * Limit how many AkFakturs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkFaktur.bayar
+   */
+  export type AkFaktur$bayarArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    where?: AkBayarWhereInput
+    orderBy?: AkBayarOrderByWithRelationInput | AkBayarOrderByWithRelationInput[]
+    cursor?: AkBayarWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AkBayarScalarFieldEnum | AkBayarScalarFieldEnum[]
+  }
+
+  /**
+   * AkFaktur without action
+   */
+  export type AkFakturDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkFaktur
+     */
+    select?: AkFakturSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkFaktur
+     */
+    omit?: AkFakturOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkFakturInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AkBayar
+   */
+
+  export type AggregateAkBayar = {
+    _count: AkBayarCountAggregateOutputType | null
+    _avg: AkBayarAvgAggregateOutputType | null
+    _sum: AkBayarSumAggregateOutputType | null
+    _min: AkBayarMinAggregateOutputType | null
+    _max: AkBayarMaxAggregateOutputType | null
+  }
+
+  export type AkBayarAvgAggregateOutputType = {
+    jumlah: Decimal | null
+  }
+
+  export type AkBayarSumAggregateOutputType = {
+    jumlah: Decimal | null
+  }
+
+  export type AkBayarMinAggregateOutputType = {
+    id: string | null
+    fakturId: string | null
+    tanggal: Date | null
+    jumlah: Decimal | null
+    akunKas: string | null
+    userId: string | null
+    createdAt: Date | null
+  }
+
+  export type AkBayarMaxAggregateOutputType = {
+    id: string | null
+    fakturId: string | null
+    tanggal: Date | null
+    jumlah: Decimal | null
+    akunKas: string | null
+    userId: string | null
+    createdAt: Date | null
+  }
+
+  export type AkBayarCountAggregateOutputType = {
+    id: number
+    fakturId: number
+    tanggal: number
+    jumlah: number
+    akunKas: number
+    userId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AkBayarAvgAggregateInputType = {
+    jumlah?: true
+  }
+
+  export type AkBayarSumAggregateInputType = {
+    jumlah?: true
+  }
+
+  export type AkBayarMinAggregateInputType = {
+    id?: true
+    fakturId?: true
+    tanggal?: true
+    jumlah?: true
+    akunKas?: true
+    userId?: true
+    createdAt?: true
+  }
+
+  export type AkBayarMaxAggregateInputType = {
+    id?: true
+    fakturId?: true
+    tanggal?: true
+    jumlah?: true
+    akunKas?: true
+    userId?: true
+    createdAt?: true
+  }
+
+  export type AkBayarCountAggregateInputType = {
+    id?: true
+    fakturId?: true
+    tanggal?: true
+    jumlah?: true
+    akunKas?: true
+    userId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AkBayarAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkBayar to aggregate.
+     */
+    where?: AkBayarWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkBayars to fetch.
+     */
+    orderBy?: AkBayarOrderByWithRelationInput | AkBayarOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkBayarWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkBayars from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkBayars.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkBayars
+    **/
+    _count?: true | AkBayarCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AkBayarAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AkBayarSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkBayarMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkBayarMaxAggregateInputType
+  }
+
+  export type GetAkBayarAggregateType<T extends AkBayarAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkBayar]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkBayar[P]>
+      : GetScalarType<T[P], AggregateAkBayar[P]>
+  }
+
+
+
+
+  export type AkBayarGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkBayarWhereInput
+    orderBy?: AkBayarOrderByWithAggregationInput | AkBayarOrderByWithAggregationInput[]
+    by: AkBayarScalarFieldEnum[] | AkBayarScalarFieldEnum
+    having?: AkBayarScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkBayarCountAggregateInputType | true
+    _avg?: AkBayarAvgAggregateInputType
+    _sum?: AkBayarSumAggregateInputType
+    _min?: AkBayarMinAggregateInputType
+    _max?: AkBayarMaxAggregateInputType
+  }
+
+  export type AkBayarGroupByOutputType = {
+    id: string
+    fakturId: string
+    tanggal: Date
+    jumlah: Decimal
+    akunKas: string
+    userId: string | null
+    createdAt: Date
+    _count: AkBayarCountAggregateOutputType | null
+    _avg: AkBayarAvgAggregateOutputType | null
+    _sum: AkBayarSumAggregateOutputType | null
+    _min: AkBayarMinAggregateOutputType | null
+    _max: AkBayarMaxAggregateOutputType | null
+  }
+
+  type GetAkBayarGroupByPayload<T extends AkBayarGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkBayarGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkBayarGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkBayarGroupByOutputType[P]>
+            : GetScalarType<T[P], AkBayarGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkBayarSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    fakturId?: boolean
+    tanggal?: boolean
+    jumlah?: boolean
+    akunKas?: boolean
+    userId?: boolean
+    createdAt?: boolean
+    faktur?: boolean | AkFakturDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akBayar"]>
+
+  export type AkBayarSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    fakturId?: boolean
+    tanggal?: boolean
+    jumlah?: boolean
+    akunKas?: boolean
+    userId?: boolean
+    createdAt?: boolean
+    faktur?: boolean | AkFakturDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akBayar"]>
+
+  export type AkBayarSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    fakturId?: boolean
+    tanggal?: boolean
+    jumlah?: boolean
+    akunKas?: boolean
+    userId?: boolean
+    createdAt?: boolean
+    faktur?: boolean | AkFakturDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["akBayar"]>
+
+  export type AkBayarSelectScalar = {
+    id?: boolean
+    fakturId?: boolean
+    tanggal?: boolean
+    jumlah?: boolean
+    akunKas?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }
+
+  export type AkBayarOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "fakturId" | "tanggal" | "jumlah" | "akunKas" | "userId" | "createdAt", ExtArgs["result"]["akBayar"]>
+  export type AkBayarInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    faktur?: boolean | AkFakturDefaultArgs<ExtArgs>
+  }
+  export type AkBayarIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    faktur?: boolean | AkFakturDefaultArgs<ExtArgs>
+  }
+  export type AkBayarIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    faktur?: boolean | AkFakturDefaultArgs<ExtArgs>
+  }
+
+  export type $AkBayarPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkBayar"
+    objects: {
+      faktur: Prisma.$AkFakturPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      fakturId: string
+      tanggal: Date
+      jumlah: Prisma.Decimal
+      akunKas: string
+      userId: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["akBayar"]>
+    composites: {}
+  }
+
+  type AkBayarGetPayload<S extends boolean | null | undefined | AkBayarDefaultArgs> = $Result.GetResult<Prisma.$AkBayarPayload, S>
+
+  type AkBayarCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkBayarFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkBayarCountAggregateInputType | true
+    }
+
+  export interface AkBayarDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkBayar'], meta: { name: 'AkBayar' } }
+    /**
+     * Find zero or one AkBayar that matches the filter.
+     * @param {AkBayarFindUniqueArgs} args - Arguments to find a AkBayar
+     * @example
+     * // Get one AkBayar
+     * const akBayar = await prisma.akBayar.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkBayarFindUniqueArgs>(args: SelectSubset<T, AkBayarFindUniqueArgs<ExtArgs>>): Prisma__AkBayarClient<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkBayar that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkBayarFindUniqueOrThrowArgs} args - Arguments to find a AkBayar
+     * @example
+     * // Get one AkBayar
+     * const akBayar = await prisma.akBayar.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkBayarFindUniqueOrThrowArgs>(args: SelectSubset<T, AkBayarFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkBayarClient<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkBayar that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkBayarFindFirstArgs} args - Arguments to find a AkBayar
+     * @example
+     * // Get one AkBayar
+     * const akBayar = await prisma.akBayar.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkBayarFindFirstArgs>(args?: SelectSubset<T, AkBayarFindFirstArgs<ExtArgs>>): Prisma__AkBayarClient<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkBayar that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkBayarFindFirstOrThrowArgs} args - Arguments to find a AkBayar
+     * @example
+     * // Get one AkBayar
+     * const akBayar = await prisma.akBayar.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkBayarFindFirstOrThrowArgs>(args?: SelectSubset<T, AkBayarFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkBayarClient<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkBayars that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkBayarFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkBayars
+     * const akBayars = await prisma.akBayar.findMany()
+     * 
+     * // Get first 10 AkBayars
+     * const akBayars = await prisma.akBayar.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const akBayarWithIdOnly = await prisma.akBayar.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AkBayarFindManyArgs>(args?: SelectSubset<T, AkBayarFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkBayar.
+     * @param {AkBayarCreateArgs} args - Arguments to create a AkBayar.
+     * @example
+     * // Create one AkBayar
+     * const AkBayar = await prisma.akBayar.create({
+     *   data: {
+     *     // ... data to create a AkBayar
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkBayarCreateArgs>(args: SelectSubset<T, AkBayarCreateArgs<ExtArgs>>): Prisma__AkBayarClient<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkBayars.
+     * @param {AkBayarCreateManyArgs} args - Arguments to create many AkBayars.
+     * @example
+     * // Create many AkBayars
+     * const akBayar = await prisma.akBayar.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkBayarCreateManyArgs>(args?: SelectSubset<T, AkBayarCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkBayars and returns the data saved in the database.
+     * @param {AkBayarCreateManyAndReturnArgs} args - Arguments to create many AkBayars.
+     * @example
+     * // Create many AkBayars
+     * const akBayar = await prisma.akBayar.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkBayars and only return the `id`
+     * const akBayarWithIdOnly = await prisma.akBayar.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkBayarCreateManyAndReturnArgs>(args?: SelectSubset<T, AkBayarCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkBayar.
+     * @param {AkBayarDeleteArgs} args - Arguments to delete one AkBayar.
+     * @example
+     * // Delete one AkBayar
+     * const AkBayar = await prisma.akBayar.delete({
+     *   where: {
+     *     // ... filter to delete one AkBayar
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkBayarDeleteArgs>(args: SelectSubset<T, AkBayarDeleteArgs<ExtArgs>>): Prisma__AkBayarClient<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkBayar.
+     * @param {AkBayarUpdateArgs} args - Arguments to update one AkBayar.
+     * @example
+     * // Update one AkBayar
+     * const akBayar = await prisma.akBayar.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkBayarUpdateArgs>(args: SelectSubset<T, AkBayarUpdateArgs<ExtArgs>>): Prisma__AkBayarClient<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkBayars.
+     * @param {AkBayarDeleteManyArgs} args - Arguments to filter AkBayars to delete.
+     * @example
+     * // Delete a few AkBayars
+     * const { count } = await prisma.akBayar.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkBayarDeleteManyArgs>(args?: SelectSubset<T, AkBayarDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkBayars.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkBayarUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkBayars
+     * const akBayar = await prisma.akBayar.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkBayarUpdateManyArgs>(args: SelectSubset<T, AkBayarUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkBayars and returns the data updated in the database.
+     * @param {AkBayarUpdateManyAndReturnArgs} args - Arguments to update many AkBayars.
+     * @example
+     * // Update many AkBayars
+     * const akBayar = await prisma.akBayar.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkBayars and only return the `id`
+     * const akBayarWithIdOnly = await prisma.akBayar.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkBayarUpdateManyAndReturnArgs>(args: SelectSubset<T, AkBayarUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkBayar.
+     * @param {AkBayarUpsertArgs} args - Arguments to update or create a AkBayar.
+     * @example
+     * // Update or create a AkBayar
+     * const akBayar = await prisma.akBayar.upsert({
+     *   create: {
+     *     // ... data to create a AkBayar
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkBayar we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkBayarUpsertArgs>(args: SelectSubset<T, AkBayarUpsertArgs<ExtArgs>>): Prisma__AkBayarClient<$Result.GetResult<Prisma.$AkBayarPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkBayars.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkBayarCountArgs} args - Arguments to filter AkBayars to count.
+     * @example
+     * // Count the number of AkBayars
+     * const count = await prisma.akBayar.count({
+     *   where: {
+     *     // ... the filter for the AkBayars we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkBayarCountArgs>(
+      args?: Subset<T, AkBayarCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkBayarCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkBayar.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkBayarAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkBayarAggregateArgs>(args: Subset<T, AkBayarAggregateArgs>): Prisma.PrismaPromise<GetAkBayarAggregateType<T>>
+
+    /**
+     * Group by AkBayar.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkBayarGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkBayarGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkBayarGroupByArgs['orderBy'] }
+        : { orderBy?: AkBayarGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkBayarGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkBayarGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkBayar model
+   */
+  readonly fields: AkBayarFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkBayar.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkBayarClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    faktur<T extends AkFakturDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AkFakturDefaultArgs<ExtArgs>>): Prisma__AkFakturClient<$Result.GetResult<Prisma.$AkFakturPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkBayar model
+   */
+  interface AkBayarFieldRefs {
+    readonly id: FieldRef<"AkBayar", 'String'>
+    readonly fakturId: FieldRef<"AkBayar", 'String'>
+    readonly tanggal: FieldRef<"AkBayar", 'DateTime'>
+    readonly jumlah: FieldRef<"AkBayar", 'Decimal'>
+    readonly akunKas: FieldRef<"AkBayar", 'String'>
+    readonly userId: FieldRef<"AkBayar", 'String'>
+    readonly createdAt: FieldRef<"AkBayar", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkBayar findUnique
+   */
+  export type AkBayarFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * Filter, which AkBayar to fetch.
+     */
+    where: AkBayarWhereUniqueInput
+  }
+
+  /**
+   * AkBayar findUniqueOrThrow
+   */
+  export type AkBayarFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * Filter, which AkBayar to fetch.
+     */
+    where: AkBayarWhereUniqueInput
+  }
+
+  /**
+   * AkBayar findFirst
+   */
+  export type AkBayarFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * Filter, which AkBayar to fetch.
+     */
+    where?: AkBayarWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkBayars to fetch.
+     */
+    orderBy?: AkBayarOrderByWithRelationInput | AkBayarOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkBayars.
+     */
+    cursor?: AkBayarWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkBayars from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkBayars.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkBayars.
+     */
+    distinct?: AkBayarScalarFieldEnum | AkBayarScalarFieldEnum[]
+  }
+
+  /**
+   * AkBayar findFirstOrThrow
+   */
+  export type AkBayarFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * Filter, which AkBayar to fetch.
+     */
+    where?: AkBayarWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkBayars to fetch.
+     */
+    orderBy?: AkBayarOrderByWithRelationInput | AkBayarOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkBayars.
+     */
+    cursor?: AkBayarWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkBayars from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkBayars.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkBayars.
+     */
+    distinct?: AkBayarScalarFieldEnum | AkBayarScalarFieldEnum[]
+  }
+
+  /**
+   * AkBayar findMany
+   */
+  export type AkBayarFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * Filter, which AkBayars to fetch.
+     */
+    where?: AkBayarWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkBayars to fetch.
+     */
+    orderBy?: AkBayarOrderByWithRelationInput | AkBayarOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkBayars.
+     */
+    cursor?: AkBayarWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkBayars from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkBayars.
+     */
+    skip?: number
+    distinct?: AkBayarScalarFieldEnum | AkBayarScalarFieldEnum[]
+  }
+
+  /**
+   * AkBayar create
+   */
+  export type AkBayarCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AkBayar.
+     */
+    data: XOR<AkBayarCreateInput, AkBayarUncheckedCreateInput>
+  }
+
+  /**
+   * AkBayar createMany
+   */
+  export type AkBayarCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkBayars.
+     */
+    data: AkBayarCreateManyInput | AkBayarCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkBayar createManyAndReturn
+   */
+  export type AkBayarCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkBayars.
+     */
+    data: AkBayarCreateManyInput | AkBayarCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AkBayar update
+   */
+  export type AkBayarUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AkBayar.
+     */
+    data: XOR<AkBayarUpdateInput, AkBayarUncheckedUpdateInput>
+    /**
+     * Choose, which AkBayar to update.
+     */
+    where: AkBayarWhereUniqueInput
+  }
+
+  /**
+   * AkBayar updateMany
+   */
+  export type AkBayarUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkBayars.
+     */
+    data: XOR<AkBayarUpdateManyMutationInput, AkBayarUncheckedUpdateManyInput>
+    /**
+     * Filter which AkBayars to update
+     */
+    where?: AkBayarWhereInput
+    /**
+     * Limit how many AkBayars to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkBayar updateManyAndReturn
+   */
+  export type AkBayarUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * The data used to update AkBayars.
+     */
+    data: XOR<AkBayarUpdateManyMutationInput, AkBayarUncheckedUpdateManyInput>
+    /**
+     * Filter which AkBayars to update
+     */
+    where?: AkBayarWhereInput
+    /**
+     * Limit how many AkBayars to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AkBayar upsert
+   */
+  export type AkBayarUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AkBayar to update in case it exists.
+     */
+    where: AkBayarWhereUniqueInput
+    /**
+     * In case the AkBayar found by the `where` argument doesn't exist, create a new AkBayar with this data.
+     */
+    create: XOR<AkBayarCreateInput, AkBayarUncheckedCreateInput>
+    /**
+     * In case the AkBayar was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkBayarUpdateInput, AkBayarUncheckedUpdateInput>
+  }
+
+  /**
+   * AkBayar delete
+   */
+  export type AkBayarDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+    /**
+     * Filter which AkBayar to delete.
+     */
+    where: AkBayarWhereUniqueInput
+  }
+
+  /**
+   * AkBayar deleteMany
+   */
+  export type AkBayarDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkBayars to delete
+     */
+    where?: AkBayarWhereInput
+    /**
+     * Limit how many AkBayars to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkBayar without action
+   */
+  export type AkBayarDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkBayar
+     */
+    select?: AkBayarSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkBayar
+     */
+    omit?: AkBayarOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AkBayarInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AkAset
+   */
+
+  export type AggregateAkAset = {
+    _count: AkAsetCountAggregateOutputType | null
+    _avg: AkAsetAvgAggregateOutputType | null
+    _sum: AkAsetSumAggregateOutputType | null
+    _min: AkAsetMinAggregateOutputType | null
+    _max: AkAsetMaxAggregateOutputType | null
+  }
+
+  export type AkAsetAvgAggregateOutputType = {
+    qty: number | null
+    harga: Decimal | null
+    nilaiSisa: Decimal | null
+    umurBulan: number | null
+  }
+
+  export type AkAsetSumAggregateOutputType = {
+    qty: number | null
+    harga: Decimal | null
+    nilaiSisa: Decimal | null
+    umurBulan: number | null
+  }
+
+  export type AkAsetMinAggregateOutputType = {
+    id: string | null
+    kode: string | null
+    nama: string | null
+    kategori: string | null
+    cabang: string | null
+    qty: number | null
+    tglPakai: Date | null
+    harga: Decimal | null
+    nilaiSisa: Decimal | null
+    umurBulan: number | null
+    akunAset: string | null
+    akunAkum: string | null
+    akunBeban: string | null
+    aktif: boolean | null
+  }
+
+  export type AkAsetMaxAggregateOutputType = {
+    id: string | null
+    kode: string | null
+    nama: string | null
+    kategori: string | null
+    cabang: string | null
+    qty: number | null
+    tglPakai: Date | null
+    harga: Decimal | null
+    nilaiSisa: Decimal | null
+    umurBulan: number | null
+    akunAset: string | null
+    akunAkum: string | null
+    akunBeban: string | null
+    aktif: boolean | null
+  }
+
+  export type AkAsetCountAggregateOutputType = {
+    id: number
+    kode: number
+    nama: number
+    kategori: number
+    cabang: number
+    qty: number
+    tglPakai: number
+    harga: number
+    nilaiSisa: number
+    umurBulan: number
+    akunAset: number
+    akunAkum: number
+    akunBeban: number
+    aktif: number
+    _all: number
+  }
+
+
+  export type AkAsetAvgAggregateInputType = {
+    qty?: true
+    harga?: true
+    nilaiSisa?: true
+    umurBulan?: true
+  }
+
+  export type AkAsetSumAggregateInputType = {
+    qty?: true
+    harga?: true
+    nilaiSisa?: true
+    umurBulan?: true
+  }
+
+  export type AkAsetMinAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    kategori?: true
+    cabang?: true
+    qty?: true
+    tglPakai?: true
+    harga?: true
+    nilaiSisa?: true
+    umurBulan?: true
+    akunAset?: true
+    akunAkum?: true
+    akunBeban?: true
+    aktif?: true
+  }
+
+  export type AkAsetMaxAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    kategori?: true
+    cabang?: true
+    qty?: true
+    tglPakai?: true
+    harga?: true
+    nilaiSisa?: true
+    umurBulan?: true
+    akunAset?: true
+    akunAkum?: true
+    akunBeban?: true
+    aktif?: true
+  }
+
+  export type AkAsetCountAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    kategori?: true
+    cabang?: true
+    qty?: true
+    tglPakai?: true
+    harga?: true
+    nilaiSisa?: true
+    umurBulan?: true
+    akunAset?: true
+    akunAkum?: true
+    akunBeban?: true
+    aktif?: true
+    _all?: true
+  }
+
+  export type AkAsetAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkAset to aggregate.
+     */
+    where?: AkAsetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkAsets to fetch.
+     */
+    orderBy?: AkAsetOrderByWithRelationInput | AkAsetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AkAsetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkAsets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkAsets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AkAsets
+    **/
+    _count?: true | AkAsetCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AkAsetAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AkAsetSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AkAsetMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AkAsetMaxAggregateInputType
+  }
+
+  export type GetAkAsetAggregateType<T extends AkAsetAggregateArgs> = {
+        [P in keyof T & keyof AggregateAkAset]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAkAset[P]>
+      : GetScalarType<T[P], AggregateAkAset[P]>
+  }
+
+
+
+
+  export type AkAsetGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AkAsetWhereInput
+    orderBy?: AkAsetOrderByWithAggregationInput | AkAsetOrderByWithAggregationInput[]
+    by: AkAsetScalarFieldEnum[] | AkAsetScalarFieldEnum
+    having?: AkAsetScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AkAsetCountAggregateInputType | true
+    _avg?: AkAsetAvgAggregateInputType
+    _sum?: AkAsetSumAggregateInputType
+    _min?: AkAsetMinAggregateInputType
+    _max?: AkAsetMaxAggregateInputType
+  }
+
+  export type AkAsetGroupByOutputType = {
+    id: string
+    kode: string
+    nama: string
+    kategori: string | null
+    cabang: string | null
+    qty: number
+    tglPakai: Date
+    harga: Decimal
+    nilaiSisa: Decimal
+    umurBulan: number
+    akunAset: string
+    akunAkum: string
+    akunBeban: string
+    aktif: boolean
+    _count: AkAsetCountAggregateOutputType | null
+    _avg: AkAsetAvgAggregateOutputType | null
+    _sum: AkAsetSumAggregateOutputType | null
+    _min: AkAsetMinAggregateOutputType | null
+    _max: AkAsetMaxAggregateOutputType | null
+  }
+
+  type GetAkAsetGroupByPayload<T extends AkAsetGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AkAsetGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AkAsetGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AkAsetGroupByOutputType[P]>
+            : GetScalarType<T[P], AkAsetGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AkAsetSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    kategori?: boolean
+    cabang?: boolean
+    qty?: boolean
+    tglPakai?: boolean
+    harga?: boolean
+    nilaiSisa?: boolean
+    umurBulan?: boolean
+    akunAset?: boolean
+    akunAkum?: boolean
+    akunBeban?: boolean
+    aktif?: boolean
+  }, ExtArgs["result"]["akAset"]>
+
+  export type AkAsetSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    kategori?: boolean
+    cabang?: boolean
+    qty?: boolean
+    tglPakai?: boolean
+    harga?: boolean
+    nilaiSisa?: boolean
+    umurBulan?: boolean
+    akunAset?: boolean
+    akunAkum?: boolean
+    akunBeban?: boolean
+    aktif?: boolean
+  }, ExtArgs["result"]["akAset"]>
+
+  export type AkAsetSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    kategori?: boolean
+    cabang?: boolean
+    qty?: boolean
+    tglPakai?: boolean
+    harga?: boolean
+    nilaiSisa?: boolean
+    umurBulan?: boolean
+    akunAset?: boolean
+    akunAkum?: boolean
+    akunBeban?: boolean
+    aktif?: boolean
+  }, ExtArgs["result"]["akAset"]>
+
+  export type AkAsetSelectScalar = {
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    kategori?: boolean
+    cabang?: boolean
+    qty?: boolean
+    tglPakai?: boolean
+    harga?: boolean
+    nilaiSisa?: boolean
+    umurBulan?: boolean
+    akunAset?: boolean
+    akunAkum?: boolean
+    akunBeban?: boolean
+    aktif?: boolean
+  }
+
+  export type AkAsetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kode" | "nama" | "kategori" | "cabang" | "qty" | "tglPakai" | "harga" | "nilaiSisa" | "umurBulan" | "akunAset" | "akunAkum" | "akunBeban" | "aktif", ExtArgs["result"]["akAset"]>
+
+  export type $AkAsetPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AkAset"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      kode: string
+      nama: string
+      kategori: string | null
+      cabang: string | null
+      qty: number
+      tglPakai: Date
+      harga: Prisma.Decimal
+      nilaiSisa: Prisma.Decimal
+      umurBulan: number
+      akunAset: string
+      akunAkum: string
+      akunBeban: string
+      aktif: boolean
+    }, ExtArgs["result"]["akAset"]>
+    composites: {}
+  }
+
+  type AkAsetGetPayload<S extends boolean | null | undefined | AkAsetDefaultArgs> = $Result.GetResult<Prisma.$AkAsetPayload, S>
+
+  type AkAsetCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AkAsetFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AkAsetCountAggregateInputType | true
+    }
+
+  export interface AkAsetDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AkAset'], meta: { name: 'AkAset' } }
+    /**
+     * Find zero or one AkAset that matches the filter.
+     * @param {AkAsetFindUniqueArgs} args - Arguments to find a AkAset
+     * @example
+     * // Get one AkAset
+     * const akAset = await prisma.akAset.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AkAsetFindUniqueArgs>(args: SelectSubset<T, AkAsetFindUniqueArgs<ExtArgs>>): Prisma__AkAsetClient<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AkAset that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AkAsetFindUniqueOrThrowArgs} args - Arguments to find a AkAset
+     * @example
+     * // Get one AkAset
+     * const akAset = await prisma.akAset.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AkAsetFindUniqueOrThrowArgs>(args: SelectSubset<T, AkAsetFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AkAsetClient<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkAset that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAsetFindFirstArgs} args - Arguments to find a AkAset
+     * @example
+     * // Get one AkAset
+     * const akAset = await prisma.akAset.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AkAsetFindFirstArgs>(args?: SelectSubset<T, AkAsetFindFirstArgs<ExtArgs>>): Prisma__AkAsetClient<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AkAset that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAsetFindFirstOrThrowArgs} args - Arguments to find a AkAset
+     * @example
+     * // Get one AkAset
+     * const akAset = await prisma.akAset.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AkAsetFindFirstOrThrowArgs>(args?: SelectSubset<T, AkAsetFindFirstOrThrowArgs<ExtArgs>>): Prisma__AkAsetClient<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AkAsets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAsetFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AkAsets
+     * const akAsets = await prisma.akAset.findMany()
+     * 
+     * // Get first 10 AkAsets
+     * const akAsets = await prisma.akAset.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const akAsetWithIdOnly = await prisma.akAset.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AkAsetFindManyArgs>(args?: SelectSubset<T, AkAsetFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AkAset.
+     * @param {AkAsetCreateArgs} args - Arguments to create a AkAset.
+     * @example
+     * // Create one AkAset
+     * const AkAset = await prisma.akAset.create({
+     *   data: {
+     *     // ... data to create a AkAset
+     *   }
+     * })
+     * 
+     */
+    create<T extends AkAsetCreateArgs>(args: SelectSubset<T, AkAsetCreateArgs<ExtArgs>>): Prisma__AkAsetClient<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AkAsets.
+     * @param {AkAsetCreateManyArgs} args - Arguments to create many AkAsets.
+     * @example
+     * // Create many AkAsets
+     * const akAset = await prisma.akAset.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AkAsetCreateManyArgs>(args?: SelectSubset<T, AkAsetCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AkAsets and returns the data saved in the database.
+     * @param {AkAsetCreateManyAndReturnArgs} args - Arguments to create many AkAsets.
+     * @example
+     * // Create many AkAsets
+     * const akAset = await prisma.akAset.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AkAsets and only return the `id`
+     * const akAsetWithIdOnly = await prisma.akAset.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AkAsetCreateManyAndReturnArgs>(args?: SelectSubset<T, AkAsetCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AkAset.
+     * @param {AkAsetDeleteArgs} args - Arguments to delete one AkAset.
+     * @example
+     * // Delete one AkAset
+     * const AkAset = await prisma.akAset.delete({
+     *   where: {
+     *     // ... filter to delete one AkAset
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AkAsetDeleteArgs>(args: SelectSubset<T, AkAsetDeleteArgs<ExtArgs>>): Prisma__AkAsetClient<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AkAset.
+     * @param {AkAsetUpdateArgs} args - Arguments to update one AkAset.
+     * @example
+     * // Update one AkAset
+     * const akAset = await prisma.akAset.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AkAsetUpdateArgs>(args: SelectSubset<T, AkAsetUpdateArgs<ExtArgs>>): Prisma__AkAsetClient<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AkAsets.
+     * @param {AkAsetDeleteManyArgs} args - Arguments to filter AkAsets to delete.
+     * @example
+     * // Delete a few AkAsets
+     * const { count } = await prisma.akAset.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AkAsetDeleteManyArgs>(args?: SelectSubset<T, AkAsetDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkAsets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAsetUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AkAsets
+     * const akAset = await prisma.akAset.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AkAsetUpdateManyArgs>(args: SelectSubset<T, AkAsetUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AkAsets and returns the data updated in the database.
+     * @param {AkAsetUpdateManyAndReturnArgs} args - Arguments to update many AkAsets.
+     * @example
+     * // Update many AkAsets
+     * const akAset = await prisma.akAset.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AkAsets and only return the `id`
+     * const akAsetWithIdOnly = await prisma.akAset.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AkAsetUpdateManyAndReturnArgs>(args: SelectSubset<T, AkAsetUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AkAset.
+     * @param {AkAsetUpsertArgs} args - Arguments to update or create a AkAset.
+     * @example
+     * // Update or create a AkAset
+     * const akAset = await prisma.akAset.upsert({
+     *   create: {
+     *     // ... data to create a AkAset
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AkAset we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AkAsetUpsertArgs>(args: SelectSubset<T, AkAsetUpsertArgs<ExtArgs>>): Prisma__AkAsetClient<$Result.GetResult<Prisma.$AkAsetPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AkAsets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAsetCountArgs} args - Arguments to filter AkAsets to count.
+     * @example
+     * // Count the number of AkAsets
+     * const count = await prisma.akAset.count({
+     *   where: {
+     *     // ... the filter for the AkAsets we want to count
+     *   }
+     * })
+    **/
+    count<T extends AkAsetCountArgs>(
+      args?: Subset<T, AkAsetCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AkAsetCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AkAset.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAsetAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AkAsetAggregateArgs>(args: Subset<T, AkAsetAggregateArgs>): Prisma.PrismaPromise<GetAkAsetAggregateType<T>>
+
+    /**
+     * Group by AkAset.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AkAsetGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AkAsetGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AkAsetGroupByArgs['orderBy'] }
+        : { orderBy?: AkAsetGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AkAsetGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAkAsetGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AkAset model
+   */
+  readonly fields: AkAsetFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AkAset.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AkAsetClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AkAset model
+   */
+  interface AkAsetFieldRefs {
+    readonly id: FieldRef<"AkAset", 'String'>
+    readonly kode: FieldRef<"AkAset", 'String'>
+    readonly nama: FieldRef<"AkAset", 'String'>
+    readonly kategori: FieldRef<"AkAset", 'String'>
+    readonly cabang: FieldRef<"AkAset", 'String'>
+    readonly qty: FieldRef<"AkAset", 'Int'>
+    readonly tglPakai: FieldRef<"AkAset", 'DateTime'>
+    readonly harga: FieldRef<"AkAset", 'Decimal'>
+    readonly nilaiSisa: FieldRef<"AkAset", 'Decimal'>
+    readonly umurBulan: FieldRef<"AkAset", 'Int'>
+    readonly akunAset: FieldRef<"AkAset", 'String'>
+    readonly akunAkum: FieldRef<"AkAset", 'String'>
+    readonly akunBeban: FieldRef<"AkAset", 'String'>
+    readonly aktif: FieldRef<"AkAset", 'Boolean'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AkAset findUnique
+   */
+  export type AkAsetFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * Filter, which AkAset to fetch.
+     */
+    where: AkAsetWhereUniqueInput
+  }
+
+  /**
+   * AkAset findUniqueOrThrow
+   */
+  export type AkAsetFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * Filter, which AkAset to fetch.
+     */
+    where: AkAsetWhereUniqueInput
+  }
+
+  /**
+   * AkAset findFirst
+   */
+  export type AkAsetFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * Filter, which AkAset to fetch.
+     */
+    where?: AkAsetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkAsets to fetch.
+     */
+    orderBy?: AkAsetOrderByWithRelationInput | AkAsetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkAsets.
+     */
+    cursor?: AkAsetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkAsets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkAsets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkAsets.
+     */
+    distinct?: AkAsetScalarFieldEnum | AkAsetScalarFieldEnum[]
+  }
+
+  /**
+   * AkAset findFirstOrThrow
+   */
+  export type AkAsetFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * Filter, which AkAset to fetch.
+     */
+    where?: AkAsetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkAsets to fetch.
+     */
+    orderBy?: AkAsetOrderByWithRelationInput | AkAsetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AkAsets.
+     */
+    cursor?: AkAsetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkAsets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkAsets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AkAsets.
+     */
+    distinct?: AkAsetScalarFieldEnum | AkAsetScalarFieldEnum[]
+  }
+
+  /**
+   * AkAset findMany
+   */
+  export type AkAsetFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * Filter, which AkAsets to fetch.
+     */
+    where?: AkAsetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AkAsets to fetch.
+     */
+    orderBy?: AkAsetOrderByWithRelationInput | AkAsetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AkAsets.
+     */
+    cursor?: AkAsetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AkAsets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AkAsets.
+     */
+    skip?: number
+    distinct?: AkAsetScalarFieldEnum | AkAsetScalarFieldEnum[]
+  }
+
+  /**
+   * AkAset create
+   */
+  export type AkAsetCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AkAset.
+     */
+    data: XOR<AkAsetCreateInput, AkAsetUncheckedCreateInput>
+  }
+
+  /**
+   * AkAset createMany
+   */
+  export type AkAsetCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AkAsets.
+     */
+    data: AkAsetCreateManyInput | AkAsetCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkAset createManyAndReturn
+   */
+  export type AkAsetCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * The data used to create many AkAsets.
+     */
+    data: AkAsetCreateManyInput | AkAsetCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AkAset update
+   */
+  export type AkAsetUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AkAset.
+     */
+    data: XOR<AkAsetUpdateInput, AkAsetUncheckedUpdateInput>
+    /**
+     * Choose, which AkAset to update.
+     */
+    where: AkAsetWhereUniqueInput
+  }
+
+  /**
+   * AkAset updateMany
+   */
+  export type AkAsetUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AkAsets.
+     */
+    data: XOR<AkAsetUpdateManyMutationInput, AkAsetUncheckedUpdateManyInput>
+    /**
+     * Filter which AkAsets to update
+     */
+    where?: AkAsetWhereInput
+    /**
+     * Limit how many AkAsets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkAset updateManyAndReturn
+   */
+  export type AkAsetUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * The data used to update AkAsets.
+     */
+    data: XOR<AkAsetUpdateManyMutationInput, AkAsetUncheckedUpdateManyInput>
+    /**
+     * Filter which AkAsets to update
+     */
+    where?: AkAsetWhereInput
+    /**
+     * Limit how many AkAsets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkAset upsert
+   */
+  export type AkAsetUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AkAset to update in case it exists.
+     */
+    where: AkAsetWhereUniqueInput
+    /**
+     * In case the AkAset found by the `where` argument doesn't exist, create a new AkAset with this data.
+     */
+    create: XOR<AkAsetCreateInput, AkAsetUncheckedCreateInput>
+    /**
+     * In case the AkAset was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AkAsetUpdateInput, AkAsetUncheckedUpdateInput>
+  }
+
+  /**
+   * AkAset delete
+   */
+  export type AkAsetDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+    /**
+     * Filter which AkAset to delete.
+     */
+    where: AkAsetWhereUniqueInput
+  }
+
+  /**
+   * AkAset deleteMany
+   */
+  export type AkAsetDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AkAsets to delete
+     */
+    where?: AkAsetWhereInput
+    /**
+     * Limit how many AkAsets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AkAset without action
+   */
+  export type AkAsetDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AkAset
+     */
+    select?: AkAsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AkAset
+     */
+    omit?: AkAsetOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -125712,6 +135344,117 @@ export namespace Prisma {
   export type MpChatPesanScalarFieldEnum = (typeof MpChatPesanScalarFieldEnum)[keyof typeof MpChatPesanScalarFieldEnum]
 
 
+  export const AkAkunScalarFieldEnum: {
+    kode: 'kode',
+    nama: 'nama',
+    tipe: 'tipe',
+    induk: 'induk',
+    mataUang: 'mataUang',
+    saldoAwal: 'saldoAwal',
+    aktif: 'aktif'
+  };
+
+  export type AkAkunScalarFieldEnum = (typeof AkAkunScalarFieldEnum)[keyof typeof AkAkunScalarFieldEnum]
+
+
+  export const AkSettingScalarFieldEnum: {
+    key: 'key',
+    value: 'value'
+  };
+
+  export type AkSettingScalarFieldEnum = (typeof AkSettingScalarFieldEnum)[keyof typeof AkSettingScalarFieldEnum]
+
+
+  export const AkJurnalScalarFieldEnum: {
+    id: 'id',
+    no: 'no',
+    tanggal: 'tanggal',
+    ket: 'ket',
+    sumber: 'sumber',
+    refId: 'refId',
+    cabang: 'cabang',
+    userId: 'userId',
+    createdAt: 'createdAt'
+  };
+
+  export type AkJurnalScalarFieldEnum = (typeof AkJurnalScalarFieldEnum)[keyof typeof AkJurnalScalarFieldEnum]
+
+
+  export const AkJurnalBarisScalarFieldEnum: {
+    id: 'id',
+    jurnalId: 'jurnalId',
+    akun: 'akun',
+    debit: 'debit',
+    kredit: 'kredit',
+    ket: 'ket'
+  };
+
+  export type AkJurnalBarisScalarFieldEnum = (typeof AkJurnalBarisScalarFieldEnum)[keyof typeof AkJurnalBarisScalarFieldEnum]
+
+
+  export const AkPemasokScalarFieldEnum: {
+    id: 'id',
+    kode: 'kode',
+    nama: 'nama',
+    mataUang: 'mataUang',
+    termin: 'termin',
+    npwp: 'npwp'
+  };
+
+  export type AkPemasokScalarFieldEnum = (typeof AkPemasokScalarFieldEnum)[keyof typeof AkPemasokScalarFieldEnum]
+
+
+  export const AkFakturScalarFieldEnum: {
+    id: 'id',
+    jenis: 'jenis',
+    no: 'no',
+    pihak: 'pihak',
+    tanggal: 'tanggal',
+    jatuhTempo: 'jatuhTempo',
+    total: 'total',
+    sisaAwal: 'sisaAwal',
+    ket: 'ket',
+    awal: 'awal',
+    userId: 'userId',
+    createdAt: 'createdAt'
+  };
+
+  export type AkFakturScalarFieldEnum = (typeof AkFakturScalarFieldEnum)[keyof typeof AkFakturScalarFieldEnum]
+
+
+  export const AkBayarScalarFieldEnum: {
+    id: 'id',
+    fakturId: 'fakturId',
+    tanggal: 'tanggal',
+    jumlah: 'jumlah',
+    akunKas: 'akunKas',
+    userId: 'userId',
+    createdAt: 'createdAt'
+  };
+
+  export type AkBayarScalarFieldEnum = (typeof AkBayarScalarFieldEnum)[keyof typeof AkBayarScalarFieldEnum]
+
+
+  export const AkAsetScalarFieldEnum: {
+    id: 'id',
+    kode: 'kode',
+    nama: 'nama',
+    kategori: 'kategori',
+    cabang: 'cabang',
+    qty: 'qty',
+    tglPakai: 'tglPakai',
+    harga: 'harga',
+    nilaiSisa: 'nilaiSisa',
+    umurBulan: 'umurBulan',
+    akunAset: 'akunAset',
+    akunAkum: 'akunAkum',
+    akunBeban: 'akunBeban',
+    aktif: 'aktif'
+  };
+
+  export type AkAsetScalarFieldEnum = (typeof AkAsetScalarFieldEnum)[keyof typeof AkAsetScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -125951,6 +135694,20 @@ export namespace Prisma {
    * Reference to a field of type 'MediaTier[]'
    */
   export type ListEnumMediaTierFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaTier[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Decimal'
+   */
+  export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+  /**
+   * Reference to a field of type 'Decimal[]'
+   */
+  export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
     
   /**
    * Deep Input Types
@@ -133789,6 +143546,567 @@ export namespace Prisma {
     mine?: BoolWithAggregatesFilter<"MpChatPesan"> | boolean
     system?: BoolWithAggregatesFilter<"MpChatPesan"> | boolean
     at?: DateTimeWithAggregatesFilter<"MpChatPesan"> | Date | string
+  }
+
+  export type AkAkunWhereInput = {
+    AND?: AkAkunWhereInput | AkAkunWhereInput[]
+    OR?: AkAkunWhereInput[]
+    NOT?: AkAkunWhereInput | AkAkunWhereInput[]
+    kode?: StringFilter<"AkAkun"> | string
+    nama?: StringFilter<"AkAkun"> | string
+    tipe?: StringFilter<"AkAkun"> | string
+    induk?: StringNullableFilter<"AkAkun"> | string | null
+    mataUang?: StringFilter<"AkAkun"> | string
+    saldoAwal?: DecimalFilter<"AkAkun"> | Decimal | DecimalJsLike | number | string
+    aktif?: BoolFilter<"AkAkun"> | boolean
+    baris?: AkJurnalBarisListRelationFilter
+  }
+
+  export type AkAkunOrderByWithRelationInput = {
+    kode?: SortOrder
+    nama?: SortOrder
+    tipe?: SortOrder
+    induk?: SortOrderInput | SortOrder
+    mataUang?: SortOrder
+    saldoAwal?: SortOrder
+    aktif?: SortOrder
+    baris?: AkJurnalBarisOrderByRelationAggregateInput
+  }
+
+  export type AkAkunWhereUniqueInput = Prisma.AtLeast<{
+    kode?: string
+    AND?: AkAkunWhereInput | AkAkunWhereInput[]
+    OR?: AkAkunWhereInput[]
+    NOT?: AkAkunWhereInput | AkAkunWhereInput[]
+    nama?: StringFilter<"AkAkun"> | string
+    tipe?: StringFilter<"AkAkun"> | string
+    induk?: StringNullableFilter<"AkAkun"> | string | null
+    mataUang?: StringFilter<"AkAkun"> | string
+    saldoAwal?: DecimalFilter<"AkAkun"> | Decimal | DecimalJsLike | number | string
+    aktif?: BoolFilter<"AkAkun"> | boolean
+    baris?: AkJurnalBarisListRelationFilter
+  }, "kode">
+
+  export type AkAkunOrderByWithAggregationInput = {
+    kode?: SortOrder
+    nama?: SortOrder
+    tipe?: SortOrder
+    induk?: SortOrderInput | SortOrder
+    mataUang?: SortOrder
+    saldoAwal?: SortOrder
+    aktif?: SortOrder
+    _count?: AkAkunCountOrderByAggregateInput
+    _avg?: AkAkunAvgOrderByAggregateInput
+    _max?: AkAkunMaxOrderByAggregateInput
+    _min?: AkAkunMinOrderByAggregateInput
+    _sum?: AkAkunSumOrderByAggregateInput
+  }
+
+  export type AkAkunScalarWhereWithAggregatesInput = {
+    AND?: AkAkunScalarWhereWithAggregatesInput | AkAkunScalarWhereWithAggregatesInput[]
+    OR?: AkAkunScalarWhereWithAggregatesInput[]
+    NOT?: AkAkunScalarWhereWithAggregatesInput | AkAkunScalarWhereWithAggregatesInput[]
+    kode?: StringWithAggregatesFilter<"AkAkun"> | string
+    nama?: StringWithAggregatesFilter<"AkAkun"> | string
+    tipe?: StringWithAggregatesFilter<"AkAkun"> | string
+    induk?: StringNullableWithAggregatesFilter<"AkAkun"> | string | null
+    mataUang?: StringWithAggregatesFilter<"AkAkun"> | string
+    saldoAwal?: DecimalWithAggregatesFilter<"AkAkun"> | Decimal | DecimalJsLike | number | string
+    aktif?: BoolWithAggregatesFilter<"AkAkun"> | boolean
+  }
+
+  export type AkSettingWhereInput = {
+    AND?: AkSettingWhereInput | AkSettingWhereInput[]
+    OR?: AkSettingWhereInput[]
+    NOT?: AkSettingWhereInput | AkSettingWhereInput[]
+    key?: StringFilter<"AkSetting"> | string
+    value?: StringFilter<"AkSetting"> | string
+  }
+
+  export type AkSettingOrderByWithRelationInput = {
+    key?: SortOrder
+    value?: SortOrder
+  }
+
+  export type AkSettingWhereUniqueInput = Prisma.AtLeast<{
+    key?: string
+    AND?: AkSettingWhereInput | AkSettingWhereInput[]
+    OR?: AkSettingWhereInput[]
+    NOT?: AkSettingWhereInput | AkSettingWhereInput[]
+    value?: StringFilter<"AkSetting"> | string
+  }, "key">
+
+  export type AkSettingOrderByWithAggregationInput = {
+    key?: SortOrder
+    value?: SortOrder
+    _count?: AkSettingCountOrderByAggregateInput
+    _max?: AkSettingMaxOrderByAggregateInput
+    _min?: AkSettingMinOrderByAggregateInput
+  }
+
+  export type AkSettingScalarWhereWithAggregatesInput = {
+    AND?: AkSettingScalarWhereWithAggregatesInput | AkSettingScalarWhereWithAggregatesInput[]
+    OR?: AkSettingScalarWhereWithAggregatesInput[]
+    NOT?: AkSettingScalarWhereWithAggregatesInput | AkSettingScalarWhereWithAggregatesInput[]
+    key?: StringWithAggregatesFilter<"AkSetting"> | string
+    value?: StringWithAggregatesFilter<"AkSetting"> | string
+  }
+
+  export type AkJurnalWhereInput = {
+    AND?: AkJurnalWhereInput | AkJurnalWhereInput[]
+    OR?: AkJurnalWhereInput[]
+    NOT?: AkJurnalWhereInput | AkJurnalWhereInput[]
+    id?: StringFilter<"AkJurnal"> | string
+    no?: StringFilter<"AkJurnal"> | string
+    tanggal?: DateTimeFilter<"AkJurnal"> | Date | string
+    ket?: StringFilter<"AkJurnal"> | string
+    sumber?: StringFilter<"AkJurnal"> | string
+    refId?: StringNullableFilter<"AkJurnal"> | string | null
+    cabang?: StringNullableFilter<"AkJurnal"> | string | null
+    userId?: StringNullableFilter<"AkJurnal"> | string | null
+    createdAt?: DateTimeFilter<"AkJurnal"> | Date | string
+    baris?: AkJurnalBarisListRelationFilter
+  }
+
+  export type AkJurnalOrderByWithRelationInput = {
+    id?: SortOrder
+    no?: SortOrder
+    tanggal?: SortOrder
+    ket?: SortOrder
+    sumber?: SortOrder
+    refId?: SortOrderInput | SortOrder
+    cabang?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    baris?: AkJurnalBarisOrderByRelationAggregateInput
+  }
+
+  export type AkJurnalWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    no?: string
+    sumber_refId?: AkJurnalSumberRefIdCompoundUniqueInput
+    AND?: AkJurnalWhereInput | AkJurnalWhereInput[]
+    OR?: AkJurnalWhereInput[]
+    NOT?: AkJurnalWhereInput | AkJurnalWhereInput[]
+    tanggal?: DateTimeFilter<"AkJurnal"> | Date | string
+    ket?: StringFilter<"AkJurnal"> | string
+    sumber?: StringFilter<"AkJurnal"> | string
+    refId?: StringNullableFilter<"AkJurnal"> | string | null
+    cabang?: StringNullableFilter<"AkJurnal"> | string | null
+    userId?: StringNullableFilter<"AkJurnal"> | string | null
+    createdAt?: DateTimeFilter<"AkJurnal"> | Date | string
+    baris?: AkJurnalBarisListRelationFilter
+  }, "id" | "no" | "sumber_refId">
+
+  export type AkJurnalOrderByWithAggregationInput = {
+    id?: SortOrder
+    no?: SortOrder
+    tanggal?: SortOrder
+    ket?: SortOrder
+    sumber?: SortOrder
+    refId?: SortOrderInput | SortOrder
+    cabang?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AkJurnalCountOrderByAggregateInput
+    _max?: AkJurnalMaxOrderByAggregateInput
+    _min?: AkJurnalMinOrderByAggregateInput
+  }
+
+  export type AkJurnalScalarWhereWithAggregatesInput = {
+    AND?: AkJurnalScalarWhereWithAggregatesInput | AkJurnalScalarWhereWithAggregatesInput[]
+    OR?: AkJurnalScalarWhereWithAggregatesInput[]
+    NOT?: AkJurnalScalarWhereWithAggregatesInput | AkJurnalScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AkJurnal"> | string
+    no?: StringWithAggregatesFilter<"AkJurnal"> | string
+    tanggal?: DateTimeWithAggregatesFilter<"AkJurnal"> | Date | string
+    ket?: StringWithAggregatesFilter<"AkJurnal"> | string
+    sumber?: StringWithAggregatesFilter<"AkJurnal"> | string
+    refId?: StringNullableWithAggregatesFilter<"AkJurnal"> | string | null
+    cabang?: StringNullableWithAggregatesFilter<"AkJurnal"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"AkJurnal"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AkJurnal"> | Date | string
+  }
+
+  export type AkJurnalBarisWhereInput = {
+    AND?: AkJurnalBarisWhereInput | AkJurnalBarisWhereInput[]
+    OR?: AkJurnalBarisWhereInput[]
+    NOT?: AkJurnalBarisWhereInput | AkJurnalBarisWhereInput[]
+    id?: StringFilter<"AkJurnalBaris"> | string
+    jurnalId?: StringFilter<"AkJurnalBaris"> | string
+    akun?: StringFilter<"AkJurnalBaris"> | string
+    debit?: DecimalFilter<"AkJurnalBaris"> | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFilter<"AkJurnalBaris"> | Decimal | DecimalJsLike | number | string
+    ket?: StringNullableFilter<"AkJurnalBaris"> | string | null
+    jurnal?: XOR<AkJurnalScalarRelationFilter, AkJurnalWhereInput>
+    akunRef?: XOR<AkAkunScalarRelationFilter, AkAkunWhereInput>
+  }
+
+  export type AkJurnalBarisOrderByWithRelationInput = {
+    id?: SortOrder
+    jurnalId?: SortOrder
+    akun?: SortOrder
+    debit?: SortOrder
+    kredit?: SortOrder
+    ket?: SortOrderInput | SortOrder
+    jurnal?: AkJurnalOrderByWithRelationInput
+    akunRef?: AkAkunOrderByWithRelationInput
+  }
+
+  export type AkJurnalBarisWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AkJurnalBarisWhereInput | AkJurnalBarisWhereInput[]
+    OR?: AkJurnalBarisWhereInput[]
+    NOT?: AkJurnalBarisWhereInput | AkJurnalBarisWhereInput[]
+    jurnalId?: StringFilter<"AkJurnalBaris"> | string
+    akun?: StringFilter<"AkJurnalBaris"> | string
+    debit?: DecimalFilter<"AkJurnalBaris"> | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFilter<"AkJurnalBaris"> | Decimal | DecimalJsLike | number | string
+    ket?: StringNullableFilter<"AkJurnalBaris"> | string | null
+    jurnal?: XOR<AkJurnalScalarRelationFilter, AkJurnalWhereInput>
+    akunRef?: XOR<AkAkunScalarRelationFilter, AkAkunWhereInput>
+  }, "id">
+
+  export type AkJurnalBarisOrderByWithAggregationInput = {
+    id?: SortOrder
+    jurnalId?: SortOrder
+    akun?: SortOrder
+    debit?: SortOrder
+    kredit?: SortOrder
+    ket?: SortOrderInput | SortOrder
+    _count?: AkJurnalBarisCountOrderByAggregateInput
+    _avg?: AkJurnalBarisAvgOrderByAggregateInput
+    _max?: AkJurnalBarisMaxOrderByAggregateInput
+    _min?: AkJurnalBarisMinOrderByAggregateInput
+    _sum?: AkJurnalBarisSumOrderByAggregateInput
+  }
+
+  export type AkJurnalBarisScalarWhereWithAggregatesInput = {
+    AND?: AkJurnalBarisScalarWhereWithAggregatesInput | AkJurnalBarisScalarWhereWithAggregatesInput[]
+    OR?: AkJurnalBarisScalarWhereWithAggregatesInput[]
+    NOT?: AkJurnalBarisScalarWhereWithAggregatesInput | AkJurnalBarisScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AkJurnalBaris"> | string
+    jurnalId?: StringWithAggregatesFilter<"AkJurnalBaris"> | string
+    akun?: StringWithAggregatesFilter<"AkJurnalBaris"> | string
+    debit?: DecimalWithAggregatesFilter<"AkJurnalBaris"> | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalWithAggregatesFilter<"AkJurnalBaris"> | Decimal | DecimalJsLike | number | string
+    ket?: StringNullableWithAggregatesFilter<"AkJurnalBaris"> | string | null
+  }
+
+  export type AkPemasokWhereInput = {
+    AND?: AkPemasokWhereInput | AkPemasokWhereInput[]
+    OR?: AkPemasokWhereInput[]
+    NOT?: AkPemasokWhereInput | AkPemasokWhereInput[]
+    id?: StringFilter<"AkPemasok"> | string
+    kode?: StringFilter<"AkPemasok"> | string
+    nama?: StringFilter<"AkPemasok"> | string
+    mataUang?: StringFilter<"AkPemasok"> | string
+    termin?: StringNullableFilter<"AkPemasok"> | string | null
+    npwp?: StringNullableFilter<"AkPemasok"> | string | null
+  }
+
+  export type AkPemasokOrderByWithRelationInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    mataUang?: SortOrder
+    termin?: SortOrderInput | SortOrder
+    npwp?: SortOrderInput | SortOrder
+  }
+
+  export type AkPemasokWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    kode?: string
+    AND?: AkPemasokWhereInput | AkPemasokWhereInput[]
+    OR?: AkPemasokWhereInput[]
+    NOT?: AkPemasokWhereInput | AkPemasokWhereInput[]
+    nama?: StringFilter<"AkPemasok"> | string
+    mataUang?: StringFilter<"AkPemasok"> | string
+    termin?: StringNullableFilter<"AkPemasok"> | string | null
+    npwp?: StringNullableFilter<"AkPemasok"> | string | null
+  }, "id" | "kode">
+
+  export type AkPemasokOrderByWithAggregationInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    mataUang?: SortOrder
+    termin?: SortOrderInput | SortOrder
+    npwp?: SortOrderInput | SortOrder
+    _count?: AkPemasokCountOrderByAggregateInput
+    _max?: AkPemasokMaxOrderByAggregateInput
+    _min?: AkPemasokMinOrderByAggregateInput
+  }
+
+  export type AkPemasokScalarWhereWithAggregatesInput = {
+    AND?: AkPemasokScalarWhereWithAggregatesInput | AkPemasokScalarWhereWithAggregatesInput[]
+    OR?: AkPemasokScalarWhereWithAggregatesInput[]
+    NOT?: AkPemasokScalarWhereWithAggregatesInput | AkPemasokScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AkPemasok"> | string
+    kode?: StringWithAggregatesFilter<"AkPemasok"> | string
+    nama?: StringWithAggregatesFilter<"AkPemasok"> | string
+    mataUang?: StringWithAggregatesFilter<"AkPemasok"> | string
+    termin?: StringNullableWithAggregatesFilter<"AkPemasok"> | string | null
+    npwp?: StringNullableWithAggregatesFilter<"AkPemasok"> | string | null
+  }
+
+  export type AkFakturWhereInput = {
+    AND?: AkFakturWhereInput | AkFakturWhereInput[]
+    OR?: AkFakturWhereInput[]
+    NOT?: AkFakturWhereInput | AkFakturWhereInput[]
+    id?: StringFilter<"AkFaktur"> | string
+    jenis?: StringFilter<"AkFaktur"> | string
+    no?: StringFilter<"AkFaktur"> | string
+    pihak?: StringFilter<"AkFaktur"> | string
+    tanggal?: DateTimeFilter<"AkFaktur"> | Date | string
+    jatuhTempo?: DateTimeNullableFilter<"AkFaktur"> | Date | string | null
+    total?: DecimalFilter<"AkFaktur"> | Decimal | DecimalJsLike | number | string
+    sisaAwal?: DecimalNullableFilter<"AkFaktur"> | Decimal | DecimalJsLike | number | string | null
+    ket?: StringNullableFilter<"AkFaktur"> | string | null
+    awal?: BoolFilter<"AkFaktur"> | boolean
+    userId?: StringNullableFilter<"AkFaktur"> | string | null
+    createdAt?: DateTimeFilter<"AkFaktur"> | Date | string
+    bayar?: AkBayarListRelationFilter
+  }
+
+  export type AkFakturOrderByWithRelationInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    no?: SortOrder
+    pihak?: SortOrder
+    tanggal?: SortOrder
+    jatuhTempo?: SortOrderInput | SortOrder
+    total?: SortOrder
+    sisaAwal?: SortOrderInput | SortOrder
+    ket?: SortOrderInput | SortOrder
+    awal?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    bayar?: AkBayarOrderByRelationAggregateInput
+  }
+
+  export type AkFakturWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    jenis_no?: AkFakturJenisNoCompoundUniqueInput
+    AND?: AkFakturWhereInput | AkFakturWhereInput[]
+    OR?: AkFakturWhereInput[]
+    NOT?: AkFakturWhereInput | AkFakturWhereInput[]
+    jenis?: StringFilter<"AkFaktur"> | string
+    no?: StringFilter<"AkFaktur"> | string
+    pihak?: StringFilter<"AkFaktur"> | string
+    tanggal?: DateTimeFilter<"AkFaktur"> | Date | string
+    jatuhTempo?: DateTimeNullableFilter<"AkFaktur"> | Date | string | null
+    total?: DecimalFilter<"AkFaktur"> | Decimal | DecimalJsLike | number | string
+    sisaAwal?: DecimalNullableFilter<"AkFaktur"> | Decimal | DecimalJsLike | number | string | null
+    ket?: StringNullableFilter<"AkFaktur"> | string | null
+    awal?: BoolFilter<"AkFaktur"> | boolean
+    userId?: StringNullableFilter<"AkFaktur"> | string | null
+    createdAt?: DateTimeFilter<"AkFaktur"> | Date | string
+    bayar?: AkBayarListRelationFilter
+  }, "id" | "jenis_no">
+
+  export type AkFakturOrderByWithAggregationInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    no?: SortOrder
+    pihak?: SortOrder
+    tanggal?: SortOrder
+    jatuhTempo?: SortOrderInput | SortOrder
+    total?: SortOrder
+    sisaAwal?: SortOrderInput | SortOrder
+    ket?: SortOrderInput | SortOrder
+    awal?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AkFakturCountOrderByAggregateInput
+    _avg?: AkFakturAvgOrderByAggregateInput
+    _max?: AkFakturMaxOrderByAggregateInput
+    _min?: AkFakturMinOrderByAggregateInput
+    _sum?: AkFakturSumOrderByAggregateInput
+  }
+
+  export type AkFakturScalarWhereWithAggregatesInput = {
+    AND?: AkFakturScalarWhereWithAggregatesInput | AkFakturScalarWhereWithAggregatesInput[]
+    OR?: AkFakturScalarWhereWithAggregatesInput[]
+    NOT?: AkFakturScalarWhereWithAggregatesInput | AkFakturScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AkFaktur"> | string
+    jenis?: StringWithAggregatesFilter<"AkFaktur"> | string
+    no?: StringWithAggregatesFilter<"AkFaktur"> | string
+    pihak?: StringWithAggregatesFilter<"AkFaktur"> | string
+    tanggal?: DateTimeWithAggregatesFilter<"AkFaktur"> | Date | string
+    jatuhTempo?: DateTimeNullableWithAggregatesFilter<"AkFaktur"> | Date | string | null
+    total?: DecimalWithAggregatesFilter<"AkFaktur"> | Decimal | DecimalJsLike | number | string
+    sisaAwal?: DecimalNullableWithAggregatesFilter<"AkFaktur"> | Decimal | DecimalJsLike | number | string | null
+    ket?: StringNullableWithAggregatesFilter<"AkFaktur"> | string | null
+    awal?: BoolWithAggregatesFilter<"AkFaktur"> | boolean
+    userId?: StringNullableWithAggregatesFilter<"AkFaktur"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AkFaktur"> | Date | string
+  }
+
+  export type AkBayarWhereInput = {
+    AND?: AkBayarWhereInput | AkBayarWhereInput[]
+    OR?: AkBayarWhereInput[]
+    NOT?: AkBayarWhereInput | AkBayarWhereInput[]
+    id?: StringFilter<"AkBayar"> | string
+    fakturId?: StringFilter<"AkBayar"> | string
+    tanggal?: DateTimeFilter<"AkBayar"> | Date | string
+    jumlah?: DecimalFilter<"AkBayar"> | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFilter<"AkBayar"> | string
+    userId?: StringNullableFilter<"AkBayar"> | string | null
+    createdAt?: DateTimeFilter<"AkBayar"> | Date | string
+    faktur?: XOR<AkFakturScalarRelationFilter, AkFakturWhereInput>
+  }
+
+  export type AkBayarOrderByWithRelationInput = {
+    id?: SortOrder
+    fakturId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    akunKas?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    faktur?: AkFakturOrderByWithRelationInput
+  }
+
+  export type AkBayarWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AkBayarWhereInput | AkBayarWhereInput[]
+    OR?: AkBayarWhereInput[]
+    NOT?: AkBayarWhereInput | AkBayarWhereInput[]
+    fakturId?: StringFilter<"AkBayar"> | string
+    tanggal?: DateTimeFilter<"AkBayar"> | Date | string
+    jumlah?: DecimalFilter<"AkBayar"> | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFilter<"AkBayar"> | string
+    userId?: StringNullableFilter<"AkBayar"> | string | null
+    createdAt?: DateTimeFilter<"AkBayar"> | Date | string
+    faktur?: XOR<AkFakturScalarRelationFilter, AkFakturWhereInput>
+  }, "id">
+
+  export type AkBayarOrderByWithAggregationInput = {
+    id?: SortOrder
+    fakturId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    akunKas?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AkBayarCountOrderByAggregateInput
+    _avg?: AkBayarAvgOrderByAggregateInput
+    _max?: AkBayarMaxOrderByAggregateInput
+    _min?: AkBayarMinOrderByAggregateInput
+    _sum?: AkBayarSumOrderByAggregateInput
+  }
+
+  export type AkBayarScalarWhereWithAggregatesInput = {
+    AND?: AkBayarScalarWhereWithAggregatesInput | AkBayarScalarWhereWithAggregatesInput[]
+    OR?: AkBayarScalarWhereWithAggregatesInput[]
+    NOT?: AkBayarScalarWhereWithAggregatesInput | AkBayarScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AkBayar"> | string
+    fakturId?: StringWithAggregatesFilter<"AkBayar"> | string
+    tanggal?: DateTimeWithAggregatesFilter<"AkBayar"> | Date | string
+    jumlah?: DecimalWithAggregatesFilter<"AkBayar"> | Decimal | DecimalJsLike | number | string
+    akunKas?: StringWithAggregatesFilter<"AkBayar"> | string
+    userId?: StringNullableWithAggregatesFilter<"AkBayar"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AkBayar"> | Date | string
+  }
+
+  export type AkAsetWhereInput = {
+    AND?: AkAsetWhereInput | AkAsetWhereInput[]
+    OR?: AkAsetWhereInput[]
+    NOT?: AkAsetWhereInput | AkAsetWhereInput[]
+    id?: StringFilter<"AkAset"> | string
+    kode?: StringFilter<"AkAset"> | string
+    nama?: StringFilter<"AkAset"> | string
+    kategori?: StringNullableFilter<"AkAset"> | string | null
+    cabang?: StringNullableFilter<"AkAset"> | string | null
+    qty?: IntFilter<"AkAset"> | number
+    tglPakai?: DateTimeFilter<"AkAset"> | Date | string
+    harga?: DecimalFilter<"AkAset"> | Decimal | DecimalJsLike | number | string
+    nilaiSisa?: DecimalFilter<"AkAset"> | Decimal | DecimalJsLike | number | string
+    umurBulan?: IntFilter<"AkAset"> | number
+    akunAset?: StringFilter<"AkAset"> | string
+    akunAkum?: StringFilter<"AkAset"> | string
+    akunBeban?: StringFilter<"AkAset"> | string
+    aktif?: BoolFilter<"AkAset"> | boolean
+  }
+
+  export type AkAsetOrderByWithRelationInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    kategori?: SortOrderInput | SortOrder
+    cabang?: SortOrderInput | SortOrder
+    qty?: SortOrder
+    tglPakai?: SortOrder
+    harga?: SortOrder
+    nilaiSisa?: SortOrder
+    umurBulan?: SortOrder
+    akunAset?: SortOrder
+    akunAkum?: SortOrder
+    akunBeban?: SortOrder
+    aktif?: SortOrder
+  }
+
+  export type AkAsetWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    kode?: string
+    AND?: AkAsetWhereInput | AkAsetWhereInput[]
+    OR?: AkAsetWhereInput[]
+    NOT?: AkAsetWhereInput | AkAsetWhereInput[]
+    nama?: StringFilter<"AkAset"> | string
+    kategori?: StringNullableFilter<"AkAset"> | string | null
+    cabang?: StringNullableFilter<"AkAset"> | string | null
+    qty?: IntFilter<"AkAset"> | number
+    tglPakai?: DateTimeFilter<"AkAset"> | Date | string
+    harga?: DecimalFilter<"AkAset"> | Decimal | DecimalJsLike | number | string
+    nilaiSisa?: DecimalFilter<"AkAset"> | Decimal | DecimalJsLike | number | string
+    umurBulan?: IntFilter<"AkAset"> | number
+    akunAset?: StringFilter<"AkAset"> | string
+    akunAkum?: StringFilter<"AkAset"> | string
+    akunBeban?: StringFilter<"AkAset"> | string
+    aktif?: BoolFilter<"AkAset"> | boolean
+  }, "id" | "kode">
+
+  export type AkAsetOrderByWithAggregationInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    kategori?: SortOrderInput | SortOrder
+    cabang?: SortOrderInput | SortOrder
+    qty?: SortOrder
+    tglPakai?: SortOrder
+    harga?: SortOrder
+    nilaiSisa?: SortOrder
+    umurBulan?: SortOrder
+    akunAset?: SortOrder
+    akunAkum?: SortOrder
+    akunBeban?: SortOrder
+    aktif?: SortOrder
+    _count?: AkAsetCountOrderByAggregateInput
+    _avg?: AkAsetAvgOrderByAggregateInput
+    _max?: AkAsetMaxOrderByAggregateInput
+    _min?: AkAsetMinOrderByAggregateInput
+    _sum?: AkAsetSumOrderByAggregateInput
+  }
+
+  export type AkAsetScalarWhereWithAggregatesInput = {
+    AND?: AkAsetScalarWhereWithAggregatesInput | AkAsetScalarWhereWithAggregatesInput[]
+    OR?: AkAsetScalarWhereWithAggregatesInput[]
+    NOT?: AkAsetScalarWhereWithAggregatesInput | AkAsetScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AkAset"> | string
+    kode?: StringWithAggregatesFilter<"AkAset"> | string
+    nama?: StringWithAggregatesFilter<"AkAset"> | string
+    kategori?: StringNullableWithAggregatesFilter<"AkAset"> | string | null
+    cabang?: StringNullableWithAggregatesFilter<"AkAset"> | string | null
+    qty?: IntWithAggregatesFilter<"AkAset"> | number
+    tglPakai?: DateTimeWithAggregatesFilter<"AkAset"> | Date | string
+    harga?: DecimalWithAggregatesFilter<"AkAset"> | Decimal | DecimalJsLike | number | string
+    nilaiSisa?: DecimalWithAggregatesFilter<"AkAset"> | Decimal | DecimalJsLike | number | string
+    umurBulan?: IntWithAggregatesFilter<"AkAset"> | number
+    akunAset?: StringWithAggregatesFilter<"AkAset"> | string
+    akunAkum?: StringWithAggregatesFilter<"AkAset"> | string
+    akunBeban?: StringWithAggregatesFilter<"AkAset"> | string
+    aktif?: BoolWithAggregatesFilter<"AkAset"> | boolean
   }
 
   export type UserCreateInput = {
@@ -142661,6 +152979,624 @@ export namespace Prisma {
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AkAkunCreateInput = {
+    kode: string
+    nama: string
+    tipe: string
+    induk?: string | null
+    mataUang?: string
+    saldoAwal?: Decimal | DecimalJsLike | number | string
+    aktif?: boolean
+    baris?: AkJurnalBarisCreateNestedManyWithoutAkunRefInput
+  }
+
+  export type AkAkunUncheckedCreateInput = {
+    kode: string
+    nama: string
+    tipe: string
+    induk?: string | null
+    mataUang?: string
+    saldoAwal?: Decimal | DecimalJsLike | number | string
+    aktif?: boolean
+    baris?: AkJurnalBarisUncheckedCreateNestedManyWithoutAkunRefInput
+  }
+
+  export type AkAkunUpdateInput = {
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    tipe?: StringFieldUpdateOperationsInput | string
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
+    mataUang?: StringFieldUpdateOperationsInput | string
+    saldoAwal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    baris?: AkJurnalBarisUpdateManyWithoutAkunRefNestedInput
+  }
+
+  export type AkAkunUncheckedUpdateInput = {
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    tipe?: StringFieldUpdateOperationsInput | string
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
+    mataUang?: StringFieldUpdateOperationsInput | string
+    saldoAwal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    baris?: AkJurnalBarisUncheckedUpdateManyWithoutAkunRefNestedInput
+  }
+
+  export type AkAkunCreateManyInput = {
+    kode: string
+    nama: string
+    tipe: string
+    induk?: string | null
+    mataUang?: string
+    saldoAwal?: Decimal | DecimalJsLike | number | string
+    aktif?: boolean
+  }
+
+  export type AkAkunUpdateManyMutationInput = {
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    tipe?: StringFieldUpdateOperationsInput | string
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
+    mataUang?: StringFieldUpdateOperationsInput | string
+    saldoAwal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type AkAkunUncheckedUpdateManyInput = {
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    tipe?: StringFieldUpdateOperationsInput | string
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
+    mataUang?: StringFieldUpdateOperationsInput | string
+    saldoAwal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type AkSettingCreateInput = {
+    key: string
+    value: string
+  }
+
+  export type AkSettingUncheckedCreateInput = {
+    key: string
+    value: string
+  }
+
+  export type AkSettingUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    value?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AkSettingUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    value?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AkSettingCreateManyInput = {
+    key: string
+    value: string
+  }
+
+  export type AkSettingUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    value?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AkSettingUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    value?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AkJurnalCreateInput = {
+    id?: string
+    no: string
+    tanggal: Date | string
+    ket: string
+    sumber: string
+    refId?: string | null
+    cabang?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+    baris?: AkJurnalBarisCreateNestedManyWithoutJurnalInput
+  }
+
+  export type AkJurnalUncheckedCreateInput = {
+    id?: string
+    no: string
+    tanggal: Date | string
+    ket: string
+    sumber: string
+    refId?: string | null
+    cabang?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+    baris?: AkJurnalBarisUncheckedCreateNestedManyWithoutJurnalInput
+  }
+
+  export type AkJurnalUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    ket?: StringFieldUpdateOperationsInput | string
+    sumber?: StringFieldUpdateOperationsInput | string
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    baris?: AkJurnalBarisUpdateManyWithoutJurnalNestedInput
+  }
+
+  export type AkJurnalUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    ket?: StringFieldUpdateOperationsInput | string
+    sumber?: StringFieldUpdateOperationsInput | string
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    baris?: AkJurnalBarisUncheckedUpdateManyWithoutJurnalNestedInput
+  }
+
+  export type AkJurnalCreateManyInput = {
+    id?: string
+    no: string
+    tanggal: Date | string
+    ket: string
+    sumber: string
+    refId?: string | null
+    cabang?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkJurnalUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    ket?: StringFieldUpdateOperationsInput | string
+    sumber?: StringFieldUpdateOperationsInput | string
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkJurnalUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    ket?: StringFieldUpdateOperationsInput | string
+    sumber?: StringFieldUpdateOperationsInput | string
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkJurnalBarisCreateInput = {
+    id?: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+    jurnal: AkJurnalCreateNestedOneWithoutBarisInput
+    akunRef: AkAkunCreateNestedOneWithoutBarisInput
+  }
+
+  export type AkJurnalBarisUncheckedCreateInput = {
+    id?: string
+    jurnalId: string
+    akun: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+  }
+
+  export type AkJurnalBarisUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    jurnal?: AkJurnalUpdateOneRequiredWithoutBarisNestedInput
+    akunRef?: AkAkunUpdateOneRequiredWithoutBarisNestedInput
+  }
+
+  export type AkJurnalBarisUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jurnalId?: StringFieldUpdateOperationsInput | string
+    akun?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkJurnalBarisCreateManyInput = {
+    id?: string
+    jurnalId: string
+    akun: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+  }
+
+  export type AkJurnalBarisUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkJurnalBarisUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jurnalId?: StringFieldUpdateOperationsInput | string
+    akun?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkPemasokCreateInput = {
+    id?: string
+    kode: string
+    nama: string
+    mataUang?: string
+    termin?: string | null
+    npwp?: string | null
+  }
+
+  export type AkPemasokUncheckedCreateInput = {
+    id?: string
+    kode: string
+    nama: string
+    mataUang?: string
+    termin?: string | null
+    npwp?: string | null
+  }
+
+  export type AkPemasokUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    mataUang?: StringFieldUpdateOperationsInput | string
+    termin?: NullableStringFieldUpdateOperationsInput | string | null
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkPemasokUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    mataUang?: StringFieldUpdateOperationsInput | string
+    termin?: NullableStringFieldUpdateOperationsInput | string | null
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkPemasokCreateManyInput = {
+    id?: string
+    kode: string
+    nama: string
+    mataUang?: string
+    termin?: string | null
+    npwp?: string | null
+  }
+
+  export type AkPemasokUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    mataUang?: StringFieldUpdateOperationsInput | string
+    termin?: NullableStringFieldUpdateOperationsInput | string | null
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkPemasokUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    mataUang?: StringFieldUpdateOperationsInput | string
+    termin?: NullableStringFieldUpdateOperationsInput | string | null
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkFakturCreateInput = {
+    id?: string
+    jenis: string
+    no: string
+    pihak: string
+    tanggal: Date | string
+    jatuhTempo?: Date | string | null
+    total: Decimal | DecimalJsLike | number | string
+    sisaAwal?: Decimal | DecimalJsLike | number | string | null
+    ket?: string | null
+    awal?: boolean
+    userId?: string | null
+    createdAt?: Date | string
+    bayar?: AkBayarCreateNestedManyWithoutFakturInput
+  }
+
+  export type AkFakturUncheckedCreateInput = {
+    id?: string
+    jenis: string
+    no: string
+    pihak: string
+    tanggal: Date | string
+    jatuhTempo?: Date | string | null
+    total: Decimal | DecimalJsLike | number | string
+    sisaAwal?: Decimal | DecimalJsLike | number | string | null
+    ket?: string | null
+    awal?: boolean
+    userId?: string | null
+    createdAt?: Date | string
+    bayar?: AkBayarUncheckedCreateNestedManyWithoutFakturInput
+  }
+
+  export type AkFakturUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    pihak?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jatuhTempo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sisaAwal?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    awal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bayar?: AkBayarUpdateManyWithoutFakturNestedInput
+  }
+
+  export type AkFakturUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    pihak?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jatuhTempo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sisaAwal?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    awal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bayar?: AkBayarUncheckedUpdateManyWithoutFakturNestedInput
+  }
+
+  export type AkFakturCreateManyInput = {
+    id?: string
+    jenis: string
+    no: string
+    pihak: string
+    tanggal: Date | string
+    jatuhTempo?: Date | string | null
+    total: Decimal | DecimalJsLike | number | string
+    sisaAwal?: Decimal | DecimalJsLike | number | string | null
+    ket?: string | null
+    awal?: boolean
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkFakturUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    pihak?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jatuhTempo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sisaAwal?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    awal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkFakturUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    pihak?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jatuhTempo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sisaAwal?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    awal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkBayarCreateInput = {
+    id?: string
+    tanggal: Date | string
+    jumlah: Decimal | DecimalJsLike | number | string
+    akunKas: string
+    userId?: string | null
+    createdAt?: Date | string
+    faktur: AkFakturCreateNestedOneWithoutBayarInput
+  }
+
+  export type AkBayarUncheckedCreateInput = {
+    id?: string
+    fakturId: string
+    tanggal: Date | string
+    jumlah: Decimal | DecimalJsLike | number | string
+    akunKas: string
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkBayarUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    faktur?: AkFakturUpdateOneRequiredWithoutBayarNestedInput
+  }
+
+  export type AkBayarUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fakturId?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkBayarCreateManyInput = {
+    id?: string
+    fakturId: string
+    tanggal: Date | string
+    jumlah: Decimal | DecimalJsLike | number | string
+    akunKas: string
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkBayarUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkBayarUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fakturId?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkAsetCreateInput = {
+    id?: string
+    kode: string
+    nama: string
+    kategori?: string | null
+    cabang?: string | null
+    qty?: number
+    tglPakai: Date | string
+    harga: Decimal | DecimalJsLike | number | string
+    nilaiSisa?: Decimal | DecimalJsLike | number | string
+    umurBulan: number
+    akunAset: string
+    akunAkum: string
+    akunBeban: string
+    aktif?: boolean
+  }
+
+  export type AkAsetUncheckedCreateInput = {
+    id?: string
+    kode: string
+    nama: string
+    kategori?: string | null
+    cabang?: string | null
+    qty?: number
+    tglPakai: Date | string
+    harga: Decimal | DecimalJsLike | number | string
+    nilaiSisa?: Decimal | DecimalJsLike | number | string
+    umurBulan: number
+    akunAset: string
+    akunAkum: string
+    akunBeban: string
+    aktif?: boolean
+  }
+
+  export type AkAsetUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    kategori?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    qty?: IntFieldUpdateOperationsInput | number
+    tglPakai?: DateTimeFieldUpdateOperationsInput | Date | string
+    harga?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nilaiSisa?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    umurBulan?: IntFieldUpdateOperationsInput | number
+    akunAset?: StringFieldUpdateOperationsInput | string
+    akunAkum?: StringFieldUpdateOperationsInput | string
+    akunBeban?: StringFieldUpdateOperationsInput | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type AkAsetUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    kategori?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    qty?: IntFieldUpdateOperationsInput | number
+    tglPakai?: DateTimeFieldUpdateOperationsInput | Date | string
+    harga?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nilaiSisa?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    umurBulan?: IntFieldUpdateOperationsInput | number
+    akunAset?: StringFieldUpdateOperationsInput | string
+    akunAkum?: StringFieldUpdateOperationsInput | string
+    akunBeban?: StringFieldUpdateOperationsInput | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type AkAsetCreateManyInput = {
+    id?: string
+    kode: string
+    nama: string
+    kategori?: string | null
+    cabang?: string | null
+    qty?: number
+    tglPakai: Date | string
+    harga: Decimal | DecimalJsLike | number | string
+    nilaiSisa?: Decimal | DecimalJsLike | number | string
+    umurBulan: number
+    akunAset: string
+    akunAkum: string
+    akunBeban: string
+    aktif?: boolean
+  }
+
+  export type AkAsetUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    kategori?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    qty?: IntFieldUpdateOperationsInput | number
+    tglPakai?: DateTimeFieldUpdateOperationsInput | Date | string
+    harga?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nilaiSisa?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    umurBulan?: IntFieldUpdateOperationsInput | number
+    akunAset?: StringFieldUpdateOperationsInput | string
+    akunAkum?: StringFieldUpdateOperationsInput | string
+    akunBeban?: StringFieldUpdateOperationsInput | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type AkAsetUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    kategori?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    qty?: IntFieldUpdateOperationsInput | number
+    tglPakai?: DateTimeFieldUpdateOperationsInput | Date | string
+    harga?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    nilaiSisa?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    umurBulan?: IntFieldUpdateOperationsInput | number
+    akunAset?: StringFieldUpdateOperationsInput | string
+    akunAkum?: StringFieldUpdateOperationsInput | string
+    akunBeban?: StringFieldUpdateOperationsInput | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -147759,6 +158695,416 @@ export namespace Prisma {
     at?: SortOrder
   }
 
+  export type DecimalFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type AkJurnalBarisListRelationFilter = {
+    every?: AkJurnalBarisWhereInput
+    some?: AkJurnalBarisWhereInput
+    none?: AkJurnalBarisWhereInput
+  }
+
+  export type AkJurnalBarisOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AkAkunCountOrderByAggregateInput = {
+    kode?: SortOrder
+    nama?: SortOrder
+    tipe?: SortOrder
+    induk?: SortOrder
+    mataUang?: SortOrder
+    saldoAwal?: SortOrder
+    aktif?: SortOrder
+  }
+
+  export type AkAkunAvgOrderByAggregateInput = {
+    saldoAwal?: SortOrder
+  }
+
+  export type AkAkunMaxOrderByAggregateInput = {
+    kode?: SortOrder
+    nama?: SortOrder
+    tipe?: SortOrder
+    induk?: SortOrder
+    mataUang?: SortOrder
+    saldoAwal?: SortOrder
+    aktif?: SortOrder
+  }
+
+  export type AkAkunMinOrderByAggregateInput = {
+    kode?: SortOrder
+    nama?: SortOrder
+    tipe?: SortOrder
+    induk?: SortOrder
+    mataUang?: SortOrder
+    saldoAwal?: SortOrder
+    aktif?: SortOrder
+  }
+
+  export type AkAkunSumOrderByAggregateInput = {
+    saldoAwal?: SortOrder
+  }
+
+  export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedDecimalFilter<$PrismaModel>
+    _sum?: NestedDecimalFilter<$PrismaModel>
+    _min?: NestedDecimalFilter<$PrismaModel>
+    _max?: NestedDecimalFilter<$PrismaModel>
+  }
+
+  export type AkSettingCountOrderByAggregateInput = {
+    key?: SortOrder
+    value?: SortOrder
+  }
+
+  export type AkSettingMaxOrderByAggregateInput = {
+    key?: SortOrder
+    value?: SortOrder
+  }
+
+  export type AkSettingMinOrderByAggregateInput = {
+    key?: SortOrder
+    value?: SortOrder
+  }
+
+  export type AkJurnalSumberRefIdCompoundUniqueInput = {
+    sumber: string
+    refId: string
+  }
+
+  export type AkJurnalCountOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    tanggal?: SortOrder
+    ket?: SortOrder
+    sumber?: SortOrder
+    refId?: SortOrder
+    cabang?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkJurnalMaxOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    tanggal?: SortOrder
+    ket?: SortOrder
+    sumber?: SortOrder
+    refId?: SortOrder
+    cabang?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkJurnalMinOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    tanggal?: SortOrder
+    ket?: SortOrder
+    sumber?: SortOrder
+    refId?: SortOrder
+    cabang?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkJurnalScalarRelationFilter = {
+    is?: AkJurnalWhereInput
+    isNot?: AkJurnalWhereInput
+  }
+
+  export type AkAkunScalarRelationFilter = {
+    is?: AkAkunWhereInput
+    isNot?: AkAkunWhereInput
+  }
+
+  export type AkJurnalBarisCountOrderByAggregateInput = {
+    id?: SortOrder
+    jurnalId?: SortOrder
+    akun?: SortOrder
+    debit?: SortOrder
+    kredit?: SortOrder
+    ket?: SortOrder
+  }
+
+  export type AkJurnalBarisAvgOrderByAggregateInput = {
+    debit?: SortOrder
+    kredit?: SortOrder
+  }
+
+  export type AkJurnalBarisMaxOrderByAggregateInput = {
+    id?: SortOrder
+    jurnalId?: SortOrder
+    akun?: SortOrder
+    debit?: SortOrder
+    kredit?: SortOrder
+    ket?: SortOrder
+  }
+
+  export type AkJurnalBarisMinOrderByAggregateInput = {
+    id?: SortOrder
+    jurnalId?: SortOrder
+    akun?: SortOrder
+    debit?: SortOrder
+    kredit?: SortOrder
+    ket?: SortOrder
+  }
+
+  export type AkJurnalBarisSumOrderByAggregateInput = {
+    debit?: SortOrder
+    kredit?: SortOrder
+  }
+
+  export type AkPemasokCountOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    mataUang?: SortOrder
+    termin?: SortOrder
+    npwp?: SortOrder
+  }
+
+  export type AkPemasokMaxOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    mataUang?: SortOrder
+    termin?: SortOrder
+    npwp?: SortOrder
+  }
+
+  export type AkPemasokMinOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    mataUang?: SortOrder
+    termin?: SortOrder
+    npwp?: SortOrder
+  }
+
+  export type DecimalNullableFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type AkBayarListRelationFilter = {
+    every?: AkBayarWhereInput
+    some?: AkBayarWhereInput
+    none?: AkBayarWhereInput
+  }
+
+  export type AkBayarOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AkFakturJenisNoCompoundUniqueInput = {
+    jenis: string
+    no: string
+  }
+
+  export type AkFakturCountOrderByAggregateInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    no?: SortOrder
+    pihak?: SortOrder
+    tanggal?: SortOrder
+    jatuhTempo?: SortOrder
+    total?: SortOrder
+    sisaAwal?: SortOrder
+    ket?: SortOrder
+    awal?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkFakturAvgOrderByAggregateInput = {
+    total?: SortOrder
+    sisaAwal?: SortOrder
+  }
+
+  export type AkFakturMaxOrderByAggregateInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    no?: SortOrder
+    pihak?: SortOrder
+    tanggal?: SortOrder
+    jatuhTempo?: SortOrder
+    total?: SortOrder
+    sisaAwal?: SortOrder
+    ket?: SortOrder
+    awal?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkFakturMinOrderByAggregateInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    no?: SortOrder
+    pihak?: SortOrder
+    tanggal?: SortOrder
+    jatuhTempo?: SortOrder
+    total?: SortOrder
+    sisaAwal?: SortOrder
+    ket?: SortOrder
+    awal?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkFakturSumOrderByAggregateInput = {
+    total?: SortOrder
+    sisaAwal?: SortOrder
+  }
+
+  export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalNullableWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedDecimalNullableFilter<$PrismaModel>
+    _sum?: NestedDecimalNullableFilter<$PrismaModel>
+    _min?: NestedDecimalNullableFilter<$PrismaModel>
+    _max?: NestedDecimalNullableFilter<$PrismaModel>
+  }
+
+  export type AkFakturScalarRelationFilter = {
+    is?: AkFakturWhereInput
+    isNot?: AkFakturWhereInput
+  }
+
+  export type AkBayarCountOrderByAggregateInput = {
+    id?: SortOrder
+    fakturId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    akunKas?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkBayarAvgOrderByAggregateInput = {
+    jumlah?: SortOrder
+  }
+
+  export type AkBayarMaxOrderByAggregateInput = {
+    id?: SortOrder
+    fakturId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    akunKas?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkBayarMinOrderByAggregateInput = {
+    id?: SortOrder
+    fakturId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    akunKas?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AkBayarSumOrderByAggregateInput = {
+    jumlah?: SortOrder
+  }
+
+  export type AkAsetCountOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    kategori?: SortOrder
+    cabang?: SortOrder
+    qty?: SortOrder
+    tglPakai?: SortOrder
+    harga?: SortOrder
+    nilaiSisa?: SortOrder
+    umurBulan?: SortOrder
+    akunAset?: SortOrder
+    akunAkum?: SortOrder
+    akunBeban?: SortOrder
+    aktif?: SortOrder
+  }
+
+  export type AkAsetAvgOrderByAggregateInput = {
+    qty?: SortOrder
+    harga?: SortOrder
+    nilaiSisa?: SortOrder
+    umurBulan?: SortOrder
+  }
+
+  export type AkAsetMaxOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    kategori?: SortOrder
+    cabang?: SortOrder
+    qty?: SortOrder
+    tglPakai?: SortOrder
+    harga?: SortOrder
+    nilaiSisa?: SortOrder
+    umurBulan?: SortOrder
+    akunAset?: SortOrder
+    akunAkum?: SortOrder
+    akunBeban?: SortOrder
+    aktif?: SortOrder
+  }
+
+  export type AkAsetMinOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    kategori?: SortOrder
+    cabang?: SortOrder
+    qty?: SortOrder
+    tglPakai?: SortOrder
+    harga?: SortOrder
+    nilaiSisa?: SortOrder
+    umurBulan?: SortOrder
+    akunAset?: SortOrder
+    akunAkum?: SortOrder
+    akunBeban?: SortOrder
+    aktif?: SortOrder
+  }
+
+  export type AkAsetSumOrderByAggregateInput = {
+    qty?: SortOrder
+    harga?: SortOrder
+    nilaiSisa?: SortOrder
+    umurBulan?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -150166,6 +161512,190 @@ export namespace Prisma {
     update?: XOR<XOR<AfiliatorUpdateToOneWithWhereWithoutPesananInput, AfiliatorUpdateWithoutPesananInput>, AfiliatorUncheckedUpdateWithoutPesananInput>
   }
 
+  export type AkJurnalBarisCreateNestedManyWithoutAkunRefInput = {
+    create?: XOR<AkJurnalBarisCreateWithoutAkunRefInput, AkJurnalBarisUncheckedCreateWithoutAkunRefInput> | AkJurnalBarisCreateWithoutAkunRefInput[] | AkJurnalBarisUncheckedCreateWithoutAkunRefInput[]
+    connectOrCreate?: AkJurnalBarisCreateOrConnectWithoutAkunRefInput | AkJurnalBarisCreateOrConnectWithoutAkunRefInput[]
+    createMany?: AkJurnalBarisCreateManyAkunRefInputEnvelope
+    connect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+  }
+
+  export type AkJurnalBarisUncheckedCreateNestedManyWithoutAkunRefInput = {
+    create?: XOR<AkJurnalBarisCreateWithoutAkunRefInput, AkJurnalBarisUncheckedCreateWithoutAkunRefInput> | AkJurnalBarisCreateWithoutAkunRefInput[] | AkJurnalBarisUncheckedCreateWithoutAkunRefInput[]
+    connectOrCreate?: AkJurnalBarisCreateOrConnectWithoutAkunRefInput | AkJurnalBarisCreateOrConnectWithoutAkunRefInput[]
+    createMany?: AkJurnalBarisCreateManyAkunRefInputEnvelope
+    connect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+  }
+
+  export type DecimalFieldUpdateOperationsInput = {
+    set?: Decimal | DecimalJsLike | number | string
+    increment?: Decimal | DecimalJsLike | number | string
+    decrement?: Decimal | DecimalJsLike | number | string
+    multiply?: Decimal | DecimalJsLike | number | string
+    divide?: Decimal | DecimalJsLike | number | string
+  }
+
+  export type AkJurnalBarisUpdateManyWithoutAkunRefNestedInput = {
+    create?: XOR<AkJurnalBarisCreateWithoutAkunRefInput, AkJurnalBarisUncheckedCreateWithoutAkunRefInput> | AkJurnalBarisCreateWithoutAkunRefInput[] | AkJurnalBarisUncheckedCreateWithoutAkunRefInput[]
+    connectOrCreate?: AkJurnalBarisCreateOrConnectWithoutAkunRefInput | AkJurnalBarisCreateOrConnectWithoutAkunRefInput[]
+    upsert?: AkJurnalBarisUpsertWithWhereUniqueWithoutAkunRefInput | AkJurnalBarisUpsertWithWhereUniqueWithoutAkunRefInput[]
+    createMany?: AkJurnalBarisCreateManyAkunRefInputEnvelope
+    set?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    disconnect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    delete?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    connect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    update?: AkJurnalBarisUpdateWithWhereUniqueWithoutAkunRefInput | AkJurnalBarisUpdateWithWhereUniqueWithoutAkunRefInput[]
+    updateMany?: AkJurnalBarisUpdateManyWithWhereWithoutAkunRefInput | AkJurnalBarisUpdateManyWithWhereWithoutAkunRefInput[]
+    deleteMany?: AkJurnalBarisScalarWhereInput | AkJurnalBarisScalarWhereInput[]
+  }
+
+  export type AkJurnalBarisUncheckedUpdateManyWithoutAkunRefNestedInput = {
+    create?: XOR<AkJurnalBarisCreateWithoutAkunRefInput, AkJurnalBarisUncheckedCreateWithoutAkunRefInput> | AkJurnalBarisCreateWithoutAkunRefInput[] | AkJurnalBarisUncheckedCreateWithoutAkunRefInput[]
+    connectOrCreate?: AkJurnalBarisCreateOrConnectWithoutAkunRefInput | AkJurnalBarisCreateOrConnectWithoutAkunRefInput[]
+    upsert?: AkJurnalBarisUpsertWithWhereUniqueWithoutAkunRefInput | AkJurnalBarisUpsertWithWhereUniqueWithoutAkunRefInput[]
+    createMany?: AkJurnalBarisCreateManyAkunRefInputEnvelope
+    set?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    disconnect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    delete?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    connect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    update?: AkJurnalBarisUpdateWithWhereUniqueWithoutAkunRefInput | AkJurnalBarisUpdateWithWhereUniqueWithoutAkunRefInput[]
+    updateMany?: AkJurnalBarisUpdateManyWithWhereWithoutAkunRefInput | AkJurnalBarisUpdateManyWithWhereWithoutAkunRefInput[]
+    deleteMany?: AkJurnalBarisScalarWhereInput | AkJurnalBarisScalarWhereInput[]
+  }
+
+  export type AkJurnalBarisCreateNestedManyWithoutJurnalInput = {
+    create?: XOR<AkJurnalBarisCreateWithoutJurnalInput, AkJurnalBarisUncheckedCreateWithoutJurnalInput> | AkJurnalBarisCreateWithoutJurnalInput[] | AkJurnalBarisUncheckedCreateWithoutJurnalInput[]
+    connectOrCreate?: AkJurnalBarisCreateOrConnectWithoutJurnalInput | AkJurnalBarisCreateOrConnectWithoutJurnalInput[]
+    createMany?: AkJurnalBarisCreateManyJurnalInputEnvelope
+    connect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+  }
+
+  export type AkJurnalBarisUncheckedCreateNestedManyWithoutJurnalInput = {
+    create?: XOR<AkJurnalBarisCreateWithoutJurnalInput, AkJurnalBarisUncheckedCreateWithoutJurnalInput> | AkJurnalBarisCreateWithoutJurnalInput[] | AkJurnalBarisUncheckedCreateWithoutJurnalInput[]
+    connectOrCreate?: AkJurnalBarisCreateOrConnectWithoutJurnalInput | AkJurnalBarisCreateOrConnectWithoutJurnalInput[]
+    createMany?: AkJurnalBarisCreateManyJurnalInputEnvelope
+    connect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+  }
+
+  export type AkJurnalBarisUpdateManyWithoutJurnalNestedInput = {
+    create?: XOR<AkJurnalBarisCreateWithoutJurnalInput, AkJurnalBarisUncheckedCreateWithoutJurnalInput> | AkJurnalBarisCreateWithoutJurnalInput[] | AkJurnalBarisUncheckedCreateWithoutJurnalInput[]
+    connectOrCreate?: AkJurnalBarisCreateOrConnectWithoutJurnalInput | AkJurnalBarisCreateOrConnectWithoutJurnalInput[]
+    upsert?: AkJurnalBarisUpsertWithWhereUniqueWithoutJurnalInput | AkJurnalBarisUpsertWithWhereUniqueWithoutJurnalInput[]
+    createMany?: AkJurnalBarisCreateManyJurnalInputEnvelope
+    set?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    disconnect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    delete?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    connect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    update?: AkJurnalBarisUpdateWithWhereUniqueWithoutJurnalInput | AkJurnalBarisUpdateWithWhereUniqueWithoutJurnalInput[]
+    updateMany?: AkJurnalBarisUpdateManyWithWhereWithoutJurnalInput | AkJurnalBarisUpdateManyWithWhereWithoutJurnalInput[]
+    deleteMany?: AkJurnalBarisScalarWhereInput | AkJurnalBarisScalarWhereInput[]
+  }
+
+  export type AkJurnalBarisUncheckedUpdateManyWithoutJurnalNestedInput = {
+    create?: XOR<AkJurnalBarisCreateWithoutJurnalInput, AkJurnalBarisUncheckedCreateWithoutJurnalInput> | AkJurnalBarisCreateWithoutJurnalInput[] | AkJurnalBarisUncheckedCreateWithoutJurnalInput[]
+    connectOrCreate?: AkJurnalBarisCreateOrConnectWithoutJurnalInput | AkJurnalBarisCreateOrConnectWithoutJurnalInput[]
+    upsert?: AkJurnalBarisUpsertWithWhereUniqueWithoutJurnalInput | AkJurnalBarisUpsertWithWhereUniqueWithoutJurnalInput[]
+    createMany?: AkJurnalBarisCreateManyJurnalInputEnvelope
+    set?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    disconnect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    delete?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    connect?: AkJurnalBarisWhereUniqueInput | AkJurnalBarisWhereUniqueInput[]
+    update?: AkJurnalBarisUpdateWithWhereUniqueWithoutJurnalInput | AkJurnalBarisUpdateWithWhereUniqueWithoutJurnalInput[]
+    updateMany?: AkJurnalBarisUpdateManyWithWhereWithoutJurnalInput | AkJurnalBarisUpdateManyWithWhereWithoutJurnalInput[]
+    deleteMany?: AkJurnalBarisScalarWhereInput | AkJurnalBarisScalarWhereInput[]
+  }
+
+  export type AkJurnalCreateNestedOneWithoutBarisInput = {
+    create?: XOR<AkJurnalCreateWithoutBarisInput, AkJurnalUncheckedCreateWithoutBarisInput>
+    connectOrCreate?: AkJurnalCreateOrConnectWithoutBarisInput
+    connect?: AkJurnalWhereUniqueInput
+  }
+
+  export type AkAkunCreateNestedOneWithoutBarisInput = {
+    create?: XOR<AkAkunCreateWithoutBarisInput, AkAkunUncheckedCreateWithoutBarisInput>
+    connectOrCreate?: AkAkunCreateOrConnectWithoutBarisInput
+    connect?: AkAkunWhereUniqueInput
+  }
+
+  export type AkJurnalUpdateOneRequiredWithoutBarisNestedInput = {
+    create?: XOR<AkJurnalCreateWithoutBarisInput, AkJurnalUncheckedCreateWithoutBarisInput>
+    connectOrCreate?: AkJurnalCreateOrConnectWithoutBarisInput
+    upsert?: AkJurnalUpsertWithoutBarisInput
+    connect?: AkJurnalWhereUniqueInput
+    update?: XOR<XOR<AkJurnalUpdateToOneWithWhereWithoutBarisInput, AkJurnalUpdateWithoutBarisInput>, AkJurnalUncheckedUpdateWithoutBarisInput>
+  }
+
+  export type AkAkunUpdateOneRequiredWithoutBarisNestedInput = {
+    create?: XOR<AkAkunCreateWithoutBarisInput, AkAkunUncheckedCreateWithoutBarisInput>
+    connectOrCreate?: AkAkunCreateOrConnectWithoutBarisInput
+    upsert?: AkAkunUpsertWithoutBarisInput
+    connect?: AkAkunWhereUniqueInput
+    update?: XOR<XOR<AkAkunUpdateToOneWithWhereWithoutBarisInput, AkAkunUpdateWithoutBarisInput>, AkAkunUncheckedUpdateWithoutBarisInput>
+  }
+
+  export type AkBayarCreateNestedManyWithoutFakturInput = {
+    create?: XOR<AkBayarCreateWithoutFakturInput, AkBayarUncheckedCreateWithoutFakturInput> | AkBayarCreateWithoutFakturInput[] | AkBayarUncheckedCreateWithoutFakturInput[]
+    connectOrCreate?: AkBayarCreateOrConnectWithoutFakturInput | AkBayarCreateOrConnectWithoutFakturInput[]
+    createMany?: AkBayarCreateManyFakturInputEnvelope
+    connect?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+  }
+
+  export type AkBayarUncheckedCreateNestedManyWithoutFakturInput = {
+    create?: XOR<AkBayarCreateWithoutFakturInput, AkBayarUncheckedCreateWithoutFakturInput> | AkBayarCreateWithoutFakturInput[] | AkBayarUncheckedCreateWithoutFakturInput[]
+    connectOrCreate?: AkBayarCreateOrConnectWithoutFakturInput | AkBayarCreateOrConnectWithoutFakturInput[]
+    createMany?: AkBayarCreateManyFakturInputEnvelope
+    connect?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+  }
+
+  export type NullableDecimalFieldUpdateOperationsInput = {
+    set?: Decimal | DecimalJsLike | number | string | null
+    increment?: Decimal | DecimalJsLike | number | string
+    decrement?: Decimal | DecimalJsLike | number | string
+    multiply?: Decimal | DecimalJsLike | number | string
+    divide?: Decimal | DecimalJsLike | number | string
+  }
+
+  export type AkBayarUpdateManyWithoutFakturNestedInput = {
+    create?: XOR<AkBayarCreateWithoutFakturInput, AkBayarUncheckedCreateWithoutFakturInput> | AkBayarCreateWithoutFakturInput[] | AkBayarUncheckedCreateWithoutFakturInput[]
+    connectOrCreate?: AkBayarCreateOrConnectWithoutFakturInput | AkBayarCreateOrConnectWithoutFakturInput[]
+    upsert?: AkBayarUpsertWithWhereUniqueWithoutFakturInput | AkBayarUpsertWithWhereUniqueWithoutFakturInput[]
+    createMany?: AkBayarCreateManyFakturInputEnvelope
+    set?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+    disconnect?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+    delete?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+    connect?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+    update?: AkBayarUpdateWithWhereUniqueWithoutFakturInput | AkBayarUpdateWithWhereUniqueWithoutFakturInput[]
+    updateMany?: AkBayarUpdateManyWithWhereWithoutFakturInput | AkBayarUpdateManyWithWhereWithoutFakturInput[]
+    deleteMany?: AkBayarScalarWhereInput | AkBayarScalarWhereInput[]
+  }
+
+  export type AkBayarUncheckedUpdateManyWithoutFakturNestedInput = {
+    create?: XOR<AkBayarCreateWithoutFakturInput, AkBayarUncheckedCreateWithoutFakturInput> | AkBayarCreateWithoutFakturInput[] | AkBayarUncheckedCreateWithoutFakturInput[]
+    connectOrCreate?: AkBayarCreateOrConnectWithoutFakturInput | AkBayarCreateOrConnectWithoutFakturInput[]
+    upsert?: AkBayarUpsertWithWhereUniqueWithoutFakturInput | AkBayarUpsertWithWhereUniqueWithoutFakturInput[]
+    createMany?: AkBayarCreateManyFakturInputEnvelope
+    set?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+    disconnect?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+    delete?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+    connect?: AkBayarWhereUniqueInput | AkBayarWhereUniqueInput[]
+    update?: AkBayarUpdateWithWhereUniqueWithoutFakturInput | AkBayarUpdateWithWhereUniqueWithoutFakturInput[]
+    updateMany?: AkBayarUpdateManyWithWhereWithoutFakturInput | AkBayarUpdateManyWithWhereWithoutFakturInput[]
+    deleteMany?: AkBayarScalarWhereInput | AkBayarScalarWhereInput[]
+  }
+
+  export type AkFakturCreateNestedOneWithoutBayarInput = {
+    create?: XOR<AkFakturCreateWithoutBayarInput, AkFakturUncheckedCreateWithoutBayarInput>
+    connectOrCreate?: AkFakturCreateOrConnectWithoutBayarInput
+    connect?: AkFakturWhereUniqueInput
+  }
+
+  export type AkFakturUpdateOneRequiredWithoutBayarNestedInput = {
+    create?: XOR<AkFakturCreateWithoutBayarInput, AkFakturUncheckedCreateWithoutBayarInput>
+    connectOrCreate?: AkFakturCreateOrConnectWithoutBayarInput
+    upsert?: AkFakturUpsertWithoutBayarInput
+    connect?: AkFakturWhereUniqueInput
+    update?: XOR<XOR<AkFakturUpdateToOneWithWhereWithoutBayarInput, AkFakturUpdateWithoutBayarInput>, AkFakturUncheckedUpdateWithoutBayarInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -150609,6 +162139,60 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumMediaTierFilter<$PrismaModel>
     _max?: NestedEnumMediaTierFilter<$PrismaModel>
+  }
+
+  export type NestedDecimalFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  }
+
+  export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedDecimalFilter<$PrismaModel>
+    _sum?: NestedDecimalFilter<$PrismaModel>
+    _min?: NestedDecimalFilter<$PrismaModel>
+    _max?: NestedDecimalFilter<$PrismaModel>
+  }
+
+  export type NestedDecimalNullableFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
+    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
+    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
+    not?: NestedDecimalNullableWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedDecimalNullableFilter<$PrismaModel>
+    _sum?: NestedDecimalNullableFilter<$PrismaModel>
+    _min?: NestedDecimalNullableFilter<$PrismaModel>
+    _max?: NestedDecimalNullableFilter<$PrismaModel>
   }
 
   export type BranchCreateWithoutUsersInput = {
@@ -158844,6 +170428,355 @@ export namespace Prisma {
     withdraw?: AfiliasiWithdrawUncheckedUpdateManyWithoutAfiliatorNestedInput
   }
 
+  export type AkJurnalBarisCreateWithoutAkunRefInput = {
+    id?: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+    jurnal: AkJurnalCreateNestedOneWithoutBarisInput
+  }
+
+  export type AkJurnalBarisUncheckedCreateWithoutAkunRefInput = {
+    id?: string
+    jurnalId: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+  }
+
+  export type AkJurnalBarisCreateOrConnectWithoutAkunRefInput = {
+    where: AkJurnalBarisWhereUniqueInput
+    create: XOR<AkJurnalBarisCreateWithoutAkunRefInput, AkJurnalBarisUncheckedCreateWithoutAkunRefInput>
+  }
+
+  export type AkJurnalBarisCreateManyAkunRefInputEnvelope = {
+    data: AkJurnalBarisCreateManyAkunRefInput | AkJurnalBarisCreateManyAkunRefInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AkJurnalBarisUpsertWithWhereUniqueWithoutAkunRefInput = {
+    where: AkJurnalBarisWhereUniqueInput
+    update: XOR<AkJurnalBarisUpdateWithoutAkunRefInput, AkJurnalBarisUncheckedUpdateWithoutAkunRefInput>
+    create: XOR<AkJurnalBarisCreateWithoutAkunRefInput, AkJurnalBarisUncheckedCreateWithoutAkunRefInput>
+  }
+
+  export type AkJurnalBarisUpdateWithWhereUniqueWithoutAkunRefInput = {
+    where: AkJurnalBarisWhereUniqueInput
+    data: XOR<AkJurnalBarisUpdateWithoutAkunRefInput, AkJurnalBarisUncheckedUpdateWithoutAkunRefInput>
+  }
+
+  export type AkJurnalBarisUpdateManyWithWhereWithoutAkunRefInput = {
+    where: AkJurnalBarisScalarWhereInput
+    data: XOR<AkJurnalBarisUpdateManyMutationInput, AkJurnalBarisUncheckedUpdateManyWithoutAkunRefInput>
+  }
+
+  export type AkJurnalBarisScalarWhereInput = {
+    AND?: AkJurnalBarisScalarWhereInput | AkJurnalBarisScalarWhereInput[]
+    OR?: AkJurnalBarisScalarWhereInput[]
+    NOT?: AkJurnalBarisScalarWhereInput | AkJurnalBarisScalarWhereInput[]
+    id?: StringFilter<"AkJurnalBaris"> | string
+    jurnalId?: StringFilter<"AkJurnalBaris"> | string
+    akun?: StringFilter<"AkJurnalBaris"> | string
+    debit?: DecimalFilter<"AkJurnalBaris"> | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFilter<"AkJurnalBaris"> | Decimal | DecimalJsLike | number | string
+    ket?: StringNullableFilter<"AkJurnalBaris"> | string | null
+  }
+
+  export type AkJurnalBarisCreateWithoutJurnalInput = {
+    id?: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+    akunRef: AkAkunCreateNestedOneWithoutBarisInput
+  }
+
+  export type AkJurnalBarisUncheckedCreateWithoutJurnalInput = {
+    id?: string
+    akun: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+  }
+
+  export type AkJurnalBarisCreateOrConnectWithoutJurnalInput = {
+    where: AkJurnalBarisWhereUniqueInput
+    create: XOR<AkJurnalBarisCreateWithoutJurnalInput, AkJurnalBarisUncheckedCreateWithoutJurnalInput>
+  }
+
+  export type AkJurnalBarisCreateManyJurnalInputEnvelope = {
+    data: AkJurnalBarisCreateManyJurnalInput | AkJurnalBarisCreateManyJurnalInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AkJurnalBarisUpsertWithWhereUniqueWithoutJurnalInput = {
+    where: AkJurnalBarisWhereUniqueInput
+    update: XOR<AkJurnalBarisUpdateWithoutJurnalInput, AkJurnalBarisUncheckedUpdateWithoutJurnalInput>
+    create: XOR<AkJurnalBarisCreateWithoutJurnalInput, AkJurnalBarisUncheckedCreateWithoutJurnalInput>
+  }
+
+  export type AkJurnalBarisUpdateWithWhereUniqueWithoutJurnalInput = {
+    where: AkJurnalBarisWhereUniqueInput
+    data: XOR<AkJurnalBarisUpdateWithoutJurnalInput, AkJurnalBarisUncheckedUpdateWithoutJurnalInput>
+  }
+
+  export type AkJurnalBarisUpdateManyWithWhereWithoutJurnalInput = {
+    where: AkJurnalBarisScalarWhereInput
+    data: XOR<AkJurnalBarisUpdateManyMutationInput, AkJurnalBarisUncheckedUpdateManyWithoutJurnalInput>
+  }
+
+  export type AkJurnalCreateWithoutBarisInput = {
+    id?: string
+    no: string
+    tanggal: Date | string
+    ket: string
+    sumber: string
+    refId?: string | null
+    cabang?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkJurnalUncheckedCreateWithoutBarisInput = {
+    id?: string
+    no: string
+    tanggal: Date | string
+    ket: string
+    sumber: string
+    refId?: string | null
+    cabang?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkJurnalCreateOrConnectWithoutBarisInput = {
+    where: AkJurnalWhereUniqueInput
+    create: XOR<AkJurnalCreateWithoutBarisInput, AkJurnalUncheckedCreateWithoutBarisInput>
+  }
+
+  export type AkAkunCreateWithoutBarisInput = {
+    kode: string
+    nama: string
+    tipe: string
+    induk?: string | null
+    mataUang?: string
+    saldoAwal?: Decimal | DecimalJsLike | number | string
+    aktif?: boolean
+  }
+
+  export type AkAkunUncheckedCreateWithoutBarisInput = {
+    kode: string
+    nama: string
+    tipe: string
+    induk?: string | null
+    mataUang?: string
+    saldoAwal?: Decimal | DecimalJsLike | number | string
+    aktif?: boolean
+  }
+
+  export type AkAkunCreateOrConnectWithoutBarisInput = {
+    where: AkAkunWhereUniqueInput
+    create: XOR<AkAkunCreateWithoutBarisInput, AkAkunUncheckedCreateWithoutBarisInput>
+  }
+
+  export type AkJurnalUpsertWithoutBarisInput = {
+    update: XOR<AkJurnalUpdateWithoutBarisInput, AkJurnalUncheckedUpdateWithoutBarisInput>
+    create: XOR<AkJurnalCreateWithoutBarisInput, AkJurnalUncheckedCreateWithoutBarisInput>
+    where?: AkJurnalWhereInput
+  }
+
+  export type AkJurnalUpdateToOneWithWhereWithoutBarisInput = {
+    where?: AkJurnalWhereInput
+    data: XOR<AkJurnalUpdateWithoutBarisInput, AkJurnalUncheckedUpdateWithoutBarisInput>
+  }
+
+  export type AkJurnalUpdateWithoutBarisInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    ket?: StringFieldUpdateOperationsInput | string
+    sumber?: StringFieldUpdateOperationsInput | string
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkJurnalUncheckedUpdateWithoutBarisInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    ket?: StringFieldUpdateOperationsInput | string
+    sumber?: StringFieldUpdateOperationsInput | string
+    refId?: NullableStringFieldUpdateOperationsInput | string | null
+    cabang?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkAkunUpsertWithoutBarisInput = {
+    update: XOR<AkAkunUpdateWithoutBarisInput, AkAkunUncheckedUpdateWithoutBarisInput>
+    create: XOR<AkAkunCreateWithoutBarisInput, AkAkunUncheckedCreateWithoutBarisInput>
+    where?: AkAkunWhereInput
+  }
+
+  export type AkAkunUpdateToOneWithWhereWithoutBarisInput = {
+    where?: AkAkunWhereInput
+    data: XOR<AkAkunUpdateWithoutBarisInput, AkAkunUncheckedUpdateWithoutBarisInput>
+  }
+
+  export type AkAkunUpdateWithoutBarisInput = {
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    tipe?: StringFieldUpdateOperationsInput | string
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
+    mataUang?: StringFieldUpdateOperationsInput | string
+    saldoAwal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type AkAkunUncheckedUpdateWithoutBarisInput = {
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    tipe?: StringFieldUpdateOperationsInput | string
+    induk?: NullableStringFieldUpdateOperationsInput | string | null
+    mataUang?: StringFieldUpdateOperationsInput | string
+    saldoAwal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type AkBayarCreateWithoutFakturInput = {
+    id?: string
+    tanggal: Date | string
+    jumlah: Decimal | DecimalJsLike | number | string
+    akunKas: string
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkBayarUncheckedCreateWithoutFakturInput = {
+    id?: string
+    tanggal: Date | string
+    jumlah: Decimal | DecimalJsLike | number | string
+    akunKas: string
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkBayarCreateOrConnectWithoutFakturInput = {
+    where: AkBayarWhereUniqueInput
+    create: XOR<AkBayarCreateWithoutFakturInput, AkBayarUncheckedCreateWithoutFakturInput>
+  }
+
+  export type AkBayarCreateManyFakturInputEnvelope = {
+    data: AkBayarCreateManyFakturInput | AkBayarCreateManyFakturInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AkBayarUpsertWithWhereUniqueWithoutFakturInput = {
+    where: AkBayarWhereUniqueInput
+    update: XOR<AkBayarUpdateWithoutFakturInput, AkBayarUncheckedUpdateWithoutFakturInput>
+    create: XOR<AkBayarCreateWithoutFakturInput, AkBayarUncheckedCreateWithoutFakturInput>
+  }
+
+  export type AkBayarUpdateWithWhereUniqueWithoutFakturInput = {
+    where: AkBayarWhereUniqueInput
+    data: XOR<AkBayarUpdateWithoutFakturInput, AkBayarUncheckedUpdateWithoutFakturInput>
+  }
+
+  export type AkBayarUpdateManyWithWhereWithoutFakturInput = {
+    where: AkBayarScalarWhereInput
+    data: XOR<AkBayarUpdateManyMutationInput, AkBayarUncheckedUpdateManyWithoutFakturInput>
+  }
+
+  export type AkBayarScalarWhereInput = {
+    AND?: AkBayarScalarWhereInput | AkBayarScalarWhereInput[]
+    OR?: AkBayarScalarWhereInput[]
+    NOT?: AkBayarScalarWhereInput | AkBayarScalarWhereInput[]
+    id?: StringFilter<"AkBayar"> | string
+    fakturId?: StringFilter<"AkBayar"> | string
+    tanggal?: DateTimeFilter<"AkBayar"> | Date | string
+    jumlah?: DecimalFilter<"AkBayar"> | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFilter<"AkBayar"> | string
+    userId?: StringNullableFilter<"AkBayar"> | string | null
+    createdAt?: DateTimeFilter<"AkBayar"> | Date | string
+  }
+
+  export type AkFakturCreateWithoutBayarInput = {
+    id?: string
+    jenis: string
+    no: string
+    pihak: string
+    tanggal: Date | string
+    jatuhTempo?: Date | string | null
+    total: Decimal | DecimalJsLike | number | string
+    sisaAwal?: Decimal | DecimalJsLike | number | string | null
+    ket?: string | null
+    awal?: boolean
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkFakturUncheckedCreateWithoutBayarInput = {
+    id?: string
+    jenis: string
+    no: string
+    pihak: string
+    tanggal: Date | string
+    jatuhTempo?: Date | string | null
+    total: Decimal | DecimalJsLike | number | string
+    sisaAwal?: Decimal | DecimalJsLike | number | string | null
+    ket?: string | null
+    awal?: boolean
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkFakturCreateOrConnectWithoutBayarInput = {
+    where: AkFakturWhereUniqueInput
+    create: XOR<AkFakturCreateWithoutBayarInput, AkFakturUncheckedCreateWithoutBayarInput>
+  }
+
+  export type AkFakturUpsertWithoutBayarInput = {
+    update: XOR<AkFakturUpdateWithoutBayarInput, AkFakturUncheckedUpdateWithoutBayarInput>
+    create: XOR<AkFakturCreateWithoutBayarInput, AkFakturUncheckedCreateWithoutBayarInput>
+    where?: AkFakturWhereInput
+  }
+
+  export type AkFakturUpdateToOneWithWhereWithoutBayarInput = {
+    where?: AkFakturWhereInput
+    data: XOR<AkFakturUpdateWithoutBayarInput, AkFakturUncheckedUpdateWithoutBayarInput>
+  }
+
+  export type AkFakturUpdateWithoutBayarInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    pihak?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jatuhTempo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sisaAwal?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    awal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkFakturUncheckedUpdateWithoutBayarInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    no?: StringFieldUpdateOperationsInput | string
+    pihak?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jatuhTempo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sisaAwal?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    awal?: BoolFieldUpdateOperationsInput | boolean
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserRoleCreateManyUserInput = {
     roleId: string
     assignedById?: string | null
@@ -160920,6 +172853,106 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     diputusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     diputusOleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkJurnalBarisCreateManyAkunRefInput = {
+    id?: string
+    jurnalId: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+  }
+
+  export type AkJurnalBarisUpdateWithoutAkunRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    jurnal?: AkJurnalUpdateOneRequiredWithoutBarisNestedInput
+  }
+
+  export type AkJurnalBarisUncheckedUpdateWithoutAkunRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jurnalId?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkJurnalBarisUncheckedUpdateManyWithoutAkunRefInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jurnalId?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkJurnalBarisCreateManyJurnalInput = {
+    id?: string
+    akun: string
+    debit?: Decimal | DecimalJsLike | number | string
+    kredit?: Decimal | DecimalJsLike | number | string
+    ket?: string | null
+  }
+
+  export type AkJurnalBarisUpdateWithoutJurnalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    akunRef?: AkAkunUpdateOneRequiredWithoutBarisNestedInput
+  }
+
+  export type AkJurnalBarisUncheckedUpdateWithoutJurnalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    akun?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkJurnalBarisUncheckedUpdateManyWithoutJurnalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    akun?: StringFieldUpdateOperationsInput | string
+    debit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    kredit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AkBayarCreateManyFakturInput = {
+    id?: string
+    tanggal: Date | string
+    jumlah: Decimal | DecimalJsLike | number | string
+    akunKas: string
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AkBayarUpdateWithoutFakturInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkBayarUncheckedUpdateWithoutFakturInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AkBayarUncheckedUpdateManyWithoutFakturInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    akunKas?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

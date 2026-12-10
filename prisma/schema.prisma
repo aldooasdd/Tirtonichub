@@ -24,6 +24,9 @@ enum RoleCode {
   ADMIN
   CHANNEL // Tirtonic Channel: kelola toko Shopee & Tokopedia
   WMS // Gudang: kartu stok, transfer cabang, opname, packing, penerimaan
+  FINANCE_UJI // uji coba akuntansi pengganti Accurate (label kuning)
+  WMS_UJI // uji coba: gudang (penerimaan barang → persediaan & utang)
+  KASIR_UJI // uji coba: kasir/toko (penjualan → jurnal)
 }
 
 enum AttendanceStatus {
@@ -1741,4 +1744,118 @@ model MpChatPesan {
 
   @@index([platform, at])
   @@index([convId, at])
+}
+
+// ===== Akuntansi (pengganti Accurate, uji coba) =====
+// Saldo: debit − kredit. Akun kredit (utang, modal, pendapatan) bersaldo negatif, sama seperti ekspor Accurate.
+
+model AkAkun {
+  kode      String  @id
+  nama      String
+  tipe      String // tipe Accurate: BANK AREC INTR OCAS FASS DEPR APAY OCLY LTLY EQTY REVE COGS EXPS OEXP OINC
+  induk     String?
+  mataUang  String  @default("IDR")
+  saldoAwal Decimal @default(0) @db.Decimal(20, 2) // per tanggal AkSetting "cutoff"
+  aktif     Boolean @default(true)
+
+  baris AkJurnalBaris[]
+}
+
+model AkSetting {
+  key   String @id // "cutoff" = tanggal saldo awal (YYYY-MM-DD); "peta:<kunci>" = kode akun untuk jurnal otomatis
+  value String
+}
+
+model AkJurnal {
+  id        String   @id @default(cuid())
+  no        String   @unique // JU-YYMMDD-001
+  tanggal   DateTime
+  ket       String
+  sumber    String // MANUAL | JUAL | BELI | SETOR | MP_FEE | MP_CAIR | FAKTUR_BELI | FAKTUR_JUAL | BAYAR | TERIMA | PENYUSUTAN
+  refId     String? // id transaksi sumber (jurnal otomatis tak dobel)
+  cabang    String?
+  userId    String?
+  createdAt DateTime @default(now())
+
+  baris AkJurnalBaris[]
+
+  @@unique([sumber, refId])
+  @@index([tanggal])
+}
+
+model AkJurnalBaris {
+  id       String  @id @default(cuid())
+  jurnalId String
+  akun     String
+  debit    Decimal @default(0) @db.Decimal(20, 2)
+  kredit   Decimal @default(0) @db.Decimal(20, 2)
+  ket      String?
+
+  jurnal  AkJurnal @relation(fields: [jurnalId], references: [id], onDelete: Cascade)
+  akunRef AkAkun   @relation(fields: [akun], references: [kode])
+
+  @@index([akun])
+  @@index([jurnalId])
+}
+
+model AkPemasok {
+  id       String  @id @default(cuid())
+  kode     String  @unique
+  nama     String
+  mataUang String  @default("IDR")
+  termin   String?
+  npwp     String?
+}
+
+/// Faktur beli (utang) / jual (piutang). awal = dari saldo Accurate (sudah ada di saldo awal, tanpa jurnal).
+model AkFaktur {
+  id         String    @id @default(cuid())
+  jenis      String // BELI | JUAL
+  no         String
+  pihak      String // nama pemasok / pelanggan
+  tanggal    DateTime
+  jatuhTempo DateTime?
+  total      Decimal   @db.Decimal(20, 2)
+  sisaAwal   Decimal?  @db.Decimal(20, 2) // faktur awal: sisa per cutoff
+  ket        String?
+  awal       Boolean   @default(false)
+  userId     String?
+  createdAt  DateTime  @default(now())
+
+  bayar AkBayar[]
+
+  @@unique([jenis, no])
+  @@index([jenis, tanggal])
+}
+
+model AkBayar {
+  id        String   @id @default(cuid())
+  fakturId  String
+  tanggal   DateTime
+  jumlah    Decimal  @db.Decimal(20, 2)
+  akunKas   String
+  userId    String?
+  createdAt DateTime @default(now())
+
+  faktur AkFaktur @relation(fields: [fakturId], references: [id], onDelete: Cascade)
+
+  @@index([fakturId])
+}
+
+/// Aset tetap, susut garis lurus per bulan. akumAwal = akumulasi s/d cutoff.
+model AkAset {
+  id        String   @id @default(cuid())
+  kode      String   @unique
+  nama      String
+  kategori  String?
+  cabang    String?
+  qty       Int      @default(1)
+  tglPakai  DateTime
+  harga     Decimal  @db.Decimal(20, 2)
+  nilaiSisa Decimal  @default(0) @db.Decimal(20, 2)
+  umurBulan Int
+  akunAset  String
+  akunAkum  String
+  akunBeban String
+  aktif     Boolean  @default(true)
 }

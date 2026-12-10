@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import { ChevronDown, LogOut, Bell, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
+import { UJI_CLS } from "@/lib/roles";
 import { navForRoles, GROUP_COLOR, type NavItem } from "@/lib/nav";
 import { useActiveRole, useSessionUser } from "./active-role-context";
 import { logoutAction } from "@/server/actions/auth";
@@ -69,15 +70,16 @@ export function Sidebar({ notifCount, notifications }: { notifCount: number; not
       <ScrollArea className="min-h-0 flex-1 px-3 pb-2">
         {roleGroups.map((group, i) => {
           const Icon = group.icon;
-          const open = !closed[group.title!] || group.items.some((it) => isActive(it.href));
+          const gk = group.title! + (group.uji ? "·uji" : "");
+          const open = !closed[gk] || group.items.some((it) => isActive(it.href));
           return (
             <div key={i} className="mb-2">
               <button
-                onClick={() => toggle(group.title!)}
+                onClick={() => toggle(gk)}
                 className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-14 font-medium text-foreground transition-colors hover:bg-accent"
               >
-                {Icon && <Icon className={cn("h-[18px] w-[18px]", GROUP_COLOR[group.title!])} />}
-                <span className="flex-1 text-left">{group.title}</span>
+                {Icon && <Icon className={cn("h-[18px] w-[18px]", group.uji ? UJI_CLS : GROUP_COLOR[group.title!])} />}
+                <span className={cn("flex-1 text-left", group.uji && UJI_CLS)}>{group.title}</span>
                 <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", !open && "-rotate-90")} />
               </button>
               {open && (

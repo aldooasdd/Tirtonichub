@@ -32,7 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ROLE_PILIHAN, ROLE_LABELS, type RoleCode } from "@/lib/roles";
+import { ROLE_PILIHAN, ROLE_LABELS, roleCls, type RoleCode } from "@/lib/roles";
 import { createEmployee, updateEmployee, setEmployeeActive, deleteEmployee } from "@/server/actions/employees";
 
 type Row = {
@@ -138,7 +138,7 @@ export function KaryawanClient({
             <div className="mt-3 flex flex-wrap gap-1">
               {u.roleCodes.map((c) => (
                 <Badge key={c} variant="secondary">
-                  {ROLE_LABELS[c]}
+                  <span className={roleCls(c)}>{ROLE_LABELS[c]}</span>
                 </Badge>
               ))}
             </div>
@@ -199,7 +199,7 @@ export function KaryawanClient({
                   <div className="flex flex-wrap gap-1">
                     {u.roleCodes.map((c) => (
                       <Badge key={c} variant="secondary">
-                        {ROLE_LABELS[c]}
+                        <span className={roleCls(c)}>{ROLE_LABELS[c]}</span>
                       </Badge>
                     ))}
                   </div>
@@ -356,7 +356,7 @@ function EmployeeDialog({
                     disabled={roleLocked(code)}
                     onCheckedChange={() => toggleRole(code)}
                   />
-                  {ROLE_LABELS[code]}
+                  <span className={roleCls(code)}>{ROLE_LABELS[code]}</span>
                 </label>
               ))}
             </div>

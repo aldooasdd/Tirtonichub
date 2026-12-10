@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ROLE_LABELS } from "@/lib/roles";
+import { ROLE_LABELS, roleCls } from "@/lib/roles";
 import { useActiveRole } from "./active-role-context";
 
 export function RoleSwitcher({ compact }: { compact?: boolean } = {}) {
@@ -24,7 +24,7 @@ export function RoleSwitcher({ compact }: { compact?: boolean } = {}) {
             : "rounded-md bg-secondary px-3 py-1.5 text-14 font-medium text-secondary-foreground"
         }
       >
-        {ROLE_LABELS[role]}
+        <span className={roleCls(role)}>{ROLE_LABELS[role]}</span>
       </span>
     );
   }
@@ -32,7 +32,7 @@ export function RoleSwitcher({ compact }: { compact?: boolean } = {}) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="secondary" size="sm" className={compact ? "h-6 gap-1 px-1.5 text-12" : "gap-2"}>
-          {ROLE_LABELS[role]}
+          <span className={roleCls(role)}>{ROLE_LABELS[role]}</span>
           <ChevronsUpDown className={compact ? "h-3 w-3 opacity-60" : "h-4 w-4 opacity-60"} />
         </Button>
       </DropdownMenuTrigger>
@@ -44,7 +44,7 @@ export function RoleSwitcher({ compact }: { compact?: boolean } = {}) {
             <Check
               className={r === role ? "h-4 w-4 opacity-100" : "h-4 w-4 opacity-0"}
             />
-            {ROLE_LABELS[r]}
+            <span className={roleCls(r)}>{ROLE_LABELS[r]}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
