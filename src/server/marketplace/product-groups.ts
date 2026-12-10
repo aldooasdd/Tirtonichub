@@ -37,6 +37,7 @@ export type Listing = {
   noSku: number; // varian tanpa SKU (data contoh tidak dihitung)
   active: boolean;
   status: string | null; // status produk Tokopedia (detail)
+  ids: string[]; // "PLATFORM:itemId" semua produk di listing ini (raket pecahan web = banyak produk web, 1 listing)
 };
 
 export type ProductGroup = {
@@ -71,6 +72,7 @@ export async function loadProductGroups(trash = false): Promise<ProductGroup[]> 
 
   const groups = new Map<string, ProductGroup>();
   const gkOf = new Map<string, string>(); // "PLATFORM:itemId" → kunci grup
+  const pecahanListing = new Map<string, Listing>(); // "grup|induk" → listing tirtonic.com gabungan
   // Raket pecahan web (induk) diproses terakhir → nempel ke grup produk asalnya, judul grup tetap nama asal.
   const urut = [...byProduct].sort(([, a], [, b]) => Number(!!a[0].induk) - Number(!!b[0].induk));
   for (const [k, vs] of urut) {
@@ -89,10 +91,26 @@ export async function loadProductGroups(trash = false): Promise<ProductGroup[]> 
       noSku: vs.filter((v) => v.shopId !== DEMO && !(v.localSku ?? v.sku ?? "").trim()).length,
       active: d ? d.status === "ACTIVATE" : vs.some((v) => v.skuStatus !== "DEACTIVATED"),
       status: d?.status ?? null,
+      ids: [k],
     };
-    const gk = (vs[0].induk && gkOf.get(vs[0].induk)) || productKey(title) || k;
+    // Raket pecahan web: nempel ke grup produk asal (atau sesama pecahan induk yang sama) dan digabung jadi 1 listing tirtonic.com.
+    const induk = vs[0].induk;
+    const gk = (induk && (gkOf.get(induk) ?? `induk:${induk}`)) || productKey(title) || k;
     gkOf.set(k, gk);
     const g = groups.get(gk);
+    const satu = induk ? pecahanListing.get(`${gk}|${induk}`) : undefined;
+    if (g && satu) {
+      satu.stock += listing.stock;
+      satu.minPrice = Math.min(satu.minPrice, listing.minPrice);
+      satu.maxPrice = Math.max(satu.maxPrice, listing.maxPrice);
+      satu.variants += listing.variants;
+      satu.noSku += listing.noSku;
+      satu.active ||= listing.active;
+      satu.ids.push(k);
+      g.skus += " " + vs.map((v) => v.localSku ?? v.sku ?? "").join(" ");
+      continue;
+    }
+    if (induk) pecahanListing.set(`${gk}|${induk}`, listing);
     const image = ((d?.images as string[] | undefined) ?? [])[0] ?? vs.find((v) => v.image)?.image ?? null;
     const dibuat = d?.createdAtMp?.getTime() ?? Math.min(...vs.map((v) => waktuId(v.id)));
     if (!g) {
