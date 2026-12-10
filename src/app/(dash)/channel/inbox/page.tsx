@@ -104,9 +104,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       const msgs = (await prisma.inboxMessage.findMany({ where: { threadId: id }, orderBy: { at: "desc" }, take: 300 })).reverse();
       const names = await userNames(msgs.map((m) => m.userId));
       // kutipan: teks pesan yang dibalas (cari di 300 pesan terakhir, cukup untuk chat aktif)
-      const byMeta = new Map(msgs.filter((m) => m.metaId).map((m) => [m.metaId!, m.text]));
-      pesan = msgs.map((m) => ({
-        quote: m.replyTo ? byMeta.get(m.replyTo) ?? "Pesan sebelumnya" : null,
+      const byMeta = new Map(msgs.filter((m) => m.metaId).map((m) => [m.metaId!, m]));
+      pesan = msgs.map((m) => {
+        const q = m.replyTo ? byMeta.get(m.replyTo) : undefined;
+        return {
+        quote: m.replyTo ? (q ? (q.text === "[Foto]" && q.mediaUrl ? "Foto" : q.text) : "Pesan sebelumnya") : null,
+        quoteImg: q?.mediaUrl ?? null, // thumbnail kecil seperti WA asli
         aksi: t?.channel === "IGK" ? null : t?.channel === "WA" ? "wa" : "dm",
         id: m.id,
         dir: m.dir === "out" ? "out" : "in",
@@ -115,7 +118,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         at: m.at.getTime(),
         by: m.userId ? names(m.userId) : m.dir === "out" ? (/^\[(Auto DM|Otomatis)\]/.test(m.text) ? "Otomatis" : "HP") : null,
         error: m.error,
-      }));
+        };
+      });
       const lastIn = [...msgs].reverse().find((m) => m.dir === "in")?.at.getTime() ?? null;
       const sisa = sisa24(lastIn, now);
       info = t?.accountId.startsWith("gowa:")
@@ -241,7 +245,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                           <img src={m.img} alt="" className="mb-1 max-h-60 rounded-md" />
                         </a>
                       )}
-                      {m.quote && <span className={`mb-1 line-clamp-3 block rounded-md border-l-4 px-2 py-1 text-12 ${m.dir === "out" ? "border-primary-foreground/60 bg-primary-foreground/15" : "border-primary bg-muted"}`}>{m.quote}</span>}
+                      {m.quote && (
+                        <span className={`mb-1 flex items-center gap-2 rounded-md border-l-4 px-2 py-1 text-12 ${m.dir === "out" ? "border-primary-foreground/60 bg-primary-foreground/15" : "border-primary bg-muted"}`}>
+                          <span className="line-clamp-3 min-w-0 flex-1">{m.quote}</span>
+                          {m.quoteImg && <img src={m.quoteImg} alt="" className="size-11 shrink-0 rounded object-cover" />}
+                        </span>
+                      )}
                       {m.text}
                       {m.aksi && <AksiPesan id={m.id} text={m.text || "[Foto]"} balas={m.aksi === "wa" && !m.error} kiri={m.dir === "in"} />}
                       <span className={`mt-0.5 block text-right text-[11px] ${m.dir === "out" && !m.error ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
