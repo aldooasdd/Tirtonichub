@@ -108,3 +108,33 @@ test("cocok nama: varian & angka wajib sama, nama mirip merek lain ditolak", asy
   assert.equal(cocokkan({ sku: "s", nama: "Raket Tenis Prince Beast x Smiley Black Limited Edition Tennis Racket", varian: "Varian: 100/300gr" }, idx2), null);
   assert.equal(cocokkan({ sku: "s", nama: "Luxilon Alu Power (1.25mm)", varian: "1.25mm" }, idx2), null);
 });
+
+test("aturan baru: pesanan, retur kasir, stok, kas, jasa", async () => {
+  const a = await import("./aturan");
+  const P: Record<string, string> = { penjualan: "4", "penjualan:Jasa": "42", hpp: "5", persediaan: "14", "bayar:Tunai": "11", returjual: "43", returbeli: "22", selisihstok: "6", "mp:SHOPEE": "13", uangmuka: "21", adminbank: "7" };
+  const peta = (k: string) => P[k] ?? null;
+  const modal = () => 100;
+  const it = [{ sku: "x", name: "Raket A", qty: 2, kategori: "Raket" }];
+  // pesanan: tanpa peta penjualan:SHOPEE → tidak dibukukan (sudah diinput manual)
+  assert.equal(a.jurnalPesanan({ platform: "SHOPEE", orderSn: "1", total: 500, at: new Date(), items: it }, peta, modal).draft, null);
+  P["penjualan:SHOPEE"] = "4";
+  const ps = a.jurnalPesanan({ platform: "SHOPEE", orderSn: "1", total: 500, at: new Date(), items: it }, peta, modal).draft!;
+  assert.deepEqual(ps.baris.map((b) => [b.akun, b.debit, b.kredit]), [["13", 500, 0], ["4", 0, 500], ["5", 200, 0], ["14", 0, 200]]);
+  // retur kasir: refund tunai + barang kembali
+  const rk = a.jurnalReturKasir({ at: new Date(), cabang: "Tirtonic Solo", notaNo: "N1", refund: 300, method: "Tunai", items: it }, peta, modal).draft!;
+  assert.deepEqual(rk.baris.map((b) => [b.akun, b.debit, b.kredit]), [["43", 300, 0], ["11", 0, 300], ["5", 0, 200], ["14", 200, 0]]);
+  // opname kurang 1 → beban selisih
+  const op = a.jurnalStok({ jenis: "OPNAME", at: new Date(), ket: "o", cabang: "Solo", items: [{ ...it[0], qty: -1, nilai: -100 }] }, peta).draft!;
+  assert.deepEqual(op.baris.map((b) => [b.akun, b.debit, b.kredit]), [["14", 0, 100], ["6", 100, 0]]);
+  // transfer tanpa persediaan per gudang → tidak ada jurnal; dengan per gudang → pindah akun
+  assert.equal(a.jurnalStok({ jenis: "TRANSFER", at: new Date(), ket: "t", cabang: "Jogja", ke: "Solo", items: [{ ...it[0], nilai: 200 }] }, peta).draft, null);
+  P["persediaan:Raket:Solo"] = "15";
+  const tr = a.jurnalStok({ jenis: "TRANSFER", at: new Date(), ket: "t", cabang: "Jogja", ke: "Solo", items: [{ ...it[0], nilai: 200 }] }, peta).draft!;
+  assert.deepEqual(tr.baris.map((b) => [b.akun, b.debit, b.kredit]), [["14", 0, 200], ["15", 200, 0]]);
+  // transfer bank + biaya admin
+  const kb = a.jurnalKas({ jenis: "TRANSFER", tanggal: new Date(), kas: "11", ke: "12", jumlah: 1000, biaya: 6500 / 1000 }, peta).draft!;
+  assert.equal(a.selisih(kb.baris), 0);
+  // jasa pasang senar → pendapatan jasa, tanpa HPP
+  const js = a.jurnalJual({ notaNo: "J", soldAt: new Date(), branchName: "Solo", channel: "offline", subtotal: 150, grandTotal: 150, payments: [{ method: "Tunai", amount: 150 }], items: [{ sku: null, name: "Jasa pasang senar", qty: 1, kategori: "Jasa", total: 50 }, { sku: "x", name: "Senar", qty: 1, kategori: "Senar", total: 100 }] }, peta, modal).draft!;
+  assert.deepEqual(js.baris.map((b) => [b.akun, b.debit, b.kredit]), [["11", 150, 0], ["42", 0, 50], ["4", 0, 100], ["5", 100, 0], ["14", 0, 100]]);
+});

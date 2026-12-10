@@ -155,6 +155,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Piutang", href: "/akuntansi/piutang", icon: Receipt },
         { label: "Aset Tetap", href: "/akuntansi/aset", icon: Building2 },
         { label: "HPP Barang", href: "/akuntansi/hpp", icon: Tag },
+        { label: "Kas & Bank", href: "/akuntansi/kas", icon: Landmark },
         { label: "Daftar Akun", href: "/akuntansi/akun", icon: ClipboardList },
         { label: "Impor Accurate", href: "/akuntansi/impor", icon: PackagePlus },
       ],

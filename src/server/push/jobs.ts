@@ -81,7 +81,7 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runRekamChat]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runRekamChat, runAkuntansi]) {
     try {
       await job(now);
     } catch (e) {
@@ -106,6 +106,12 @@ async function runAutoLabel() {
 async function runRekamChat(now: Date) {
   const { rekamChatMp } = await import("@/server/marketplace/chat-rekam");
   await rekamChatMp(now);
+}
+
+/** Akuntansi: semua transaksi Hub dibukukan jadi jurnal tiap malam ≥ 23.00 WIB (+ penyusutan bulan lalu). */
+async function runAkuntansi(now: Date) {
+  const { postingMalam } = await import("@/server/akuntansi-otomatis");
+  await postingMalam(now);
 }
 
 /** Pembeli (web, chat, POS) → Custom Audience Meta "Pelanggan Tirtonic", sekali sehari. */
