@@ -11,15 +11,20 @@ const LABEL: Record<string, string> = {
   penjualan: "Penjualan", diskon: "Diskon penjualan", piutang: "Piutang pelanggan (kurang bayar)", hpp: "Beban pokok penjualan (HPP)", persediaan: "Persediaan (lainnya)",
   belumtagih: "Utang pembelian belum ditagih", utang: "Utang usaha", ppnmasukan: "PPN masukan", ppnkeluaran: "PPN keluaran", mpadj: "Penyesuaian marketplace",
   "beban:lain": "Pengeluaran tanpa kategori",
+  returjual: "Retur penjualan", returbeli: "Retur ke supplier (mengurangi utang)", selisihstok: "Selisih stock opname", uangmuka: "Uang muka penjualan (DP)",
+  refund: "Refund pelanggan", cashback: "Cashback pelanggan", adminbank: "Biaya admin bank", "penjualan:Jasa": "Pendapatan jasa (pasang senar)",
+  "penjualan:SHOPEE": "Penjualan Shopee otomatis (kosongkan bila diinput manual di Penjualan Online)",
+  "penjualan:TOKOPEDIA": "Penjualan Tokopedia otomatis (kosongkan bila diinput manual di Penjualan Online)",
+  "penjualan:WEBSITE": "Penjualan tirtonic.com otomatis (kosongkan bila diinput manual di Penjualan Online)",
 };
 const label = (k: string) => {
   if (LABEL[k]) return LABEL[k];
   const [a, b, c] = k.split(":");
-  if (a === "persediaan") return `Persediaan ${b}`;
+  if (a === "persediaan") return `Persediaan ${b}${c ? ` · gudang ${c}` : ""}`;
   if (a === "bayar") return `Terima ${b}${c ? ` · ${c}` : ""}`;
   if (a === "setor") return `Setor tunai ke bank · ${b}`;
   if (a === "bank") return `Rekening ${b} (pengeluaran)`;
-  if (a === "mp") return `Saldo ${b}`;
+  if (a === "mp") return b === "WEBSITE" ? "Saldo tirtonic.com (uang pesanan web)" : `Saldo ${b}`;
   if (a === "mpfee") return `Potongan ${b}`;
   if (a === "cair") return `Rekening tujuan dana ${b}`;
   if (a === "beban") return `Pengeluaran: ${b}`;
@@ -44,16 +49,19 @@ export default async function OtomatisPage({ searchParams }: { searchParams: Pro
     ...kota2.flatMap((k) => [`bayar:Tunai:${k}`, `setor:${k}`]),
     ...["Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer", "QRIS"].map((m) => `bayar:${m}`),
     ...["MANDIRI", "BCA", "BRI"].map((b) => `bank:${b}`),
-    "cair:SHOPEE", "cair:TOKOPEDIA",
+    ...["Raket", "Sepatu", "Senar", "Apparel", "Aksesoris"].flatMap((k) => kota2.map((c) => `persediaan:${k}:${c}`)),
+    "cair:SHOPEE", "cair:TOKOPEDIA", "mp:WEBSITE", "penjualan:SHOPEE", "penjualan:TOKOPEDIA", "penjualan:WEBSITE",
     ...kategori.map((c) => `beban:${c.category ?? "-"}`),
     ...Object.keys(lap?.kurang ?? {}).filter((k) => !k.includes(" ")),
     ...[...peta.keys()].filter((k) => !k.startsWith("aset:") && k !== "modal"),
   ];
   const semua = [...new Set(kunci)];
-  const kosong = semua.filter((k) => !peta.get(k));
+  // Opsional: penjualan otomatis per platform & persediaan per gudang (kosong = tidak dipakai, bukan kekurangan).
+  const opsional = (k: string) => /^penjualan:(SHOPEE|TOKOPEDIA|WEBSITE)$/.test(k) || k.split(":").length === 3 && k.startsWith("persediaan:");
+  const kosong = semua.filter((k) => !peta.get(k) && !opsional(k));
   return (
     <div className="space-y-5">
-      <Judul judul="Jurnal Otomatis" ket="Transaksi Hub (kasir, online, pengeluaran, setoran, marketplace, barang masuk) dibukukan jadi jurnal sesuai peta akun." />
+      <Judul judul="Jurnal Otomatis" ket="Semua transaksi Hub (kasir, online, marketplace, web, pengeluaran, setoran, barang masuk, retur, opname, transfer) dibukukan otomatis tiap malam 23.00 WIB untuk 7 hari terakhir. Tombol di bawah untuk membukukan sekarang." />
       <Pesan sp={sp} />
       <Kotak judul="Bukukan transaksi">
         <PostingForm dari={awalBulan()} sampai={hariIni()} sumber={Object.keys(SUMBER) as Sumber[]} balik="/akuntansi/otomatis" />
@@ -74,7 +82,7 @@ export default async function OtomatisPage({ searchParams }: { searchParams: Pro
           <div className="grid gap-x-6 gap-y-2 lg:grid-cols-2">
             {semua.map((k) => (
               <label key={k} className="flex items-center gap-3 text-14">
-                <span className={`flex-1 ${peta.get(k) ? "" : "text-red-600"}`}>{label(k)}</span>
+                <span className={`flex-1 ${peta.get(k) || opsional(k) ? "" : "text-red-600"}`}>{label(k)}{opsional(k) ? <span className="text-muted-foreground"> · opsional</span> : null}</span>
                 <select name={`peta:${k}`} defaultValue={peta.get(k) ?? ""} className={`${inputCls} w-64`}>
                   <option value="">Belum dipetakan</option>
                   {akun.map((a) => <option key={a.kode} value={a.kode}>{a.kode} {a.nama}</option>)}

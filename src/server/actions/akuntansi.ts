@@ -9,9 +9,9 @@ import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import * as baca from "@/lib/akuntansi/baca-accurate";
 import { siapkan, cocokkan } from "@/lib/akuntansi/cocok-nama";
-import { r2, susutBulan, akumulasi, type Baris } from "@/lib/akuntansi/aturan";
-import { simpanJurnal, setSetting, petaSemua, mulaiBuku, cutoff, awalHari, akhirHari, isTgl, n, tglWib } from "@/server/akuntansi";
-import { posting, SUMBER, type Sumber } from "@/server/akuntansi-otomatis";
+import { r2, akumulasi, jurnalKas, KAS_JENIS, type Baris, type KasJenis } from "@/lib/akuntansi/aturan";
+import { simpanJurnal, setSetting, petaSemua, jadiPeta, mulaiBuku, cutoff, awalHari, akhirHari, isTgl, n, tglWib } from "@/server/akuntansi";
+import { posting, susutkan, SUMBER, type Sumber } from "@/server/akuntansi-otomatis";
 
 /** Balik ke halaman dengan pesan (?ok= / ?err=). */
 function balik(path: string, pesan: string, ok = true): never {
@@ -311,20 +311,13 @@ export async function bukukanPenyusutan(form: FormData) {
   const ctx = await requireAk("finance");
   const bulan = str(form, "bulan"); // YYYY-MM
   if (!/^\d{4}-\d{2}$/.test(bulan)) balik("/akuntansi/aset", "Pilih bulan.", false);
-  const [y, m] = bulan.split("-").map(Number);
-  const akhir = new Date(Date.UTC(y, m, 0));
-  const aset = await prisma.akAset.findMany({ where: { aktif: true } });
-  const baris: Baris[] = [];
-  for (const a of aset) {
-    const s = susutBulan({ harga: n(a.harga), nilaiSisa: n(a.nilaiSisa), umurBulan: a.umurBulan, tglPakai: a.tglPakai }, akhir);
-    if (s > 0) baris.push({ akun: a.akunBeban, debit: s, kredit: 0 }, { akun: a.akunAkum, debit: 0, kredit: s });
-  }
-  if (!baris.length) balik("/akuntansi/aset", "Tidak ada penyusutan bulan ini.", false);
+  let ada = false;
   try {
-    await jurnalSusut(baris, akhirHari(akhir.toISOString().slice(0, 10)), bulan, `Penyusutan aset ${bulan}`, ctx.userId);
+    ada = await susutkan(bulan, ctx.userId);
   } catch (e) {
     balik("/akuntansi/aset", (e as Error).message, false);
   }
+  if (!ada) balik("/akuntansi/aset", "Tidak ada penyusutan bulan ini.", false);
   await catat("ak_penyusutan", { bulan });
   revalidatePath("/akuntansi", "layout");
   balik("/akuntansi/aset", `Penyusutan ${bulan} dibukukan.`);
@@ -363,4 +356,44 @@ export async function putuskanHpp(form: FormData) {
   await catat("ak_hpp_putus", { status, jumlah: skus.length });
   revalidatePath("/akuntansi/hpp");
   balik(str(form, "balik") || "/akuntansi/hpp", `${skus.length} pasangan ${status === "OK" ? "dipakai" : "ditolak"}.`);
+}
+
+// ---------- Kas & bank: transfer antar rekening, DP, refund, cashback, uang masuk/keluar lain ----------
+export async function transaksiKas(form: FormData) {
+  const ctx = await requireAk("finance");
+  const jenis = str(form, "jenis") as KasJenis;
+  const tanggal = str(form, "tanggal"), kas = str(form, "kas"), ke = str(form, "ke") || null;
+  const jumlah = num(form, "jumlah"), biaya = num(form, "biaya");
+  if (!(jenis in KAS_JENIS) || !isTgl(tanggal) || !kas || jumlah <= 0) balik("/akuntansi/kas", "Lengkapi jenis, tanggal, rekening, dan jumlah.", false);
+  const h = jurnalKas({ jenis, tanggal: awalHari(tanggal), kas, ke, jumlah, biaya, ket: str(form, "ket") }, jadiPeta(await petaSemua()));
+  if (!h.draft) balik("/akuntansi/kas", `Lengkapi: ${h.kurang.join(", ")}.`, false);
+  try {
+    await simpanJurnal({ ...h.draft, sumber: "KAS", refId: crypto.randomUUID(), userId: ctx.userId });
+  } catch (e) {
+    balik("/akuntansi/kas", (e as Error).message, false);
+  }
+  await catat("ak_kas", { jenis, jumlah });
+  revalidatePath("/akuntansi", "layout");
+  balik("/akuntansi/kas", `${KAS_JENIS[jenis]} dibukukan.`);
+}
+
+// ---------- Aset tetap / tak berwujud / biaya dibayar dimuka baru ----------
+export async function tambahAset(form: FormData) {
+  const ctx = await requireAk("finance");
+  const nama = str(form, "nama"), tgl = str(form, "tglPakai"), akunAset = str(form, "akunAset"), akunBeban = str(form, "akunBeban"), bayar = str(form, "bayar");
+  const harga = num(form, "harga"), umurBulan = Math.round(num(form, "umurBulan"));
+  // Biaya dibayar dimuka (sewa, hosting) & aset tak berwujud tanpa akun akumulasi: dibebankan langsung mengurangi akun asetnya.
+  const akunAkum = str(form, "akunAkum") || akunAset;
+  if (!nama || !isTgl(tgl) || !akunAset || !akunBeban || !bayar || harga <= 0 || umurBulan <= 0) balik("/akuntansi/aset", "Lengkapi nama, tanggal, nilai, umur, akun, dan dibayar dari.", false);
+  const kode = `HUB-${Date.now().toString(36).toUpperCase()}`;
+  const a = await prisma.akAset.create({ data: { kode, nama, kategori: str(form, "kategori") || null, cabang: null, qty: 1, tglPakai: awalHari(tgl), harga, nilaiSisa: 0, umurBulan, akunAset, akunAkum, akunBeban, aktif: true } });
+  try {
+    await simpanJurnal({ tanggal: a.tglPakai, ket: `Perolehan ${nama}`, sumber: "ASET", refId: a.id, baris: [{ akun: akunAset, debit: harga, kredit: 0 }, { akun: bayar, debit: 0, kredit: harga }], userId: ctx.userId });
+  } catch (e) {
+    await prisma.akAset.delete({ where: { id: a.id } });
+    balik("/akuntansi/aset", (e as Error).message, false);
+  }
+  await catat("ak_aset", { nama, harga });
+  revalidatePath("/akuntansi", "layout");
+  balik("/akuntansi/aset", `${nama} dicatat. Penyusutan/amortisasi dibukukan otomatis tiap awal bulan.`);
 }

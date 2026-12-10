@@ -35,6 +35,9 @@ const BAWAAN: Record<string, string> = {
   "persediaan:Raket": "110410", "persediaan:Sepatu": "110411", "persediaan:Apparel": "110412", "persediaan:Aksesoris": "110414", "persediaan:Senar": "110416",
   belumtagih: "210203", utang: "210101", ppnmasukan: "110504", ppnkeluaran: "210201",
   "mp:SHOPEE": "110134", "mp:TOKOPEDIA": "110135", "mpfee:SHOPEE": "600032", "mpfee:TOKOPEDIA": "600033", mpadj: "710005",
+  "persediaan:Tas": "110413", "persediaan:Bola": "110415",
+  "penjualan:Jasa": "400002", "mp:WEBSITE": "110142",
+  returjual: "400003", returbeli: "210203", selisihstok: "600027", uangmuka: "210102", refund: "600034", cashback: "600036", adminbank: "720002",
   "beban:lain": "600020", "aset:akum": "12000604", "aset:beban": "600024", modal: "300001",
 };
 export const PETA_TETAP = Object.keys(BAWAAN).filter((k) => !k.startsWith("aset:") && k !== "modal");
