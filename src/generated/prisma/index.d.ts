@@ -585,7 +585,7 @@ export type AkAset = $Result.DefaultSelection<Prisma.$AkAsetPayload>
 export type AkHpp = $Result.DefaultSelection<Prisma.$AkHppPayload>
 /**
  * Model StatusPaket
- * Status WA harian: 1 paket per cabang per hari (10 konten), disusun Hub 07.30 WIB. Order Specialist posting lalu tekan "Sudah upload".
+ * Status WA harian: 1 paket per Order Specialist per hari (10 konten, isi beda antar OS), disusun Hub 07.30 WIB. Order Specialist posting lalu tekan "Sudah upload".
  */
 export type StatusPaket = $Result.DefaultSelection<Prisma.$StatusPaketPayload>
 /**
@@ -135265,7 +135265,7 @@ export namespace Prisma {
   export type StatusPaketMinAggregateOutputType = {
     id: string | null
     tanggal: string | null
-    branchId: string | null
+    userId: string | null
     postedAt: Date | null
     postedById: string | null
     ingatPagi: Date | null
@@ -135276,7 +135276,7 @@ export namespace Prisma {
   export type StatusPaketMaxAggregateOutputType = {
     id: string | null
     tanggal: string | null
-    branchId: string | null
+    userId: string | null
     postedAt: Date | null
     postedById: string | null
     ingatPagi: Date | null
@@ -135287,7 +135287,7 @@ export namespace Prisma {
   export type StatusPaketCountAggregateOutputType = {
     id: number
     tanggal: number
-    branchId: number
+    userId: number
     postedAt: number
     postedById: number
     ingatPagi: number
@@ -135300,7 +135300,7 @@ export namespace Prisma {
   export type StatusPaketMinAggregateInputType = {
     id?: true
     tanggal?: true
-    branchId?: true
+    userId?: true
     postedAt?: true
     postedById?: true
     ingatPagi?: true
@@ -135311,7 +135311,7 @@ export namespace Prisma {
   export type StatusPaketMaxAggregateInputType = {
     id?: true
     tanggal?: true
-    branchId?: true
+    userId?: true
     postedAt?: true
     postedById?: true
     ingatPagi?: true
@@ -135322,7 +135322,7 @@ export namespace Prisma {
   export type StatusPaketCountAggregateInputType = {
     id?: true
     tanggal?: true
-    branchId?: true
+    userId?: true
     postedAt?: true
     postedById?: true
     ingatPagi?: true
@@ -135406,7 +135406,7 @@ export namespace Prisma {
   export type StatusPaketGroupByOutputType = {
     id: string
     tanggal: string
-    branchId: string
+    userId: string
     postedAt: Date | null
     postedById: string | null
     ingatPagi: Date | null
@@ -135434,7 +135434,7 @@ export namespace Prisma {
   export type StatusPaketSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     tanggal?: boolean
-    branchId?: boolean
+    userId?: boolean
     postedAt?: boolean
     postedById?: boolean
     ingatPagi?: boolean
@@ -135447,7 +135447,7 @@ export namespace Prisma {
   export type StatusPaketSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     tanggal?: boolean
-    branchId?: boolean
+    userId?: boolean
     postedAt?: boolean
     postedById?: boolean
     ingatPagi?: boolean
@@ -135458,7 +135458,7 @@ export namespace Prisma {
   export type StatusPaketSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     tanggal?: boolean
-    branchId?: boolean
+    userId?: boolean
     postedAt?: boolean
     postedById?: boolean
     ingatPagi?: boolean
@@ -135469,7 +135469,7 @@ export namespace Prisma {
   export type StatusPaketSelectScalar = {
     id?: boolean
     tanggal?: boolean
-    branchId?: boolean
+    userId?: boolean
     postedAt?: boolean
     postedById?: boolean
     ingatPagi?: boolean
@@ -135477,7 +135477,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type StatusPaketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tanggal" | "branchId" | "postedAt" | "postedById" | "ingatPagi" | "ingatSiang" | "createdAt", ExtArgs["result"]["statusPaket"]>
+  export type StatusPaketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tanggal" | "userId" | "postedAt" | "postedById" | "ingatPagi" | "ingatSiang" | "createdAt", ExtArgs["result"]["statusPaket"]>
   export type StatusPaketInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     items?: boolean | StatusPaket$itemsArgs<ExtArgs>
     _count?: boolean | StatusPaketCountOutputTypeDefaultArgs<ExtArgs>
@@ -135493,7 +135493,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       tanggal: string
-      branchId: string
+      userId: string
       postedAt: Date | null
       postedById: string | null
       ingatPagi: Date | null
@@ -135925,7 +135925,7 @@ export namespace Prisma {
   interface StatusPaketFieldRefs {
     readonly id: FieldRef<"StatusPaket", 'String'>
     readonly tanggal: FieldRef<"StatusPaket", 'String'>
-    readonly branchId: FieldRef<"StatusPaket", 'String'>
+    readonly userId: FieldRef<"StatusPaket", 'String'>
     readonly postedAt: FieldRef<"StatusPaket", 'DateTime'>
     readonly postedById: FieldRef<"StatusPaket", 'String'>
     readonly ingatPagi: FieldRef<"StatusPaket", 'DateTime'>
@@ -140396,7 +140396,7 @@ export namespace Prisma {
   export const StatusPaketScalarFieldEnum: {
     id: 'id',
     tanggal: 'tanggal',
-    branchId: 'branchId',
+    userId: 'userId',
     postedAt: 'postedAt',
     postedById: 'postedById',
     ingatPagi: 'ingatPagi',
@@ -149179,7 +149179,7 @@ export namespace Prisma {
     NOT?: StatusPaketWhereInput | StatusPaketWhereInput[]
     id?: StringFilter<"StatusPaket"> | string
     tanggal?: StringFilter<"StatusPaket"> | string
-    branchId?: StringFilter<"StatusPaket"> | string
+    userId?: StringFilter<"StatusPaket"> | string
     postedAt?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
     postedById?: StringNullableFilter<"StatusPaket"> | string | null
     ingatPagi?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
@@ -149191,7 +149191,7 @@ export namespace Prisma {
   export type StatusPaketOrderByWithRelationInput = {
     id?: SortOrder
     tanggal?: SortOrder
-    branchId?: SortOrder
+    userId?: SortOrder
     postedAt?: SortOrderInput | SortOrder
     postedById?: SortOrderInput | SortOrder
     ingatPagi?: SortOrderInput | SortOrder
@@ -149202,24 +149202,24 @@ export namespace Prisma {
 
   export type StatusPaketWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    tanggal_branchId?: StatusPaketTanggalBranchIdCompoundUniqueInput
+    tanggal_userId?: StatusPaketTanggalUserIdCompoundUniqueInput
     AND?: StatusPaketWhereInput | StatusPaketWhereInput[]
     OR?: StatusPaketWhereInput[]
     NOT?: StatusPaketWhereInput | StatusPaketWhereInput[]
     tanggal?: StringFilter<"StatusPaket"> | string
-    branchId?: StringFilter<"StatusPaket"> | string
+    userId?: StringFilter<"StatusPaket"> | string
     postedAt?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
     postedById?: StringNullableFilter<"StatusPaket"> | string | null
     ingatPagi?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
     ingatSiang?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
     createdAt?: DateTimeFilter<"StatusPaket"> | Date | string
     items?: StatusItemListRelationFilter
-  }, "id" | "tanggal_branchId">
+  }, "id" | "tanggal_userId">
 
   export type StatusPaketOrderByWithAggregationInput = {
     id?: SortOrder
     tanggal?: SortOrder
-    branchId?: SortOrder
+    userId?: SortOrder
     postedAt?: SortOrderInput | SortOrder
     postedById?: SortOrderInput | SortOrder
     ingatPagi?: SortOrderInput | SortOrder
@@ -149236,7 +149236,7 @@ export namespace Prisma {
     NOT?: StatusPaketScalarWhereWithAggregatesInput | StatusPaketScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"StatusPaket"> | string
     tanggal?: StringWithAggregatesFilter<"StatusPaket"> | string
-    branchId?: StringWithAggregatesFilter<"StatusPaket"> | string
+    userId?: StringWithAggregatesFilter<"StatusPaket"> | string
     postedAt?: DateTimeNullableWithAggregatesFilter<"StatusPaket"> | Date | string | null
     postedById?: StringNullableWithAggregatesFilter<"StatusPaket"> | string | null
     ingatPagi?: DateTimeNullableWithAggregatesFilter<"StatusPaket"> | Date | string | null
@@ -159010,7 +159010,7 @@ export namespace Prisma {
   export type StatusPaketCreateInput = {
     id?: string
     tanggal: string
-    branchId: string
+    userId: string
     postedAt?: Date | string | null
     postedById?: string | null
     ingatPagi?: Date | string | null
@@ -159022,7 +159022,7 @@ export namespace Prisma {
   export type StatusPaketUncheckedCreateInput = {
     id?: string
     tanggal: string
-    branchId: string
+    userId: string
     postedAt?: Date | string | null
     postedById?: string | null
     ingatPagi?: Date | string | null
@@ -159034,7 +159034,7 @@ export namespace Prisma {
   export type StatusPaketUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     tanggal?: StringFieldUpdateOperationsInput | string
-    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     postedById?: NullableStringFieldUpdateOperationsInput | string | null
     ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -159046,7 +159046,7 @@ export namespace Prisma {
   export type StatusPaketUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     tanggal?: StringFieldUpdateOperationsInput | string
-    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     postedById?: NullableStringFieldUpdateOperationsInput | string | null
     ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -159058,7 +159058,7 @@ export namespace Prisma {
   export type StatusPaketCreateManyInput = {
     id?: string
     tanggal: string
-    branchId: string
+    userId: string
     postedAt?: Date | string | null
     postedById?: string | null
     ingatPagi?: Date | string | null
@@ -159069,7 +159069,7 @@ export namespace Prisma {
   export type StatusPaketUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     tanggal?: StringFieldUpdateOperationsInput | string
-    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     postedById?: NullableStringFieldUpdateOperationsInput | string | null
     ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -159080,7 +159080,7 @@ export namespace Prisma {
   export type StatusPaketUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     tanggal?: StringFieldUpdateOperationsInput | string
-    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     postedById?: NullableStringFieldUpdateOperationsInput | string | null
     ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -164875,15 +164875,15 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
-  export type StatusPaketTanggalBranchIdCompoundUniqueInput = {
+  export type StatusPaketTanggalUserIdCompoundUniqueInput = {
     tanggal: string
-    branchId: string
+    userId: string
   }
 
   export type StatusPaketCountOrderByAggregateInput = {
     id?: SortOrder
     tanggal?: SortOrder
-    branchId?: SortOrder
+    userId?: SortOrder
     postedAt?: SortOrder
     postedById?: SortOrder
     ingatPagi?: SortOrder
@@ -164894,7 +164894,7 @@ export namespace Prisma {
   export type StatusPaketMaxOrderByAggregateInput = {
     id?: SortOrder
     tanggal?: SortOrder
-    branchId?: SortOrder
+    userId?: SortOrder
     postedAt?: SortOrder
     postedById?: SortOrder
     ingatPagi?: SortOrder
@@ -164905,7 +164905,7 @@ export namespace Prisma {
   export type StatusPaketMinOrderByAggregateInput = {
     id?: SortOrder
     tanggal?: SortOrder
-    branchId?: SortOrder
+    userId?: SortOrder
     postedAt?: SortOrder
     postedById?: SortOrder
     ingatPagi?: SortOrder
@@ -176832,7 +176832,7 @@ export namespace Prisma {
   export type StatusPaketCreateWithoutItemsInput = {
     id?: string
     tanggal: string
-    branchId: string
+    userId: string
     postedAt?: Date | string | null
     postedById?: string | null
     ingatPagi?: Date | string | null
@@ -176843,7 +176843,7 @@ export namespace Prisma {
   export type StatusPaketUncheckedCreateWithoutItemsInput = {
     id?: string
     tanggal: string
-    branchId: string
+    userId: string
     postedAt?: Date | string | null
     postedById?: string | null
     ingatPagi?: Date | string | null
@@ -176870,7 +176870,7 @@ export namespace Prisma {
   export type StatusPaketUpdateWithoutItemsInput = {
     id?: StringFieldUpdateOperationsInput | string
     tanggal?: StringFieldUpdateOperationsInput | string
-    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     postedById?: NullableStringFieldUpdateOperationsInput | string | null
     ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -176881,7 +176881,7 @@ export namespace Prisma {
   export type StatusPaketUncheckedUpdateWithoutItemsInput = {
     id?: StringFieldUpdateOperationsInput | string
     tanggal?: StringFieldUpdateOperationsInput | string
-    branchId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     postedById?: NullableStringFieldUpdateOperationsInput | string | null
     ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

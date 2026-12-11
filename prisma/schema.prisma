@@ -1876,11 +1876,11 @@ model AkHpp {
   @@index([status])
 }
 
-/// Status WA harian: 1 paket per cabang per hari (10 konten), disusun Hub 07.30 WIB. Order Specialist posting lalu tekan "Sudah upload".
+/// Status WA harian: 1 paket per Order Specialist per hari (10 konten, isi beda antar OS), disusun Hub 07.30 WIB. Order Specialist posting lalu tekan "Sudah upload".
 model StatusPaket {
   id         String       @id @default(cuid())
   tanggal    String // 'YYYY-MM-DD' WIB
-  branchId   String
+  userId     String // Order Specialist pemilik paket
   postedAt   DateTime?
   postedById String?
   ingatPagi  DateTime? // WA "paket siap" 08.00
@@ -1888,7 +1888,7 @@ model StatusPaket {
   createdAt  DateTime     @default(now())
   items      StatusItem[]
 
-  @@unique([tanggal, branchId])
+  @@unique([tanggal, userId])
 }
 
 model StatusItem {

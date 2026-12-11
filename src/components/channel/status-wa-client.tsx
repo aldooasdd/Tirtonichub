@@ -94,7 +94,7 @@ async function gambar(it: Item): Promise<Blob> {
   return new Promise((ok, gagal) => cv.toBlob((b) => (b ? ok(b) : gagal(new Error("gagal"))), "image/png"));
 }
 
-export function StatusWaClient({ paket, branchId, kelola }: { paket: Paket | null; branchId: string; kelola: boolean }) {
+export function StatusWaClient({ paket, userId, kelola }: { paket: Paket | null; userId: string; kelola: boolean }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const jalan = (fn: () => Promise<{ message: string }>) => start(async () => setMsg((await fn()).message));
@@ -117,7 +117,7 @@ export function StatusWaClient({ paket, branchId, kelola }: { paket: Paket | nul
       <div className="rounded-lg border p-4 text-14">
         <p className="text-muted-foreground">Paket hari ini belum disusun (otomatis 07.30 WIB).</p>
         {kelola && (
-          <button disabled={pending} onClick={() => jalan(() => susunUlang(branchId))} className="mt-3 h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
+          <button disabled={pending} onClick={() => jalan(() => susunUlang(userId))} className="mt-3 h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
             Susun sekarang
           </button>
         )}
@@ -140,7 +140,7 @@ export function StatusWaClient({ paket, branchId, kelola }: { paket: Paket | nul
             <button disabled={pending} onClick={() => jalan(() => tandaiUpload(paket.id))} className="h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
               Sudah upload
             </button>
-            <button disabled={pending} onClick={() => jalan(() => susunUlang(branchId))} className="h-9 rounded-md border px-3 disabled:opacity-50">
+            <button disabled={pending} onClick={() => jalan(() => susunUlang(userId))} className="h-9 rounded-md border px-3 disabled:opacity-50">
               Susun ulang
             </button>
           </>

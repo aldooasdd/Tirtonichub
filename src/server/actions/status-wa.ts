@@ -11,22 +11,25 @@ type Res = { ok: boolean; message: string };
 const PATH = "/channel/status-wa";
 const isOwner = (roles: readonly string[]) => roles.some((r) => (OWNER as string[]).includes(r));
 
-/** Tandai paket cabang hari ini sudah diposting di Status WA. OS hanya cabangnya sendiri (Owner semua). */
+const isOs = (roles: readonly string[]) => roles.includes("ORDER_SPECIALIST") && !isOwner(roles);
+
+/** Tandai paket hari ini sudah diposting di Status WA. OS hanya paketnya sendiri. */
 export async function tandaiUpload(paketId: string): Promise<Res> {
   const ctx = await requireMenu("status-wa");
-  const p = await prisma.statusPaket.findUnique({ where: { id: paketId }, select: { branchId: true, postedAt: true } });
+  const p = await prisma.statusPaket.findUnique({ where: { id: paketId }, select: { userId: true, postedAt: true } });
   if (!p) return { ok: false, message: "Paket tidak ditemukan." };
-  if (!isOwner(ctx.allRoles) && ctx.branchId && ctx.branchId !== p.branchId) return { ok: false, message: "Bukan paket cabangmu." };
+  if (isOs(ctx.allRoles) && ctx.userId !== p.userId) return { ok: false, message: "Bukan paketmu." };
   if (p.postedAt) return { ok: true, message: "Sudah ditandai." };
   await prisma.statusPaket.update({ where: { id: paketId }, data: { postedAt: new Date(), postedById: ctx.userId } });
   revalidatePath(PATH);
   return { ok: true, message: "Tercatat sudah upload." };
 }
 
-/** Susun ulang paket hari ini (yang belum diupload) untuk 1 cabang. */
-export async function susunUlang(branchId: string): Promise<Res> {
-  await requireMenu("status-wa");
-  const n = await buatPaket(new Date(), { ulang: true, branchId });
+/** Susun ulang paket hari ini (yang belum diupload) untuk 1 OS. OS hanya paketnya sendiri. */
+export async function susunUlang(userId: string): Promise<Res> {
+  const ctx = await requireMenu("status-wa");
+  if (isOs(ctx.allRoles) && ctx.userId !== userId) return { ok: false, message: "Bukan paketmu." };
+  const n = await buatPaket(new Date(), { ulang: true, userId });
   revalidatePath(PATH);
   return n ? { ok: true, message: "Paket disusun ulang." } : { ok: false, message: "Paket sudah diupload, tidak disusun ulang." };
 }

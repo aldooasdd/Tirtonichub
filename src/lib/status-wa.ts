@@ -1,5 +1,5 @@
 // Status WA harian: aturan pemilihan konten (murni, tanpa DB) — dokumen "Rekomendasi Konten Status Harian WhatsApp Tirtonic".
-// 10 konten per cabang per hari, diisi per slot berurutan; slot kosong → jenis berikutnya; kurang → isi produk terlaris/baru/stok banyak/terlama.
+// 10 konten per Order Specialist per hari (isi beda antar OS), diisi per slot berurutan; slot kosong → jenis berikutnya; kurang → isi produk terlaris/baru/stok banyak/terlama.
 
 export type Jenis =
   | "PROMO" | "RESTOCK" | "STOK_TIPIS" | "CUCI"
@@ -98,12 +98,12 @@ export function susunPaket(pools: Partial<Record<Jenis, Kandidat[]>>, hari: numb
 export const rupiah = (n: number) => "Rp" + new Intl.NumberFormat("id-ID").format(n);
 
 /** Caption sesuai template dokumen. link sudah ber-UTM. */
-export function caption(j: Jenis, d: { nama: string; harga?: string | null; hargaNormal?: string | null; stok?: number; cabang: string; link: string; isi?: string | null; nama2?: string | null; kota?: string | null; akhir?: string | null }): string {
+export function caption(j: Jenis, d: { nama: string; harga?: string | null; hargaNormal?: string | null; stok?: number; link: string; isi?: string | null; nama2?: string | null; kota?: string | null; akhir?: string | null }): string {
   switch (j) {
     case "BARU": return `Baru masuk! ${d.nama} — ${d.harga}. 100% original. Cek ukuran & stok: ${d.link}`;
     case "STOK_TIPIS": return `Tinggal ${d.stok} pcs! ${d.nama}. Amankan sebelum habis: ${d.link}`;
     case "PROMO": return `PROMO${d.akhir ? ` s.d. ${d.akhir}` : ""}: ${d.nama} jadi ${d.harga}${d.hargaNormal ? ` (dari ${d.hargaNormal})` : ""}. ${d.link}`;
-    case "TERLARIS": return `Paling laris minggu ini di Tirtonic ${d.cabang}: ${d.nama} — ${d.harga}. 100% original. Cek stok: ${d.link}`;
+    case "TERLARIS": return `Paling laris minggu ini di Tirtonic: ${d.nama} — ${d.harga}. 100% original. Cek stok: ${d.link}`;
     case "RESTOCK": return `RESTOCK! ${d.nama} sudah tersedia lagi. Kemarin cepat habis, amankan ukuranmu: ${d.link}`;
     case "DITANYA": return `Paling banyak ditanyakan minggu ini: ${d.nama} — ${d.harga}. Tanya ukuran & stok langsung: ${d.link}`;
     case "PAKET": return `PAKET HEMAT: ${d.nama} cukup ${d.harga}${d.hargaNormal ? ` (dari ${d.hargaNormal})` : ""}${d.akhir ? `. Berlaku s.d. ${d.akhir}` : ""}: ${d.link}`;
@@ -111,7 +111,7 @@ export function caption(j: Jenis, d: { nama: string; harga?: string | null; harg
     case "CUCI": return `CUCI GUDANG ${d.nama}: ${d.harga}${d.hargaNormal ? ` (dari ${d.hargaNormal})` : ""}. Stok terbatas: ${d.link}`;
     case "TESTIMONI": return `"${d.isi}" — ${[d.nama2, d.kota].filter(Boolean).join(", ")}. Terima kasih sudah belanja di Tirtonic! ${d.link}`;
     case "TIPS": return `${d.isi ?? d.nama} ${d.link}`;
-    case "STOK_BANYAK": return `Ready stock di Tirtonic ${d.cabang}: ${d.nama} — ${d.harga}. 100% original. Cek ukuran: ${d.link}`;
+    case "STOK_BANYAK": return `Ready stock di Tirtonic: ${d.nama} — ${d.harga}. 100% original. Cek ukuran: ${d.link}`;
     case "LAMA": return `Masih tersedia: ${d.nama} — ${d.harga}. 100% original. Lihat detailnya: ${d.link}`;
   }
 }
