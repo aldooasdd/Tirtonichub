@@ -1473,7 +1473,7 @@ exports.Prisma.AkHppScalarFieldEnum = {
 exports.Prisma.StatusPaketScalarFieldEnum = {
   id: 'id',
   tanggal: 'tanggal',
-  branchId: 'branchId',
+  userId: 'userId',
   postedAt: 'postedAt',
   postedById: 'postedById',
   ingatPagi: 'ingatPagi',
