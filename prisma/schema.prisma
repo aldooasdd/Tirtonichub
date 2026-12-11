@@ -471,19 +471,19 @@ model ChatMessage {
 
 // Event manual kalender (hari libur & cuti/izin diturunkan dari model lain, tak disimpan di sini).
 model CalendarEvent {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   title       String
   description String?
   startTime   DateTime
   endTime     DateTime
-  color       String   @default("blue")
+  color       String    @default("blue")
   category    String?
-  tags        String[] @default([])
-  notifyRoles String[] @default([]) // role yang dikabari WA saat dibuat + pengingat H-1 (Direksi/Admin/Media yang bisa isi)
+  tags        String[]  @default([])
+  notifyRoles String[]  @default([]) // role yang dikabari WA saat dibuat + pengingat H-1 (Direksi/Admin/Media yang bisa isi)
   remindedAt  DateTime? // pengingat H-1 sudah terkirim
   createdById String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   createdBy User @relation("CalendarCreator", fields: [createdById], references: [id])
 
@@ -1196,20 +1196,20 @@ model AutomationAudit {
 // Satu dokumen utama per kartu Video review / Video event yang punya Content ID (MediaTask.cprId).
 // taskId tanpa relasi FK supaya menghapus kartu tidak ikut menghapus script (tidak ada penghapusan otomatis).
 model ScriptDoc {
-  id          String   @id @default(cuid())
-  taskId      String   @unique
-  cprId       String
-  title       String
-  content     Json // dokumen Tiptap (JSON, divalidasi server; tidak pernah HTML mentah)
-  version     Int      @default(1) // naik setiap simpan; cek bentrok simpan bersamaan
-  status      String   @default("draft") // draft | review | revision | approved
+  id           String   @id @default(cuid())
+  taskId       String   @unique
+  cprId        String
+  title        String
+  content      Json // dokumen Tiptap (JSON, divalidasi server; tidak pernah HTML mentah)
+  version      Int      @default(1) // naik setiap simpan; cek bentrok simpan bersamaan
+  status       String   @default("draft") // draft | review | revision | approved
   submittedRev Int? // revisi yang sedang diajukan ke Creative Review
-  approvedRev Int? // revisi terakhir yang disetujui (tetap ada walau isi diubah lagi)
-  writers     String[] // userId yang pernah mengubah isi (tidak boleh menyetujui)
-  createdById String
-  updatedById String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  approvedRev  Int? // revisi terakhir yang disetujui (tetap ada walau isi diubah lagi)
+  writers      String[] // userId yang pernah mengubah isi (tidak boleh menyetujui)
+  createdById  String
+  updatedById  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([cprId])
   @@index([updatedAt])
@@ -1437,19 +1437,19 @@ model StokGerak {
 
 /// Transfer barang antar cabang (WMS). Kirim → stok asal −qty (TRANSFER_KELUAR); terima → stok tujuan +qtyTerima (TRANSFER_MASUK).
 model Transfer {
-  id          String         @id @default(cuid())
-  no          String         @unique // TRF-YYMMDD-001
-  dariId      String
-  keId        String
-  status      String         @default("DRAFT") // DRAFT | DIKIRIM | DITERIMA | SELISIH | BATAL
-  catatan     String?
-  dibuatBy    String?
-  dikirimBy   String?
-  dikirimAt   DateTime?
-  diterimaBy  String?
-  diterimaAt  DateTime?
-  createdAt   DateTime       @default(now())
-  items       TransferItem[]
+  id         String         @id @default(cuid())
+  no         String         @unique // TRF-YYMMDD-001
+  dariId     String
+  keId       String
+  status     String         @default("DRAFT") // DRAFT | DIKIRIM | DITERIMA | SELISIH | BATAL
+  catatan    String?
+  dibuatBy   String?
+  dikirimBy  String?
+  dikirimAt  DateTime?
+  diterimaBy String?
+  diterimaAt DateTime?
+  createdAt  DateTime       @default(now())
+  items      TransferItem[]
 
   @@index([status, createdAt])
 }
@@ -1863,15 +1863,69 @@ model AkAset {
 /// HPP per varian Hub dari Nilai Persediaan Accurate, dicocokkan lewat kode = SKU atau nama barang.
 /// status: OK (dipakai) | CEK (ragu, tunggu Finance) | TOLAK. diputus = keputusan Finance (dipertahankan saat impor ulang).
 model AkHpp {
-  sku      String  @id // SKU Hub, huruf kecil
-  nama     String // nama + varian di Hub
-  kodeAcc  String
-  namaAcc  String
-  hpp      Decimal @db.Decimal(20, 2)
-  skor     Float
-  status   String
-  diputus  Boolean @default(false)
-  per      String // tanggal laporan YYYY-MM-DD
+  sku     String  @id // SKU Hub, huruf kecil
+  nama    String // nama + varian di Hub
+  kodeAcc String
+  namaAcc String
+  hpp     Decimal @db.Decimal(20, 2)
+  skor    Float
+  status  String
+  diputus Boolean @default(false)
+  per     String // tanggal laporan YYYY-MM-DD
 
   @@index([status])
+}
+
+/// Status WA harian: 1 paket per cabang per hari (10 konten), disusun Hub 07.30 WIB. Order Specialist posting lalu tekan "Sudah upload".
+model StatusPaket {
+  id         String       @id @default(cuid())
+  tanggal    String // 'YYYY-MM-DD' WIB
+  branchId   String
+  postedAt   DateTime?
+  postedById String?
+  ingatPagi  DateTime? // WA "paket siap" 08.00
+  ingatSiang DateTime? // WA pengingat 11.00 (belum upload)
+  createdAt  DateTime     @default(now())
+  items      StatusItem[]
+
+  @@unique([tanggal, branchId])
+}
+
+model StatusItem {
+  id         String      @id @default(cuid())
+  paketId    String
+  urutan     Int
+  jenis      String // PROMO | TERLARIS | BARU | RESTOCK | STOK_TIPIS | DITANYA | PAKET | MURAH | CUCI | TESTIMONI | TIPS | STOK_BANYAK | LAMA
+  produkKey  String? // ProductGroup.key (anti-ulang 7 hari)
+  label      String // label di gambar, mis. "BARU MASUK"
+  judul      String // nama produk / judul
+  harga      String? // teks harga di gambar
+  hargaCoret String?
+  foto       String? // "fm:<storage key>" (File Master) | URL foto produk
+  caption    String
+  paket      StatusPaket @relation(fields: [paketId], references: [id], onDelete: Cascade)
+
+  @@index([paketId])
+  @@index([produkKey])
+}
+
+/// Bahan Status yang diisi manusia: PROMO/PAKET/CUCI (Owner), TESTIMONI/TIPS (Studio/OS).
+model StatusMateri {
+  id          String    @id @default(cuid())
+  jenis       String // PROMO | PAKET | CUCI | TESTIMONI | TIPS
+  judul       String // nama produk / isi paket / judul tips
+  isi         String? // kutipan testimoni / teks tips / caption bebas
+  produkKey   String? // produk Produk Master (foto, link, stok)
+  harga       Int? // harga promo / harga paket
+  hargaNormal Int?
+  nama        String? // testimoni: nama depan
+  kota        String?
+  fotoKey     String? // foto unggahan (testimoni / paket)
+  mulai       DateTime? @db.Date
+  akhir       DateTime? @db.Date
+  aktif       Boolean   @default(true)
+  createdById String
+  createdAt   DateTime  @default(now())
+
+  @@index([jenis, aktif])
 }

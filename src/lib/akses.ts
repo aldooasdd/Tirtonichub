@@ -24,6 +24,7 @@ const n = "none", v = "view", m = "manage";
 export const MENU: M[] = [
   { key: "pesanan", label: "Kelola Pesanan", href: "/channel", os: m, studio: n, stock: v, finance: v },
   { key: "inbox", label: "Inbox", href: "/channel/inbox", os: m, studio: n, stock: n, finance: n },
+  { key: "status-wa", label: "Status WA", href: "/channel/status-wa", os: m, studio: m, stock: n, finance: n },
   { key: "instagram", label: "Instagram", href: "/channel/instagram", os: n, studio: m, stock: n, finance: n },
   { key: "ulasan", label: "Ulasan Shopee", href: "/channel/ulasan", os: m, studio: v, stock: n, finance: n },
   { key: "retur", label: "Retur Shopee", href: "/channel/retur", os: m, studio: n, stock: v, finance: v },

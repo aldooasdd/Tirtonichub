@@ -583,6 +583,21 @@ export type AkAset = $Result.DefaultSelection<Prisma.$AkAsetPayload>
  * status: OK (dipakai) | CEK (ragu, tunggu Finance) | TOLAK. diputus = keputusan Finance (dipertahankan saat impor ulang).
  */
 export type AkHpp = $Result.DefaultSelection<Prisma.$AkHppPayload>
+/**
+ * Model StatusPaket
+ * Status WA harian: 1 paket per cabang per hari (10 konten), disusun Hub 07.30 WIB. Order Specialist posting lalu tekan "Sudah upload".
+ */
+export type StatusPaket = $Result.DefaultSelection<Prisma.$StatusPaketPayload>
+/**
+ * Model StatusItem
+ * 
+ */
+export type StatusItem = $Result.DefaultSelection<Prisma.$StatusItemPayload>
+/**
+ * Model StatusMateri
+ * Bahan Status yang diisi manusia: PROMO/PAKET/CUCI (Owner), TESTIMONI/TIPS (Studio/OS).
+ */
+export type StatusMateri = $Result.DefaultSelection<Prisma.$StatusMateriPayload>
 
 /**
  * Enums
@@ -1948,6 +1963,36 @@ export class PrismaClient<
     * ```
     */
   get akHpp(): Prisma.AkHppDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.statusPaket`: Exposes CRUD operations for the **StatusPaket** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StatusPakets
+    * const statusPakets = await prisma.statusPaket.findMany()
+    * ```
+    */
+  get statusPaket(): Prisma.StatusPaketDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.statusItem`: Exposes CRUD operations for the **StatusItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StatusItems
+    * const statusItems = await prisma.statusItem.findMany()
+    * ```
+    */
+  get statusItem(): Prisma.StatusItemDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.statusMateri`: Exposes CRUD operations for the **StatusMateri** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StatusMateris
+    * const statusMateris = await prisma.statusMateri.findMany()
+    * ```
+    */
+  get statusMateri(): Prisma.StatusMateriDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2500,7 +2545,10 @@ export namespace Prisma {
     AkFaktur: 'AkFaktur',
     AkBayar: 'AkBayar',
     AkAset: 'AkAset',
-    AkHpp: 'AkHpp'
+    AkHpp: 'AkHpp',
+    StatusPaket: 'StatusPaket',
+    StatusItem: 'StatusItem',
+    StatusMateri: 'StatusMateri'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2519,7 +2567,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -10811,6 +10859,228 @@ export namespace Prisma {
           }
         }
       }
+      StatusPaket: {
+        payload: Prisma.$StatusPaketPayload<ExtArgs>
+        fields: Prisma.StatusPaketFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StatusPaketFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StatusPaketFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>
+          }
+          findFirst: {
+            args: Prisma.StatusPaketFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StatusPaketFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>
+          }
+          findMany: {
+            args: Prisma.StatusPaketFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>[]
+          }
+          create: {
+            args: Prisma.StatusPaketCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>
+          }
+          createMany: {
+            args: Prisma.StatusPaketCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StatusPaketCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>[]
+          }
+          delete: {
+            args: Prisma.StatusPaketDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>
+          }
+          update: {
+            args: Prisma.StatusPaketUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>
+          }
+          deleteMany: {
+            args: Prisma.StatusPaketDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StatusPaketUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StatusPaketUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>[]
+          }
+          upsert: {
+            args: Prisma.StatusPaketUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusPaketPayload>
+          }
+          aggregate: {
+            args: Prisma.StatusPaketAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStatusPaket>
+          }
+          groupBy: {
+            args: Prisma.StatusPaketGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StatusPaketGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StatusPaketCountArgs<ExtArgs>
+            result: $Utils.Optional<StatusPaketCountAggregateOutputType> | number
+          }
+        }
+      }
+      StatusItem: {
+        payload: Prisma.$StatusItemPayload<ExtArgs>
+        fields: Prisma.StatusItemFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StatusItemFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StatusItemFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>
+          }
+          findFirst: {
+            args: Prisma.StatusItemFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StatusItemFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>
+          }
+          findMany: {
+            args: Prisma.StatusItemFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>[]
+          }
+          create: {
+            args: Prisma.StatusItemCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>
+          }
+          createMany: {
+            args: Prisma.StatusItemCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StatusItemCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>[]
+          }
+          delete: {
+            args: Prisma.StatusItemDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>
+          }
+          update: {
+            args: Prisma.StatusItemUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>
+          }
+          deleteMany: {
+            args: Prisma.StatusItemDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StatusItemUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StatusItemUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>[]
+          }
+          upsert: {
+            args: Prisma.StatusItemUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusItemPayload>
+          }
+          aggregate: {
+            args: Prisma.StatusItemAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStatusItem>
+          }
+          groupBy: {
+            args: Prisma.StatusItemGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StatusItemGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StatusItemCountArgs<ExtArgs>
+            result: $Utils.Optional<StatusItemCountAggregateOutputType> | number
+          }
+        }
+      }
+      StatusMateri: {
+        payload: Prisma.$StatusMateriPayload<ExtArgs>
+        fields: Prisma.StatusMateriFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StatusMateriFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StatusMateriFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>
+          }
+          findFirst: {
+            args: Prisma.StatusMateriFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StatusMateriFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>
+          }
+          findMany: {
+            args: Prisma.StatusMateriFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>[]
+          }
+          create: {
+            args: Prisma.StatusMateriCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>
+          }
+          createMany: {
+            args: Prisma.StatusMateriCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StatusMateriCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>[]
+          }
+          delete: {
+            args: Prisma.StatusMateriDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>
+          }
+          update: {
+            args: Prisma.StatusMateriUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>
+          }
+          deleteMany: {
+            args: Prisma.StatusMateriDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StatusMateriUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StatusMateriUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>[]
+          }
+          upsert: {
+            args: Prisma.StatusMateriUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StatusMateriPayload>
+          }
+          aggregate: {
+            args: Prisma.StatusMateriAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStatusMateri>
+          }
+          groupBy: {
+            args: Prisma.StatusMateriGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StatusMateriGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StatusMateriCountArgs<ExtArgs>
+            result: $Utils.Optional<StatusMateriCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -11019,6 +11289,9 @@ export namespace Prisma {
     akBayar?: AkBayarOmit
     akAset?: AkAsetOmit
     akHpp?: AkHppOmit
+    statusPaket?: StatusPaketOmit
+    statusItem?: StatusItemOmit
+    statusMateri?: StatusMateriOmit
   }
 
   /* Types for Logging */
@@ -11790,6 +12063,37 @@ export namespace Prisma {
    */
   export type AkFakturCountOutputTypeCountBayarArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AkBayarWhereInput
+  }
+
+
+  /**
+   * Count Type StatusPaketCountOutputType
+   */
+
+  export type StatusPaketCountOutputType = {
+    items: number
+  }
+
+  export type StatusPaketCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    items?: boolean | StatusPaketCountOutputTypeCountItemsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * StatusPaketCountOutputType without action
+   */
+  export type StatusPaketCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaketCountOutputType
+     */
+    select?: StatusPaketCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * StatusPaketCountOutputType without action
+   */
+  export type StatusPaketCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StatusItemWhereInput
   }
 
 
@@ -134949,6 +135253,3448 @@ export namespace Prisma {
 
 
   /**
+   * Model StatusPaket
+   */
+
+  export type AggregateStatusPaket = {
+    _count: StatusPaketCountAggregateOutputType | null
+    _min: StatusPaketMinAggregateOutputType | null
+    _max: StatusPaketMaxAggregateOutputType | null
+  }
+
+  export type StatusPaketMinAggregateOutputType = {
+    id: string | null
+    tanggal: string | null
+    branchId: string | null
+    postedAt: Date | null
+    postedById: string | null
+    ingatPagi: Date | null
+    ingatSiang: Date | null
+    createdAt: Date | null
+  }
+
+  export type StatusPaketMaxAggregateOutputType = {
+    id: string | null
+    tanggal: string | null
+    branchId: string | null
+    postedAt: Date | null
+    postedById: string | null
+    ingatPagi: Date | null
+    ingatSiang: Date | null
+    createdAt: Date | null
+  }
+
+  export type StatusPaketCountAggregateOutputType = {
+    id: number
+    tanggal: number
+    branchId: number
+    postedAt: number
+    postedById: number
+    ingatPagi: number
+    ingatSiang: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type StatusPaketMinAggregateInputType = {
+    id?: true
+    tanggal?: true
+    branchId?: true
+    postedAt?: true
+    postedById?: true
+    ingatPagi?: true
+    ingatSiang?: true
+    createdAt?: true
+  }
+
+  export type StatusPaketMaxAggregateInputType = {
+    id?: true
+    tanggal?: true
+    branchId?: true
+    postedAt?: true
+    postedById?: true
+    ingatPagi?: true
+    ingatSiang?: true
+    createdAt?: true
+  }
+
+  export type StatusPaketCountAggregateInputType = {
+    id?: true
+    tanggal?: true
+    branchId?: true
+    postedAt?: true
+    postedById?: true
+    ingatPagi?: true
+    ingatSiang?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type StatusPaketAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StatusPaket to aggregate.
+     */
+    where?: StatusPaketWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusPakets to fetch.
+     */
+    orderBy?: StatusPaketOrderByWithRelationInput | StatusPaketOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StatusPaketWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusPakets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusPakets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StatusPakets
+    **/
+    _count?: true | StatusPaketCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StatusPaketMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StatusPaketMaxAggregateInputType
+  }
+
+  export type GetStatusPaketAggregateType<T extends StatusPaketAggregateArgs> = {
+        [P in keyof T & keyof AggregateStatusPaket]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStatusPaket[P]>
+      : GetScalarType<T[P], AggregateStatusPaket[P]>
+  }
+
+
+
+
+  export type StatusPaketGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StatusPaketWhereInput
+    orderBy?: StatusPaketOrderByWithAggregationInput | StatusPaketOrderByWithAggregationInput[]
+    by: StatusPaketScalarFieldEnum[] | StatusPaketScalarFieldEnum
+    having?: StatusPaketScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StatusPaketCountAggregateInputType | true
+    _min?: StatusPaketMinAggregateInputType
+    _max?: StatusPaketMaxAggregateInputType
+  }
+
+  export type StatusPaketGroupByOutputType = {
+    id: string
+    tanggal: string
+    branchId: string
+    postedAt: Date | null
+    postedById: string | null
+    ingatPagi: Date | null
+    ingatSiang: Date | null
+    createdAt: Date
+    _count: StatusPaketCountAggregateOutputType | null
+    _min: StatusPaketMinAggregateOutputType | null
+    _max: StatusPaketMaxAggregateOutputType | null
+  }
+
+  type GetStatusPaketGroupByPayload<T extends StatusPaketGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StatusPaketGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StatusPaketGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StatusPaketGroupByOutputType[P]>
+            : GetScalarType<T[P], StatusPaketGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StatusPaketSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tanggal?: boolean
+    branchId?: boolean
+    postedAt?: boolean
+    postedById?: boolean
+    ingatPagi?: boolean
+    ingatSiang?: boolean
+    createdAt?: boolean
+    items?: boolean | StatusPaket$itemsArgs<ExtArgs>
+    _count?: boolean | StatusPaketCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["statusPaket"]>
+
+  export type StatusPaketSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tanggal?: boolean
+    branchId?: boolean
+    postedAt?: boolean
+    postedById?: boolean
+    ingatPagi?: boolean
+    ingatSiang?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["statusPaket"]>
+
+  export type StatusPaketSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tanggal?: boolean
+    branchId?: boolean
+    postedAt?: boolean
+    postedById?: boolean
+    ingatPagi?: boolean
+    ingatSiang?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["statusPaket"]>
+
+  export type StatusPaketSelectScalar = {
+    id?: boolean
+    tanggal?: boolean
+    branchId?: boolean
+    postedAt?: boolean
+    postedById?: boolean
+    ingatPagi?: boolean
+    ingatSiang?: boolean
+    createdAt?: boolean
+  }
+
+  export type StatusPaketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tanggal" | "branchId" | "postedAt" | "postedById" | "ingatPagi" | "ingatSiang" | "createdAt", ExtArgs["result"]["statusPaket"]>
+  export type StatusPaketInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    items?: boolean | StatusPaket$itemsArgs<ExtArgs>
+    _count?: boolean | StatusPaketCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type StatusPaketIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type StatusPaketIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $StatusPaketPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StatusPaket"
+    objects: {
+      items: Prisma.$StatusItemPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      tanggal: string
+      branchId: string
+      postedAt: Date | null
+      postedById: string | null
+      ingatPagi: Date | null
+      ingatSiang: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["statusPaket"]>
+    composites: {}
+  }
+
+  type StatusPaketGetPayload<S extends boolean | null | undefined | StatusPaketDefaultArgs> = $Result.GetResult<Prisma.$StatusPaketPayload, S>
+
+  type StatusPaketCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StatusPaketFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StatusPaketCountAggregateInputType | true
+    }
+
+  export interface StatusPaketDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StatusPaket'], meta: { name: 'StatusPaket' } }
+    /**
+     * Find zero or one StatusPaket that matches the filter.
+     * @param {StatusPaketFindUniqueArgs} args - Arguments to find a StatusPaket
+     * @example
+     * // Get one StatusPaket
+     * const statusPaket = await prisma.statusPaket.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StatusPaketFindUniqueArgs>(args: SelectSubset<T, StatusPaketFindUniqueArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StatusPaket that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StatusPaketFindUniqueOrThrowArgs} args - Arguments to find a StatusPaket
+     * @example
+     * // Get one StatusPaket
+     * const statusPaket = await prisma.statusPaket.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StatusPaketFindUniqueOrThrowArgs>(args: SelectSubset<T, StatusPaketFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StatusPaket that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusPaketFindFirstArgs} args - Arguments to find a StatusPaket
+     * @example
+     * // Get one StatusPaket
+     * const statusPaket = await prisma.statusPaket.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StatusPaketFindFirstArgs>(args?: SelectSubset<T, StatusPaketFindFirstArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StatusPaket that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusPaketFindFirstOrThrowArgs} args - Arguments to find a StatusPaket
+     * @example
+     * // Get one StatusPaket
+     * const statusPaket = await prisma.statusPaket.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StatusPaketFindFirstOrThrowArgs>(args?: SelectSubset<T, StatusPaketFindFirstOrThrowArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StatusPakets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusPaketFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StatusPakets
+     * const statusPakets = await prisma.statusPaket.findMany()
+     * 
+     * // Get first 10 StatusPakets
+     * const statusPakets = await prisma.statusPaket.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const statusPaketWithIdOnly = await prisma.statusPaket.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StatusPaketFindManyArgs>(args?: SelectSubset<T, StatusPaketFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StatusPaket.
+     * @param {StatusPaketCreateArgs} args - Arguments to create a StatusPaket.
+     * @example
+     * // Create one StatusPaket
+     * const StatusPaket = await prisma.statusPaket.create({
+     *   data: {
+     *     // ... data to create a StatusPaket
+     *   }
+     * })
+     * 
+     */
+    create<T extends StatusPaketCreateArgs>(args: SelectSubset<T, StatusPaketCreateArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StatusPakets.
+     * @param {StatusPaketCreateManyArgs} args - Arguments to create many StatusPakets.
+     * @example
+     * // Create many StatusPakets
+     * const statusPaket = await prisma.statusPaket.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StatusPaketCreateManyArgs>(args?: SelectSubset<T, StatusPaketCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StatusPakets and returns the data saved in the database.
+     * @param {StatusPaketCreateManyAndReturnArgs} args - Arguments to create many StatusPakets.
+     * @example
+     * // Create many StatusPakets
+     * const statusPaket = await prisma.statusPaket.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StatusPakets and only return the `id`
+     * const statusPaketWithIdOnly = await prisma.statusPaket.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StatusPaketCreateManyAndReturnArgs>(args?: SelectSubset<T, StatusPaketCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StatusPaket.
+     * @param {StatusPaketDeleteArgs} args - Arguments to delete one StatusPaket.
+     * @example
+     * // Delete one StatusPaket
+     * const StatusPaket = await prisma.statusPaket.delete({
+     *   where: {
+     *     // ... filter to delete one StatusPaket
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StatusPaketDeleteArgs>(args: SelectSubset<T, StatusPaketDeleteArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StatusPaket.
+     * @param {StatusPaketUpdateArgs} args - Arguments to update one StatusPaket.
+     * @example
+     * // Update one StatusPaket
+     * const statusPaket = await prisma.statusPaket.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StatusPaketUpdateArgs>(args: SelectSubset<T, StatusPaketUpdateArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StatusPakets.
+     * @param {StatusPaketDeleteManyArgs} args - Arguments to filter StatusPakets to delete.
+     * @example
+     * // Delete a few StatusPakets
+     * const { count } = await prisma.statusPaket.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StatusPaketDeleteManyArgs>(args?: SelectSubset<T, StatusPaketDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StatusPakets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusPaketUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StatusPakets
+     * const statusPaket = await prisma.statusPaket.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StatusPaketUpdateManyArgs>(args: SelectSubset<T, StatusPaketUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StatusPakets and returns the data updated in the database.
+     * @param {StatusPaketUpdateManyAndReturnArgs} args - Arguments to update many StatusPakets.
+     * @example
+     * // Update many StatusPakets
+     * const statusPaket = await prisma.statusPaket.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StatusPakets and only return the `id`
+     * const statusPaketWithIdOnly = await prisma.statusPaket.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StatusPaketUpdateManyAndReturnArgs>(args: SelectSubset<T, StatusPaketUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StatusPaket.
+     * @param {StatusPaketUpsertArgs} args - Arguments to update or create a StatusPaket.
+     * @example
+     * // Update or create a StatusPaket
+     * const statusPaket = await prisma.statusPaket.upsert({
+     *   create: {
+     *     // ... data to create a StatusPaket
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StatusPaket we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StatusPaketUpsertArgs>(args: SelectSubset<T, StatusPaketUpsertArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StatusPakets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusPaketCountArgs} args - Arguments to filter StatusPakets to count.
+     * @example
+     * // Count the number of StatusPakets
+     * const count = await prisma.statusPaket.count({
+     *   where: {
+     *     // ... the filter for the StatusPakets we want to count
+     *   }
+     * })
+    **/
+    count<T extends StatusPaketCountArgs>(
+      args?: Subset<T, StatusPaketCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StatusPaketCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StatusPaket.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusPaketAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StatusPaketAggregateArgs>(args: Subset<T, StatusPaketAggregateArgs>): Prisma.PrismaPromise<GetStatusPaketAggregateType<T>>
+
+    /**
+     * Group by StatusPaket.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusPaketGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StatusPaketGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StatusPaketGroupByArgs['orderBy'] }
+        : { orderBy?: StatusPaketGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StatusPaketGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStatusPaketGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StatusPaket model
+   */
+  readonly fields: StatusPaketFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StatusPaket.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StatusPaketClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    items<T extends StatusPaket$itemsArgs<ExtArgs> = {}>(args?: Subset<T, StatusPaket$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StatusPaket model
+   */
+  interface StatusPaketFieldRefs {
+    readonly id: FieldRef<"StatusPaket", 'String'>
+    readonly tanggal: FieldRef<"StatusPaket", 'String'>
+    readonly branchId: FieldRef<"StatusPaket", 'String'>
+    readonly postedAt: FieldRef<"StatusPaket", 'DateTime'>
+    readonly postedById: FieldRef<"StatusPaket", 'String'>
+    readonly ingatPagi: FieldRef<"StatusPaket", 'DateTime'>
+    readonly ingatSiang: FieldRef<"StatusPaket", 'DateTime'>
+    readonly createdAt: FieldRef<"StatusPaket", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StatusPaket findUnique
+   */
+  export type StatusPaketFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusPaket to fetch.
+     */
+    where: StatusPaketWhereUniqueInput
+  }
+
+  /**
+   * StatusPaket findUniqueOrThrow
+   */
+  export type StatusPaketFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusPaket to fetch.
+     */
+    where: StatusPaketWhereUniqueInput
+  }
+
+  /**
+   * StatusPaket findFirst
+   */
+  export type StatusPaketFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusPaket to fetch.
+     */
+    where?: StatusPaketWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusPakets to fetch.
+     */
+    orderBy?: StatusPaketOrderByWithRelationInput | StatusPaketOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StatusPakets.
+     */
+    cursor?: StatusPaketWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusPakets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusPakets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StatusPakets.
+     */
+    distinct?: StatusPaketScalarFieldEnum | StatusPaketScalarFieldEnum[]
+  }
+
+  /**
+   * StatusPaket findFirstOrThrow
+   */
+  export type StatusPaketFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusPaket to fetch.
+     */
+    where?: StatusPaketWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusPakets to fetch.
+     */
+    orderBy?: StatusPaketOrderByWithRelationInput | StatusPaketOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StatusPakets.
+     */
+    cursor?: StatusPaketWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusPakets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusPakets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StatusPakets.
+     */
+    distinct?: StatusPaketScalarFieldEnum | StatusPaketScalarFieldEnum[]
+  }
+
+  /**
+   * StatusPaket findMany
+   */
+  export type StatusPaketFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusPakets to fetch.
+     */
+    where?: StatusPaketWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusPakets to fetch.
+     */
+    orderBy?: StatusPaketOrderByWithRelationInput | StatusPaketOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StatusPakets.
+     */
+    cursor?: StatusPaketWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusPakets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusPakets.
+     */
+    skip?: number
+    distinct?: StatusPaketScalarFieldEnum | StatusPaketScalarFieldEnum[]
+  }
+
+  /**
+   * StatusPaket create
+   */
+  export type StatusPaketCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * The data needed to create a StatusPaket.
+     */
+    data: XOR<StatusPaketCreateInput, StatusPaketUncheckedCreateInput>
+  }
+
+  /**
+   * StatusPaket createMany
+   */
+  export type StatusPaketCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StatusPakets.
+     */
+    data: StatusPaketCreateManyInput | StatusPaketCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StatusPaket createManyAndReturn
+   */
+  export type StatusPaketCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * The data used to create many StatusPakets.
+     */
+    data: StatusPaketCreateManyInput | StatusPaketCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StatusPaket update
+   */
+  export type StatusPaketUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * The data needed to update a StatusPaket.
+     */
+    data: XOR<StatusPaketUpdateInput, StatusPaketUncheckedUpdateInput>
+    /**
+     * Choose, which StatusPaket to update.
+     */
+    where: StatusPaketWhereUniqueInput
+  }
+
+  /**
+   * StatusPaket updateMany
+   */
+  export type StatusPaketUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StatusPakets.
+     */
+    data: XOR<StatusPaketUpdateManyMutationInput, StatusPaketUncheckedUpdateManyInput>
+    /**
+     * Filter which StatusPakets to update
+     */
+    where?: StatusPaketWhereInput
+    /**
+     * Limit how many StatusPakets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StatusPaket updateManyAndReturn
+   */
+  export type StatusPaketUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * The data used to update StatusPakets.
+     */
+    data: XOR<StatusPaketUpdateManyMutationInput, StatusPaketUncheckedUpdateManyInput>
+    /**
+     * Filter which StatusPakets to update
+     */
+    where?: StatusPaketWhereInput
+    /**
+     * Limit how many StatusPakets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StatusPaket upsert
+   */
+  export type StatusPaketUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * The filter to search for the StatusPaket to update in case it exists.
+     */
+    where: StatusPaketWhereUniqueInput
+    /**
+     * In case the StatusPaket found by the `where` argument doesn't exist, create a new StatusPaket with this data.
+     */
+    create: XOR<StatusPaketCreateInput, StatusPaketUncheckedCreateInput>
+    /**
+     * In case the StatusPaket was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StatusPaketUpdateInput, StatusPaketUncheckedUpdateInput>
+  }
+
+  /**
+   * StatusPaket delete
+   */
+  export type StatusPaketDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+    /**
+     * Filter which StatusPaket to delete.
+     */
+    where: StatusPaketWhereUniqueInput
+  }
+
+  /**
+   * StatusPaket deleteMany
+   */
+  export type StatusPaketDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StatusPakets to delete
+     */
+    where?: StatusPaketWhereInput
+    /**
+     * Limit how many StatusPakets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StatusPaket.items
+   */
+  export type StatusPaket$itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    where?: StatusItemWhereInput
+    orderBy?: StatusItemOrderByWithRelationInput | StatusItemOrderByWithRelationInput[]
+    cursor?: StatusItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: StatusItemScalarFieldEnum | StatusItemScalarFieldEnum[]
+  }
+
+  /**
+   * StatusPaket without action
+   */
+  export type StatusPaketDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusPaket
+     */
+    select?: StatusPaketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusPaket
+     */
+    omit?: StatusPaketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusPaketInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model StatusItem
+   */
+
+  export type AggregateStatusItem = {
+    _count: StatusItemCountAggregateOutputType | null
+    _avg: StatusItemAvgAggregateOutputType | null
+    _sum: StatusItemSumAggregateOutputType | null
+    _min: StatusItemMinAggregateOutputType | null
+    _max: StatusItemMaxAggregateOutputType | null
+  }
+
+  export type StatusItemAvgAggregateOutputType = {
+    urutan: number | null
+  }
+
+  export type StatusItemSumAggregateOutputType = {
+    urutan: number | null
+  }
+
+  export type StatusItemMinAggregateOutputType = {
+    id: string | null
+    paketId: string | null
+    urutan: number | null
+    jenis: string | null
+    produkKey: string | null
+    label: string | null
+    judul: string | null
+    harga: string | null
+    hargaCoret: string | null
+    foto: string | null
+    caption: string | null
+  }
+
+  export type StatusItemMaxAggregateOutputType = {
+    id: string | null
+    paketId: string | null
+    urutan: number | null
+    jenis: string | null
+    produkKey: string | null
+    label: string | null
+    judul: string | null
+    harga: string | null
+    hargaCoret: string | null
+    foto: string | null
+    caption: string | null
+  }
+
+  export type StatusItemCountAggregateOutputType = {
+    id: number
+    paketId: number
+    urutan: number
+    jenis: number
+    produkKey: number
+    label: number
+    judul: number
+    harga: number
+    hargaCoret: number
+    foto: number
+    caption: number
+    _all: number
+  }
+
+
+  export type StatusItemAvgAggregateInputType = {
+    urutan?: true
+  }
+
+  export type StatusItemSumAggregateInputType = {
+    urutan?: true
+  }
+
+  export type StatusItemMinAggregateInputType = {
+    id?: true
+    paketId?: true
+    urutan?: true
+    jenis?: true
+    produkKey?: true
+    label?: true
+    judul?: true
+    harga?: true
+    hargaCoret?: true
+    foto?: true
+    caption?: true
+  }
+
+  export type StatusItemMaxAggregateInputType = {
+    id?: true
+    paketId?: true
+    urutan?: true
+    jenis?: true
+    produkKey?: true
+    label?: true
+    judul?: true
+    harga?: true
+    hargaCoret?: true
+    foto?: true
+    caption?: true
+  }
+
+  export type StatusItemCountAggregateInputType = {
+    id?: true
+    paketId?: true
+    urutan?: true
+    jenis?: true
+    produkKey?: true
+    label?: true
+    judul?: true
+    harga?: true
+    hargaCoret?: true
+    foto?: true
+    caption?: true
+    _all?: true
+  }
+
+  export type StatusItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StatusItem to aggregate.
+     */
+    where?: StatusItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusItems to fetch.
+     */
+    orderBy?: StatusItemOrderByWithRelationInput | StatusItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StatusItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StatusItems
+    **/
+    _count?: true | StatusItemCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StatusItemAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StatusItemSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StatusItemMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StatusItemMaxAggregateInputType
+  }
+
+  export type GetStatusItemAggregateType<T extends StatusItemAggregateArgs> = {
+        [P in keyof T & keyof AggregateStatusItem]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStatusItem[P]>
+      : GetScalarType<T[P], AggregateStatusItem[P]>
+  }
+
+
+
+
+  export type StatusItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StatusItemWhereInput
+    orderBy?: StatusItemOrderByWithAggregationInput | StatusItemOrderByWithAggregationInput[]
+    by: StatusItemScalarFieldEnum[] | StatusItemScalarFieldEnum
+    having?: StatusItemScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StatusItemCountAggregateInputType | true
+    _avg?: StatusItemAvgAggregateInputType
+    _sum?: StatusItemSumAggregateInputType
+    _min?: StatusItemMinAggregateInputType
+    _max?: StatusItemMaxAggregateInputType
+  }
+
+  export type StatusItemGroupByOutputType = {
+    id: string
+    paketId: string
+    urutan: number
+    jenis: string
+    produkKey: string | null
+    label: string
+    judul: string
+    harga: string | null
+    hargaCoret: string | null
+    foto: string | null
+    caption: string
+    _count: StatusItemCountAggregateOutputType | null
+    _avg: StatusItemAvgAggregateOutputType | null
+    _sum: StatusItemSumAggregateOutputType | null
+    _min: StatusItemMinAggregateOutputType | null
+    _max: StatusItemMaxAggregateOutputType | null
+  }
+
+  type GetStatusItemGroupByPayload<T extends StatusItemGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StatusItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StatusItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StatusItemGroupByOutputType[P]>
+            : GetScalarType<T[P], StatusItemGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StatusItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    paketId?: boolean
+    urutan?: boolean
+    jenis?: boolean
+    produkKey?: boolean
+    label?: boolean
+    judul?: boolean
+    harga?: boolean
+    hargaCoret?: boolean
+    foto?: boolean
+    caption?: boolean
+    paket?: boolean | StatusPaketDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["statusItem"]>
+
+  export type StatusItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    paketId?: boolean
+    urutan?: boolean
+    jenis?: boolean
+    produkKey?: boolean
+    label?: boolean
+    judul?: boolean
+    harga?: boolean
+    hargaCoret?: boolean
+    foto?: boolean
+    caption?: boolean
+    paket?: boolean | StatusPaketDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["statusItem"]>
+
+  export type StatusItemSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    paketId?: boolean
+    urutan?: boolean
+    jenis?: boolean
+    produkKey?: boolean
+    label?: boolean
+    judul?: boolean
+    harga?: boolean
+    hargaCoret?: boolean
+    foto?: boolean
+    caption?: boolean
+    paket?: boolean | StatusPaketDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["statusItem"]>
+
+  export type StatusItemSelectScalar = {
+    id?: boolean
+    paketId?: boolean
+    urutan?: boolean
+    jenis?: boolean
+    produkKey?: boolean
+    label?: boolean
+    judul?: boolean
+    harga?: boolean
+    hargaCoret?: boolean
+    foto?: boolean
+    caption?: boolean
+  }
+
+  export type StatusItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "paketId" | "urutan" | "jenis" | "produkKey" | "label" | "judul" | "harga" | "hargaCoret" | "foto" | "caption", ExtArgs["result"]["statusItem"]>
+  export type StatusItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    paket?: boolean | StatusPaketDefaultArgs<ExtArgs>
+  }
+  export type StatusItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    paket?: boolean | StatusPaketDefaultArgs<ExtArgs>
+  }
+  export type StatusItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    paket?: boolean | StatusPaketDefaultArgs<ExtArgs>
+  }
+
+  export type $StatusItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StatusItem"
+    objects: {
+      paket: Prisma.$StatusPaketPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      paketId: string
+      urutan: number
+      jenis: string
+      produkKey: string | null
+      label: string
+      judul: string
+      harga: string | null
+      hargaCoret: string | null
+      foto: string | null
+      caption: string
+    }, ExtArgs["result"]["statusItem"]>
+    composites: {}
+  }
+
+  type StatusItemGetPayload<S extends boolean | null | undefined | StatusItemDefaultArgs> = $Result.GetResult<Prisma.$StatusItemPayload, S>
+
+  type StatusItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StatusItemFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StatusItemCountAggregateInputType | true
+    }
+
+  export interface StatusItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StatusItem'], meta: { name: 'StatusItem' } }
+    /**
+     * Find zero or one StatusItem that matches the filter.
+     * @param {StatusItemFindUniqueArgs} args - Arguments to find a StatusItem
+     * @example
+     * // Get one StatusItem
+     * const statusItem = await prisma.statusItem.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StatusItemFindUniqueArgs>(args: SelectSubset<T, StatusItemFindUniqueArgs<ExtArgs>>): Prisma__StatusItemClient<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StatusItem that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StatusItemFindUniqueOrThrowArgs} args - Arguments to find a StatusItem
+     * @example
+     * // Get one StatusItem
+     * const statusItem = await prisma.statusItem.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StatusItemFindUniqueOrThrowArgs>(args: SelectSubset<T, StatusItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StatusItemClient<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StatusItem that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusItemFindFirstArgs} args - Arguments to find a StatusItem
+     * @example
+     * // Get one StatusItem
+     * const statusItem = await prisma.statusItem.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StatusItemFindFirstArgs>(args?: SelectSubset<T, StatusItemFindFirstArgs<ExtArgs>>): Prisma__StatusItemClient<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StatusItem that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusItemFindFirstOrThrowArgs} args - Arguments to find a StatusItem
+     * @example
+     * // Get one StatusItem
+     * const statusItem = await prisma.statusItem.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StatusItemFindFirstOrThrowArgs>(args?: SelectSubset<T, StatusItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__StatusItemClient<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StatusItems that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusItemFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StatusItems
+     * const statusItems = await prisma.statusItem.findMany()
+     * 
+     * // Get first 10 StatusItems
+     * const statusItems = await prisma.statusItem.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const statusItemWithIdOnly = await prisma.statusItem.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StatusItemFindManyArgs>(args?: SelectSubset<T, StatusItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StatusItem.
+     * @param {StatusItemCreateArgs} args - Arguments to create a StatusItem.
+     * @example
+     * // Create one StatusItem
+     * const StatusItem = await prisma.statusItem.create({
+     *   data: {
+     *     // ... data to create a StatusItem
+     *   }
+     * })
+     * 
+     */
+    create<T extends StatusItemCreateArgs>(args: SelectSubset<T, StatusItemCreateArgs<ExtArgs>>): Prisma__StatusItemClient<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StatusItems.
+     * @param {StatusItemCreateManyArgs} args - Arguments to create many StatusItems.
+     * @example
+     * // Create many StatusItems
+     * const statusItem = await prisma.statusItem.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StatusItemCreateManyArgs>(args?: SelectSubset<T, StatusItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StatusItems and returns the data saved in the database.
+     * @param {StatusItemCreateManyAndReturnArgs} args - Arguments to create many StatusItems.
+     * @example
+     * // Create many StatusItems
+     * const statusItem = await prisma.statusItem.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StatusItems and only return the `id`
+     * const statusItemWithIdOnly = await prisma.statusItem.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StatusItemCreateManyAndReturnArgs>(args?: SelectSubset<T, StatusItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StatusItem.
+     * @param {StatusItemDeleteArgs} args - Arguments to delete one StatusItem.
+     * @example
+     * // Delete one StatusItem
+     * const StatusItem = await prisma.statusItem.delete({
+     *   where: {
+     *     // ... filter to delete one StatusItem
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StatusItemDeleteArgs>(args: SelectSubset<T, StatusItemDeleteArgs<ExtArgs>>): Prisma__StatusItemClient<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StatusItem.
+     * @param {StatusItemUpdateArgs} args - Arguments to update one StatusItem.
+     * @example
+     * // Update one StatusItem
+     * const statusItem = await prisma.statusItem.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StatusItemUpdateArgs>(args: SelectSubset<T, StatusItemUpdateArgs<ExtArgs>>): Prisma__StatusItemClient<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StatusItems.
+     * @param {StatusItemDeleteManyArgs} args - Arguments to filter StatusItems to delete.
+     * @example
+     * // Delete a few StatusItems
+     * const { count } = await prisma.statusItem.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StatusItemDeleteManyArgs>(args?: SelectSubset<T, StatusItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StatusItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusItemUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StatusItems
+     * const statusItem = await prisma.statusItem.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StatusItemUpdateManyArgs>(args: SelectSubset<T, StatusItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StatusItems and returns the data updated in the database.
+     * @param {StatusItemUpdateManyAndReturnArgs} args - Arguments to update many StatusItems.
+     * @example
+     * // Update many StatusItems
+     * const statusItem = await prisma.statusItem.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StatusItems and only return the `id`
+     * const statusItemWithIdOnly = await prisma.statusItem.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StatusItemUpdateManyAndReturnArgs>(args: SelectSubset<T, StatusItemUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StatusItem.
+     * @param {StatusItemUpsertArgs} args - Arguments to update or create a StatusItem.
+     * @example
+     * // Update or create a StatusItem
+     * const statusItem = await prisma.statusItem.upsert({
+     *   create: {
+     *     // ... data to create a StatusItem
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StatusItem we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StatusItemUpsertArgs>(args: SelectSubset<T, StatusItemUpsertArgs<ExtArgs>>): Prisma__StatusItemClient<$Result.GetResult<Prisma.$StatusItemPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StatusItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusItemCountArgs} args - Arguments to filter StatusItems to count.
+     * @example
+     * // Count the number of StatusItems
+     * const count = await prisma.statusItem.count({
+     *   where: {
+     *     // ... the filter for the StatusItems we want to count
+     *   }
+     * })
+    **/
+    count<T extends StatusItemCountArgs>(
+      args?: Subset<T, StatusItemCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StatusItemCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StatusItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusItemAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StatusItemAggregateArgs>(args: Subset<T, StatusItemAggregateArgs>): Prisma.PrismaPromise<GetStatusItemAggregateType<T>>
+
+    /**
+     * Group by StatusItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusItemGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StatusItemGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StatusItemGroupByArgs['orderBy'] }
+        : { orderBy?: StatusItemGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StatusItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStatusItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StatusItem model
+   */
+  readonly fields: StatusItemFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StatusItem.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StatusItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    paket<T extends StatusPaketDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StatusPaketDefaultArgs<ExtArgs>>): Prisma__StatusPaketClient<$Result.GetResult<Prisma.$StatusPaketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StatusItem model
+   */
+  interface StatusItemFieldRefs {
+    readonly id: FieldRef<"StatusItem", 'String'>
+    readonly paketId: FieldRef<"StatusItem", 'String'>
+    readonly urutan: FieldRef<"StatusItem", 'Int'>
+    readonly jenis: FieldRef<"StatusItem", 'String'>
+    readonly produkKey: FieldRef<"StatusItem", 'String'>
+    readonly label: FieldRef<"StatusItem", 'String'>
+    readonly judul: FieldRef<"StatusItem", 'String'>
+    readonly harga: FieldRef<"StatusItem", 'String'>
+    readonly hargaCoret: FieldRef<"StatusItem", 'String'>
+    readonly foto: FieldRef<"StatusItem", 'String'>
+    readonly caption: FieldRef<"StatusItem", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StatusItem findUnique
+   */
+  export type StatusItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusItem to fetch.
+     */
+    where: StatusItemWhereUniqueInput
+  }
+
+  /**
+   * StatusItem findUniqueOrThrow
+   */
+  export type StatusItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusItem to fetch.
+     */
+    where: StatusItemWhereUniqueInput
+  }
+
+  /**
+   * StatusItem findFirst
+   */
+  export type StatusItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusItem to fetch.
+     */
+    where?: StatusItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusItems to fetch.
+     */
+    orderBy?: StatusItemOrderByWithRelationInput | StatusItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StatusItems.
+     */
+    cursor?: StatusItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StatusItems.
+     */
+    distinct?: StatusItemScalarFieldEnum | StatusItemScalarFieldEnum[]
+  }
+
+  /**
+   * StatusItem findFirstOrThrow
+   */
+  export type StatusItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusItem to fetch.
+     */
+    where?: StatusItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusItems to fetch.
+     */
+    orderBy?: StatusItemOrderByWithRelationInput | StatusItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StatusItems.
+     */
+    cursor?: StatusItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StatusItems.
+     */
+    distinct?: StatusItemScalarFieldEnum | StatusItemScalarFieldEnum[]
+  }
+
+  /**
+   * StatusItem findMany
+   */
+  export type StatusItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * Filter, which StatusItems to fetch.
+     */
+    where?: StatusItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusItems to fetch.
+     */
+    orderBy?: StatusItemOrderByWithRelationInput | StatusItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StatusItems.
+     */
+    cursor?: StatusItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusItems.
+     */
+    skip?: number
+    distinct?: StatusItemScalarFieldEnum | StatusItemScalarFieldEnum[]
+  }
+
+  /**
+   * StatusItem create
+   */
+  export type StatusItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * The data needed to create a StatusItem.
+     */
+    data: XOR<StatusItemCreateInput, StatusItemUncheckedCreateInput>
+  }
+
+  /**
+   * StatusItem createMany
+   */
+  export type StatusItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StatusItems.
+     */
+    data: StatusItemCreateManyInput | StatusItemCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StatusItem createManyAndReturn
+   */
+  export type StatusItemCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * The data used to create many StatusItems.
+     */
+    data: StatusItemCreateManyInput | StatusItemCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * StatusItem update
+   */
+  export type StatusItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * The data needed to update a StatusItem.
+     */
+    data: XOR<StatusItemUpdateInput, StatusItemUncheckedUpdateInput>
+    /**
+     * Choose, which StatusItem to update.
+     */
+    where: StatusItemWhereUniqueInput
+  }
+
+  /**
+   * StatusItem updateMany
+   */
+  export type StatusItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StatusItems.
+     */
+    data: XOR<StatusItemUpdateManyMutationInput, StatusItemUncheckedUpdateManyInput>
+    /**
+     * Filter which StatusItems to update
+     */
+    where?: StatusItemWhereInput
+    /**
+     * Limit how many StatusItems to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StatusItem updateManyAndReturn
+   */
+  export type StatusItemUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * The data used to update StatusItems.
+     */
+    data: XOR<StatusItemUpdateManyMutationInput, StatusItemUncheckedUpdateManyInput>
+    /**
+     * Filter which StatusItems to update
+     */
+    where?: StatusItemWhereInput
+    /**
+     * Limit how many StatusItems to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * StatusItem upsert
+   */
+  export type StatusItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * The filter to search for the StatusItem to update in case it exists.
+     */
+    where: StatusItemWhereUniqueInput
+    /**
+     * In case the StatusItem found by the `where` argument doesn't exist, create a new StatusItem with this data.
+     */
+    create: XOR<StatusItemCreateInput, StatusItemUncheckedCreateInput>
+    /**
+     * In case the StatusItem was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StatusItemUpdateInput, StatusItemUncheckedUpdateInput>
+  }
+
+  /**
+   * StatusItem delete
+   */
+  export type StatusItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+    /**
+     * Filter which StatusItem to delete.
+     */
+    where: StatusItemWhereUniqueInput
+  }
+
+  /**
+   * StatusItem deleteMany
+   */
+  export type StatusItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StatusItems to delete
+     */
+    where?: StatusItemWhereInput
+    /**
+     * Limit how many StatusItems to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StatusItem without action
+   */
+  export type StatusItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusItem
+     */
+    select?: StatusItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusItem
+     */
+    omit?: StatusItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: StatusItemInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model StatusMateri
+   */
+
+  export type AggregateStatusMateri = {
+    _count: StatusMateriCountAggregateOutputType | null
+    _avg: StatusMateriAvgAggregateOutputType | null
+    _sum: StatusMateriSumAggregateOutputType | null
+    _min: StatusMateriMinAggregateOutputType | null
+    _max: StatusMateriMaxAggregateOutputType | null
+  }
+
+  export type StatusMateriAvgAggregateOutputType = {
+    harga: number | null
+    hargaNormal: number | null
+  }
+
+  export type StatusMateriSumAggregateOutputType = {
+    harga: number | null
+    hargaNormal: number | null
+  }
+
+  export type StatusMateriMinAggregateOutputType = {
+    id: string | null
+    jenis: string | null
+    judul: string | null
+    isi: string | null
+    produkKey: string | null
+    harga: number | null
+    hargaNormal: number | null
+    nama: string | null
+    kota: string | null
+    fotoKey: string | null
+    mulai: Date | null
+    akhir: Date | null
+    aktif: boolean | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type StatusMateriMaxAggregateOutputType = {
+    id: string | null
+    jenis: string | null
+    judul: string | null
+    isi: string | null
+    produkKey: string | null
+    harga: number | null
+    hargaNormal: number | null
+    nama: string | null
+    kota: string | null
+    fotoKey: string | null
+    mulai: Date | null
+    akhir: Date | null
+    aktif: boolean | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type StatusMateriCountAggregateOutputType = {
+    id: number
+    jenis: number
+    judul: number
+    isi: number
+    produkKey: number
+    harga: number
+    hargaNormal: number
+    nama: number
+    kota: number
+    fotoKey: number
+    mulai: number
+    akhir: number
+    aktif: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type StatusMateriAvgAggregateInputType = {
+    harga?: true
+    hargaNormal?: true
+  }
+
+  export type StatusMateriSumAggregateInputType = {
+    harga?: true
+    hargaNormal?: true
+  }
+
+  export type StatusMateriMinAggregateInputType = {
+    id?: true
+    jenis?: true
+    judul?: true
+    isi?: true
+    produkKey?: true
+    harga?: true
+    hargaNormal?: true
+    nama?: true
+    kota?: true
+    fotoKey?: true
+    mulai?: true
+    akhir?: true
+    aktif?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type StatusMateriMaxAggregateInputType = {
+    id?: true
+    jenis?: true
+    judul?: true
+    isi?: true
+    produkKey?: true
+    harga?: true
+    hargaNormal?: true
+    nama?: true
+    kota?: true
+    fotoKey?: true
+    mulai?: true
+    akhir?: true
+    aktif?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type StatusMateriCountAggregateInputType = {
+    id?: true
+    jenis?: true
+    judul?: true
+    isi?: true
+    produkKey?: true
+    harga?: true
+    hargaNormal?: true
+    nama?: true
+    kota?: true
+    fotoKey?: true
+    mulai?: true
+    akhir?: true
+    aktif?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type StatusMateriAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StatusMateri to aggregate.
+     */
+    where?: StatusMateriWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusMateris to fetch.
+     */
+    orderBy?: StatusMateriOrderByWithRelationInput | StatusMateriOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StatusMateriWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusMateris from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusMateris.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StatusMateris
+    **/
+    _count?: true | StatusMateriCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StatusMateriAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StatusMateriSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StatusMateriMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StatusMateriMaxAggregateInputType
+  }
+
+  export type GetStatusMateriAggregateType<T extends StatusMateriAggregateArgs> = {
+        [P in keyof T & keyof AggregateStatusMateri]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStatusMateri[P]>
+      : GetScalarType<T[P], AggregateStatusMateri[P]>
+  }
+
+
+
+
+  export type StatusMateriGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StatusMateriWhereInput
+    orderBy?: StatusMateriOrderByWithAggregationInput | StatusMateriOrderByWithAggregationInput[]
+    by: StatusMateriScalarFieldEnum[] | StatusMateriScalarFieldEnum
+    having?: StatusMateriScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StatusMateriCountAggregateInputType | true
+    _avg?: StatusMateriAvgAggregateInputType
+    _sum?: StatusMateriSumAggregateInputType
+    _min?: StatusMateriMinAggregateInputType
+    _max?: StatusMateriMaxAggregateInputType
+  }
+
+  export type StatusMateriGroupByOutputType = {
+    id: string
+    jenis: string
+    judul: string
+    isi: string | null
+    produkKey: string | null
+    harga: number | null
+    hargaNormal: number | null
+    nama: string | null
+    kota: string | null
+    fotoKey: string | null
+    mulai: Date | null
+    akhir: Date | null
+    aktif: boolean
+    createdById: string
+    createdAt: Date
+    _count: StatusMateriCountAggregateOutputType | null
+    _avg: StatusMateriAvgAggregateOutputType | null
+    _sum: StatusMateriSumAggregateOutputType | null
+    _min: StatusMateriMinAggregateOutputType | null
+    _max: StatusMateriMaxAggregateOutputType | null
+  }
+
+  type GetStatusMateriGroupByPayload<T extends StatusMateriGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StatusMateriGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StatusMateriGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StatusMateriGroupByOutputType[P]>
+            : GetScalarType<T[P], StatusMateriGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StatusMateriSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jenis?: boolean
+    judul?: boolean
+    isi?: boolean
+    produkKey?: boolean
+    harga?: boolean
+    hargaNormal?: boolean
+    nama?: boolean
+    kota?: boolean
+    fotoKey?: boolean
+    mulai?: boolean
+    akhir?: boolean
+    aktif?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["statusMateri"]>
+
+  export type StatusMateriSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jenis?: boolean
+    judul?: boolean
+    isi?: boolean
+    produkKey?: boolean
+    harga?: boolean
+    hargaNormal?: boolean
+    nama?: boolean
+    kota?: boolean
+    fotoKey?: boolean
+    mulai?: boolean
+    akhir?: boolean
+    aktif?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["statusMateri"]>
+
+  export type StatusMateriSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jenis?: boolean
+    judul?: boolean
+    isi?: boolean
+    produkKey?: boolean
+    harga?: boolean
+    hargaNormal?: boolean
+    nama?: boolean
+    kota?: boolean
+    fotoKey?: boolean
+    mulai?: boolean
+    akhir?: boolean
+    aktif?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["statusMateri"]>
+
+  export type StatusMateriSelectScalar = {
+    id?: boolean
+    jenis?: boolean
+    judul?: boolean
+    isi?: boolean
+    produkKey?: boolean
+    harga?: boolean
+    hargaNormal?: boolean
+    nama?: boolean
+    kota?: boolean
+    fotoKey?: boolean
+    mulai?: boolean
+    akhir?: boolean
+    aktif?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type StatusMateriOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jenis" | "judul" | "isi" | "produkKey" | "harga" | "hargaNormal" | "nama" | "kota" | "fotoKey" | "mulai" | "akhir" | "aktif" | "createdById" | "createdAt", ExtArgs["result"]["statusMateri"]>
+
+  export type $StatusMateriPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StatusMateri"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      jenis: string
+      judul: string
+      isi: string | null
+      produkKey: string | null
+      harga: number | null
+      hargaNormal: number | null
+      nama: string | null
+      kota: string | null
+      fotoKey: string | null
+      mulai: Date | null
+      akhir: Date | null
+      aktif: boolean
+      createdById: string
+      createdAt: Date
+    }, ExtArgs["result"]["statusMateri"]>
+    composites: {}
+  }
+
+  type StatusMateriGetPayload<S extends boolean | null | undefined | StatusMateriDefaultArgs> = $Result.GetResult<Prisma.$StatusMateriPayload, S>
+
+  type StatusMateriCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StatusMateriFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StatusMateriCountAggregateInputType | true
+    }
+
+  export interface StatusMateriDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StatusMateri'], meta: { name: 'StatusMateri' } }
+    /**
+     * Find zero or one StatusMateri that matches the filter.
+     * @param {StatusMateriFindUniqueArgs} args - Arguments to find a StatusMateri
+     * @example
+     * // Get one StatusMateri
+     * const statusMateri = await prisma.statusMateri.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StatusMateriFindUniqueArgs>(args: SelectSubset<T, StatusMateriFindUniqueArgs<ExtArgs>>): Prisma__StatusMateriClient<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StatusMateri that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StatusMateriFindUniqueOrThrowArgs} args - Arguments to find a StatusMateri
+     * @example
+     * // Get one StatusMateri
+     * const statusMateri = await prisma.statusMateri.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StatusMateriFindUniqueOrThrowArgs>(args: SelectSubset<T, StatusMateriFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StatusMateriClient<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StatusMateri that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusMateriFindFirstArgs} args - Arguments to find a StatusMateri
+     * @example
+     * // Get one StatusMateri
+     * const statusMateri = await prisma.statusMateri.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StatusMateriFindFirstArgs>(args?: SelectSubset<T, StatusMateriFindFirstArgs<ExtArgs>>): Prisma__StatusMateriClient<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StatusMateri that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusMateriFindFirstOrThrowArgs} args - Arguments to find a StatusMateri
+     * @example
+     * // Get one StatusMateri
+     * const statusMateri = await prisma.statusMateri.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StatusMateriFindFirstOrThrowArgs>(args?: SelectSubset<T, StatusMateriFindFirstOrThrowArgs<ExtArgs>>): Prisma__StatusMateriClient<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StatusMateris that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusMateriFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StatusMateris
+     * const statusMateris = await prisma.statusMateri.findMany()
+     * 
+     * // Get first 10 StatusMateris
+     * const statusMateris = await prisma.statusMateri.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const statusMateriWithIdOnly = await prisma.statusMateri.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends StatusMateriFindManyArgs>(args?: SelectSubset<T, StatusMateriFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StatusMateri.
+     * @param {StatusMateriCreateArgs} args - Arguments to create a StatusMateri.
+     * @example
+     * // Create one StatusMateri
+     * const StatusMateri = await prisma.statusMateri.create({
+     *   data: {
+     *     // ... data to create a StatusMateri
+     *   }
+     * })
+     * 
+     */
+    create<T extends StatusMateriCreateArgs>(args: SelectSubset<T, StatusMateriCreateArgs<ExtArgs>>): Prisma__StatusMateriClient<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StatusMateris.
+     * @param {StatusMateriCreateManyArgs} args - Arguments to create many StatusMateris.
+     * @example
+     * // Create many StatusMateris
+     * const statusMateri = await prisma.statusMateri.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StatusMateriCreateManyArgs>(args?: SelectSubset<T, StatusMateriCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StatusMateris and returns the data saved in the database.
+     * @param {StatusMateriCreateManyAndReturnArgs} args - Arguments to create many StatusMateris.
+     * @example
+     * // Create many StatusMateris
+     * const statusMateri = await prisma.statusMateri.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StatusMateris and only return the `id`
+     * const statusMateriWithIdOnly = await prisma.statusMateri.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StatusMateriCreateManyAndReturnArgs>(args?: SelectSubset<T, StatusMateriCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StatusMateri.
+     * @param {StatusMateriDeleteArgs} args - Arguments to delete one StatusMateri.
+     * @example
+     * // Delete one StatusMateri
+     * const StatusMateri = await prisma.statusMateri.delete({
+     *   where: {
+     *     // ... filter to delete one StatusMateri
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StatusMateriDeleteArgs>(args: SelectSubset<T, StatusMateriDeleteArgs<ExtArgs>>): Prisma__StatusMateriClient<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StatusMateri.
+     * @param {StatusMateriUpdateArgs} args - Arguments to update one StatusMateri.
+     * @example
+     * // Update one StatusMateri
+     * const statusMateri = await prisma.statusMateri.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StatusMateriUpdateArgs>(args: SelectSubset<T, StatusMateriUpdateArgs<ExtArgs>>): Prisma__StatusMateriClient<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StatusMateris.
+     * @param {StatusMateriDeleteManyArgs} args - Arguments to filter StatusMateris to delete.
+     * @example
+     * // Delete a few StatusMateris
+     * const { count } = await prisma.statusMateri.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StatusMateriDeleteManyArgs>(args?: SelectSubset<T, StatusMateriDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StatusMateris.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusMateriUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StatusMateris
+     * const statusMateri = await prisma.statusMateri.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StatusMateriUpdateManyArgs>(args: SelectSubset<T, StatusMateriUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StatusMateris and returns the data updated in the database.
+     * @param {StatusMateriUpdateManyAndReturnArgs} args - Arguments to update many StatusMateris.
+     * @example
+     * // Update many StatusMateris
+     * const statusMateri = await prisma.statusMateri.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StatusMateris and only return the `id`
+     * const statusMateriWithIdOnly = await prisma.statusMateri.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StatusMateriUpdateManyAndReturnArgs>(args: SelectSubset<T, StatusMateriUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StatusMateri.
+     * @param {StatusMateriUpsertArgs} args - Arguments to update or create a StatusMateri.
+     * @example
+     * // Update or create a StatusMateri
+     * const statusMateri = await prisma.statusMateri.upsert({
+     *   create: {
+     *     // ... data to create a StatusMateri
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StatusMateri we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StatusMateriUpsertArgs>(args: SelectSubset<T, StatusMateriUpsertArgs<ExtArgs>>): Prisma__StatusMateriClient<$Result.GetResult<Prisma.$StatusMateriPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StatusMateris.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusMateriCountArgs} args - Arguments to filter StatusMateris to count.
+     * @example
+     * // Count the number of StatusMateris
+     * const count = await prisma.statusMateri.count({
+     *   where: {
+     *     // ... the filter for the StatusMateris we want to count
+     *   }
+     * })
+    **/
+    count<T extends StatusMateriCountArgs>(
+      args?: Subset<T, StatusMateriCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StatusMateriCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StatusMateri.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusMateriAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StatusMateriAggregateArgs>(args: Subset<T, StatusMateriAggregateArgs>): Prisma.PrismaPromise<GetStatusMateriAggregateType<T>>
+
+    /**
+     * Group by StatusMateri.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StatusMateriGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StatusMateriGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StatusMateriGroupByArgs['orderBy'] }
+        : { orderBy?: StatusMateriGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StatusMateriGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStatusMateriGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StatusMateri model
+   */
+  readonly fields: StatusMateriFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StatusMateri.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StatusMateriClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StatusMateri model
+   */
+  interface StatusMateriFieldRefs {
+    readonly id: FieldRef<"StatusMateri", 'String'>
+    readonly jenis: FieldRef<"StatusMateri", 'String'>
+    readonly judul: FieldRef<"StatusMateri", 'String'>
+    readonly isi: FieldRef<"StatusMateri", 'String'>
+    readonly produkKey: FieldRef<"StatusMateri", 'String'>
+    readonly harga: FieldRef<"StatusMateri", 'Int'>
+    readonly hargaNormal: FieldRef<"StatusMateri", 'Int'>
+    readonly nama: FieldRef<"StatusMateri", 'String'>
+    readonly kota: FieldRef<"StatusMateri", 'String'>
+    readonly fotoKey: FieldRef<"StatusMateri", 'String'>
+    readonly mulai: FieldRef<"StatusMateri", 'DateTime'>
+    readonly akhir: FieldRef<"StatusMateri", 'DateTime'>
+    readonly aktif: FieldRef<"StatusMateri", 'Boolean'>
+    readonly createdById: FieldRef<"StatusMateri", 'String'>
+    readonly createdAt: FieldRef<"StatusMateri", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StatusMateri findUnique
+   */
+  export type StatusMateriFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * Filter, which StatusMateri to fetch.
+     */
+    where: StatusMateriWhereUniqueInput
+  }
+
+  /**
+   * StatusMateri findUniqueOrThrow
+   */
+  export type StatusMateriFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * Filter, which StatusMateri to fetch.
+     */
+    where: StatusMateriWhereUniqueInput
+  }
+
+  /**
+   * StatusMateri findFirst
+   */
+  export type StatusMateriFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * Filter, which StatusMateri to fetch.
+     */
+    where?: StatusMateriWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusMateris to fetch.
+     */
+    orderBy?: StatusMateriOrderByWithRelationInput | StatusMateriOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StatusMateris.
+     */
+    cursor?: StatusMateriWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusMateris from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusMateris.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StatusMateris.
+     */
+    distinct?: StatusMateriScalarFieldEnum | StatusMateriScalarFieldEnum[]
+  }
+
+  /**
+   * StatusMateri findFirstOrThrow
+   */
+  export type StatusMateriFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * Filter, which StatusMateri to fetch.
+     */
+    where?: StatusMateriWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusMateris to fetch.
+     */
+    orderBy?: StatusMateriOrderByWithRelationInput | StatusMateriOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StatusMateris.
+     */
+    cursor?: StatusMateriWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusMateris from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusMateris.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StatusMateris.
+     */
+    distinct?: StatusMateriScalarFieldEnum | StatusMateriScalarFieldEnum[]
+  }
+
+  /**
+   * StatusMateri findMany
+   */
+  export type StatusMateriFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * Filter, which StatusMateris to fetch.
+     */
+    where?: StatusMateriWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StatusMateris to fetch.
+     */
+    orderBy?: StatusMateriOrderByWithRelationInput | StatusMateriOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StatusMateris.
+     */
+    cursor?: StatusMateriWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StatusMateris from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StatusMateris.
+     */
+    skip?: number
+    distinct?: StatusMateriScalarFieldEnum | StatusMateriScalarFieldEnum[]
+  }
+
+  /**
+   * StatusMateri create
+   */
+  export type StatusMateriCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StatusMateri.
+     */
+    data: XOR<StatusMateriCreateInput, StatusMateriUncheckedCreateInput>
+  }
+
+  /**
+   * StatusMateri createMany
+   */
+  export type StatusMateriCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StatusMateris.
+     */
+    data: StatusMateriCreateManyInput | StatusMateriCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StatusMateri createManyAndReturn
+   */
+  export type StatusMateriCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * The data used to create many StatusMateris.
+     */
+    data: StatusMateriCreateManyInput | StatusMateriCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StatusMateri update
+   */
+  export type StatusMateriUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StatusMateri.
+     */
+    data: XOR<StatusMateriUpdateInput, StatusMateriUncheckedUpdateInput>
+    /**
+     * Choose, which StatusMateri to update.
+     */
+    where: StatusMateriWhereUniqueInput
+  }
+
+  /**
+   * StatusMateri updateMany
+   */
+  export type StatusMateriUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StatusMateris.
+     */
+    data: XOR<StatusMateriUpdateManyMutationInput, StatusMateriUncheckedUpdateManyInput>
+    /**
+     * Filter which StatusMateris to update
+     */
+    where?: StatusMateriWhereInput
+    /**
+     * Limit how many StatusMateris to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StatusMateri updateManyAndReturn
+   */
+  export type StatusMateriUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * The data used to update StatusMateris.
+     */
+    data: XOR<StatusMateriUpdateManyMutationInput, StatusMateriUncheckedUpdateManyInput>
+    /**
+     * Filter which StatusMateris to update
+     */
+    where?: StatusMateriWhereInput
+    /**
+     * Limit how many StatusMateris to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StatusMateri upsert
+   */
+  export type StatusMateriUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StatusMateri to update in case it exists.
+     */
+    where: StatusMateriWhereUniqueInput
+    /**
+     * In case the StatusMateri found by the `where` argument doesn't exist, create a new StatusMateri with this data.
+     */
+    create: XOR<StatusMateriCreateInput, StatusMateriUncheckedCreateInput>
+    /**
+     * In case the StatusMateri was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StatusMateriUpdateInput, StatusMateriUncheckedUpdateInput>
+  }
+
+  /**
+   * StatusMateri delete
+   */
+  export type StatusMateriDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+    /**
+     * Filter which StatusMateri to delete.
+     */
+    where: StatusMateriWhereUniqueInput
+  }
+
+  /**
+   * StatusMateri deleteMany
+   */
+  export type StatusMateriDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StatusMateris to delete
+     */
+    where?: StatusMateriWhereInput
+    /**
+     * Limit how many StatusMateris to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StatusMateri without action
+   */
+  export type StatusMateriDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StatusMateri
+     */
+    select?: StatusMateriSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StatusMateri
+     */
+    omit?: StatusMateriOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -136645,6 +140391,58 @@ export namespace Prisma {
   };
 
   export type AkHppScalarFieldEnum = (typeof AkHppScalarFieldEnum)[keyof typeof AkHppScalarFieldEnum]
+
+
+  export const StatusPaketScalarFieldEnum: {
+    id: 'id',
+    tanggal: 'tanggal',
+    branchId: 'branchId',
+    postedAt: 'postedAt',
+    postedById: 'postedById',
+    ingatPagi: 'ingatPagi',
+    ingatSiang: 'ingatSiang',
+    createdAt: 'createdAt'
+  };
+
+  export type StatusPaketScalarFieldEnum = (typeof StatusPaketScalarFieldEnum)[keyof typeof StatusPaketScalarFieldEnum]
+
+
+  export const StatusItemScalarFieldEnum: {
+    id: 'id',
+    paketId: 'paketId',
+    urutan: 'urutan',
+    jenis: 'jenis',
+    produkKey: 'produkKey',
+    label: 'label',
+    judul: 'judul',
+    harga: 'harga',
+    hargaCoret: 'hargaCoret',
+    foto: 'foto',
+    caption: 'caption'
+  };
+
+  export type StatusItemScalarFieldEnum = (typeof StatusItemScalarFieldEnum)[keyof typeof StatusItemScalarFieldEnum]
+
+
+  export const StatusMateriScalarFieldEnum: {
+    id: 'id',
+    jenis: 'jenis',
+    judul: 'judul',
+    isi: 'isi',
+    produkKey: 'produkKey',
+    harga: 'harga',
+    hargaNormal: 'hargaNormal',
+    nama: 'nama',
+    kota: 'kota',
+    fotoKey: 'fotoKey',
+    mulai: 'mulai',
+    akhir: 'akhir',
+    aktif: 'aktif',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type StatusMateriScalarFieldEnum = (typeof StatusMateriScalarFieldEnum)[keyof typeof StatusMateriScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -145373,6 +149171,268 @@ export namespace Prisma {
     status?: StringWithAggregatesFilter<"AkHpp"> | string
     diputus?: BoolWithAggregatesFilter<"AkHpp"> | boolean
     per?: StringWithAggregatesFilter<"AkHpp"> | string
+  }
+
+  export type StatusPaketWhereInput = {
+    AND?: StatusPaketWhereInput | StatusPaketWhereInput[]
+    OR?: StatusPaketWhereInput[]
+    NOT?: StatusPaketWhereInput | StatusPaketWhereInput[]
+    id?: StringFilter<"StatusPaket"> | string
+    tanggal?: StringFilter<"StatusPaket"> | string
+    branchId?: StringFilter<"StatusPaket"> | string
+    postedAt?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
+    postedById?: StringNullableFilter<"StatusPaket"> | string | null
+    ingatPagi?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
+    ingatSiang?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
+    createdAt?: DateTimeFilter<"StatusPaket"> | Date | string
+    items?: StatusItemListRelationFilter
+  }
+
+  export type StatusPaketOrderByWithRelationInput = {
+    id?: SortOrder
+    tanggal?: SortOrder
+    branchId?: SortOrder
+    postedAt?: SortOrderInput | SortOrder
+    postedById?: SortOrderInput | SortOrder
+    ingatPagi?: SortOrderInput | SortOrder
+    ingatSiang?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    items?: StatusItemOrderByRelationAggregateInput
+  }
+
+  export type StatusPaketWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    tanggal_branchId?: StatusPaketTanggalBranchIdCompoundUniqueInput
+    AND?: StatusPaketWhereInput | StatusPaketWhereInput[]
+    OR?: StatusPaketWhereInput[]
+    NOT?: StatusPaketWhereInput | StatusPaketWhereInput[]
+    tanggal?: StringFilter<"StatusPaket"> | string
+    branchId?: StringFilter<"StatusPaket"> | string
+    postedAt?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
+    postedById?: StringNullableFilter<"StatusPaket"> | string | null
+    ingatPagi?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
+    ingatSiang?: DateTimeNullableFilter<"StatusPaket"> | Date | string | null
+    createdAt?: DateTimeFilter<"StatusPaket"> | Date | string
+    items?: StatusItemListRelationFilter
+  }, "id" | "tanggal_branchId">
+
+  export type StatusPaketOrderByWithAggregationInput = {
+    id?: SortOrder
+    tanggal?: SortOrder
+    branchId?: SortOrder
+    postedAt?: SortOrderInput | SortOrder
+    postedById?: SortOrderInput | SortOrder
+    ingatPagi?: SortOrderInput | SortOrder
+    ingatSiang?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: StatusPaketCountOrderByAggregateInput
+    _max?: StatusPaketMaxOrderByAggregateInput
+    _min?: StatusPaketMinOrderByAggregateInput
+  }
+
+  export type StatusPaketScalarWhereWithAggregatesInput = {
+    AND?: StatusPaketScalarWhereWithAggregatesInput | StatusPaketScalarWhereWithAggregatesInput[]
+    OR?: StatusPaketScalarWhereWithAggregatesInput[]
+    NOT?: StatusPaketScalarWhereWithAggregatesInput | StatusPaketScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StatusPaket"> | string
+    tanggal?: StringWithAggregatesFilter<"StatusPaket"> | string
+    branchId?: StringWithAggregatesFilter<"StatusPaket"> | string
+    postedAt?: DateTimeNullableWithAggregatesFilter<"StatusPaket"> | Date | string | null
+    postedById?: StringNullableWithAggregatesFilter<"StatusPaket"> | string | null
+    ingatPagi?: DateTimeNullableWithAggregatesFilter<"StatusPaket"> | Date | string | null
+    ingatSiang?: DateTimeNullableWithAggregatesFilter<"StatusPaket"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"StatusPaket"> | Date | string
+  }
+
+  export type StatusItemWhereInput = {
+    AND?: StatusItemWhereInput | StatusItemWhereInput[]
+    OR?: StatusItemWhereInput[]
+    NOT?: StatusItemWhereInput | StatusItemWhereInput[]
+    id?: StringFilter<"StatusItem"> | string
+    paketId?: StringFilter<"StatusItem"> | string
+    urutan?: IntFilter<"StatusItem"> | number
+    jenis?: StringFilter<"StatusItem"> | string
+    produkKey?: StringNullableFilter<"StatusItem"> | string | null
+    label?: StringFilter<"StatusItem"> | string
+    judul?: StringFilter<"StatusItem"> | string
+    harga?: StringNullableFilter<"StatusItem"> | string | null
+    hargaCoret?: StringNullableFilter<"StatusItem"> | string | null
+    foto?: StringNullableFilter<"StatusItem"> | string | null
+    caption?: StringFilter<"StatusItem"> | string
+    paket?: XOR<StatusPaketScalarRelationFilter, StatusPaketWhereInput>
+  }
+
+  export type StatusItemOrderByWithRelationInput = {
+    id?: SortOrder
+    paketId?: SortOrder
+    urutan?: SortOrder
+    jenis?: SortOrder
+    produkKey?: SortOrderInput | SortOrder
+    label?: SortOrder
+    judul?: SortOrder
+    harga?: SortOrderInput | SortOrder
+    hargaCoret?: SortOrderInput | SortOrder
+    foto?: SortOrderInput | SortOrder
+    caption?: SortOrder
+    paket?: StatusPaketOrderByWithRelationInput
+  }
+
+  export type StatusItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: StatusItemWhereInput | StatusItemWhereInput[]
+    OR?: StatusItemWhereInput[]
+    NOT?: StatusItemWhereInput | StatusItemWhereInput[]
+    paketId?: StringFilter<"StatusItem"> | string
+    urutan?: IntFilter<"StatusItem"> | number
+    jenis?: StringFilter<"StatusItem"> | string
+    produkKey?: StringNullableFilter<"StatusItem"> | string | null
+    label?: StringFilter<"StatusItem"> | string
+    judul?: StringFilter<"StatusItem"> | string
+    harga?: StringNullableFilter<"StatusItem"> | string | null
+    hargaCoret?: StringNullableFilter<"StatusItem"> | string | null
+    foto?: StringNullableFilter<"StatusItem"> | string | null
+    caption?: StringFilter<"StatusItem"> | string
+    paket?: XOR<StatusPaketScalarRelationFilter, StatusPaketWhereInput>
+  }, "id">
+
+  export type StatusItemOrderByWithAggregationInput = {
+    id?: SortOrder
+    paketId?: SortOrder
+    urutan?: SortOrder
+    jenis?: SortOrder
+    produkKey?: SortOrderInput | SortOrder
+    label?: SortOrder
+    judul?: SortOrder
+    harga?: SortOrderInput | SortOrder
+    hargaCoret?: SortOrderInput | SortOrder
+    foto?: SortOrderInput | SortOrder
+    caption?: SortOrder
+    _count?: StatusItemCountOrderByAggregateInput
+    _avg?: StatusItemAvgOrderByAggregateInput
+    _max?: StatusItemMaxOrderByAggregateInput
+    _min?: StatusItemMinOrderByAggregateInput
+    _sum?: StatusItemSumOrderByAggregateInput
+  }
+
+  export type StatusItemScalarWhereWithAggregatesInput = {
+    AND?: StatusItemScalarWhereWithAggregatesInput | StatusItemScalarWhereWithAggregatesInput[]
+    OR?: StatusItemScalarWhereWithAggregatesInput[]
+    NOT?: StatusItemScalarWhereWithAggregatesInput | StatusItemScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StatusItem"> | string
+    paketId?: StringWithAggregatesFilter<"StatusItem"> | string
+    urutan?: IntWithAggregatesFilter<"StatusItem"> | number
+    jenis?: StringWithAggregatesFilter<"StatusItem"> | string
+    produkKey?: StringNullableWithAggregatesFilter<"StatusItem"> | string | null
+    label?: StringWithAggregatesFilter<"StatusItem"> | string
+    judul?: StringWithAggregatesFilter<"StatusItem"> | string
+    harga?: StringNullableWithAggregatesFilter<"StatusItem"> | string | null
+    hargaCoret?: StringNullableWithAggregatesFilter<"StatusItem"> | string | null
+    foto?: StringNullableWithAggregatesFilter<"StatusItem"> | string | null
+    caption?: StringWithAggregatesFilter<"StatusItem"> | string
+  }
+
+  export type StatusMateriWhereInput = {
+    AND?: StatusMateriWhereInput | StatusMateriWhereInput[]
+    OR?: StatusMateriWhereInput[]
+    NOT?: StatusMateriWhereInput | StatusMateriWhereInput[]
+    id?: StringFilter<"StatusMateri"> | string
+    jenis?: StringFilter<"StatusMateri"> | string
+    judul?: StringFilter<"StatusMateri"> | string
+    isi?: StringNullableFilter<"StatusMateri"> | string | null
+    produkKey?: StringNullableFilter<"StatusMateri"> | string | null
+    harga?: IntNullableFilter<"StatusMateri"> | number | null
+    hargaNormal?: IntNullableFilter<"StatusMateri"> | number | null
+    nama?: StringNullableFilter<"StatusMateri"> | string | null
+    kota?: StringNullableFilter<"StatusMateri"> | string | null
+    fotoKey?: StringNullableFilter<"StatusMateri"> | string | null
+    mulai?: DateTimeNullableFilter<"StatusMateri"> | Date | string | null
+    akhir?: DateTimeNullableFilter<"StatusMateri"> | Date | string | null
+    aktif?: BoolFilter<"StatusMateri"> | boolean
+    createdById?: StringFilter<"StatusMateri"> | string
+    createdAt?: DateTimeFilter<"StatusMateri"> | Date | string
+  }
+
+  export type StatusMateriOrderByWithRelationInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    judul?: SortOrder
+    isi?: SortOrderInput | SortOrder
+    produkKey?: SortOrderInput | SortOrder
+    harga?: SortOrderInput | SortOrder
+    hargaNormal?: SortOrderInput | SortOrder
+    nama?: SortOrderInput | SortOrder
+    kota?: SortOrderInput | SortOrder
+    fotoKey?: SortOrderInput | SortOrder
+    mulai?: SortOrderInput | SortOrder
+    akhir?: SortOrderInput | SortOrder
+    aktif?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StatusMateriWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: StatusMateriWhereInput | StatusMateriWhereInput[]
+    OR?: StatusMateriWhereInput[]
+    NOT?: StatusMateriWhereInput | StatusMateriWhereInput[]
+    jenis?: StringFilter<"StatusMateri"> | string
+    judul?: StringFilter<"StatusMateri"> | string
+    isi?: StringNullableFilter<"StatusMateri"> | string | null
+    produkKey?: StringNullableFilter<"StatusMateri"> | string | null
+    harga?: IntNullableFilter<"StatusMateri"> | number | null
+    hargaNormal?: IntNullableFilter<"StatusMateri"> | number | null
+    nama?: StringNullableFilter<"StatusMateri"> | string | null
+    kota?: StringNullableFilter<"StatusMateri"> | string | null
+    fotoKey?: StringNullableFilter<"StatusMateri"> | string | null
+    mulai?: DateTimeNullableFilter<"StatusMateri"> | Date | string | null
+    akhir?: DateTimeNullableFilter<"StatusMateri"> | Date | string | null
+    aktif?: BoolFilter<"StatusMateri"> | boolean
+    createdById?: StringFilter<"StatusMateri"> | string
+    createdAt?: DateTimeFilter<"StatusMateri"> | Date | string
+  }, "id">
+
+  export type StatusMateriOrderByWithAggregationInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    judul?: SortOrder
+    isi?: SortOrderInput | SortOrder
+    produkKey?: SortOrderInput | SortOrder
+    harga?: SortOrderInput | SortOrder
+    hargaNormal?: SortOrderInput | SortOrder
+    nama?: SortOrderInput | SortOrder
+    kota?: SortOrderInput | SortOrder
+    fotoKey?: SortOrderInput | SortOrder
+    mulai?: SortOrderInput | SortOrder
+    akhir?: SortOrderInput | SortOrder
+    aktif?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    _count?: StatusMateriCountOrderByAggregateInput
+    _avg?: StatusMateriAvgOrderByAggregateInput
+    _max?: StatusMateriMaxOrderByAggregateInput
+    _min?: StatusMateriMinOrderByAggregateInput
+    _sum?: StatusMateriSumOrderByAggregateInput
+  }
+
+  export type StatusMateriScalarWhereWithAggregatesInput = {
+    AND?: StatusMateriScalarWhereWithAggregatesInput | StatusMateriScalarWhereWithAggregatesInput[]
+    OR?: StatusMateriScalarWhereWithAggregatesInput[]
+    NOT?: StatusMateriScalarWhereWithAggregatesInput | StatusMateriScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"StatusMateri"> | string
+    jenis?: StringWithAggregatesFilter<"StatusMateri"> | string
+    judul?: StringWithAggregatesFilter<"StatusMateri"> | string
+    isi?: StringNullableWithAggregatesFilter<"StatusMateri"> | string | null
+    produkKey?: StringNullableWithAggregatesFilter<"StatusMateri"> | string | null
+    harga?: IntNullableWithAggregatesFilter<"StatusMateri"> | number | null
+    hargaNormal?: IntNullableWithAggregatesFilter<"StatusMateri"> | number | null
+    nama?: StringNullableWithAggregatesFilter<"StatusMateri"> | string | null
+    kota?: StringNullableWithAggregatesFilter<"StatusMateri"> | string | null
+    fotoKey?: StringNullableWithAggregatesFilter<"StatusMateri"> | string | null
+    mulai?: DateTimeNullableWithAggregatesFilter<"StatusMateri"> | Date | string | null
+    akhir?: DateTimeNullableWithAggregatesFilter<"StatusMateri"> | Date | string | null
+    aktif?: BoolWithAggregatesFilter<"StatusMateri"> | boolean
+    createdById?: StringWithAggregatesFilter<"StatusMateri"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"StatusMateri"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -154947,6 +159007,310 @@ export namespace Prisma {
     per?: StringFieldUpdateOperationsInput | string
   }
 
+  export type StatusPaketCreateInput = {
+    id?: string
+    tanggal: string
+    branchId: string
+    postedAt?: Date | string | null
+    postedById?: string | null
+    ingatPagi?: Date | string | null
+    ingatSiang?: Date | string | null
+    createdAt?: Date | string
+    items?: StatusItemCreateNestedManyWithoutPaketInput
+  }
+
+  export type StatusPaketUncheckedCreateInput = {
+    id?: string
+    tanggal: string
+    branchId: string
+    postedAt?: Date | string | null
+    postedById?: string | null
+    ingatPagi?: Date | string | null
+    ingatSiang?: Date | string | null
+    createdAt?: Date | string
+    items?: StatusItemUncheckedCreateNestedManyWithoutPaketInput
+  }
+
+  export type StatusPaketUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    postedById?: NullableStringFieldUpdateOperationsInput | string | null
+    ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingatSiang?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: StatusItemUpdateManyWithoutPaketNestedInput
+  }
+
+  export type StatusPaketUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    postedById?: NullableStringFieldUpdateOperationsInput | string | null
+    ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingatSiang?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: StatusItemUncheckedUpdateManyWithoutPaketNestedInput
+  }
+
+  export type StatusPaketCreateManyInput = {
+    id?: string
+    tanggal: string
+    branchId: string
+    postedAt?: Date | string | null
+    postedById?: string | null
+    ingatPagi?: Date | string | null
+    ingatSiang?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type StatusPaketUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    postedById?: NullableStringFieldUpdateOperationsInput | string | null
+    ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingatSiang?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StatusPaketUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    postedById?: NullableStringFieldUpdateOperationsInput | string | null
+    ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingatSiang?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StatusItemCreateInput = {
+    id?: string
+    urutan: number
+    jenis: string
+    produkKey?: string | null
+    label: string
+    judul: string
+    harga?: string | null
+    hargaCoret?: string | null
+    foto?: string | null
+    caption: string
+    paket: StatusPaketCreateNestedOneWithoutItemsInput
+  }
+
+  export type StatusItemUncheckedCreateInput = {
+    id?: string
+    paketId: string
+    urutan: number
+    jenis: string
+    produkKey?: string | null
+    label: string
+    judul: string
+    harga?: string | null
+    hargaCoret?: string | null
+    foto?: string | null
+    caption: string
+  }
+
+  export type StatusItemUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    urutan?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    harga?: NullableStringFieldUpdateOperationsInput | string | null
+    hargaCoret?: NullableStringFieldUpdateOperationsInput | string | null
+    foto?: NullableStringFieldUpdateOperationsInput | string | null
+    caption?: StringFieldUpdateOperationsInput | string
+    paket?: StatusPaketUpdateOneRequiredWithoutItemsNestedInput
+  }
+
+  export type StatusItemUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    paketId?: StringFieldUpdateOperationsInput | string
+    urutan?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    harga?: NullableStringFieldUpdateOperationsInput | string | null
+    hargaCoret?: NullableStringFieldUpdateOperationsInput | string | null
+    foto?: NullableStringFieldUpdateOperationsInput | string | null
+    caption?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type StatusItemCreateManyInput = {
+    id?: string
+    paketId: string
+    urutan: number
+    jenis: string
+    produkKey?: string | null
+    label: string
+    judul: string
+    harga?: string | null
+    hargaCoret?: string | null
+    foto?: string | null
+    caption: string
+  }
+
+  export type StatusItemUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    urutan?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    harga?: NullableStringFieldUpdateOperationsInput | string | null
+    hargaCoret?: NullableStringFieldUpdateOperationsInput | string | null
+    foto?: NullableStringFieldUpdateOperationsInput | string | null
+    caption?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type StatusItemUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    paketId?: StringFieldUpdateOperationsInput | string
+    urutan?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    harga?: NullableStringFieldUpdateOperationsInput | string | null
+    hargaCoret?: NullableStringFieldUpdateOperationsInput | string | null
+    foto?: NullableStringFieldUpdateOperationsInput | string | null
+    caption?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type StatusMateriCreateInput = {
+    id?: string
+    jenis: string
+    judul: string
+    isi?: string | null
+    produkKey?: string | null
+    harga?: number | null
+    hargaNormal?: number | null
+    nama?: string | null
+    kota?: string | null
+    fotoKey?: string | null
+    mulai?: Date | string | null
+    akhir?: Date | string | null
+    aktif?: boolean
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type StatusMateriUncheckedCreateInput = {
+    id?: string
+    jenis: string
+    judul: string
+    isi?: string | null
+    produkKey?: string | null
+    harga?: number | null
+    hargaNormal?: number | null
+    nama?: string | null
+    kota?: string | null
+    fotoKey?: string | null
+    mulai?: Date | string | null
+    akhir?: Date | string | null
+    aktif?: boolean
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type StatusMateriUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    isi?: NullableStringFieldUpdateOperationsInput | string | null
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    harga?: NullableIntFieldUpdateOperationsInput | number | null
+    hargaNormal?: NullableIntFieldUpdateOperationsInput | number | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    kota?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mulai?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    akhir?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StatusMateriUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    isi?: NullableStringFieldUpdateOperationsInput | string | null
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    harga?: NullableIntFieldUpdateOperationsInput | number | null
+    hargaNormal?: NullableIntFieldUpdateOperationsInput | number | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    kota?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mulai?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    akhir?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StatusMateriCreateManyInput = {
+    id?: string
+    jenis: string
+    judul: string
+    isi?: string | null
+    produkKey?: string | null
+    harga?: number | null
+    hargaNormal?: number | null
+    nama?: string | null
+    kota?: string | null
+    fotoKey?: string | null
+    mulai?: Date | string | null
+    akhir?: Date | string | null
+    aktif?: boolean
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type StatusMateriUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    isi?: NullableStringFieldUpdateOperationsInput | string | null
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    harga?: NullableIntFieldUpdateOperationsInput | number | null
+    hargaNormal?: NullableIntFieldUpdateOperationsInput | number | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    kota?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mulai?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    akhir?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StatusMateriUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    isi?: NullableStringFieldUpdateOperationsInput | string | null
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    harga?: NullableIntFieldUpdateOperationsInput | number | null
+    hargaNormal?: NullableIntFieldUpdateOperationsInput | number | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    kota?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    mulai?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    akhir?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -160501,6 +164865,173 @@ export namespace Prisma {
     skor?: SortOrder
   }
 
+  export type StatusItemListRelationFilter = {
+    every?: StatusItemWhereInput
+    some?: StatusItemWhereInput
+    none?: StatusItemWhereInput
+  }
+
+  export type StatusItemOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type StatusPaketTanggalBranchIdCompoundUniqueInput = {
+    tanggal: string
+    branchId: string
+  }
+
+  export type StatusPaketCountOrderByAggregateInput = {
+    id?: SortOrder
+    tanggal?: SortOrder
+    branchId?: SortOrder
+    postedAt?: SortOrder
+    postedById?: SortOrder
+    ingatPagi?: SortOrder
+    ingatSiang?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StatusPaketMaxOrderByAggregateInput = {
+    id?: SortOrder
+    tanggal?: SortOrder
+    branchId?: SortOrder
+    postedAt?: SortOrder
+    postedById?: SortOrder
+    ingatPagi?: SortOrder
+    ingatSiang?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StatusPaketMinOrderByAggregateInput = {
+    id?: SortOrder
+    tanggal?: SortOrder
+    branchId?: SortOrder
+    postedAt?: SortOrder
+    postedById?: SortOrder
+    ingatPagi?: SortOrder
+    ingatSiang?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StatusPaketScalarRelationFilter = {
+    is?: StatusPaketWhereInput
+    isNot?: StatusPaketWhereInput
+  }
+
+  export type StatusItemCountOrderByAggregateInput = {
+    id?: SortOrder
+    paketId?: SortOrder
+    urutan?: SortOrder
+    jenis?: SortOrder
+    produkKey?: SortOrder
+    label?: SortOrder
+    judul?: SortOrder
+    harga?: SortOrder
+    hargaCoret?: SortOrder
+    foto?: SortOrder
+    caption?: SortOrder
+  }
+
+  export type StatusItemAvgOrderByAggregateInput = {
+    urutan?: SortOrder
+  }
+
+  export type StatusItemMaxOrderByAggregateInput = {
+    id?: SortOrder
+    paketId?: SortOrder
+    urutan?: SortOrder
+    jenis?: SortOrder
+    produkKey?: SortOrder
+    label?: SortOrder
+    judul?: SortOrder
+    harga?: SortOrder
+    hargaCoret?: SortOrder
+    foto?: SortOrder
+    caption?: SortOrder
+  }
+
+  export type StatusItemMinOrderByAggregateInput = {
+    id?: SortOrder
+    paketId?: SortOrder
+    urutan?: SortOrder
+    jenis?: SortOrder
+    produkKey?: SortOrder
+    label?: SortOrder
+    judul?: SortOrder
+    harga?: SortOrder
+    hargaCoret?: SortOrder
+    foto?: SortOrder
+    caption?: SortOrder
+  }
+
+  export type StatusItemSumOrderByAggregateInput = {
+    urutan?: SortOrder
+  }
+
+  export type StatusMateriCountOrderByAggregateInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    judul?: SortOrder
+    isi?: SortOrder
+    produkKey?: SortOrder
+    harga?: SortOrder
+    hargaNormal?: SortOrder
+    nama?: SortOrder
+    kota?: SortOrder
+    fotoKey?: SortOrder
+    mulai?: SortOrder
+    akhir?: SortOrder
+    aktif?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StatusMateriAvgOrderByAggregateInput = {
+    harga?: SortOrder
+    hargaNormal?: SortOrder
+  }
+
+  export type StatusMateriMaxOrderByAggregateInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    judul?: SortOrder
+    isi?: SortOrder
+    produkKey?: SortOrder
+    harga?: SortOrder
+    hargaNormal?: SortOrder
+    nama?: SortOrder
+    kota?: SortOrder
+    fotoKey?: SortOrder
+    mulai?: SortOrder
+    akhir?: SortOrder
+    aktif?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StatusMateriMinOrderByAggregateInput = {
+    id?: SortOrder
+    jenis?: SortOrder
+    judul?: SortOrder
+    isi?: SortOrder
+    produkKey?: SortOrder
+    harga?: SortOrder
+    hargaNormal?: SortOrder
+    nama?: SortOrder
+    kota?: SortOrder
+    fotoKey?: SortOrder
+    mulai?: SortOrder
+    akhir?: SortOrder
+    aktif?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type StatusMateriSumOrderByAggregateInput = {
+    harga?: SortOrder
+    hargaNormal?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -163090,6 +167621,62 @@ export namespace Prisma {
     upsert?: AkFakturUpsertWithoutBayarInput
     connect?: AkFakturWhereUniqueInput
     update?: XOR<XOR<AkFakturUpdateToOneWithWhereWithoutBayarInput, AkFakturUpdateWithoutBayarInput>, AkFakturUncheckedUpdateWithoutBayarInput>
+  }
+
+  export type StatusItemCreateNestedManyWithoutPaketInput = {
+    create?: XOR<StatusItemCreateWithoutPaketInput, StatusItemUncheckedCreateWithoutPaketInput> | StatusItemCreateWithoutPaketInput[] | StatusItemUncheckedCreateWithoutPaketInput[]
+    connectOrCreate?: StatusItemCreateOrConnectWithoutPaketInput | StatusItemCreateOrConnectWithoutPaketInput[]
+    createMany?: StatusItemCreateManyPaketInputEnvelope
+    connect?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+  }
+
+  export type StatusItemUncheckedCreateNestedManyWithoutPaketInput = {
+    create?: XOR<StatusItemCreateWithoutPaketInput, StatusItemUncheckedCreateWithoutPaketInput> | StatusItemCreateWithoutPaketInput[] | StatusItemUncheckedCreateWithoutPaketInput[]
+    connectOrCreate?: StatusItemCreateOrConnectWithoutPaketInput | StatusItemCreateOrConnectWithoutPaketInput[]
+    createMany?: StatusItemCreateManyPaketInputEnvelope
+    connect?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+  }
+
+  export type StatusItemUpdateManyWithoutPaketNestedInput = {
+    create?: XOR<StatusItemCreateWithoutPaketInput, StatusItemUncheckedCreateWithoutPaketInput> | StatusItemCreateWithoutPaketInput[] | StatusItemUncheckedCreateWithoutPaketInput[]
+    connectOrCreate?: StatusItemCreateOrConnectWithoutPaketInput | StatusItemCreateOrConnectWithoutPaketInput[]
+    upsert?: StatusItemUpsertWithWhereUniqueWithoutPaketInput | StatusItemUpsertWithWhereUniqueWithoutPaketInput[]
+    createMany?: StatusItemCreateManyPaketInputEnvelope
+    set?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+    disconnect?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+    delete?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+    connect?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+    update?: StatusItemUpdateWithWhereUniqueWithoutPaketInput | StatusItemUpdateWithWhereUniqueWithoutPaketInput[]
+    updateMany?: StatusItemUpdateManyWithWhereWithoutPaketInput | StatusItemUpdateManyWithWhereWithoutPaketInput[]
+    deleteMany?: StatusItemScalarWhereInput | StatusItemScalarWhereInput[]
+  }
+
+  export type StatusItemUncheckedUpdateManyWithoutPaketNestedInput = {
+    create?: XOR<StatusItemCreateWithoutPaketInput, StatusItemUncheckedCreateWithoutPaketInput> | StatusItemCreateWithoutPaketInput[] | StatusItemUncheckedCreateWithoutPaketInput[]
+    connectOrCreate?: StatusItemCreateOrConnectWithoutPaketInput | StatusItemCreateOrConnectWithoutPaketInput[]
+    upsert?: StatusItemUpsertWithWhereUniqueWithoutPaketInput | StatusItemUpsertWithWhereUniqueWithoutPaketInput[]
+    createMany?: StatusItemCreateManyPaketInputEnvelope
+    set?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+    disconnect?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+    delete?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+    connect?: StatusItemWhereUniqueInput | StatusItemWhereUniqueInput[]
+    update?: StatusItemUpdateWithWhereUniqueWithoutPaketInput | StatusItemUpdateWithWhereUniqueWithoutPaketInput[]
+    updateMany?: StatusItemUpdateManyWithWhereWithoutPaketInput | StatusItemUpdateManyWithWhereWithoutPaketInput[]
+    deleteMany?: StatusItemScalarWhereInput | StatusItemScalarWhereInput[]
+  }
+
+  export type StatusPaketCreateNestedOneWithoutItemsInput = {
+    create?: XOR<StatusPaketCreateWithoutItemsInput, StatusPaketUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: StatusPaketCreateOrConnectWithoutItemsInput
+    connect?: StatusPaketWhereUniqueInput
+  }
+
+  export type StatusPaketUpdateOneRequiredWithoutItemsNestedInput = {
+    create?: XOR<StatusPaketCreateWithoutItemsInput, StatusPaketUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: StatusPaketCreateOrConnectWithoutItemsInput
+    upsert?: StatusPaketUpsertWithoutItemsInput
+    connect?: StatusPaketWhereUniqueInput
+    update?: XOR<XOR<StatusPaketUpdateToOneWithWhereWithoutItemsInput, StatusPaketUpdateWithoutItemsInput>, StatusPaketUncheckedUpdateWithoutItemsInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -172173,6 +176760,135 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type StatusItemCreateWithoutPaketInput = {
+    id?: string
+    urutan: number
+    jenis: string
+    produkKey?: string | null
+    label: string
+    judul: string
+    harga?: string | null
+    hargaCoret?: string | null
+    foto?: string | null
+    caption: string
+  }
+
+  export type StatusItemUncheckedCreateWithoutPaketInput = {
+    id?: string
+    urutan: number
+    jenis: string
+    produkKey?: string | null
+    label: string
+    judul: string
+    harga?: string | null
+    hargaCoret?: string | null
+    foto?: string | null
+    caption: string
+  }
+
+  export type StatusItemCreateOrConnectWithoutPaketInput = {
+    where: StatusItemWhereUniqueInput
+    create: XOR<StatusItemCreateWithoutPaketInput, StatusItemUncheckedCreateWithoutPaketInput>
+  }
+
+  export type StatusItemCreateManyPaketInputEnvelope = {
+    data: StatusItemCreateManyPaketInput | StatusItemCreateManyPaketInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type StatusItemUpsertWithWhereUniqueWithoutPaketInput = {
+    where: StatusItemWhereUniqueInput
+    update: XOR<StatusItemUpdateWithoutPaketInput, StatusItemUncheckedUpdateWithoutPaketInput>
+    create: XOR<StatusItemCreateWithoutPaketInput, StatusItemUncheckedCreateWithoutPaketInput>
+  }
+
+  export type StatusItemUpdateWithWhereUniqueWithoutPaketInput = {
+    where: StatusItemWhereUniqueInput
+    data: XOR<StatusItemUpdateWithoutPaketInput, StatusItemUncheckedUpdateWithoutPaketInput>
+  }
+
+  export type StatusItemUpdateManyWithWhereWithoutPaketInput = {
+    where: StatusItemScalarWhereInput
+    data: XOR<StatusItemUpdateManyMutationInput, StatusItemUncheckedUpdateManyWithoutPaketInput>
+  }
+
+  export type StatusItemScalarWhereInput = {
+    AND?: StatusItemScalarWhereInput | StatusItemScalarWhereInput[]
+    OR?: StatusItemScalarWhereInput[]
+    NOT?: StatusItemScalarWhereInput | StatusItemScalarWhereInput[]
+    id?: StringFilter<"StatusItem"> | string
+    paketId?: StringFilter<"StatusItem"> | string
+    urutan?: IntFilter<"StatusItem"> | number
+    jenis?: StringFilter<"StatusItem"> | string
+    produkKey?: StringNullableFilter<"StatusItem"> | string | null
+    label?: StringFilter<"StatusItem"> | string
+    judul?: StringFilter<"StatusItem"> | string
+    harga?: StringNullableFilter<"StatusItem"> | string | null
+    hargaCoret?: StringNullableFilter<"StatusItem"> | string | null
+    foto?: StringNullableFilter<"StatusItem"> | string | null
+    caption?: StringFilter<"StatusItem"> | string
+  }
+
+  export type StatusPaketCreateWithoutItemsInput = {
+    id?: string
+    tanggal: string
+    branchId: string
+    postedAt?: Date | string | null
+    postedById?: string | null
+    ingatPagi?: Date | string | null
+    ingatSiang?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type StatusPaketUncheckedCreateWithoutItemsInput = {
+    id?: string
+    tanggal: string
+    branchId: string
+    postedAt?: Date | string | null
+    postedById?: string | null
+    ingatPagi?: Date | string | null
+    ingatSiang?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type StatusPaketCreateOrConnectWithoutItemsInput = {
+    where: StatusPaketWhereUniqueInput
+    create: XOR<StatusPaketCreateWithoutItemsInput, StatusPaketUncheckedCreateWithoutItemsInput>
+  }
+
+  export type StatusPaketUpsertWithoutItemsInput = {
+    update: XOR<StatusPaketUpdateWithoutItemsInput, StatusPaketUncheckedUpdateWithoutItemsInput>
+    create: XOR<StatusPaketCreateWithoutItemsInput, StatusPaketUncheckedCreateWithoutItemsInput>
+    where?: StatusPaketWhereInput
+  }
+
+  export type StatusPaketUpdateToOneWithWhereWithoutItemsInput = {
+    where?: StatusPaketWhereInput
+    data: XOR<StatusPaketUpdateWithoutItemsInput, StatusPaketUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type StatusPaketUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    postedById?: NullableStringFieldUpdateOperationsInput | string | null
+    ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingatSiang?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StatusPaketUncheckedUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    postedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    postedById?: NullableStringFieldUpdateOperationsInput | string | null
+    ingatPagi?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingatSiang?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserRoleCreateManyUserInput = {
     roleId: string
     assignedById?: string | null
@@ -174349,6 +179065,58 @@ export namespace Prisma {
     akunKas?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StatusItemCreateManyPaketInput = {
+    id?: string
+    urutan: number
+    jenis: string
+    produkKey?: string | null
+    label: string
+    judul: string
+    harga?: string | null
+    hargaCoret?: string | null
+    foto?: string | null
+    caption: string
+  }
+
+  export type StatusItemUpdateWithoutPaketInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    urutan?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    harga?: NullableStringFieldUpdateOperationsInput | string | null
+    hargaCoret?: NullableStringFieldUpdateOperationsInput | string | null
+    foto?: NullableStringFieldUpdateOperationsInput | string | null
+    caption?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type StatusItemUncheckedUpdateWithoutPaketInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    urutan?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    harga?: NullableStringFieldUpdateOperationsInput | string | null
+    hargaCoret?: NullableStringFieldUpdateOperationsInput | string | null
+    foto?: NullableStringFieldUpdateOperationsInput | string | null
+    caption?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type StatusItemUncheckedUpdateManyWithoutPaketInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    urutan?: IntFieldUpdateOperationsInput | number
+    jenis?: StringFieldUpdateOperationsInput | string
+    produkKey?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    judul?: StringFieldUpdateOperationsInput | string
+    harga?: NullableStringFieldUpdateOperationsInput | string | null
+    hargaCoret?: NullableStringFieldUpdateOperationsInput | string | null
+    foto?: NullableStringFieldUpdateOperationsInput | string | null
+    caption?: StringFieldUpdateOperationsInput | string
   }
 
 

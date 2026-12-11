@@ -98,6 +98,7 @@ export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?:
 type WebProduct = {
   id: string;
   name: string;
+  slug?: string | null;
   status: string;
   image: string | null;
   price: number;
@@ -106,6 +107,12 @@ type WebProduct = {
   pecahan?: boolean;
   variants: { id: string; label: string; price: number; stock: number; image: string | null }[];
 };
+
+/** id produk web → slug halaman /product/<slug> (link tanpa redirect supaya UTM tidak hilang). */
+export async function websiteSlugs(): Promise<Map<string, string>> {
+  const { products } = await hub<{ products: WebProduct[] }>({ query: { type: "products" } });
+  return new Map(products.filter((p) => p.slug).map((p) => [p.id, p.slug!]));
+}
 
 export const UNLIMITED = 999; // ponytail: stok produk web "tak terbatas" (null) ditampilkan 999
 

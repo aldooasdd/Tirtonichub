@@ -1875,3 +1875,57 @@ model AkHpp {
 
   @@index([status])
 }
+
+/// Status WA harian: 1 paket per cabang per hari (10 konten), disusun Hub 07.30 WIB. Order Specialist posting lalu tekan "Sudah upload".
+model StatusPaket {
+  id         String       @id @default(cuid())
+  tanggal    String // 'YYYY-MM-DD' WIB
+  branchId   String
+  postedAt   DateTime?
+  postedById String?
+  ingatPagi  DateTime? // WA "paket siap" 08.00
+  ingatSiang DateTime? // WA pengingat 11.00 (belum upload)
+  createdAt  DateTime     @default(now())
+  items      StatusItem[]
+
+  @@unique([tanggal, branchId])
+}
+
+model StatusItem {
+  id         String      @id @default(cuid())
+  paketId    String
+  urutan     Int
+  jenis      String // PROMO | TERLARIS | BARU | RESTOCK | STOK_TIPIS | DITANYA | PAKET | MURAH | CUCI | TESTIMONI | TIPS | STOK_BANYAK | LAMA
+  produkKey  String? // ProductGroup.key (anti-ulang 7 hari)
+  label      String // label di gambar, mis. "BARU MASUK"
+  judul      String // nama produk / judul
+  harga      String? // teks harga di gambar
+  hargaCoret String?
+  foto       String? // "fm:<storage key>" (File Master) | URL foto produk
+  caption    String
+  paket      StatusPaket @relation(fields: [paketId], references: [id], onDelete: Cascade)
+
+  @@index([paketId])
+  @@index([produkKey])
+}
+
+/// Bahan Status yang diisi manusia: PROMO/PAKET/CUCI (Owner), TESTIMONI/TIPS (Studio/OS).
+model StatusMateri {
+  id          String    @id @default(cuid())
+  jenis       String // PROMO | PAKET | CUCI | TESTIMONI | TIPS
+  judul       String // nama produk / isi paket / judul tips
+  isi         String? // kutipan testimoni / teks tips / caption bebas
+  produkKey   String? // produk Produk Master (foto, link, stok)
+  harga       Int? // harga promo / harga paket
+  hargaNormal Int?
+  nama        String? // testimoni: nama depan
+  kota        String?
+  fotoKey     String? // foto unggahan (testimoni / paket)
+  mulai       DateTime? @db.Date
+  akhir       DateTime? @db.Date
+  aktif       Boolean   @default(true)
+  createdById String
+  createdAt   DateTime  @default(now())
+
+  @@index([jenis, aktif])
+}
