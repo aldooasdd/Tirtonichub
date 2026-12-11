@@ -260,6 +260,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Instagram", href: "/channel/instagram", icon: Camera },
         { label: "Iklan", href: "/channel/iklan", icon: Megaphone },
         { label: "Foto Afiliasi", href: "/media/foto-afiliasi", icon: Camera },
+        { label: "File Master", href: "/file-master", icon: Camera },
       ],
     });
   }
@@ -297,13 +298,13 @@ export function navForRoles(roles: RoleCode[], akses?: Record<string, Level>): N
     if (ch.length) out.push({ title: "Tirtonic Channel", icon: Store, items: ch });
     for (let i = out.length - 1; i > 0; i--) if (!out[i].items.length) out.splice(i, 1);
   }
-  // File Master tampil tepat di bawah Inbox (yang punya Inbox); lainnya tetap di menu umum.
+  // File Master: di grup Media (tim Studio input foto) dan tepat di bawah Inbox (yang punya Inbox); tidak lagi di menu umum.
   const umum = out.find((g) => !g.title);
   const gi = out.find((g) => g.items.some((i) => i.href === "/channel/inbox"));
   const fm = umum?.items.findIndex((i) => i.href === "/file-master") ?? -1;
-  if (umum && gi && fm >= 0) {
+  if (umum && fm >= 0) {
     const [item] = umum.items.splice(fm, 1);
-    gi.items.splice(gi.items.findIndex((i) => i.href === "/channel/inbox") + 1, 0, { ...item, sub: true });
+    if (gi) gi.items.splice(gi.items.findIndex((i) => i.href === "/channel/inbox") + 1, 0, { ...item, sub: true });
   }
   return out;
 }
