@@ -3,6 +3,7 @@ import { ModeLihat } from "@/components/channel/mode-lihat";
 
 import { GoogleAdsView } from "@/components/channel/google-ads-view";
 import { MetaAdsView } from "@/components/channel/meta-ads-view";
+import { KatalogMetaCard } from "@/components/channel/katalog-meta-card";
 import Link from "next/link";
 import { can } from "@/server/auth/permissions";
 import { IklanDashboard } from "@/components/channel/iklan-dashboard";
@@ -100,6 +101,7 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
     return (
       <div className="space-y-5">
         {head}
+        <KatalogMetaCard />
         <MetaAdsView from={from} to={to} />
       </div>
     );
