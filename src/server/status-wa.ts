@@ -6,13 +6,12 @@ import { buildCatalog, tokoGudang, type Toko } from "@/server/pos-catalog";
 import { sendGowa } from "@/server/wa";
 import { websiteSlugs } from "@/server/marketplace/website";
 import { wibKey, wibMinutes } from "@/server/push/logic";
-import { LABEL, TIPS_BAWAAN, caption, rupiah, susunPaket, type Jenis, type Kandidat } from "@/lib/status-wa";
+import { LABEL, produkStatus, rupiah, susunPaket, type Jenis, type Kandidat } from "@/lib/status-wa";
 
 const HARI = 86400_000;
 const WEB = () => (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "");
 const APP = () => (process.env.APP_URL || "https://tirtonichub.com").replace(/\/$/, "");
 const SEPATU = /sepatu|shoe/i;
-const tglId = (d: Date) => d.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
 
 type Produk = {
   g: ProductGroup;
@@ -117,7 +116,7 @@ type Os = { id: string; waNumber: string; nama: string };
 
 /** Susun 10 konten satu Order Specialist. */
 function susunOs(os: Os, tanggal: string, hari: number, data: Data, materi: Materi[], terpakai: Set<string>): Isi[] {
-  const semua = [...data.produk.values()].filter((p) => p.stok > 0);
+  const semua = [...data.produk.values()].filter((p) => p.stok > 0 && produkStatus(p.g.title, p.kategori));
   const laku = (p: Produk) => p.laku30;
   const kand = (jenis: Jenis, p: Produk): Kandidat => ({
     jenis, key: p.g.key, produk: true, kategori: p.kategori, teks: p.g.title, harga: p.min,
@@ -127,17 +126,16 @@ function susunOs(os: Os, tanggal: string, hari: number, data: Data, materi: Mate
 
   const materiInfo = new Map<string, Materi>();
   const kandMateri = (j: Jenis) =>
-    materi.filter((m) => m.jenis === j && (!m.produkKey || (data.produk.get(m.produkKey)?.stok ?? 0) > 0)).map((m): Kandidat => {
+    materi.filter((m) => m.jenis === j && (!m.produkKey || semua.some((p) => p.g.key === m.produkKey))).map((m): Kandidat => {
       // promo/paket/cuci boleh tampil tiap hari selama berlaku; testimoni & tips tidak diulang 7 hari
       const key = ["PROMO", "PAKET", "CUCI"].includes(j) ? `m:${m.id}:${tanggal}` : `m:${m.id}`;
       materiInfo.set(key, m);
       const p = m.produkKey ? data.produk.get(m.produkKey) : undefined;
       return { jenis: j, key, produk: false, kategori: p?.kategori ?? null, teks: `${m.judul} ${p?.g.title ?? ""}`, harga: m.harga ?? p?.min ?? null };
     });
-  const tipsBawaan = TIPS_BAWAAN.map((x, i) => ({ x, key: `tips:${i}` }));
   const pools: Partial<Record<Jenis, Kandidat[]>> = {
     PROMO: kandMateri("PROMO"),
-    RESTOCK: urut([...data.restock].filter((p) => laku(p) > 0 && p.stok > 0), laku).map((p) => kand("RESTOCK", p)),
+    RESTOCK: urut([...data.restock].filter((p) => laku(p) > 0 && semua.includes(p)), laku).map((p) => kand("RESTOCK", p)),
     STOK_TIPIS: urut(semua.filter((p) => p.stok <= 3 && laku(p) >= 1), laku).map((p) => kand("STOK_TIPIS", p)),
     CUCI: kandMateri("CUCI"),
     DITANYA: urut(semua.filter((p) => (data.tanya.get(p) ?? 0) >= 2), (p) => data.tanya.get(p) ?? 0).map((p) => kand("DITANYA", p)),
@@ -146,10 +144,6 @@ function susunOs(os: Os, tanggal: string, hari: number, data: Data, materi: Mate
     PAKET: kandMateri("PAKET"),
     MURAH: urut(semua.filter((p) => p.min <= 500_000 && p.stok >= 3), laku).map((p) => kand("MURAH", p)),
     TESTIMONI: kandMateri("TESTIMONI"),
-    TIPS: [
-      ...kandMateri("TIPS"),
-      ...[...tipsBawaan.slice(hari % tipsBawaan.length), ...tipsBawaan.slice(0, hari % tipsBawaan.length)].map(({ x, key }): Kandidat => ({ jenis: "TIPS", key, produk: false, kategori: null, teks: x.judul, harga: null })),
-    ],
     STOK_BANYAK: urut(semua.filter((p) => p.stok >= 3), (p) => p.stok).map((p) => kand("STOK_BANYAK", p)),
     LAMA: [...semua].sort((a, c) => (a.lakuTerakhir || a.g.dibuat) - (c.lakuTerakhir || c.g.dibuat)).map((p) => kand("LAMA", p)),
   };
@@ -157,11 +151,9 @@ function susunOs(os: Os, tanggal: string, hari: number, data: Data, materi: Mate
   return susunPaket(pools, hari, terpakai).map((k): Isi => {
     const ln = (path: string) => link(path, k.jenis, os.nama, tanggal);
     const m = materiInfo.get(k.key);
-    const tip = k.key.startsWith("tips:") ? TIPS_BAWAAN[+k.key.slice(5)] : null;
     const p = k.produk ? data.produk.get(k.key) : m?.produkKey ? data.produk.get(m.produkKey) : undefined;
     const url = ln(p ? `/product/${p.webId}` : "/");
     const base = { jenis: k.jenis, produkKey: k.key, label: LABEL[k.jenis] };
-    if (tip) return { ...base, judul: tip.judul, foto: null, caption: caption("TIPS", { nama: tip.judul, isi: tip.isi, link: url }) };
     if (m) {
       const harga = m.harga ? rupiah(m.harga) : p ? hargaTeks(p) : null;
       const normal = m.hargaNormal ? rupiah(m.hargaNormal) : null;
@@ -171,12 +163,12 @@ function susunOs(os: Os, tanggal: string, hari: number, data: Data, materi: Mate
         harga: m.jenis === "TESTIMONI" || m.jenis === "TIPS" ? null : harga,
         hargaCoret: m.jenis === "TESTIMONI" || m.jenis === "TIPS" ? null : normal,
         foto: m.fotoKey ? `fm:${m.fotoKey}` : p?.foto ?? null,
-        caption: caption(k.jenis, { nama: m.jenis === "PAKET" ? m.judul : p?.g.title ?? m.judul, harga, hargaNormal: normal, link: url, isi: m.isi ?? m.judul, nama2: m.nama, kota: m.kota, akhir: m.akhir ? tglId(m.akhir) : null }),
+        caption: url, // caption cukup link detail produk tirtonic.com
       };
     }
     const x = p!;
     const harga = hargaTeks(x);
-    return { ...base, judul: x.g.title, harga, foto: x.foto, caption: caption(k.jenis, { nama: x.g.title, harga, stok: x.stok, link: url }) };
+    return { ...base, judul: x.g.title, harga, foto: x.foto, caption: url };
   });
 }
 

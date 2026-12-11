@@ -24,21 +24,41 @@ export const SLOT: Slot[] = [
   { n: 2, jenis: ["PROMO", "RESTOCK", "STOK_TIPIS", "CUCI"] }, // Pemicu
   { n: 3, jenis: ["DITANYA", "TERLARIS", "BARU"], unggulan: true }, // Produk unggulan (GA4 "paling dilihat" belum ada datanya)
   { n: 2, jenis: ["PAKET", "MURAH"] }, // Terjangkau
-  { n: 2, jenis: ["TESTIMONI", "TIPS"] }, // Kepercayaan
+  { n: 2, jenis: ["TESTIMONI"] }, // Kepercayaan
   { n: 1, jenis: [], tema: true }, // Tema hari
 ];
 const ISI: Jenis[] = ["TERLARIS", "BARU", "STOK_BANYAK", "LAMA", "MURAH"];
 
 /** Tema mingguan (0 = Minggu). re = kategori/nama produk; jenis = jenis yang diutamakan. */
 export const TEMA: { nama: string; jenis: Jenis[]; re?: RegExp }[] = [
-  { nama: "Tips tenis", jenis: ["TIPS", "PAKET", "TERLARIS"] },
+  { nama: "Apparel", jenis: ["TERLARIS", "BARU", "PAKET", "STOK_BANYAK"], re: /apparel|baju|kaos|shirt|polo|celana|short|skirt|rok|dress|jaket|hoodie/i },
   { nama: "Produk baru minggu ini", jenis: ["BARU", "RESTOCK", "TESTIMONI"] },
   { nama: "Raket", jenis: ["TERLARIS", "PAKET", "BARU", "STOK_BANYAK"], re: /raket|racket|racquet/i },
   { nama: "Sepatu", jenis: ["DITANYA", "STOK_TIPIS", "TERLARIS", "BARU", "STOK_BANYAK"], re: /sepatu|shoe/i },
-  { nama: "Senar & jasa pasang senar", jenis: ["PROMO", "PAKET", "TERLARIS", "STOK_BANYAK", "TIPS"], re: /senar|string|grip/i },
+  { nama: "Tas", jenis: ["PROMO", "TERLARIS", "BARU", "STOK_BANYAK"], re: /\btas\b|\bbag\b|backpack/i },
   { nama: "Promo akhir pekan", jenis: ["PROMO", "CUCI", "MURAH"] },
   { nama: "Testimoni & suasana toko", jenis: ["TESTIMONI", "TERLARIS"] },
 ];
+
+// Hanya sepatu, raket, apparel & tas. Jenis = kata kunci yang muncul PALING AWAL di nama
+// ("Tas Raket …" → tas, "Overgrip Raket …" → grip → tidak masuk), sama seperti detectKategori tirtonic.com.
+const JENIS_PRODUK: [RegExp, boolean][] = [
+  [/kaos kaki|\bsocks?\b/i, false],
+  [/senar|\bstrings?\b|grip|\bbola\b|\bballs?\b|dampener|peredam|wristband|headband|\btopi\b|\bcap\b|visor|handuk|towel/i, false],
+  [/sepatu|\bshoes?\b/i, true],
+  [/raket|racket|racquet/i, true],
+  [/baju|kaos|t-?shirt|\btee\b|jersey|celana|\bshorts?\b|pants|polo|jaket|jacket|hoodie|dress|\brok\b|skirt|skort|apparel|aparel/i, true],
+  [/\btas\b|\bbags?\b|backpack/i, true],
+];
+export function produkStatus(nama: string, kategori?: string | null): boolean {
+  let best: { i: number; ok: boolean } | null = null;
+  for (const [re, ok] of JENIS_PRODUK) {
+    const m = re.exec(nama);
+    if (m && (!best || m.index < best.i)) best = { i: m.index, ok };
+  }
+  if (best) return best.ok;
+  return !!kategori && JENIS_PRODUK.some(([re, ok]) => ok && re.test(kategori));
+}
 
 export const MAKS_KATEGORI = 3; // dokumen: maks 2 per paket 5 konten → 3 untuk 10 konten
 const MAHAL = 1_500_000;
@@ -97,30 +117,4 @@ export function susunPaket(pools: Partial<Record<Jenis, Kandidat[]>>, hari: numb
 
 export const rupiah = (n: number) => "Rp" + new Intl.NumberFormat("id-ID").format(n);
 
-/** Caption sesuai template dokumen. link sudah ber-UTM. */
-export function caption(j: Jenis, d: { nama: string; harga?: string | null; hargaNormal?: string | null; stok?: number; link: string; isi?: string | null; nama2?: string | null; kota?: string | null; akhir?: string | null }): string {
-  switch (j) {
-    case "BARU": return `Baru masuk! ${d.nama} — ${d.harga}. 100% original. Cek ukuran & stok: ${d.link}`;
-    case "STOK_TIPIS": return `Tinggal ${d.stok} pcs! ${d.nama}. Amankan sebelum habis: ${d.link}`;
-    case "PROMO": return `PROMO${d.akhir ? ` s.d. ${d.akhir}` : ""}: ${d.nama} jadi ${d.harga}${d.hargaNormal ? ` (dari ${d.hargaNormal})` : ""}. ${d.link}`;
-    case "TERLARIS": return `Paling laris minggu ini di Tirtonic: ${d.nama} — ${d.harga}. 100% original. Cek stok: ${d.link}`;
-    case "RESTOCK": return `RESTOCK! ${d.nama} sudah tersedia lagi. Kemarin cepat habis, amankan ukuranmu: ${d.link}`;
-    case "DITANYA": return `Paling banyak ditanyakan minggu ini: ${d.nama} — ${d.harga}. Tanya ukuran & stok langsung: ${d.link}`;
-    case "PAKET": return `PAKET HEMAT: ${d.nama} cukup ${d.harga}${d.hargaNormal ? ` (dari ${d.hargaNormal})` : ""}${d.akhir ? `. Berlaku s.d. ${d.akhir}` : ""}: ${d.link}`;
-    case "MURAH": return `Perlengkapan tenis di bawah Rp500 ribu: ${d.nama} — ${d.harga}. Cocok untuk kado: ${d.link}`;
-    case "CUCI": return `CUCI GUDANG ${d.nama}: ${d.harga}${d.hargaNormal ? ` (dari ${d.hargaNormal})` : ""}. Stok terbatas: ${d.link}`;
-    case "TESTIMONI": return `"${d.isi}" — ${[d.nama2, d.kota].filter(Boolean).join(", ")}. Terima kasih sudah belanja di Tirtonic! ${d.link}`;
-    case "TIPS": return `${d.isi ?? d.nama} ${d.link}`;
-    case "STOK_BANYAK": return `Ready stock di Tirtonic: ${d.nama} — ${d.harga}. 100% original. Cek ukuran: ${d.link}`;
-    case "LAMA": return `Masih tersedia: ${d.nama} — ${d.harga}. 100% original. Lihat detailnya: ${d.link}`;
-  }
-}
 
-/** Tips bawaan (bergilir per hari) bila Studio belum mengisi tips sendiri. */
-export const TIPS_BAWAAN: { judul: string; isi: string }[] = [
-  { judul: "Senar sudah lebih dari 3 bulan?", isi: "Senar sudah lebih dari 3 bulan? Saatnya ganti. Jasa pasang senar di Jogja, Solo & Semarang." },
-  { judul: "Cara memilih berat raket", isi: "Pemula? Pilih raket 260–285 gram supaya ayunan ringan dan tidak cepat pegal. Konsultasi gratis di toko:" },
-  { judul: "Rawat sepatu tenismu", isi: "Lepas insole dan angin-anginkan sepatu setelah main supaya awet dan tidak bau. Cek sepatu tenis kami:" },
-  { judul: "Ganti overgrip rutin", isi: "Overgrip licin bikin raket mudah lepas. Ganti tiap 2–4 minggu kalau rutin main." },
-  { judul: "Tension senar yang pas", isi: "Tension lebih rendah = lebih bertenaga, lebih tinggi = lebih terkontrol. Tanya stringer kami untuk tension yang pas." },
-];

@@ -201,7 +201,7 @@ export function BahanList({ bahan, kelola, owner }: { bahan: { id: string; jenis
 }
 
 export function BahanForm({ owner, produk }: { owner: boolean; produk: { key: string; nama: string }[] }) {
-  const jenisList = owner ? ["PROMO", "PAKET", "CUCI", "TESTIMONI", "TIPS"] : ["TESTIMONI", "TIPS"];
+  const jenisList = owner ? ["PROMO", "PAKET", "CUCI", "TESTIMONI"] : ["TESTIMONI"];
   const [jenis, setJenis] = useState(jenisList[0]);
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();

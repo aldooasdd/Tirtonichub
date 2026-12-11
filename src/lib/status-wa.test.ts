@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { susunPaket, type Kandidat, type Jenis } from "./status-wa";
+import { produkStatus, susunPaket, type Kandidat, type Jenis } from "./status-wa";
 
 const k = (jenis: Jenis, key: string, o: Partial<Kandidat> = {}): Kandidat => ({ jenis, key, produk: true, kategori: null, teks: key, harga: 300_000, ...o });
 
@@ -39,4 +39,16 @@ test("slot tema mengikuti hari (Selasa = raket)", () => {
   const pools = { STOK_BANYAK: [k("STOK_BANYAK", "tas", { kategori: "Tas" }), k("STOK_BANYAK", "rk", { kategori: "Raket Tenis" })] };
   const r = susunPaket(pools, 2, new Set(), 1);
   assert.equal(r[0].key, "rk");
+});
+
+test("hanya sepatu, raket, apparel & tas", () => {
+  assert.ok(produkStatus("Sepatu Tenis Asics Gel Resolution 9"));
+  assert.ok(produkStatus("Raket Tenis Babolat Pure Aero 2023"));
+  assert.ok(produkStatus("Baju Tenis Mizuno Racket Sport Tee"));
+  assert.ok(produkStatus("Tas Raket Tenis Wilson Super Tour"));
+  assert.ok(!produkStatus("Grip Tenis Yonex Super Grap untuk Raket"));
+  assert.ok(!produkStatus("Senar Tenis Luxilon ALU Power"));
+  assert.ok(!produkStatus("Kaos Kaki Tenis Nike"));
+  assert.ok(!produkStatus("Bola Tenis Slazenger"));
+  assert.ok(produkStatus("Wilson Clash 100 V2", "Raket Tenis"));
 });
