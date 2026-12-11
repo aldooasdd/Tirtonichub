@@ -43,7 +43,7 @@ export default async function OtomatisPage({ searchParams }: { searchParams: Pro
     prisma.akSetting.findUnique({ where: { key: "posting:terakhir" } }),
   ]);
   const lap = terakhir ? (JSON.parse(terakhir.value) as { kurang: Record<string, number>; tanpaModal: string[]; tanpaModalJumlah: number }) : null;
-  const kota2 = cabang.map((b) => kota(b.name));
+  const kota2 = cabang.filter((b) => !/office|kantor/i.test(b.name)).map((b) => kota(b.name)); // Tirtonic Office = kantor, tidak berjualan
   const kunci = [
     ...PETA_TETAP,
     ...kota2.flatMap((k) => [`bayar:Tunai:${k}`, `setor:${k}`]),
