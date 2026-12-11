@@ -228,6 +228,38 @@ export async function tambahAkun(form: FormData) {
   balik("/akuntansi/akun", `Akun ${kode} ${nama} ditambahkan.`);
 }
 
+export async function ubahAkun(form: FormData) {
+  await requireAk("finance");
+  const kode = str(form, "kode"), nama = str(form, "nama"), tipe = str(form, "tipe"), induk = str(form, "induk") || null;
+  const hal = `/akuntansi/akun?ubah=${kode}`;
+  if (!nama || !tipe) balik(hal, "Isi nama dan tipe.", false);
+  if (induk === kode) balik(hal, "Akun tidak bisa jadi induk dirinya sendiri.", false);
+  await prisma.akAkun.update({ where: { kode }, data: { nama, tipe, induk, aktif: form.get("aktif") === "on" } });
+  await catat("ak_ubah_akun", { kode, nama, tipe });
+  revalidatePath("/akuntansi", "layout");
+  balik("/akuntansi/akun", `Akun ${kode} ${nama} disimpan.`);
+}
+
+/** Hapus hanya akun yang belum pernah dipakai (tanpa jurnal, sub-akun, saldo awal, peta). Yang sudah dipakai: nonaktifkan. */
+export async function hapusAkun(form: FormData) {
+  await requireAk("finance");
+  const kode = str(form, "kode");
+  const a = await prisma.akAkun.findUnique({ where: { kode } });
+  if (!a) balik("/akuntansi/akun", "Akun tidak ada.", false);
+  const [jurnal, anak, peta, aset] = await Promise.all([
+    prisma.akJurnalBaris.count({ where: { akun: kode } }),
+    prisma.akAkun.count({ where: { induk: kode } }),
+    prisma.akSetting.count({ where: { key: { startsWith: "peta:" }, value: kode } }),
+    prisma.akAset.count({ where: { OR: [{ akunAset: kode }, { akunAkum: kode }, { akunBeban: kode }] } }),
+  ]);
+  const alasan = [jurnal && `${jurnal} baris jurnal`, anak && `${anak} sub-akun`, n(a.saldoAwal) && "saldo awal", peta && "peta akun", aset && "aset tetap"].filter(Boolean);
+  if (alasan.length) balik(`/akuntansi/akun?ubah=${kode}`, `Tidak bisa dihapus, masih dipakai: ${alasan.join(", ")}. Nonaktifkan saja.`, false);
+  await prisma.akAkun.delete({ where: { kode } });
+  await catat("ak_hapus_akun", { kode, nama: a.nama });
+  revalidatePath("/akuntansi", "layout");
+  balik("/akuntansi/akun", `Akun ${kode} ${a.nama} dihapus.`);
+}
+
 // ---------- Faktur & pembayaran ----------
 export async function buatFaktur(form: FormData) {
   const ctx = await requireAk("finance");

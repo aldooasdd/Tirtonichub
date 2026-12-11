@@ -125,10 +125,10 @@ async function mutasi(dari: Date | null, sampai: Date | null): Promise<Mutasi> {
 }
 
 /** Saldo semua akun per akhir tanggal `per` (saldo awal Accurate + jurnal Hub). */
-export async function saldoPer(per: string): Promise<(AkunSaldo & { induk: string | null; saldoAwal: number })[]> {
+export async function saldoPer(per: string): Promise<(AkunSaldo & { induk: string | null; saldoAwal: number; aktif: boolean })[]> {
   const [akun, mulai] = await Promise.all([prisma.akAkun.findMany({ orderBy: { kode: "asc" } }), mulaiBuku()]);
   const m = await mutasi(mulai, akhirHari(per));
-  return akun.map((a) => ({ kode: a.kode, nama: a.nama, tipe: a.tipe, induk: a.induk, saldoAwal: n(a.saldoAwal), saldo: r2(n(a.saldoAwal) + (m.get(a.kode) ?? 0)) }));
+  return akun.map((a) => ({ kode: a.kode, nama: a.nama, tipe: a.tipe, induk: a.induk, aktif: a.aktif, saldoAwal: n(a.saldoAwal), saldo: r2(n(a.saldoAwal) + (m.get(a.kode) ?? 0)) }));
 }
 
 /** Mutasi akun dalam periode (untuk laba rugi). Periode sebelum tanggal saldo awal tidak tercatat di Hub. */
