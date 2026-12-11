@@ -84,7 +84,12 @@ async function imporSatu(jenis: baca.Jenis | null, rows: baca.Baris[], nama: str
     const hilang = saldo.filter((s) => !ada.has(s.kode));
     if (hilang.length) throw new Error(`akun belum ada: ${hilang.slice(0, 5).map((h) => h.kode).join(", ")}. Impor Daftar Akun dulu`);
     const total = r2(saldo.reduce((s, x) => s + x.saldo, 0));
-    await prisma.$transaction([prisma.akAkun.updateMany({ data: { saldoAwal: 0 } }), ...saldo.map((s) => prisma.akAkun.update({ where: { kode: s.kode }, data: { saldoAwal: r2(s.saldo) } }))]);
+    // Accurate menyimpan banyak desimal; dibulatkan 2 desimal per akun → jumlahnya bisa meleset sen. Sisa pembulatan masuk ekuitas saldo awal.
+    const bulat = new Map(saldo.map((s) => [s.kode, r2(s.saldo)]));
+    const sisa = r2([...bulat.values()].reduce((a, b) => a + b, 0));
+    const modal = (await petaSemua()).get("modal");
+    if (sisa && Math.abs(sisa) < 1 && modal && ada.has(modal)) bulat.set(modal, r2((bulat.get(modal) ?? 0) - sisa));
+    await prisma.$transaction([prisma.akAkun.updateMany({ data: { saldoAwal: 0 } }), ...[...bulat].map(([kode, v]) => prisma.akAkun.update({ where: { kode }, data: { saldoAwal: v } }))]);
     await setSetting("cutoff", per.toISOString().slice(0, 10));
     return `saldo awal ${saldo.length} akun per ${per.toISOString().slice(0, 10)}${total ? ` (TIDAK seimbang, selisih ${total.toLocaleString("id-ID")})` : " (seimbang)"}`;
   }
