@@ -180,10 +180,18 @@ function susunOs(os: Os, tanggal: string, hari: number, data: Data, materi: Mate
   });
 }
 
-/** Order Specialist aktif, urut nama. nama = nama depan huruf kecil (utm_content). */
+/** Penerima paket: Order Specialist yang namanya ada di STATUS_WA_OS (bawaan Delfi & Wimas; Zaki tidak). */
+const NAMA_OS = () => (process.env.STATUS_WA_OS || "delfi,wimas").split(",").map((x) => x.trim()).filter(Boolean);
+export const osStatusWhere = () => ({
+  isActive: true,
+  roles: { some: { role: { code: "ORDER_SPECIALIST" as const } } },
+  OR: NAMA_OS().flatMap((n) => [{ fullName: { startsWith: n, mode: "insensitive" as const } }, { nickname: { startsWith: n, mode: "insensitive" as const } }]),
+});
+
+/** Order Specialist penerima Status, urut nama. nama = nama depan huruf kecil (utm_content). */
 async function daftarOs(): Promise<Os[]> {
   const us = await prisma.user.findMany({
-    where: { isActive: true, roles: { some: { role: { code: "ORDER_SPECIALIST" } } } },
+    where: osStatusWhere(),
     orderBy: { fullName: "asc" },
     select: { id: true, waNumber: true, fullName: true },
   });
