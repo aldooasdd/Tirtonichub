@@ -81,7 +81,7 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runRekamChat, runAkuntansi, runStatusWa]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runKatalogMeta, runRekamChat, runAkuntansi, runStatusWa]) {
     try {
       await job(now);
     } catch (e) {
@@ -124,6 +124,12 @@ async function runStatusWa(now: Date) {
 async function runAudiens(now: Date) {
   const { audiensTick } = await import("@/server/meta-capi");
   await audiensTick(now);
+}
+
+/** Feed katalog Meta: catat jumlah produk & error tiap 03.30 WIB (kartu "Katalog Meta" di Iklan → Meta). */
+async function runKatalogMeta(now: Date) {
+  const { katalogTick } = await import("@/server/meta-capi");
+  await katalogTick(now);
 }
 
 /** Pengingat WA H-1 event kalender. */

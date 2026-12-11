@@ -85,7 +85,9 @@ export async function capiChatOrder(o: WebChatOrder) {
   if (nama === "LeadSubmitted" && !ref) return; // lead hanya berarti untuk optimasi iklan WA
   if (!(await kunci(`capi:${o.kode}:${nama}`))) return;
   const waktu = Math.floor(new Date(nama === "Purchase" ? o.paidAt! : o.createdAt).getTime() / 1000);
-  const custom_data = nama === "Purchase" ? { currency: "IDR", value: o.subtotal, order_id: o.invoice } : undefined;
+  // content_ids = kolom id feed katalog tirtonic.com/feed/meta.csv (id varian, produk tanpa varian = id produk)
+  const ids = (o.items ?? []).map((i) => i.variantId ?? i.productId).filter((x): x is string => !!x);
+  const custom_data = nama === "Purchase" ? { currency: "IDR", value: o.subtotal, order_id: o.invoice, ...(ids.length && { content_type: "product", content_ids: ids }) } : undefined;
   try {
     if (ref) {
       const ds = await datasetWa(ref.wabaId);
@@ -161,4 +163,51 @@ export async function audiensTick(now = new Date()) {
   } catch (e) {
     console.error("[meta-audiens]", e instanceof Error ? e.message : e); // ponytail: gagal → coba lagi besok
   }
+}
+
+// --- 4. katalog Meta (feed tirtonic.com/feed/meta.csv → katalog "Tirtonic – Semua Produk", juga katalog WhatsApp) ---
+// Meta mengambil feed sendiri sesuai jadwal di Commerce Manager; Hub mencatat isi feed + jumlah produk & error di katalog tiap 03.30 WIB.
+const KATALOG = () => process.env.META_CATALOG_ID || "2217565255521941";
+export type KatalogLog = { at: string; feedItem: number; feedProduk: number; dilewati: number; katalog: number | null; error: number | null; pesan: string | null };
+
+export async function cekKatalog(): Promise<KatalogLog> {
+  const web = (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "");
+  const log: KatalogLog = { at: new Date().toISOString(), feedItem: 0, feedProduk: 0, dilewati: 0, katalog: null, error: null, pesan: null };
+  const salah: string[] = [];
+  try {
+    const r = await fetch(`${web}/feed/meta.csv`, { cache: "no-store", signal: AbortSignal.timeout(120_000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    await r.arrayBuffer();
+    log.feedItem = Number(r.headers.get("x-feed-item")) || 0;
+    log.feedProduk = Number(r.headers.get("x-feed-produk")) || 0;
+    log.dilewati = Number(r.headers.get("x-feed-dilewati")) || 0;
+  } catch (e) {
+    salah.push(`feed: ${e instanceof Error ? e.message : e}`);
+  }
+  try {
+    log.katalog = Number((await graph(`${KATALOG()}?fields=product_count`)).product_count ?? 0);
+    // ponytail: jumlah error = Σ item terdampak di Diagnostik katalog; rincian tetap dilihat di Commerce Manager.
+    const d = (await graph(`${KATALOG()}/diagnostics?limit=100`)).data ?? [];
+    log.error = d.reduce((n: number, x: Any) => n + (Number(x.number_of_affected_items ?? x.num_items) || 1), 0);
+  } catch (e) {
+    salah.push(`katalog: ${e instanceof Error ? e.message : e}`);
+  }
+  log.pesan = salah.join(" · ") || null;
+  const lama = ((await prisma.iklanSetting.findUnique({ where: { id: "katalog-meta" } }))?.data as { log?: KatalogLog[] } | null)?.log ?? [];
+  const data = { log: [log, ...lama].slice(0, 30) };
+  await prisma.iklanSetting.upsert({ where: { id: "katalog-meta" }, create: { id: "katalog-meta", data }, update: { data } });
+  return log;
+}
+
+export async function katalogLog(): Promise<KatalogLog[]> {
+  return ((await prisma.iklanSetting.findUnique({ where: { id: "katalog-meta" } }))?.data as { log?: KatalogLog[] } | null)?.log ?? [];
+}
+
+/** pushTick: sekali sehari mulai 03.30 WIB. */
+export async function katalogTick(now = new Date()) {
+  const wib = new Date(now.getTime() + 7 * 3_600_000);
+  if (wib.getUTCHours() * 60 + wib.getUTCMinutes() < 210) return;
+  if (!(await kunci(`katalog-meta:${wib.toISOString().slice(0, 10)}`))) return;
+  const l = await cekKatalog().catch((e) => (console.error("[katalog-meta]", e), null));
+  if (l) console.log("[katalog-meta]", l.feedItem, "item feed,", l.katalog, "di katalog,", l.error, "error", l.pesan ?? "");
 }
