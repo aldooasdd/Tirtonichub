@@ -81,7 +81,7 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runRekamChat, runAkuntansi]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runRekamChat, runAkuntansi, runStatusWa]) {
     try {
       await job(now);
     } catch (e) {
@@ -112,6 +112,12 @@ async function runRekamChat(now: Date) {
 async function runAkuntansi(now: Date) {
   const { postingMalam } = await import("@/server/akuntansi-otomatis");
   await postingMalam(now);
+}
+
+/** Status WA harian: susun 07.30, WA paket siap 08.00, pengingat 11.00 (belum upload). */
+async function runStatusWa(now: Date) {
+  const { statusWaTick } = await import("@/server/status-wa");
+  await statusWaTick(now);
 }
 
 /** Pembeli (web, chat, POS) → Custom Audience Meta "Pelanggan Tirtonic", sekali sehari. */

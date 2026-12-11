@@ -1470,6 +1470,49 @@ exports.Prisma.AkHppScalarFieldEnum = {
   per: 'per'
 };
 
+exports.Prisma.StatusPaketScalarFieldEnum = {
+  id: 'id',
+  tanggal: 'tanggal',
+  branchId: 'branchId',
+  postedAt: 'postedAt',
+  postedById: 'postedById',
+  ingatPagi: 'ingatPagi',
+  ingatSiang: 'ingatSiang',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.StatusItemScalarFieldEnum = {
+  id: 'id',
+  paketId: 'paketId',
+  urutan: 'urutan',
+  jenis: 'jenis',
+  produkKey: 'produkKey',
+  label: 'label',
+  judul: 'judul',
+  harga: 'harga',
+  hargaCoret: 'hargaCoret',
+  foto: 'foto',
+  caption: 'caption'
+};
+
+exports.Prisma.StatusMateriScalarFieldEnum = {
+  id: 'id',
+  jenis: 'jenis',
+  judul: 'judul',
+  isi: 'isi',
+  produkKey: 'produkKey',
+  harga: 'harga',
+  hargaNormal: 'hargaNormal',
+  nama: 'nama',
+  kota: 'kota',
+  fotoKey: 'fotoKey',
+  mulai: 'mulai',
+  akhir: 'akhir',
+  aktif: 'aktif',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1677,7 +1720,10 @@ exports.Prisma.ModelName = {
   AkFaktur: 'AkFaktur',
   AkBayar: 'AkBayar',
   AkAset: 'AkAset',
-  AkHpp: 'AkHpp'
+  AkHpp: 'AkHpp',
+  StatusPaket: 'StatusPaket',
+  StatusItem: 'StatusItem',
+  StatusMateri: 'StatusMateri'
 };
 
 /**
