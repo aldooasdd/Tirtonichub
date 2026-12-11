@@ -3,6 +3,7 @@ import { requireMenu, aksesSaya } from "@/server/auth/akses";
 import { OWNER } from "@/lib/akses";
 import { loadProductGroups } from "@/server/marketplace/product-groups";
 import { wibKey } from "@/server/push/logic";
+import { osStatusWhere } from "@/server/status-wa";
 import { TEMA } from "@/lib/status-wa";
 import { ModeLihat } from "@/components/channel/mode-lihat";
 import { StatusWaClient, BahanForm, BahanList } from "@/components/channel/status-wa-client";
@@ -14,7 +15,7 @@ export default async function StatusWaPage({ searchParams }: { searchParams: Pro
   const kelola = (await aksesSaya())["status-wa"] === "manage";
   const owner = ctx.allRoles.some((r) => (OWNER as string[]).includes(r));
   // OS hanya melihat paketnya sendiri; Owner/Studio memilih OS.
-  const daftar = await prisma.user.findMany({ where: { isActive: true, roles: { some: { role: { code: "ORDER_SPECIALIST" } } } }, orderBy: { fullName: "asc" }, select: { id: true, fullName: true } });
+  const daftar = await prisma.user.findMany({ where: osStatusWhere(), orderBy: { fullName: "asc" }, select: { id: true, fullName: true } });
   const osSaja = ctx.allRoles.includes("ORDER_SPECIALIST") && !owner;
   const os = osSaja ? daftar.find((u) => u.id === ctx.userId) : daftar.find((u) => u.id === sp.os) ?? daftar[0];
   const tanggal = wibKey(new Date());
