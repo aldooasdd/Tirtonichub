@@ -598,6 +598,22 @@ export type StatusItem = $Result.DefaultSelection<Prisma.$StatusItemPayload>
  * Bahan Status yang diisi manusia: PROMO/PAKET/CUCI (Owner), TESTIMONI/TIPS (Studio/OS).
  */
 export type StatusMateri = $Result.DefaultSelection<Prisma.$StatusMateriPayload>
+/**
+ * Model Aset
+ * Aset perusahaan (mesin senar, printer, PC kasir, …). Dikelola Admin & Bos (/admin/aset).
+ * Mesin senar: `profil` = logika hitung mesin itu (ikut pindah bersama mesinnya) — lib/mesin-senar.
+ */
+export type Aset = $Result.DefaultSelection<Prisma.$AsetPayload>
+/**
+ * Model AsetPindah
+ * Riwayat pindah lokasi aset. Mesin senar: counter dicatat saat dicabut & dipasang.
+ */
+export type AsetPindah = $Result.DefaultSelection<Prisma.$AsetPindahPayload>
+/**
+ * Model CounterMesin
+ * Bacaan counter mesin senar saat buka kasir (1 per mesin per hari). Counter akhir hari D = bacaan hari D+1.
+ */
+export type CounterMesin = $Result.DefaultSelection<Prisma.$CounterMesinPayload>
 
 /**
  * Enums
@@ -1993,6 +2009,36 @@ export class PrismaClient<
     * ```
     */
   get statusMateri(): Prisma.StatusMateriDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.aset`: Exposes CRUD operations for the **Aset** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Asets
+    * const asets = await prisma.aset.findMany()
+    * ```
+    */
+  get aset(): Prisma.AsetDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.asetPindah`: Exposes CRUD operations for the **AsetPindah** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AsetPindahs
+    * const asetPindahs = await prisma.asetPindah.findMany()
+    * ```
+    */
+  get asetPindah(): Prisma.AsetPindahDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.counterMesin`: Exposes CRUD operations for the **CounterMesin** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CounterMesins
+    * const counterMesins = await prisma.counterMesin.findMany()
+    * ```
+    */
+  get counterMesin(): Prisma.CounterMesinDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2548,7 +2594,10 @@ export namespace Prisma {
     AkHpp: 'AkHpp',
     StatusPaket: 'StatusPaket',
     StatusItem: 'StatusItem',
-    StatusMateri: 'StatusMateri'
+    StatusMateri: 'StatusMateri',
+    Aset: 'Aset',
+    AsetPindah: 'AsetPindah',
+    CounterMesin: 'CounterMesin'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2567,7 +2616,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -11081,6 +11130,228 @@ export namespace Prisma {
           }
         }
       }
+      Aset: {
+        payload: Prisma.$AsetPayload<ExtArgs>
+        fields: Prisma.AsetFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AsetFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AsetFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>
+          }
+          findFirst: {
+            args: Prisma.AsetFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AsetFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>
+          }
+          findMany: {
+            args: Prisma.AsetFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>[]
+          }
+          create: {
+            args: Prisma.AsetCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>
+          }
+          createMany: {
+            args: Prisma.AsetCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AsetCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>[]
+          }
+          delete: {
+            args: Prisma.AsetDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>
+          }
+          update: {
+            args: Prisma.AsetUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>
+          }
+          deleteMany: {
+            args: Prisma.AsetDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AsetUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AsetUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>[]
+          }
+          upsert: {
+            args: Prisma.AsetUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPayload>
+          }
+          aggregate: {
+            args: Prisma.AsetAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAset>
+          }
+          groupBy: {
+            args: Prisma.AsetGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AsetGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AsetCountArgs<ExtArgs>
+            result: $Utils.Optional<AsetCountAggregateOutputType> | number
+          }
+        }
+      }
+      AsetPindah: {
+        payload: Prisma.$AsetPindahPayload<ExtArgs>
+        fields: Prisma.AsetPindahFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AsetPindahFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AsetPindahFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>
+          }
+          findFirst: {
+            args: Prisma.AsetPindahFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AsetPindahFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>
+          }
+          findMany: {
+            args: Prisma.AsetPindahFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>[]
+          }
+          create: {
+            args: Prisma.AsetPindahCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>
+          }
+          createMany: {
+            args: Prisma.AsetPindahCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AsetPindahCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>[]
+          }
+          delete: {
+            args: Prisma.AsetPindahDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>
+          }
+          update: {
+            args: Prisma.AsetPindahUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>
+          }
+          deleteMany: {
+            args: Prisma.AsetPindahDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AsetPindahUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AsetPindahUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>[]
+          }
+          upsert: {
+            args: Prisma.AsetPindahUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AsetPindahPayload>
+          }
+          aggregate: {
+            args: Prisma.AsetPindahAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAsetPindah>
+          }
+          groupBy: {
+            args: Prisma.AsetPindahGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AsetPindahGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AsetPindahCountArgs<ExtArgs>
+            result: $Utils.Optional<AsetPindahCountAggregateOutputType> | number
+          }
+        }
+      }
+      CounterMesin: {
+        payload: Prisma.$CounterMesinPayload<ExtArgs>
+        fields: Prisma.CounterMesinFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CounterMesinFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CounterMesinFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>
+          }
+          findFirst: {
+            args: Prisma.CounterMesinFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CounterMesinFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>
+          }
+          findMany: {
+            args: Prisma.CounterMesinFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>[]
+          }
+          create: {
+            args: Prisma.CounterMesinCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>
+          }
+          createMany: {
+            args: Prisma.CounterMesinCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CounterMesinCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>[]
+          }
+          delete: {
+            args: Prisma.CounterMesinDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>
+          }
+          update: {
+            args: Prisma.CounterMesinUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>
+          }
+          deleteMany: {
+            args: Prisma.CounterMesinDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CounterMesinUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CounterMesinUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>[]
+          }
+          upsert: {
+            args: Prisma.CounterMesinUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CounterMesinPayload>
+          }
+          aggregate: {
+            args: Prisma.CounterMesinAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCounterMesin>
+          }
+          groupBy: {
+            args: Prisma.CounterMesinGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CounterMesinGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CounterMesinCountArgs<ExtArgs>
+            result: $Utils.Optional<CounterMesinCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -11292,6 +11563,9 @@ export namespace Prisma {
     statusPaket?: StatusPaketOmit
     statusItem?: StatusItemOmit
     statusMateri?: StatusMateriOmit
+    aset?: AsetOmit
+    asetPindah?: AsetPindahOmit
+    counterMesin?: CounterMesinOmit
   }
 
   /* Types for Logging */
@@ -138695,6 +138969,3284 @@ export namespace Prisma {
 
 
   /**
+   * Model Aset
+   */
+
+  export type AggregateAset = {
+    _count: AsetCountAggregateOutputType | null
+    _min: AsetMinAggregateOutputType | null
+    _max: AsetMaxAggregateOutputType | null
+  }
+
+  export type AsetMinAggregateOutputType = {
+    id: string | null
+    kode: string | null
+    nama: string | null
+    jenis: string | null
+    merek: string | null
+    model: string | null
+    serial: string | null
+    branchId: string | null
+    status: string | null
+    tglBeli: Date | null
+    catatan: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AsetMaxAggregateOutputType = {
+    id: string | null
+    kode: string | null
+    nama: string | null
+    jenis: string | null
+    merek: string | null
+    model: string | null
+    serial: string | null
+    branchId: string | null
+    status: string | null
+    tglBeli: Date | null
+    catatan: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AsetCountAggregateOutputType = {
+    id: number
+    kode: number
+    nama: number
+    jenis: number
+    merek: number
+    model: number
+    serial: number
+    branchId: number
+    status: number
+    tglBeli: number
+    catatan: number
+    profil: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AsetMinAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    jenis?: true
+    merek?: true
+    model?: true
+    serial?: true
+    branchId?: true
+    status?: true
+    tglBeli?: true
+    catatan?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AsetMaxAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    jenis?: true
+    merek?: true
+    model?: true
+    serial?: true
+    branchId?: true
+    status?: true
+    tglBeli?: true
+    catatan?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AsetCountAggregateInputType = {
+    id?: true
+    kode?: true
+    nama?: true
+    jenis?: true
+    merek?: true
+    model?: true
+    serial?: true
+    branchId?: true
+    status?: true
+    tglBeli?: true
+    catatan?: true
+    profil?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AsetAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Aset to aggregate.
+     */
+    where?: AsetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Asets to fetch.
+     */
+    orderBy?: AsetOrderByWithRelationInput | AsetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AsetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Asets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Asets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Asets
+    **/
+    _count?: true | AsetCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AsetMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AsetMaxAggregateInputType
+  }
+
+  export type GetAsetAggregateType<T extends AsetAggregateArgs> = {
+        [P in keyof T & keyof AggregateAset]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAset[P]>
+      : GetScalarType<T[P], AggregateAset[P]>
+  }
+
+
+
+
+  export type AsetGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AsetWhereInput
+    orderBy?: AsetOrderByWithAggregationInput | AsetOrderByWithAggregationInput[]
+    by: AsetScalarFieldEnum[] | AsetScalarFieldEnum
+    having?: AsetScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AsetCountAggregateInputType | true
+    _min?: AsetMinAggregateInputType
+    _max?: AsetMaxAggregateInputType
+  }
+
+  export type AsetGroupByOutputType = {
+    id: string
+    kode: string
+    nama: string
+    jenis: string
+    merek: string | null
+    model: string | null
+    serial: string | null
+    branchId: string | null
+    status: string
+    tglBeli: Date | null
+    catatan: string | null
+    profil: JsonValue | null
+    createdAt: Date
+    updatedAt: Date
+    _count: AsetCountAggregateOutputType | null
+    _min: AsetMinAggregateOutputType | null
+    _max: AsetMaxAggregateOutputType | null
+  }
+
+  type GetAsetGroupByPayload<T extends AsetGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AsetGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AsetGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AsetGroupByOutputType[P]>
+            : GetScalarType<T[P], AsetGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AsetSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    jenis?: boolean
+    merek?: boolean
+    model?: boolean
+    serial?: boolean
+    branchId?: boolean
+    status?: boolean
+    tglBeli?: boolean
+    catatan?: boolean
+    profil?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aset"]>
+
+  export type AsetSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    jenis?: boolean
+    merek?: boolean
+    model?: boolean
+    serial?: boolean
+    branchId?: boolean
+    status?: boolean
+    tglBeli?: boolean
+    catatan?: boolean
+    profil?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aset"]>
+
+  export type AsetSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    jenis?: boolean
+    merek?: boolean
+    model?: boolean
+    serial?: boolean
+    branchId?: boolean
+    status?: boolean
+    tglBeli?: boolean
+    catatan?: boolean
+    profil?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["aset"]>
+
+  export type AsetSelectScalar = {
+    id?: boolean
+    kode?: boolean
+    nama?: boolean
+    jenis?: boolean
+    merek?: boolean
+    model?: boolean
+    serial?: boolean
+    branchId?: boolean
+    status?: boolean
+    tglBeli?: boolean
+    catatan?: boolean
+    profil?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AsetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kode" | "nama" | "jenis" | "merek" | "model" | "serial" | "branchId" | "status" | "tglBeli" | "catatan" | "profil" | "createdAt" | "updatedAt", ExtArgs["result"]["aset"]>
+
+  export type $AsetPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Aset"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      kode: string
+      nama: string
+      jenis: string
+      merek: string | null
+      model: string | null
+      serial: string | null
+      branchId: string | null
+      status: string
+      tglBeli: Date | null
+      catatan: string | null
+      profil: Prisma.JsonValue | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["aset"]>
+    composites: {}
+  }
+
+  type AsetGetPayload<S extends boolean | null | undefined | AsetDefaultArgs> = $Result.GetResult<Prisma.$AsetPayload, S>
+
+  type AsetCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AsetFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AsetCountAggregateInputType | true
+    }
+
+  export interface AsetDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Aset'], meta: { name: 'Aset' } }
+    /**
+     * Find zero or one Aset that matches the filter.
+     * @param {AsetFindUniqueArgs} args - Arguments to find a Aset
+     * @example
+     * // Get one Aset
+     * const aset = await prisma.aset.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AsetFindUniqueArgs>(args: SelectSubset<T, AsetFindUniqueArgs<ExtArgs>>): Prisma__AsetClient<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Aset that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AsetFindUniqueOrThrowArgs} args - Arguments to find a Aset
+     * @example
+     * // Get one Aset
+     * const aset = await prisma.aset.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AsetFindUniqueOrThrowArgs>(args: SelectSubset<T, AsetFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AsetClient<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Aset that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetFindFirstArgs} args - Arguments to find a Aset
+     * @example
+     * // Get one Aset
+     * const aset = await prisma.aset.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AsetFindFirstArgs>(args?: SelectSubset<T, AsetFindFirstArgs<ExtArgs>>): Prisma__AsetClient<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Aset that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetFindFirstOrThrowArgs} args - Arguments to find a Aset
+     * @example
+     * // Get one Aset
+     * const aset = await prisma.aset.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AsetFindFirstOrThrowArgs>(args?: SelectSubset<T, AsetFindFirstOrThrowArgs<ExtArgs>>): Prisma__AsetClient<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Asets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Asets
+     * const asets = await prisma.aset.findMany()
+     * 
+     * // Get first 10 Asets
+     * const asets = await prisma.aset.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const asetWithIdOnly = await prisma.aset.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AsetFindManyArgs>(args?: SelectSubset<T, AsetFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Aset.
+     * @param {AsetCreateArgs} args - Arguments to create a Aset.
+     * @example
+     * // Create one Aset
+     * const Aset = await prisma.aset.create({
+     *   data: {
+     *     // ... data to create a Aset
+     *   }
+     * })
+     * 
+     */
+    create<T extends AsetCreateArgs>(args: SelectSubset<T, AsetCreateArgs<ExtArgs>>): Prisma__AsetClient<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Asets.
+     * @param {AsetCreateManyArgs} args - Arguments to create many Asets.
+     * @example
+     * // Create many Asets
+     * const aset = await prisma.aset.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AsetCreateManyArgs>(args?: SelectSubset<T, AsetCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Asets and returns the data saved in the database.
+     * @param {AsetCreateManyAndReturnArgs} args - Arguments to create many Asets.
+     * @example
+     * // Create many Asets
+     * const aset = await prisma.aset.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Asets and only return the `id`
+     * const asetWithIdOnly = await prisma.aset.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AsetCreateManyAndReturnArgs>(args?: SelectSubset<T, AsetCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Aset.
+     * @param {AsetDeleteArgs} args - Arguments to delete one Aset.
+     * @example
+     * // Delete one Aset
+     * const Aset = await prisma.aset.delete({
+     *   where: {
+     *     // ... filter to delete one Aset
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AsetDeleteArgs>(args: SelectSubset<T, AsetDeleteArgs<ExtArgs>>): Prisma__AsetClient<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Aset.
+     * @param {AsetUpdateArgs} args - Arguments to update one Aset.
+     * @example
+     * // Update one Aset
+     * const aset = await prisma.aset.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AsetUpdateArgs>(args: SelectSubset<T, AsetUpdateArgs<ExtArgs>>): Prisma__AsetClient<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Asets.
+     * @param {AsetDeleteManyArgs} args - Arguments to filter Asets to delete.
+     * @example
+     * // Delete a few Asets
+     * const { count } = await prisma.aset.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AsetDeleteManyArgs>(args?: SelectSubset<T, AsetDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Asets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Asets
+     * const aset = await prisma.aset.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AsetUpdateManyArgs>(args: SelectSubset<T, AsetUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Asets and returns the data updated in the database.
+     * @param {AsetUpdateManyAndReturnArgs} args - Arguments to update many Asets.
+     * @example
+     * // Update many Asets
+     * const aset = await prisma.aset.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Asets and only return the `id`
+     * const asetWithIdOnly = await prisma.aset.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AsetUpdateManyAndReturnArgs>(args: SelectSubset<T, AsetUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Aset.
+     * @param {AsetUpsertArgs} args - Arguments to update or create a Aset.
+     * @example
+     * // Update or create a Aset
+     * const aset = await prisma.aset.upsert({
+     *   create: {
+     *     // ... data to create a Aset
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Aset we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AsetUpsertArgs>(args: SelectSubset<T, AsetUpsertArgs<ExtArgs>>): Prisma__AsetClient<$Result.GetResult<Prisma.$AsetPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Asets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetCountArgs} args - Arguments to filter Asets to count.
+     * @example
+     * // Count the number of Asets
+     * const count = await prisma.aset.count({
+     *   where: {
+     *     // ... the filter for the Asets we want to count
+     *   }
+     * })
+    **/
+    count<T extends AsetCountArgs>(
+      args?: Subset<T, AsetCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AsetCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Aset.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AsetAggregateArgs>(args: Subset<T, AsetAggregateArgs>): Prisma.PrismaPromise<GetAsetAggregateType<T>>
+
+    /**
+     * Group by Aset.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AsetGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AsetGroupByArgs['orderBy'] }
+        : { orderBy?: AsetGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AsetGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAsetGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Aset model
+   */
+  readonly fields: AsetFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Aset.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AsetClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Aset model
+   */
+  interface AsetFieldRefs {
+    readonly id: FieldRef<"Aset", 'String'>
+    readonly kode: FieldRef<"Aset", 'String'>
+    readonly nama: FieldRef<"Aset", 'String'>
+    readonly jenis: FieldRef<"Aset", 'String'>
+    readonly merek: FieldRef<"Aset", 'String'>
+    readonly model: FieldRef<"Aset", 'String'>
+    readonly serial: FieldRef<"Aset", 'String'>
+    readonly branchId: FieldRef<"Aset", 'String'>
+    readonly status: FieldRef<"Aset", 'String'>
+    readonly tglBeli: FieldRef<"Aset", 'DateTime'>
+    readonly catatan: FieldRef<"Aset", 'String'>
+    readonly profil: FieldRef<"Aset", 'Json'>
+    readonly createdAt: FieldRef<"Aset", 'DateTime'>
+    readonly updatedAt: FieldRef<"Aset", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Aset findUnique
+   */
+  export type AsetFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * Filter, which Aset to fetch.
+     */
+    where: AsetWhereUniqueInput
+  }
+
+  /**
+   * Aset findUniqueOrThrow
+   */
+  export type AsetFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * Filter, which Aset to fetch.
+     */
+    where: AsetWhereUniqueInput
+  }
+
+  /**
+   * Aset findFirst
+   */
+  export type AsetFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * Filter, which Aset to fetch.
+     */
+    where?: AsetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Asets to fetch.
+     */
+    orderBy?: AsetOrderByWithRelationInput | AsetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Asets.
+     */
+    cursor?: AsetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Asets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Asets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Asets.
+     */
+    distinct?: AsetScalarFieldEnum | AsetScalarFieldEnum[]
+  }
+
+  /**
+   * Aset findFirstOrThrow
+   */
+  export type AsetFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * Filter, which Aset to fetch.
+     */
+    where?: AsetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Asets to fetch.
+     */
+    orderBy?: AsetOrderByWithRelationInput | AsetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Asets.
+     */
+    cursor?: AsetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Asets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Asets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Asets.
+     */
+    distinct?: AsetScalarFieldEnum | AsetScalarFieldEnum[]
+  }
+
+  /**
+   * Aset findMany
+   */
+  export type AsetFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * Filter, which Asets to fetch.
+     */
+    where?: AsetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Asets to fetch.
+     */
+    orderBy?: AsetOrderByWithRelationInput | AsetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Asets.
+     */
+    cursor?: AsetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Asets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Asets.
+     */
+    skip?: number
+    distinct?: AsetScalarFieldEnum | AsetScalarFieldEnum[]
+  }
+
+  /**
+   * Aset create
+   */
+  export type AsetCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * The data needed to create a Aset.
+     */
+    data: XOR<AsetCreateInput, AsetUncheckedCreateInput>
+  }
+
+  /**
+   * Aset createMany
+   */
+  export type AsetCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Asets.
+     */
+    data: AsetCreateManyInput | AsetCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Aset createManyAndReturn
+   */
+  export type AsetCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * The data used to create many Asets.
+     */
+    data: AsetCreateManyInput | AsetCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Aset update
+   */
+  export type AsetUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * The data needed to update a Aset.
+     */
+    data: XOR<AsetUpdateInput, AsetUncheckedUpdateInput>
+    /**
+     * Choose, which Aset to update.
+     */
+    where: AsetWhereUniqueInput
+  }
+
+  /**
+   * Aset updateMany
+   */
+  export type AsetUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Asets.
+     */
+    data: XOR<AsetUpdateManyMutationInput, AsetUncheckedUpdateManyInput>
+    /**
+     * Filter which Asets to update
+     */
+    where?: AsetWhereInput
+    /**
+     * Limit how many Asets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Aset updateManyAndReturn
+   */
+  export type AsetUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * The data used to update Asets.
+     */
+    data: XOR<AsetUpdateManyMutationInput, AsetUncheckedUpdateManyInput>
+    /**
+     * Filter which Asets to update
+     */
+    where?: AsetWhereInput
+    /**
+     * Limit how many Asets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Aset upsert
+   */
+  export type AsetUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * The filter to search for the Aset to update in case it exists.
+     */
+    where: AsetWhereUniqueInput
+    /**
+     * In case the Aset found by the `where` argument doesn't exist, create a new Aset with this data.
+     */
+    create: XOR<AsetCreateInput, AsetUncheckedCreateInput>
+    /**
+     * In case the Aset was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AsetUpdateInput, AsetUncheckedUpdateInput>
+  }
+
+  /**
+   * Aset delete
+   */
+  export type AsetDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+    /**
+     * Filter which Aset to delete.
+     */
+    where: AsetWhereUniqueInput
+  }
+
+  /**
+   * Aset deleteMany
+   */
+  export type AsetDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Asets to delete
+     */
+    where?: AsetWhereInput
+    /**
+     * Limit how many Asets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Aset without action
+   */
+  export type AsetDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Aset
+     */
+    select?: AsetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Aset
+     */
+    omit?: AsetOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AsetPindah
+   */
+
+  export type AggregateAsetPindah = {
+    _count: AsetPindahCountAggregateOutputType | null
+    _avg: AsetPindahAvgAggregateOutputType | null
+    _sum: AsetPindahSumAggregateOutputType | null
+    _min: AsetPindahMinAggregateOutputType | null
+    _max: AsetPindahMaxAggregateOutputType | null
+  }
+
+  export type AsetPindahAvgAggregateOutputType = {
+    counterCabut: number | null
+    counterPasang: number | null
+  }
+
+  export type AsetPindahSumAggregateOutputType = {
+    counterCabut: number | null
+    counterPasang: number | null
+  }
+
+  export type AsetPindahMinAggregateOutputType = {
+    id: string | null
+    asetId: string | null
+    dariBranchId: string | null
+    keBranchId: string | null
+    counterCabut: number | null
+    counterPasang: number | null
+    catatan: string | null
+    olehId: string | null
+    at: Date | null
+  }
+
+  export type AsetPindahMaxAggregateOutputType = {
+    id: string | null
+    asetId: string | null
+    dariBranchId: string | null
+    keBranchId: string | null
+    counterCabut: number | null
+    counterPasang: number | null
+    catatan: string | null
+    olehId: string | null
+    at: Date | null
+  }
+
+  export type AsetPindahCountAggregateOutputType = {
+    id: number
+    asetId: number
+    dariBranchId: number
+    keBranchId: number
+    counterCabut: number
+    counterPasang: number
+    catatan: number
+    olehId: number
+    at: number
+    _all: number
+  }
+
+
+  export type AsetPindahAvgAggregateInputType = {
+    counterCabut?: true
+    counterPasang?: true
+  }
+
+  export type AsetPindahSumAggregateInputType = {
+    counterCabut?: true
+    counterPasang?: true
+  }
+
+  export type AsetPindahMinAggregateInputType = {
+    id?: true
+    asetId?: true
+    dariBranchId?: true
+    keBranchId?: true
+    counterCabut?: true
+    counterPasang?: true
+    catatan?: true
+    olehId?: true
+    at?: true
+  }
+
+  export type AsetPindahMaxAggregateInputType = {
+    id?: true
+    asetId?: true
+    dariBranchId?: true
+    keBranchId?: true
+    counterCabut?: true
+    counterPasang?: true
+    catatan?: true
+    olehId?: true
+    at?: true
+  }
+
+  export type AsetPindahCountAggregateInputType = {
+    id?: true
+    asetId?: true
+    dariBranchId?: true
+    keBranchId?: true
+    counterCabut?: true
+    counterPasang?: true
+    catatan?: true
+    olehId?: true
+    at?: true
+    _all?: true
+  }
+
+  export type AsetPindahAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AsetPindah to aggregate.
+     */
+    where?: AsetPindahWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AsetPindahs to fetch.
+     */
+    orderBy?: AsetPindahOrderByWithRelationInput | AsetPindahOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AsetPindahWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AsetPindahs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AsetPindahs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AsetPindahs
+    **/
+    _count?: true | AsetPindahCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AsetPindahAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AsetPindahSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AsetPindahMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AsetPindahMaxAggregateInputType
+  }
+
+  export type GetAsetPindahAggregateType<T extends AsetPindahAggregateArgs> = {
+        [P in keyof T & keyof AggregateAsetPindah]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAsetPindah[P]>
+      : GetScalarType<T[P], AggregateAsetPindah[P]>
+  }
+
+
+
+
+  export type AsetPindahGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AsetPindahWhereInput
+    orderBy?: AsetPindahOrderByWithAggregationInput | AsetPindahOrderByWithAggregationInput[]
+    by: AsetPindahScalarFieldEnum[] | AsetPindahScalarFieldEnum
+    having?: AsetPindahScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AsetPindahCountAggregateInputType | true
+    _avg?: AsetPindahAvgAggregateInputType
+    _sum?: AsetPindahSumAggregateInputType
+    _min?: AsetPindahMinAggregateInputType
+    _max?: AsetPindahMaxAggregateInputType
+  }
+
+  export type AsetPindahGroupByOutputType = {
+    id: string
+    asetId: string
+    dariBranchId: string | null
+    keBranchId: string | null
+    counterCabut: number | null
+    counterPasang: number | null
+    catatan: string | null
+    olehId: string
+    at: Date
+    _count: AsetPindahCountAggregateOutputType | null
+    _avg: AsetPindahAvgAggregateOutputType | null
+    _sum: AsetPindahSumAggregateOutputType | null
+    _min: AsetPindahMinAggregateOutputType | null
+    _max: AsetPindahMaxAggregateOutputType | null
+  }
+
+  type GetAsetPindahGroupByPayload<T extends AsetPindahGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AsetPindahGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AsetPindahGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AsetPindahGroupByOutputType[P]>
+            : GetScalarType<T[P], AsetPindahGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AsetPindahSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asetId?: boolean
+    dariBranchId?: boolean
+    keBranchId?: boolean
+    counterCabut?: boolean
+    counterPasang?: boolean
+    catatan?: boolean
+    olehId?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["asetPindah"]>
+
+  export type AsetPindahSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asetId?: boolean
+    dariBranchId?: boolean
+    keBranchId?: boolean
+    counterCabut?: boolean
+    counterPasang?: boolean
+    catatan?: boolean
+    olehId?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["asetPindah"]>
+
+  export type AsetPindahSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asetId?: boolean
+    dariBranchId?: boolean
+    keBranchId?: boolean
+    counterCabut?: boolean
+    counterPasang?: boolean
+    catatan?: boolean
+    olehId?: boolean
+    at?: boolean
+  }, ExtArgs["result"]["asetPindah"]>
+
+  export type AsetPindahSelectScalar = {
+    id?: boolean
+    asetId?: boolean
+    dariBranchId?: boolean
+    keBranchId?: boolean
+    counterCabut?: boolean
+    counterPasang?: boolean
+    catatan?: boolean
+    olehId?: boolean
+    at?: boolean
+  }
+
+  export type AsetPindahOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "asetId" | "dariBranchId" | "keBranchId" | "counterCabut" | "counterPasang" | "catatan" | "olehId" | "at", ExtArgs["result"]["asetPindah"]>
+
+  export type $AsetPindahPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AsetPindah"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      asetId: string
+      dariBranchId: string | null
+      keBranchId: string | null
+      counterCabut: number | null
+      counterPasang: number | null
+      catatan: string | null
+      olehId: string
+      at: Date
+    }, ExtArgs["result"]["asetPindah"]>
+    composites: {}
+  }
+
+  type AsetPindahGetPayload<S extends boolean | null | undefined | AsetPindahDefaultArgs> = $Result.GetResult<Prisma.$AsetPindahPayload, S>
+
+  type AsetPindahCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AsetPindahFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AsetPindahCountAggregateInputType | true
+    }
+
+  export interface AsetPindahDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AsetPindah'], meta: { name: 'AsetPindah' } }
+    /**
+     * Find zero or one AsetPindah that matches the filter.
+     * @param {AsetPindahFindUniqueArgs} args - Arguments to find a AsetPindah
+     * @example
+     * // Get one AsetPindah
+     * const asetPindah = await prisma.asetPindah.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AsetPindahFindUniqueArgs>(args: SelectSubset<T, AsetPindahFindUniqueArgs<ExtArgs>>): Prisma__AsetPindahClient<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AsetPindah that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AsetPindahFindUniqueOrThrowArgs} args - Arguments to find a AsetPindah
+     * @example
+     * // Get one AsetPindah
+     * const asetPindah = await prisma.asetPindah.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AsetPindahFindUniqueOrThrowArgs>(args: SelectSubset<T, AsetPindahFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AsetPindahClient<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AsetPindah that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetPindahFindFirstArgs} args - Arguments to find a AsetPindah
+     * @example
+     * // Get one AsetPindah
+     * const asetPindah = await prisma.asetPindah.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AsetPindahFindFirstArgs>(args?: SelectSubset<T, AsetPindahFindFirstArgs<ExtArgs>>): Prisma__AsetPindahClient<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AsetPindah that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetPindahFindFirstOrThrowArgs} args - Arguments to find a AsetPindah
+     * @example
+     * // Get one AsetPindah
+     * const asetPindah = await prisma.asetPindah.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AsetPindahFindFirstOrThrowArgs>(args?: SelectSubset<T, AsetPindahFindFirstOrThrowArgs<ExtArgs>>): Prisma__AsetPindahClient<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AsetPindahs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetPindahFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AsetPindahs
+     * const asetPindahs = await prisma.asetPindah.findMany()
+     * 
+     * // Get first 10 AsetPindahs
+     * const asetPindahs = await prisma.asetPindah.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const asetPindahWithIdOnly = await prisma.asetPindah.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AsetPindahFindManyArgs>(args?: SelectSubset<T, AsetPindahFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AsetPindah.
+     * @param {AsetPindahCreateArgs} args - Arguments to create a AsetPindah.
+     * @example
+     * // Create one AsetPindah
+     * const AsetPindah = await prisma.asetPindah.create({
+     *   data: {
+     *     // ... data to create a AsetPindah
+     *   }
+     * })
+     * 
+     */
+    create<T extends AsetPindahCreateArgs>(args: SelectSubset<T, AsetPindahCreateArgs<ExtArgs>>): Prisma__AsetPindahClient<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AsetPindahs.
+     * @param {AsetPindahCreateManyArgs} args - Arguments to create many AsetPindahs.
+     * @example
+     * // Create many AsetPindahs
+     * const asetPindah = await prisma.asetPindah.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AsetPindahCreateManyArgs>(args?: SelectSubset<T, AsetPindahCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AsetPindahs and returns the data saved in the database.
+     * @param {AsetPindahCreateManyAndReturnArgs} args - Arguments to create many AsetPindahs.
+     * @example
+     * // Create many AsetPindahs
+     * const asetPindah = await prisma.asetPindah.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AsetPindahs and only return the `id`
+     * const asetPindahWithIdOnly = await prisma.asetPindah.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AsetPindahCreateManyAndReturnArgs>(args?: SelectSubset<T, AsetPindahCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AsetPindah.
+     * @param {AsetPindahDeleteArgs} args - Arguments to delete one AsetPindah.
+     * @example
+     * // Delete one AsetPindah
+     * const AsetPindah = await prisma.asetPindah.delete({
+     *   where: {
+     *     // ... filter to delete one AsetPindah
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AsetPindahDeleteArgs>(args: SelectSubset<T, AsetPindahDeleteArgs<ExtArgs>>): Prisma__AsetPindahClient<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AsetPindah.
+     * @param {AsetPindahUpdateArgs} args - Arguments to update one AsetPindah.
+     * @example
+     * // Update one AsetPindah
+     * const asetPindah = await prisma.asetPindah.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AsetPindahUpdateArgs>(args: SelectSubset<T, AsetPindahUpdateArgs<ExtArgs>>): Prisma__AsetPindahClient<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AsetPindahs.
+     * @param {AsetPindahDeleteManyArgs} args - Arguments to filter AsetPindahs to delete.
+     * @example
+     * // Delete a few AsetPindahs
+     * const { count } = await prisma.asetPindah.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AsetPindahDeleteManyArgs>(args?: SelectSubset<T, AsetPindahDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AsetPindahs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetPindahUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AsetPindahs
+     * const asetPindah = await prisma.asetPindah.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AsetPindahUpdateManyArgs>(args: SelectSubset<T, AsetPindahUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AsetPindahs and returns the data updated in the database.
+     * @param {AsetPindahUpdateManyAndReturnArgs} args - Arguments to update many AsetPindahs.
+     * @example
+     * // Update many AsetPindahs
+     * const asetPindah = await prisma.asetPindah.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AsetPindahs and only return the `id`
+     * const asetPindahWithIdOnly = await prisma.asetPindah.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AsetPindahUpdateManyAndReturnArgs>(args: SelectSubset<T, AsetPindahUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AsetPindah.
+     * @param {AsetPindahUpsertArgs} args - Arguments to update or create a AsetPindah.
+     * @example
+     * // Update or create a AsetPindah
+     * const asetPindah = await prisma.asetPindah.upsert({
+     *   create: {
+     *     // ... data to create a AsetPindah
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AsetPindah we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AsetPindahUpsertArgs>(args: SelectSubset<T, AsetPindahUpsertArgs<ExtArgs>>): Prisma__AsetPindahClient<$Result.GetResult<Prisma.$AsetPindahPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AsetPindahs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetPindahCountArgs} args - Arguments to filter AsetPindahs to count.
+     * @example
+     * // Count the number of AsetPindahs
+     * const count = await prisma.asetPindah.count({
+     *   where: {
+     *     // ... the filter for the AsetPindahs we want to count
+     *   }
+     * })
+    **/
+    count<T extends AsetPindahCountArgs>(
+      args?: Subset<T, AsetPindahCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AsetPindahCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AsetPindah.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetPindahAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AsetPindahAggregateArgs>(args: Subset<T, AsetPindahAggregateArgs>): Prisma.PrismaPromise<GetAsetPindahAggregateType<T>>
+
+    /**
+     * Group by AsetPindah.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AsetPindahGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AsetPindahGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AsetPindahGroupByArgs['orderBy'] }
+        : { orderBy?: AsetPindahGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AsetPindahGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAsetPindahGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AsetPindah model
+   */
+  readonly fields: AsetPindahFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AsetPindah.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AsetPindahClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AsetPindah model
+   */
+  interface AsetPindahFieldRefs {
+    readonly id: FieldRef<"AsetPindah", 'String'>
+    readonly asetId: FieldRef<"AsetPindah", 'String'>
+    readonly dariBranchId: FieldRef<"AsetPindah", 'String'>
+    readonly keBranchId: FieldRef<"AsetPindah", 'String'>
+    readonly counterCabut: FieldRef<"AsetPindah", 'Int'>
+    readonly counterPasang: FieldRef<"AsetPindah", 'Int'>
+    readonly catatan: FieldRef<"AsetPindah", 'String'>
+    readonly olehId: FieldRef<"AsetPindah", 'String'>
+    readonly at: FieldRef<"AsetPindah", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AsetPindah findUnique
+   */
+  export type AsetPindahFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * Filter, which AsetPindah to fetch.
+     */
+    where: AsetPindahWhereUniqueInput
+  }
+
+  /**
+   * AsetPindah findUniqueOrThrow
+   */
+  export type AsetPindahFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * Filter, which AsetPindah to fetch.
+     */
+    where: AsetPindahWhereUniqueInput
+  }
+
+  /**
+   * AsetPindah findFirst
+   */
+  export type AsetPindahFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * Filter, which AsetPindah to fetch.
+     */
+    where?: AsetPindahWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AsetPindahs to fetch.
+     */
+    orderBy?: AsetPindahOrderByWithRelationInput | AsetPindahOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AsetPindahs.
+     */
+    cursor?: AsetPindahWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AsetPindahs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AsetPindahs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AsetPindahs.
+     */
+    distinct?: AsetPindahScalarFieldEnum | AsetPindahScalarFieldEnum[]
+  }
+
+  /**
+   * AsetPindah findFirstOrThrow
+   */
+  export type AsetPindahFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * Filter, which AsetPindah to fetch.
+     */
+    where?: AsetPindahWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AsetPindahs to fetch.
+     */
+    orderBy?: AsetPindahOrderByWithRelationInput | AsetPindahOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AsetPindahs.
+     */
+    cursor?: AsetPindahWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AsetPindahs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AsetPindahs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AsetPindahs.
+     */
+    distinct?: AsetPindahScalarFieldEnum | AsetPindahScalarFieldEnum[]
+  }
+
+  /**
+   * AsetPindah findMany
+   */
+  export type AsetPindahFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * Filter, which AsetPindahs to fetch.
+     */
+    where?: AsetPindahWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AsetPindahs to fetch.
+     */
+    orderBy?: AsetPindahOrderByWithRelationInput | AsetPindahOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AsetPindahs.
+     */
+    cursor?: AsetPindahWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AsetPindahs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AsetPindahs.
+     */
+    skip?: number
+    distinct?: AsetPindahScalarFieldEnum | AsetPindahScalarFieldEnum[]
+  }
+
+  /**
+   * AsetPindah create
+   */
+  export type AsetPindahCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AsetPindah.
+     */
+    data: XOR<AsetPindahCreateInput, AsetPindahUncheckedCreateInput>
+  }
+
+  /**
+   * AsetPindah createMany
+   */
+  export type AsetPindahCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AsetPindahs.
+     */
+    data: AsetPindahCreateManyInput | AsetPindahCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AsetPindah createManyAndReturn
+   */
+  export type AsetPindahCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * The data used to create many AsetPindahs.
+     */
+    data: AsetPindahCreateManyInput | AsetPindahCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AsetPindah update
+   */
+  export type AsetPindahUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AsetPindah.
+     */
+    data: XOR<AsetPindahUpdateInput, AsetPindahUncheckedUpdateInput>
+    /**
+     * Choose, which AsetPindah to update.
+     */
+    where: AsetPindahWhereUniqueInput
+  }
+
+  /**
+   * AsetPindah updateMany
+   */
+  export type AsetPindahUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AsetPindahs.
+     */
+    data: XOR<AsetPindahUpdateManyMutationInput, AsetPindahUncheckedUpdateManyInput>
+    /**
+     * Filter which AsetPindahs to update
+     */
+    where?: AsetPindahWhereInput
+    /**
+     * Limit how many AsetPindahs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AsetPindah updateManyAndReturn
+   */
+  export type AsetPindahUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * The data used to update AsetPindahs.
+     */
+    data: XOR<AsetPindahUpdateManyMutationInput, AsetPindahUncheckedUpdateManyInput>
+    /**
+     * Filter which AsetPindahs to update
+     */
+    where?: AsetPindahWhereInput
+    /**
+     * Limit how many AsetPindahs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AsetPindah upsert
+   */
+  export type AsetPindahUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AsetPindah to update in case it exists.
+     */
+    where: AsetPindahWhereUniqueInput
+    /**
+     * In case the AsetPindah found by the `where` argument doesn't exist, create a new AsetPindah with this data.
+     */
+    create: XOR<AsetPindahCreateInput, AsetPindahUncheckedCreateInput>
+    /**
+     * In case the AsetPindah was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AsetPindahUpdateInput, AsetPindahUncheckedUpdateInput>
+  }
+
+  /**
+   * AsetPindah delete
+   */
+  export type AsetPindahDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+    /**
+     * Filter which AsetPindah to delete.
+     */
+    where: AsetPindahWhereUniqueInput
+  }
+
+  /**
+   * AsetPindah deleteMany
+   */
+  export type AsetPindahDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AsetPindahs to delete
+     */
+    where?: AsetPindahWhereInput
+    /**
+     * Limit how many AsetPindahs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AsetPindah without action
+   */
+  export type AsetPindahDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AsetPindah
+     */
+    select?: AsetPindahSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AsetPindah
+     */
+    omit?: AsetPindahOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CounterMesin
+   */
+
+  export type AggregateCounterMesin = {
+    _count: CounterMesinCountAggregateOutputType | null
+    _avg: CounterMesinAvgAggregateOutputType | null
+    _sum: CounterMesinSumAggregateOutputType | null
+    _min: CounterMesinMinAggregateOutputType | null
+    _max: CounterMesinMaxAggregateOutputType | null
+  }
+
+  export type CounterMesinAvgAggregateOutputType = {
+    nilai: number | null
+    nilaiAi: number | null
+  }
+
+  export type CounterMesinSumAggregateOutputType = {
+    nilai: number | null
+    nilaiAi: number | null
+  }
+
+  export type CounterMesinMinAggregateOutputType = {
+    id: string | null
+    asetId: string | null
+    branchId: string | null
+    tanggal: Date | null
+    nilai: number | null
+    nilaiAi: number | null
+    foto: string | null
+    olehId: string | null
+    createdAt: Date | null
+  }
+
+  export type CounterMesinMaxAggregateOutputType = {
+    id: string | null
+    asetId: string | null
+    branchId: string | null
+    tanggal: Date | null
+    nilai: number | null
+    nilaiAi: number | null
+    foto: string | null
+    olehId: string | null
+    createdAt: Date | null
+  }
+
+  export type CounterMesinCountAggregateOutputType = {
+    id: number
+    asetId: number
+    branchId: number
+    tanggal: number
+    nilai: number
+    nilaiAi: number
+    foto: number
+    olehId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type CounterMesinAvgAggregateInputType = {
+    nilai?: true
+    nilaiAi?: true
+  }
+
+  export type CounterMesinSumAggregateInputType = {
+    nilai?: true
+    nilaiAi?: true
+  }
+
+  export type CounterMesinMinAggregateInputType = {
+    id?: true
+    asetId?: true
+    branchId?: true
+    tanggal?: true
+    nilai?: true
+    nilaiAi?: true
+    foto?: true
+    olehId?: true
+    createdAt?: true
+  }
+
+  export type CounterMesinMaxAggregateInputType = {
+    id?: true
+    asetId?: true
+    branchId?: true
+    tanggal?: true
+    nilai?: true
+    nilaiAi?: true
+    foto?: true
+    olehId?: true
+    createdAt?: true
+  }
+
+  export type CounterMesinCountAggregateInputType = {
+    id?: true
+    asetId?: true
+    branchId?: true
+    tanggal?: true
+    nilai?: true
+    nilaiAi?: true
+    foto?: true
+    olehId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type CounterMesinAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CounterMesin to aggregate.
+     */
+    where?: CounterMesinWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CounterMesins to fetch.
+     */
+    orderBy?: CounterMesinOrderByWithRelationInput | CounterMesinOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CounterMesinWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CounterMesins from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CounterMesins.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CounterMesins
+    **/
+    _count?: true | CounterMesinCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CounterMesinAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CounterMesinSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CounterMesinMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CounterMesinMaxAggregateInputType
+  }
+
+  export type GetCounterMesinAggregateType<T extends CounterMesinAggregateArgs> = {
+        [P in keyof T & keyof AggregateCounterMesin]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCounterMesin[P]>
+      : GetScalarType<T[P], AggregateCounterMesin[P]>
+  }
+
+
+
+
+  export type CounterMesinGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CounterMesinWhereInput
+    orderBy?: CounterMesinOrderByWithAggregationInput | CounterMesinOrderByWithAggregationInput[]
+    by: CounterMesinScalarFieldEnum[] | CounterMesinScalarFieldEnum
+    having?: CounterMesinScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CounterMesinCountAggregateInputType | true
+    _avg?: CounterMesinAvgAggregateInputType
+    _sum?: CounterMesinSumAggregateInputType
+    _min?: CounterMesinMinAggregateInputType
+    _max?: CounterMesinMaxAggregateInputType
+  }
+
+  export type CounterMesinGroupByOutputType = {
+    id: string
+    asetId: string
+    branchId: string
+    tanggal: Date
+    nilai: number
+    nilaiAi: number | null
+    foto: string
+    olehId: string
+    createdAt: Date
+    _count: CounterMesinCountAggregateOutputType | null
+    _avg: CounterMesinAvgAggregateOutputType | null
+    _sum: CounterMesinSumAggregateOutputType | null
+    _min: CounterMesinMinAggregateOutputType | null
+    _max: CounterMesinMaxAggregateOutputType | null
+  }
+
+  type GetCounterMesinGroupByPayload<T extends CounterMesinGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CounterMesinGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CounterMesinGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CounterMesinGroupByOutputType[P]>
+            : GetScalarType<T[P], CounterMesinGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CounterMesinSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asetId?: boolean
+    branchId?: boolean
+    tanggal?: boolean
+    nilai?: boolean
+    nilaiAi?: boolean
+    foto?: boolean
+    olehId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["counterMesin"]>
+
+  export type CounterMesinSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asetId?: boolean
+    branchId?: boolean
+    tanggal?: boolean
+    nilai?: boolean
+    nilaiAi?: boolean
+    foto?: boolean
+    olehId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["counterMesin"]>
+
+  export type CounterMesinSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    asetId?: boolean
+    branchId?: boolean
+    tanggal?: boolean
+    nilai?: boolean
+    nilaiAi?: boolean
+    foto?: boolean
+    olehId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["counterMesin"]>
+
+  export type CounterMesinSelectScalar = {
+    id?: boolean
+    asetId?: boolean
+    branchId?: boolean
+    tanggal?: boolean
+    nilai?: boolean
+    nilaiAi?: boolean
+    foto?: boolean
+    olehId?: boolean
+    createdAt?: boolean
+  }
+
+  export type CounterMesinOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "asetId" | "branchId" | "tanggal" | "nilai" | "nilaiAi" | "foto" | "olehId" | "createdAt", ExtArgs["result"]["counterMesin"]>
+
+  export type $CounterMesinPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CounterMesin"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      asetId: string
+      branchId: string
+      tanggal: Date
+      nilai: number
+      nilaiAi: number | null
+      foto: string
+      olehId: string
+      createdAt: Date
+    }, ExtArgs["result"]["counterMesin"]>
+    composites: {}
+  }
+
+  type CounterMesinGetPayload<S extends boolean | null | undefined | CounterMesinDefaultArgs> = $Result.GetResult<Prisma.$CounterMesinPayload, S>
+
+  type CounterMesinCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CounterMesinFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CounterMesinCountAggregateInputType | true
+    }
+
+  export interface CounterMesinDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CounterMesin'], meta: { name: 'CounterMesin' } }
+    /**
+     * Find zero or one CounterMesin that matches the filter.
+     * @param {CounterMesinFindUniqueArgs} args - Arguments to find a CounterMesin
+     * @example
+     * // Get one CounterMesin
+     * const counterMesin = await prisma.counterMesin.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CounterMesinFindUniqueArgs>(args: SelectSubset<T, CounterMesinFindUniqueArgs<ExtArgs>>): Prisma__CounterMesinClient<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CounterMesin that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CounterMesinFindUniqueOrThrowArgs} args - Arguments to find a CounterMesin
+     * @example
+     * // Get one CounterMesin
+     * const counterMesin = await prisma.counterMesin.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CounterMesinFindUniqueOrThrowArgs>(args: SelectSubset<T, CounterMesinFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CounterMesinClient<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CounterMesin that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CounterMesinFindFirstArgs} args - Arguments to find a CounterMesin
+     * @example
+     * // Get one CounterMesin
+     * const counterMesin = await prisma.counterMesin.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CounterMesinFindFirstArgs>(args?: SelectSubset<T, CounterMesinFindFirstArgs<ExtArgs>>): Prisma__CounterMesinClient<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CounterMesin that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CounterMesinFindFirstOrThrowArgs} args - Arguments to find a CounterMesin
+     * @example
+     * // Get one CounterMesin
+     * const counterMesin = await prisma.counterMesin.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CounterMesinFindFirstOrThrowArgs>(args?: SelectSubset<T, CounterMesinFindFirstOrThrowArgs<ExtArgs>>): Prisma__CounterMesinClient<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CounterMesins that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CounterMesinFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CounterMesins
+     * const counterMesins = await prisma.counterMesin.findMany()
+     * 
+     * // Get first 10 CounterMesins
+     * const counterMesins = await prisma.counterMesin.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const counterMesinWithIdOnly = await prisma.counterMesin.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CounterMesinFindManyArgs>(args?: SelectSubset<T, CounterMesinFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CounterMesin.
+     * @param {CounterMesinCreateArgs} args - Arguments to create a CounterMesin.
+     * @example
+     * // Create one CounterMesin
+     * const CounterMesin = await prisma.counterMesin.create({
+     *   data: {
+     *     // ... data to create a CounterMesin
+     *   }
+     * })
+     * 
+     */
+    create<T extends CounterMesinCreateArgs>(args: SelectSubset<T, CounterMesinCreateArgs<ExtArgs>>): Prisma__CounterMesinClient<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CounterMesins.
+     * @param {CounterMesinCreateManyArgs} args - Arguments to create many CounterMesins.
+     * @example
+     * // Create many CounterMesins
+     * const counterMesin = await prisma.counterMesin.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CounterMesinCreateManyArgs>(args?: SelectSubset<T, CounterMesinCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CounterMesins and returns the data saved in the database.
+     * @param {CounterMesinCreateManyAndReturnArgs} args - Arguments to create many CounterMesins.
+     * @example
+     * // Create many CounterMesins
+     * const counterMesin = await prisma.counterMesin.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CounterMesins and only return the `id`
+     * const counterMesinWithIdOnly = await prisma.counterMesin.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CounterMesinCreateManyAndReturnArgs>(args?: SelectSubset<T, CounterMesinCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CounterMesin.
+     * @param {CounterMesinDeleteArgs} args - Arguments to delete one CounterMesin.
+     * @example
+     * // Delete one CounterMesin
+     * const CounterMesin = await prisma.counterMesin.delete({
+     *   where: {
+     *     // ... filter to delete one CounterMesin
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CounterMesinDeleteArgs>(args: SelectSubset<T, CounterMesinDeleteArgs<ExtArgs>>): Prisma__CounterMesinClient<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CounterMesin.
+     * @param {CounterMesinUpdateArgs} args - Arguments to update one CounterMesin.
+     * @example
+     * // Update one CounterMesin
+     * const counterMesin = await prisma.counterMesin.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CounterMesinUpdateArgs>(args: SelectSubset<T, CounterMesinUpdateArgs<ExtArgs>>): Prisma__CounterMesinClient<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CounterMesins.
+     * @param {CounterMesinDeleteManyArgs} args - Arguments to filter CounterMesins to delete.
+     * @example
+     * // Delete a few CounterMesins
+     * const { count } = await prisma.counterMesin.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CounterMesinDeleteManyArgs>(args?: SelectSubset<T, CounterMesinDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CounterMesins.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CounterMesinUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CounterMesins
+     * const counterMesin = await prisma.counterMesin.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CounterMesinUpdateManyArgs>(args: SelectSubset<T, CounterMesinUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CounterMesins and returns the data updated in the database.
+     * @param {CounterMesinUpdateManyAndReturnArgs} args - Arguments to update many CounterMesins.
+     * @example
+     * // Update many CounterMesins
+     * const counterMesin = await prisma.counterMesin.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CounterMesins and only return the `id`
+     * const counterMesinWithIdOnly = await prisma.counterMesin.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CounterMesinUpdateManyAndReturnArgs>(args: SelectSubset<T, CounterMesinUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CounterMesin.
+     * @param {CounterMesinUpsertArgs} args - Arguments to update or create a CounterMesin.
+     * @example
+     * // Update or create a CounterMesin
+     * const counterMesin = await prisma.counterMesin.upsert({
+     *   create: {
+     *     // ... data to create a CounterMesin
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CounterMesin we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CounterMesinUpsertArgs>(args: SelectSubset<T, CounterMesinUpsertArgs<ExtArgs>>): Prisma__CounterMesinClient<$Result.GetResult<Prisma.$CounterMesinPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CounterMesins.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CounterMesinCountArgs} args - Arguments to filter CounterMesins to count.
+     * @example
+     * // Count the number of CounterMesins
+     * const count = await prisma.counterMesin.count({
+     *   where: {
+     *     // ... the filter for the CounterMesins we want to count
+     *   }
+     * })
+    **/
+    count<T extends CounterMesinCountArgs>(
+      args?: Subset<T, CounterMesinCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CounterMesinCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CounterMesin.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CounterMesinAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CounterMesinAggregateArgs>(args: Subset<T, CounterMesinAggregateArgs>): Prisma.PrismaPromise<GetCounterMesinAggregateType<T>>
+
+    /**
+     * Group by CounterMesin.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CounterMesinGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CounterMesinGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CounterMesinGroupByArgs['orderBy'] }
+        : { orderBy?: CounterMesinGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CounterMesinGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCounterMesinGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CounterMesin model
+   */
+  readonly fields: CounterMesinFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CounterMesin.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CounterMesinClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CounterMesin model
+   */
+  interface CounterMesinFieldRefs {
+    readonly id: FieldRef<"CounterMesin", 'String'>
+    readonly asetId: FieldRef<"CounterMesin", 'String'>
+    readonly branchId: FieldRef<"CounterMesin", 'String'>
+    readonly tanggal: FieldRef<"CounterMesin", 'DateTime'>
+    readonly nilai: FieldRef<"CounterMesin", 'Int'>
+    readonly nilaiAi: FieldRef<"CounterMesin", 'Int'>
+    readonly foto: FieldRef<"CounterMesin", 'String'>
+    readonly olehId: FieldRef<"CounterMesin", 'String'>
+    readonly createdAt: FieldRef<"CounterMesin", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CounterMesin findUnique
+   */
+  export type CounterMesinFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * Filter, which CounterMesin to fetch.
+     */
+    where: CounterMesinWhereUniqueInput
+  }
+
+  /**
+   * CounterMesin findUniqueOrThrow
+   */
+  export type CounterMesinFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * Filter, which CounterMesin to fetch.
+     */
+    where: CounterMesinWhereUniqueInput
+  }
+
+  /**
+   * CounterMesin findFirst
+   */
+  export type CounterMesinFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * Filter, which CounterMesin to fetch.
+     */
+    where?: CounterMesinWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CounterMesins to fetch.
+     */
+    orderBy?: CounterMesinOrderByWithRelationInput | CounterMesinOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CounterMesins.
+     */
+    cursor?: CounterMesinWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CounterMesins from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CounterMesins.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CounterMesins.
+     */
+    distinct?: CounterMesinScalarFieldEnum | CounterMesinScalarFieldEnum[]
+  }
+
+  /**
+   * CounterMesin findFirstOrThrow
+   */
+  export type CounterMesinFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * Filter, which CounterMesin to fetch.
+     */
+    where?: CounterMesinWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CounterMesins to fetch.
+     */
+    orderBy?: CounterMesinOrderByWithRelationInput | CounterMesinOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CounterMesins.
+     */
+    cursor?: CounterMesinWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CounterMesins from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CounterMesins.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CounterMesins.
+     */
+    distinct?: CounterMesinScalarFieldEnum | CounterMesinScalarFieldEnum[]
+  }
+
+  /**
+   * CounterMesin findMany
+   */
+  export type CounterMesinFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * Filter, which CounterMesins to fetch.
+     */
+    where?: CounterMesinWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CounterMesins to fetch.
+     */
+    orderBy?: CounterMesinOrderByWithRelationInput | CounterMesinOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CounterMesins.
+     */
+    cursor?: CounterMesinWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CounterMesins from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CounterMesins.
+     */
+    skip?: number
+    distinct?: CounterMesinScalarFieldEnum | CounterMesinScalarFieldEnum[]
+  }
+
+  /**
+   * CounterMesin create
+   */
+  export type CounterMesinCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * The data needed to create a CounterMesin.
+     */
+    data: XOR<CounterMesinCreateInput, CounterMesinUncheckedCreateInput>
+  }
+
+  /**
+   * CounterMesin createMany
+   */
+  export type CounterMesinCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CounterMesins.
+     */
+    data: CounterMesinCreateManyInput | CounterMesinCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CounterMesin createManyAndReturn
+   */
+  export type CounterMesinCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * The data used to create many CounterMesins.
+     */
+    data: CounterMesinCreateManyInput | CounterMesinCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CounterMesin update
+   */
+  export type CounterMesinUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * The data needed to update a CounterMesin.
+     */
+    data: XOR<CounterMesinUpdateInput, CounterMesinUncheckedUpdateInput>
+    /**
+     * Choose, which CounterMesin to update.
+     */
+    where: CounterMesinWhereUniqueInput
+  }
+
+  /**
+   * CounterMesin updateMany
+   */
+  export type CounterMesinUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CounterMesins.
+     */
+    data: XOR<CounterMesinUpdateManyMutationInput, CounterMesinUncheckedUpdateManyInput>
+    /**
+     * Filter which CounterMesins to update
+     */
+    where?: CounterMesinWhereInput
+    /**
+     * Limit how many CounterMesins to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CounterMesin updateManyAndReturn
+   */
+  export type CounterMesinUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * The data used to update CounterMesins.
+     */
+    data: XOR<CounterMesinUpdateManyMutationInput, CounterMesinUncheckedUpdateManyInput>
+    /**
+     * Filter which CounterMesins to update
+     */
+    where?: CounterMesinWhereInput
+    /**
+     * Limit how many CounterMesins to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CounterMesin upsert
+   */
+  export type CounterMesinUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * The filter to search for the CounterMesin to update in case it exists.
+     */
+    where: CounterMesinWhereUniqueInput
+    /**
+     * In case the CounterMesin found by the `where` argument doesn't exist, create a new CounterMesin with this data.
+     */
+    create: XOR<CounterMesinCreateInput, CounterMesinUncheckedCreateInput>
+    /**
+     * In case the CounterMesin was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CounterMesinUpdateInput, CounterMesinUncheckedUpdateInput>
+  }
+
+  /**
+   * CounterMesin delete
+   */
+  export type CounterMesinDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+    /**
+     * Filter which CounterMesin to delete.
+     */
+    where: CounterMesinWhereUniqueInput
+  }
+
+  /**
+   * CounterMesin deleteMany
+   */
+  export type CounterMesinDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CounterMesins to delete
+     */
+    where?: CounterMesinWhereInput
+    /**
+     * Limit how many CounterMesins to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CounterMesin without action
+   */
+  export type CounterMesinDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CounterMesin
+     */
+    select?: CounterMesinSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CounterMesin
+     */
+    omit?: CounterMesinOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -140443,6 +143995,56 @@ export namespace Prisma {
   };
 
   export type StatusMateriScalarFieldEnum = (typeof StatusMateriScalarFieldEnum)[keyof typeof StatusMateriScalarFieldEnum]
+
+
+  export const AsetScalarFieldEnum: {
+    id: 'id',
+    kode: 'kode',
+    nama: 'nama',
+    jenis: 'jenis',
+    merek: 'merek',
+    model: 'model',
+    serial: 'serial',
+    branchId: 'branchId',
+    status: 'status',
+    tglBeli: 'tglBeli',
+    catatan: 'catatan',
+    profil: 'profil',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AsetScalarFieldEnum = (typeof AsetScalarFieldEnum)[keyof typeof AsetScalarFieldEnum]
+
+
+  export const AsetPindahScalarFieldEnum: {
+    id: 'id',
+    asetId: 'asetId',
+    dariBranchId: 'dariBranchId',
+    keBranchId: 'keBranchId',
+    counterCabut: 'counterCabut',
+    counterPasang: 'counterPasang',
+    catatan: 'catatan',
+    olehId: 'olehId',
+    at: 'at'
+  };
+
+  export type AsetPindahScalarFieldEnum = (typeof AsetPindahScalarFieldEnum)[keyof typeof AsetPindahScalarFieldEnum]
+
+
+  export const CounterMesinScalarFieldEnum: {
+    id: 'id',
+    asetId: 'asetId',
+    branchId: 'branchId',
+    tanggal: 'tanggal',
+    nilai: 'nilai',
+    nilaiAi: 'nilaiAi',
+    foto: 'foto',
+    olehId: 'olehId',
+    createdAt: 'createdAt'
+  };
+
+  export type CounterMesinScalarFieldEnum = (typeof CounterMesinScalarFieldEnum)[keyof typeof CounterMesinScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -149433,6 +153035,252 @@ export namespace Prisma {
     aktif?: BoolWithAggregatesFilter<"StatusMateri"> | boolean
     createdById?: StringWithAggregatesFilter<"StatusMateri"> | string
     createdAt?: DateTimeWithAggregatesFilter<"StatusMateri"> | Date | string
+  }
+
+  export type AsetWhereInput = {
+    AND?: AsetWhereInput | AsetWhereInput[]
+    OR?: AsetWhereInput[]
+    NOT?: AsetWhereInput | AsetWhereInput[]
+    id?: StringFilter<"Aset"> | string
+    kode?: StringFilter<"Aset"> | string
+    nama?: StringFilter<"Aset"> | string
+    jenis?: StringFilter<"Aset"> | string
+    merek?: StringNullableFilter<"Aset"> | string | null
+    model?: StringNullableFilter<"Aset"> | string | null
+    serial?: StringNullableFilter<"Aset"> | string | null
+    branchId?: StringNullableFilter<"Aset"> | string | null
+    status?: StringFilter<"Aset"> | string
+    tglBeli?: DateTimeNullableFilter<"Aset"> | Date | string | null
+    catatan?: StringNullableFilter<"Aset"> | string | null
+    profil?: JsonNullableFilter<"Aset">
+    createdAt?: DateTimeFilter<"Aset"> | Date | string
+    updatedAt?: DateTimeFilter<"Aset"> | Date | string
+  }
+
+  export type AsetOrderByWithRelationInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    jenis?: SortOrder
+    merek?: SortOrderInput | SortOrder
+    model?: SortOrderInput | SortOrder
+    serial?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
+    status?: SortOrder
+    tglBeli?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    profil?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AsetWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    kode?: string
+    AND?: AsetWhereInput | AsetWhereInput[]
+    OR?: AsetWhereInput[]
+    NOT?: AsetWhereInput | AsetWhereInput[]
+    nama?: StringFilter<"Aset"> | string
+    jenis?: StringFilter<"Aset"> | string
+    merek?: StringNullableFilter<"Aset"> | string | null
+    model?: StringNullableFilter<"Aset"> | string | null
+    serial?: StringNullableFilter<"Aset"> | string | null
+    branchId?: StringNullableFilter<"Aset"> | string | null
+    status?: StringFilter<"Aset"> | string
+    tglBeli?: DateTimeNullableFilter<"Aset"> | Date | string | null
+    catatan?: StringNullableFilter<"Aset"> | string | null
+    profil?: JsonNullableFilter<"Aset">
+    createdAt?: DateTimeFilter<"Aset"> | Date | string
+    updatedAt?: DateTimeFilter<"Aset"> | Date | string
+  }, "id" | "kode">
+
+  export type AsetOrderByWithAggregationInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    jenis?: SortOrder
+    merek?: SortOrderInput | SortOrder
+    model?: SortOrderInput | SortOrder
+    serial?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
+    status?: SortOrder
+    tglBeli?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    profil?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AsetCountOrderByAggregateInput
+    _max?: AsetMaxOrderByAggregateInput
+    _min?: AsetMinOrderByAggregateInput
+  }
+
+  export type AsetScalarWhereWithAggregatesInput = {
+    AND?: AsetScalarWhereWithAggregatesInput | AsetScalarWhereWithAggregatesInput[]
+    OR?: AsetScalarWhereWithAggregatesInput[]
+    NOT?: AsetScalarWhereWithAggregatesInput | AsetScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Aset"> | string
+    kode?: StringWithAggregatesFilter<"Aset"> | string
+    nama?: StringWithAggregatesFilter<"Aset"> | string
+    jenis?: StringWithAggregatesFilter<"Aset"> | string
+    merek?: StringNullableWithAggregatesFilter<"Aset"> | string | null
+    model?: StringNullableWithAggregatesFilter<"Aset"> | string | null
+    serial?: StringNullableWithAggregatesFilter<"Aset"> | string | null
+    branchId?: StringNullableWithAggregatesFilter<"Aset"> | string | null
+    status?: StringWithAggregatesFilter<"Aset"> | string
+    tglBeli?: DateTimeNullableWithAggregatesFilter<"Aset"> | Date | string | null
+    catatan?: StringNullableWithAggregatesFilter<"Aset"> | string | null
+    profil?: JsonNullableWithAggregatesFilter<"Aset">
+    createdAt?: DateTimeWithAggregatesFilter<"Aset"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Aset"> | Date | string
+  }
+
+  export type AsetPindahWhereInput = {
+    AND?: AsetPindahWhereInput | AsetPindahWhereInput[]
+    OR?: AsetPindahWhereInput[]
+    NOT?: AsetPindahWhereInput | AsetPindahWhereInput[]
+    id?: StringFilter<"AsetPindah"> | string
+    asetId?: StringFilter<"AsetPindah"> | string
+    dariBranchId?: StringNullableFilter<"AsetPindah"> | string | null
+    keBranchId?: StringNullableFilter<"AsetPindah"> | string | null
+    counterCabut?: IntNullableFilter<"AsetPindah"> | number | null
+    counterPasang?: IntNullableFilter<"AsetPindah"> | number | null
+    catatan?: StringNullableFilter<"AsetPindah"> | string | null
+    olehId?: StringFilter<"AsetPindah"> | string
+    at?: DateTimeFilter<"AsetPindah"> | Date | string
+  }
+
+  export type AsetPindahOrderByWithRelationInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    dariBranchId?: SortOrderInput | SortOrder
+    keBranchId?: SortOrderInput | SortOrder
+    counterCabut?: SortOrderInput | SortOrder
+    counterPasang?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    olehId?: SortOrder
+    at?: SortOrder
+  }
+
+  export type AsetPindahWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AsetPindahWhereInput | AsetPindahWhereInput[]
+    OR?: AsetPindahWhereInput[]
+    NOT?: AsetPindahWhereInput | AsetPindahWhereInput[]
+    asetId?: StringFilter<"AsetPindah"> | string
+    dariBranchId?: StringNullableFilter<"AsetPindah"> | string | null
+    keBranchId?: StringNullableFilter<"AsetPindah"> | string | null
+    counterCabut?: IntNullableFilter<"AsetPindah"> | number | null
+    counterPasang?: IntNullableFilter<"AsetPindah"> | number | null
+    catatan?: StringNullableFilter<"AsetPindah"> | string | null
+    olehId?: StringFilter<"AsetPindah"> | string
+    at?: DateTimeFilter<"AsetPindah"> | Date | string
+  }, "id">
+
+  export type AsetPindahOrderByWithAggregationInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    dariBranchId?: SortOrderInput | SortOrder
+    keBranchId?: SortOrderInput | SortOrder
+    counterCabut?: SortOrderInput | SortOrder
+    counterPasang?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    olehId?: SortOrder
+    at?: SortOrder
+    _count?: AsetPindahCountOrderByAggregateInput
+    _avg?: AsetPindahAvgOrderByAggregateInput
+    _max?: AsetPindahMaxOrderByAggregateInput
+    _min?: AsetPindahMinOrderByAggregateInput
+    _sum?: AsetPindahSumOrderByAggregateInput
+  }
+
+  export type AsetPindahScalarWhereWithAggregatesInput = {
+    AND?: AsetPindahScalarWhereWithAggregatesInput | AsetPindahScalarWhereWithAggregatesInput[]
+    OR?: AsetPindahScalarWhereWithAggregatesInput[]
+    NOT?: AsetPindahScalarWhereWithAggregatesInput | AsetPindahScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AsetPindah"> | string
+    asetId?: StringWithAggregatesFilter<"AsetPindah"> | string
+    dariBranchId?: StringNullableWithAggregatesFilter<"AsetPindah"> | string | null
+    keBranchId?: StringNullableWithAggregatesFilter<"AsetPindah"> | string | null
+    counterCabut?: IntNullableWithAggregatesFilter<"AsetPindah"> | number | null
+    counterPasang?: IntNullableWithAggregatesFilter<"AsetPindah"> | number | null
+    catatan?: StringNullableWithAggregatesFilter<"AsetPindah"> | string | null
+    olehId?: StringWithAggregatesFilter<"AsetPindah"> | string
+    at?: DateTimeWithAggregatesFilter<"AsetPindah"> | Date | string
+  }
+
+  export type CounterMesinWhereInput = {
+    AND?: CounterMesinWhereInput | CounterMesinWhereInput[]
+    OR?: CounterMesinWhereInput[]
+    NOT?: CounterMesinWhereInput | CounterMesinWhereInput[]
+    id?: StringFilter<"CounterMesin"> | string
+    asetId?: StringFilter<"CounterMesin"> | string
+    branchId?: StringFilter<"CounterMesin"> | string
+    tanggal?: DateTimeFilter<"CounterMesin"> | Date | string
+    nilai?: IntFilter<"CounterMesin"> | number
+    nilaiAi?: IntNullableFilter<"CounterMesin"> | number | null
+    foto?: StringFilter<"CounterMesin"> | string
+    olehId?: StringFilter<"CounterMesin"> | string
+    createdAt?: DateTimeFilter<"CounterMesin"> | Date | string
+  }
+
+  export type CounterMesinOrderByWithRelationInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    branchId?: SortOrder
+    tanggal?: SortOrder
+    nilai?: SortOrder
+    nilaiAi?: SortOrderInput | SortOrder
+    foto?: SortOrder
+    olehId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CounterMesinWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    asetId_tanggal?: CounterMesinAsetIdTanggalCompoundUniqueInput
+    AND?: CounterMesinWhereInput | CounterMesinWhereInput[]
+    OR?: CounterMesinWhereInput[]
+    NOT?: CounterMesinWhereInput | CounterMesinWhereInput[]
+    asetId?: StringFilter<"CounterMesin"> | string
+    branchId?: StringFilter<"CounterMesin"> | string
+    tanggal?: DateTimeFilter<"CounterMesin"> | Date | string
+    nilai?: IntFilter<"CounterMesin"> | number
+    nilaiAi?: IntNullableFilter<"CounterMesin"> | number | null
+    foto?: StringFilter<"CounterMesin"> | string
+    olehId?: StringFilter<"CounterMesin"> | string
+    createdAt?: DateTimeFilter<"CounterMesin"> | Date | string
+  }, "id" | "asetId_tanggal">
+
+  export type CounterMesinOrderByWithAggregationInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    branchId?: SortOrder
+    tanggal?: SortOrder
+    nilai?: SortOrder
+    nilaiAi?: SortOrderInput | SortOrder
+    foto?: SortOrder
+    olehId?: SortOrder
+    createdAt?: SortOrder
+    _count?: CounterMesinCountOrderByAggregateInput
+    _avg?: CounterMesinAvgOrderByAggregateInput
+    _max?: CounterMesinMaxOrderByAggregateInput
+    _min?: CounterMesinMinOrderByAggregateInput
+    _sum?: CounterMesinSumOrderByAggregateInput
+  }
+
+  export type CounterMesinScalarWhereWithAggregatesInput = {
+    AND?: CounterMesinScalarWhereWithAggregatesInput | CounterMesinScalarWhereWithAggregatesInput[]
+    OR?: CounterMesinScalarWhereWithAggregatesInput[]
+    NOT?: CounterMesinScalarWhereWithAggregatesInput | CounterMesinScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CounterMesin"> | string
+    asetId?: StringWithAggregatesFilter<"CounterMesin"> | string
+    branchId?: StringWithAggregatesFilter<"CounterMesin"> | string
+    tanggal?: DateTimeWithAggregatesFilter<"CounterMesin"> | Date | string
+    nilai?: IntWithAggregatesFilter<"CounterMesin"> | number
+    nilaiAi?: IntNullableWithAggregatesFilter<"CounterMesin"> | number | null
+    foto?: StringWithAggregatesFilter<"CounterMesin"> | string
+    olehId?: StringWithAggregatesFilter<"CounterMesin"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"CounterMesin"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -159311,6 +163159,293 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AsetCreateInput = {
+    id?: string
+    kode: string
+    nama: string
+    jenis: string
+    merek?: string | null
+    model?: string | null
+    serial?: string | null
+    branchId?: string | null
+    status?: string
+    tglBeli?: Date | string | null
+    catatan?: string | null
+    profil?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AsetUncheckedCreateInput = {
+    id?: string
+    kode: string
+    nama: string
+    jenis: string
+    merek?: string | null
+    model?: string | null
+    serial?: string | null
+    branchId?: string | null
+    status?: string
+    tglBeli?: Date | string | null
+    catatan?: string | null
+    profil?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AsetUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    merek?: NullableStringFieldUpdateOperationsInput | string | null
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    serial?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    tglBeli?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    profil?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AsetUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    merek?: NullableStringFieldUpdateOperationsInput | string | null
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    serial?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    tglBeli?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    profil?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AsetCreateManyInput = {
+    id?: string
+    kode: string
+    nama: string
+    jenis: string
+    merek?: string | null
+    model?: string | null
+    serial?: string | null
+    branchId?: string | null
+    status?: string
+    tglBeli?: Date | string | null
+    catatan?: string | null
+    profil?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AsetUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    merek?: NullableStringFieldUpdateOperationsInput | string | null
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    serial?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    tglBeli?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    profil?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AsetUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kode?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    merek?: NullableStringFieldUpdateOperationsInput | string | null
+    model?: NullableStringFieldUpdateOperationsInput | string | null
+    serial?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    tglBeli?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    profil?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AsetPindahCreateInput = {
+    id?: string
+    asetId: string
+    dariBranchId?: string | null
+    keBranchId?: string | null
+    counterCabut?: number | null
+    counterPasang?: number | null
+    catatan?: string | null
+    olehId: string
+    at?: Date | string
+  }
+
+  export type AsetPindahUncheckedCreateInput = {
+    id?: string
+    asetId: string
+    dariBranchId?: string | null
+    keBranchId?: string | null
+    counterCabut?: number | null
+    counterPasang?: number | null
+    catatan?: string | null
+    olehId: string
+    at?: Date | string
+  }
+
+  export type AsetPindahUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asetId?: StringFieldUpdateOperationsInput | string
+    dariBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    keBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    counterCabut?: NullableIntFieldUpdateOperationsInput | number | null
+    counterPasang?: NullableIntFieldUpdateOperationsInput | number | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    olehId?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AsetPindahUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asetId?: StringFieldUpdateOperationsInput | string
+    dariBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    keBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    counterCabut?: NullableIntFieldUpdateOperationsInput | number | null
+    counterPasang?: NullableIntFieldUpdateOperationsInput | number | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    olehId?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AsetPindahCreateManyInput = {
+    id?: string
+    asetId: string
+    dariBranchId?: string | null
+    keBranchId?: string | null
+    counterCabut?: number | null
+    counterPasang?: number | null
+    catatan?: string | null
+    olehId: string
+    at?: Date | string
+  }
+
+  export type AsetPindahUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asetId?: StringFieldUpdateOperationsInput | string
+    dariBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    keBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    counterCabut?: NullableIntFieldUpdateOperationsInput | number | null
+    counterPasang?: NullableIntFieldUpdateOperationsInput | number | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    olehId?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AsetPindahUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asetId?: StringFieldUpdateOperationsInput | string
+    dariBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    keBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    counterCabut?: NullableIntFieldUpdateOperationsInput | number | null
+    counterPasang?: NullableIntFieldUpdateOperationsInput | number | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    olehId?: StringFieldUpdateOperationsInput | string
+    at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CounterMesinCreateInput = {
+    id?: string
+    asetId: string
+    branchId: string
+    tanggal: Date | string
+    nilai: number
+    nilaiAi?: number | null
+    foto: string
+    olehId: string
+    createdAt?: Date | string
+  }
+
+  export type CounterMesinUncheckedCreateInput = {
+    id?: string
+    asetId: string
+    branchId: string
+    tanggal: Date | string
+    nilai: number
+    nilaiAi?: number | null
+    foto: string
+    olehId: string
+    createdAt?: Date | string
+  }
+
+  export type CounterMesinUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asetId?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    nilai?: IntFieldUpdateOperationsInput | number
+    nilaiAi?: NullableIntFieldUpdateOperationsInput | number | null
+    foto?: StringFieldUpdateOperationsInput | string
+    olehId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CounterMesinUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asetId?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    nilai?: IntFieldUpdateOperationsInput | number
+    nilaiAi?: NullableIntFieldUpdateOperationsInput | number | null
+    foto?: StringFieldUpdateOperationsInput | string
+    olehId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CounterMesinCreateManyInput = {
+    id?: string
+    asetId: string
+    branchId: string
+    tanggal: Date | string
+    nilai: number
+    nilaiAi?: number | null
+    foto: string
+    olehId: string
+    createdAt?: Date | string
+  }
+
+  export type CounterMesinUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asetId?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    nilai?: IntFieldUpdateOperationsInput | number
+    nilaiAi?: NullableIntFieldUpdateOperationsInput | number | null
+    foto?: StringFieldUpdateOperationsInput | string
+    olehId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CounterMesinUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    asetId?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    nilai?: IntFieldUpdateOperationsInput | number
+    nilaiAi?: NullableIntFieldUpdateOperationsInput | number | null
+    foto?: StringFieldUpdateOperationsInput | string
+    olehId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -165030,6 +169165,152 @@ export namespace Prisma {
   export type StatusMateriSumOrderByAggregateInput = {
     harga?: SortOrder
     hargaNormal?: SortOrder
+  }
+
+  export type AsetCountOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    jenis?: SortOrder
+    merek?: SortOrder
+    model?: SortOrder
+    serial?: SortOrder
+    branchId?: SortOrder
+    status?: SortOrder
+    tglBeli?: SortOrder
+    catatan?: SortOrder
+    profil?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AsetMaxOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    jenis?: SortOrder
+    merek?: SortOrder
+    model?: SortOrder
+    serial?: SortOrder
+    branchId?: SortOrder
+    status?: SortOrder
+    tglBeli?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AsetMinOrderByAggregateInput = {
+    id?: SortOrder
+    kode?: SortOrder
+    nama?: SortOrder
+    jenis?: SortOrder
+    merek?: SortOrder
+    model?: SortOrder
+    serial?: SortOrder
+    branchId?: SortOrder
+    status?: SortOrder
+    tglBeli?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AsetPindahCountOrderByAggregateInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    dariBranchId?: SortOrder
+    keBranchId?: SortOrder
+    counterCabut?: SortOrder
+    counterPasang?: SortOrder
+    catatan?: SortOrder
+    olehId?: SortOrder
+    at?: SortOrder
+  }
+
+  export type AsetPindahAvgOrderByAggregateInput = {
+    counterCabut?: SortOrder
+    counterPasang?: SortOrder
+  }
+
+  export type AsetPindahMaxOrderByAggregateInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    dariBranchId?: SortOrder
+    keBranchId?: SortOrder
+    counterCabut?: SortOrder
+    counterPasang?: SortOrder
+    catatan?: SortOrder
+    olehId?: SortOrder
+    at?: SortOrder
+  }
+
+  export type AsetPindahMinOrderByAggregateInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    dariBranchId?: SortOrder
+    keBranchId?: SortOrder
+    counterCabut?: SortOrder
+    counterPasang?: SortOrder
+    catatan?: SortOrder
+    olehId?: SortOrder
+    at?: SortOrder
+  }
+
+  export type AsetPindahSumOrderByAggregateInput = {
+    counterCabut?: SortOrder
+    counterPasang?: SortOrder
+  }
+
+  export type CounterMesinAsetIdTanggalCompoundUniqueInput = {
+    asetId: string
+    tanggal: Date | string
+  }
+
+  export type CounterMesinCountOrderByAggregateInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    branchId?: SortOrder
+    tanggal?: SortOrder
+    nilai?: SortOrder
+    nilaiAi?: SortOrder
+    foto?: SortOrder
+    olehId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CounterMesinAvgOrderByAggregateInput = {
+    nilai?: SortOrder
+    nilaiAi?: SortOrder
+  }
+
+  export type CounterMesinMaxOrderByAggregateInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    branchId?: SortOrder
+    tanggal?: SortOrder
+    nilai?: SortOrder
+    nilaiAi?: SortOrder
+    foto?: SortOrder
+    olehId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CounterMesinMinOrderByAggregateInput = {
+    id?: SortOrder
+    asetId?: SortOrder
+    branchId?: SortOrder
+    tanggal?: SortOrder
+    nilai?: SortOrder
+    nilaiAi?: SortOrder
+    foto?: SortOrder
+    olehId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CounterMesinSumOrderByAggregateInput = {
+    nilai?: SortOrder
+    nilaiAi?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {

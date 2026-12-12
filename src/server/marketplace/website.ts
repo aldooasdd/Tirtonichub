@@ -239,6 +239,9 @@ export type WebChatOrder = {
   ingat: ("ingat6" | "ingat20" | "kedaluwarsa")[]; bukti: string | null; url: string | null;
   items?: { nama: string; varian: string | null; qty: number; gambar?: string | null; productId?: string | null; variantId?: string | null }[]; // web lama belum kirim
 };
+/** Raket selesai disenar per cabang pada tanggal WIB + tarikan standar (main + cross + knot) — sinkron counter mesin senar. */
+export type WebStringingCabang = { cabang: string; slug: string; raket: number; tarikanStandar: number; tanpaData: number };
+export const webStringingHarian = async (tanggal: string) => (await hub<{ cabang: WebStringingCabang[] }>({ query: { type: "stringing-harian", tanggal } })).cabang;
 export const webPembeli = async () => (await hub<{ pembeli: { phone: string | null; email: string | null; nama: string | null; kota: string | null }[] }>({ query: { type: "pembeli" } })).pembeli;
 export const webChatOrders = async () => (await hub<{ orders: WebChatOrder[] }>({ query: { type: "chat-orders" } })).orders;
 export const webBuatChat = (chat: { nama: string; telepon: string; hubThread: string | null; catatan: string | null; items: { productId: string; variantId: string | null; qty: number; catatanSenar?: string | null; harga?: number }[] }) =>
