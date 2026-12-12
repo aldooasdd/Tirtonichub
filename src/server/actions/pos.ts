@@ -23,6 +23,11 @@ import { DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 
 type Res = { ok: boolean; message?: string };
 
+/** Trial sistem baru: cabang yang namanya mengandung kata di POS_TANPA_ACC (bawaan "jogja") → nota /pos langsung final
+ *  (tanpa ACC Kepala Cabang & Finance) dan langsung dijurnal. Kosongkan env (POS_TANPA_ACC=) = semua cabang wajib ACC lagi. */
+const tanpaAcc = (cabang: string) =>
+  (process.env.POS_TANPA_ACC ?? "jogja").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean).some((k) => cabang.toLowerCase().includes(k));
+
 // ---------- Login mesin ----------
 
 /** Login mesin kasir: password menentukan cabang (password unik per cabang). */
@@ -265,6 +270,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
       branchName: branch.name,
       photoKey: "", // ponytail: "" = dari /pos (tanpa foto nota)
       createdById: cashier.id,
+      ...(tanpaAcc(branch.name) ? { branchApprovedAt: soldAt, branchApprovedById: cashier.id, approvedAt: soldAt, approvedById: cashier.id } : {}),
     },
   });
 
@@ -309,6 +315,14 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
       "Terima kasih sudah belanja di Tirtonic!",
     ].filter((x, i, a) => x !== "" || (a[i - 1] !== "" && i > 0)).join("\n"),
   ).catch(() => false);
+  // Langsung masuk jurnal (posting aman diulang; malam tetap diposting ulang). Belum ada neraca awal → diam.
+  if (tanpaAcc(branch.name))
+    void import("@/server/akuntansi-otomatis")
+      .then(({ posting }) => {
+        const awal = new Date(soldAt.getTime() - 86_400_000);
+        return posting({ dari: awal, sampai: new Date(), sumber: ["JUAL"], cabang: branch.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").trim(), userId: cashier.id });
+      })
+      .catch((e) => console.error("[pos] jurnal langsung", e));
   return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change, points, lines: k.lines.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price })), sub: k.sub, promo: k.promo, discount: k.diskon };
 }
 
