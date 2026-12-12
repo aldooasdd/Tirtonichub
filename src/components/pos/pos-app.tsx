@@ -455,7 +455,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-16">{l.name}</p>
                     <p className="text-12 text-muted-foreground">
-                      {l.sku} · {rp(l.price)}
+                      {rp(l.price)}
                       {l.epcs.length > 0 && <span className="ml-1.5">· RFID {l.epcs.length}</span>}
                       {l.from && (
                         <span className={`ml-1.5 rounded-full px-2 py-0.5 ${l.stocks.find((x) => x.branchId === l.from)?.mine ? "bg-muted" : "bg-warning/15 text-warning"}`}>
@@ -655,7 +655,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
               <div key={l.sku} onClick={() => setSel(l.sku)} className={`flex items-center gap-2 rounded-md border p-2 text-14 ${sel === l.sku ? "border-primary" : ""}`}>
                 <div className="min-w-0 flex-1">
                   <p className="truncate">{l.name}</p>
-                  <p className="text-12 text-muted-foreground">{l.sku} · dibeli {fmtQty(l.qty)} · RFID ditulis {r.epcs.length}</p>
+                  <p className="text-12 text-muted-foreground">Dibeli {fmtQty(l.qty)} · RFID ditulis {r.epcs.length}</p>
                 </div>
                 <button onClick={() => ubah(l.sku, (x) => { const q = Math.max(0, x.qty - langkahQty(l.name)); return { qty: q, epcs: x.epcs.slice(0, Math.ceil(q)) }; })} className="grid h-8 w-8 place-items-center rounded border" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
                 <span className="min-w-5 text-center font-semibold">{fmtQty(r.qty)}</span>
@@ -903,7 +903,7 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
   function pick(p: Addable) {
     onAdd(p);
     beep(true);
-    setFlash({ ok: true, title: `Ditambahkan: ${p.name}`, sub: `${p.sku} · ${rp(p.price)}` });
+    setFlash({ ok: true, title: `Ditambahkan: ${p.name}`, sub: `${p.variant ? `${p.variant} · ` : ""}${rp(p.price)}` });
   }
 
   // Stiker RFID dikumpulkan sebentar (sapuan bisa membaca banyak sekaligus), lalu dicari barangnya.
@@ -1056,7 +1056,7 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
                   {p.img && <img src={p.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
                 </div>
                 <p className="line-clamp-2 text-14 font-medium leading-snug">{g.length > 1 ? baseName(p) : p.name}</p>
-                <p className="truncate text-12 text-muted-foreground">{g.length > 1 ? `${g.length} varian · ${g.map((x) => x.variant).slice(0, 4).join(" · ")}` : `${p.sku}${p.variant ? ` · ${p.variant}` : ""}`}</p>
+                <p className="truncate text-12 text-muted-foreground">{g.length > 1 ? `${g.length} varian · ${g.map((x) => x.variant).slice(0, 4).join(" · ")}` : p.variant ?? ""}</p>
                 <div className="flex items-center justify-between">
                   <span className="text-14 font-semibold">{rp(p.price)}</span>
                   <span className={`text-12 ${stok <= 0 ? "text-destructive" : stok <= 2 ? "text-warning" : "text-muted-foreground"}`}>{stok <= 0 ? "Habis" : `${branchStock ? "Stok cabang" : "Stok online"} ${stok}`}</span>
@@ -1073,8 +1073,8 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
           <div className="grid grid-cols-2 gap-2">
             {varian.map((v) => (
               <button key={v.sku} onClick={() => { setVarian(null); pick(v); }} className="flex flex-col gap-1 rounded-md border p-3 text-left hover:border-foreground">
-                <b className="text-16">{v.variant ?? v.sku}</b>
-                <span className="text-12 text-muted-foreground">{rp(v.price)} · {v.sku}</span>
+                <b className="text-16">{v.variant ?? v.name}</b>
+                <span className="text-12 text-muted-foreground">{rp(v.price)}</span>
                 {stokChips(v)}
               </button>
             ))}
