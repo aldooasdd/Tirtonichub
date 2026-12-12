@@ -75,3 +75,26 @@ export const normPhone = (v: string) => {
 
 /** Siapa boleh memutuskan dari web: DISKON → Boss/Admin; RETUR → Stock Room/Boss/Admin. */
 export const bolehPutus = (kind: string, roles: string[]) => roles.some((r) => r === "BOSS" || r === "ADMIN" || (kind === "RETUR" && r === "STOCK_ROOM"));
+
+export type BarisBayar = { method: string; amount: number; qrisId?: string | null };
+/** Split: baris pembayaran kasir → payments BERSIH (tunai digabung, dikurangi kembalian) + kembalian.
+ *  Hanya tunai yang boleh melebihi sisa; non-tunai total ≤ tagihan. metode = daftar resmi (non-tunai + "QRIS"). */
+export function bagiSplit(rows: BarisBayar[], total: number, metode: string[]): { payments: { method: string; amount: number; ref?: string }[]; change: number } | { error: string } {
+  if (!rows.length) return { error: "Tambah baris pembayaran." };
+  let tunai = 0;
+  let non = 0;
+  const payments: { method: string; amount: number; ref?: string }[] = [];
+  for (const r of rows) {
+    const amt = Math.round(Number(r.amount)) || 0;
+    if (amt <= 0) return { error: "Nominal tiap pembayaran harus lebih dari 0." };
+    if (r.method === "Tunai") tunai += amt;
+    else if (metode.includes(r.method)) {
+      non += amt;
+      payments.push({ method: r.method, amount: amt, ...(r.method === "QRIS" ? { ref: r.qrisId ?? "" } : {}) });
+    } else return { error: `Metode ${r.method || "-"} tidak valid.` };
+  }
+  if (non > total) return { error: "Pembayaran non-tunai melebihi total." };
+  if (non + tunai < total) return { error: `Pembayaran kurang Rp${(total - non - tunai).toLocaleString("id-ID")}.` };
+  const bersih = total - non;
+  return { payments: bersih ? [{ method: "Tunai", amount: bersih }, ...payments] : payments, change: tunai - bersih };
+}

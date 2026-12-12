@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
 import { pickSource, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, TRANSFER_KASIR } from "@/lib/rekening";
-import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, hitung, kategori, type Promo } from "@/lib/pos-rules";
+import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, bagiSplit, hitung, kategori, type Promo } from "@/lib/pos-rules";
 import { DISPLAY_CHANNEL, type DisplayMsg } from "@/components/pos/customer-display";
 import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
@@ -32,7 +32,9 @@ const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 const METHODS = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer", "QRIS", "Split"] as const;
 type Method = (typeof METHODS)[number];
-const SISA = ["Debit BCA", "Debit BRI", "Debit Mandiri", ...TRANSFER_KASIR];
+const OPSI_SPLIT = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", ...TRANSFER_KASIR, "QRIS"];
+const labelMetode = (m: string) => (m.startsWith("Transfer ") && AKUN_METODE[m] ? `Transfer ke ${AKUN_METODE[m]}` : m);
+type Baris = { method: string; amount: number; qris?: Qris }; // Split: satu baris pembayaran
 const kosong = (): Order => ({ cart: [], phone: "", customer: "", disc: null });
 const baseName = (p: PosCatalogItem) => (p.variant && p.name.endsWith(` - ${p.variant}`) ? p.name.slice(0, -(p.variant.length + 3)) : p.name);
 
@@ -57,7 +59,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
   const [order, setOrder] = useState<Order>(kosong);
   const [held, setHeld] = useState<Order[]>([]);
   const [method, setMethod] = useState<Method>("Tunai");
-  const [splitMethod, setSplitMethod] = useState(SISA[0]);
+  const [rows, setRows] = useState<Baris[]>([]); // Split
   const [rek, setRek] = useState(TRANSFER_KASIR[0]); // Transfer: rekening tujuan dipilih kasir
   const [paid, setPaid] = useState(0);
   const [qris, setQris] = useState<Qris | null>(null);
@@ -128,11 +130,30 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
     return () => clearInterval(h);
   }, [qrisWait]);
 
+  // Split: QRIS per baris, cek lunas tiap 3 detik (nota disimpan manual lewat Lunas setelah semua lunas).
+  const qrisSplit = rows.flatMap((r) => (r.qris?.status === "PENDING" ? [r.qris.id] : [])).join(",");
+  useEffect(() => {
+    if (!qrisSplit) return;
+    const h = setInterval(async () => {
+      for (const id of qrisSplit.split(",")) {
+        const s = await posQrisCek(id).catch(() => "PENDING");
+        if (s === "PENDING") continue;
+        setRows((rs) => rs.map((r) => (r.qris?.id === id ? { ...r, qris: { ...r.qris, status: s } } : r)));
+        if (s !== "PAID") setError("QRIS kedaluwarsa — buat ulang.");
+      }
+    }, 3000);
+    return () => clearInterval(h);
+  }, [qrisSplit]);
+
   // Layar depan (/pos/layar) ikut isi keranjang lewat BroadcastChannel di perangkat yang sama.
   useEffect(() => {
     let m: DisplayMsg = { type: "idle" };
     if (stage === "done" && result) m = { type: "done", total: result.total, change: result.change };
     else if (stage === "pay" && method === "QRIS" && qris?.status === "PENDING") m = { type: "qris", url: qris.url, total: qris.amount };
+    else if (stage === "pay" && method === "Split" && rows.some((r) => r.qris?.status === "PENDING")) {
+      const q = rows.find((r) => r.qris?.status === "PENDING")!.qris!;
+      m = { type: "qris", url: q.url, total: q.amount };
+    }
     else if (cart.length && user)
       m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: l.price * l.qty })), subtotal: t.sub, discount: t.promo + t.diskon, total, sales: user.name };
     try {
@@ -140,7 +161,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
       ch.postMessage(m);
       ch.close();
     } catch {}
-  }, [cart, t.sub, t.promo, t.diskon, total, stage, result, user, method, qris]);
+  }, [cart, t.sub, t.promo, t.diskon, total, stage, result, user, method, qris, rows]);
 
   // Cetak ulang struk setelah datanya tampil.
   useEffect(() => {
@@ -183,6 +204,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
     setMethod("Tunai");
     setPaid(0);
     setQris(null);
+    setRows([]);
     setResult(null);
     setError(null);
     setStage("sale");
@@ -204,6 +226,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
     if (!ready) return;
     setPaid(0);
     setQris(null);
+    setRows([]);
     setError(null);
     setStage("pay");
   }
@@ -245,15 +268,15 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
         phone,
         method: metode,
         paid,
-        splitCash: method === "Split" ? paid : undefined,
-        splitMethod: method === "Split" ? splitMethod : undefined,
+        splits: method === "Split" ? rows.map((x) => ({ method: x.method, amount: x.amount, qrisId: x.qris?.id ?? null })) : undefined,
         qrisId: method === "QRIS" ? qris?.id : null,
       });
       if (!r.ok) return setError(r.message ?? "Gagal menyimpan.");
-      const pays = method === "Split" ? [{ method: "Tunai", amount: paid }, { method: splitMethod, amount: r.total! - paid }] : [{ method: metode, amount: r.total! }];
+      const b = method === "Split" ? bagiSplit(rows, r.total!, OPSI_SPLIT.filter((m) => m !== "Tunai")) : null;
+      const pays = b && !("error" in b) ? b.payments : [{ method: metode, amount: r.total! }];
       setResult({
         notaNo: r.notaNo!, soldAt: r.soldAt!, cashier: user!.name, sales: user!.name, lines: r.lines ?? [], sub: r.sub ?? 0, potong: (r.promo ?? 0) + (r.discount ?? 0),
-        total: r.total!, pays, paid: method === "Tunai" || method === "Split" ? paid : r.total!, change: r.change ?? 0, points: r.points ?? 0,
+        total: r.total!, pays, paid: method === "Tunai" ? paid : r.total!, change: r.change ?? 0, points: r.points ?? 0,
       });
       setStage("done");
     });
@@ -265,6 +288,16 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
       const r = await posQris(cartInput());
       if (!r.ok) return setError(r.message ?? "QRIS gagal.");
       setQris({ id: r.id!, url: r.qrUrl!, amount: r.amount!, status: "PENDING" });
+    });
+  }
+
+  function buatQrisBaris(i: number) {
+    setError(null);
+    const amt = rows[i]?.amount ?? 0;
+    start(async () => {
+      const r = await posQris(cartInput(), amt);
+      if (!r.ok) return setError(r.message ?? "QRIS gagal.");
+      setRows((rs) => rs.map((x, k) => (k === i ? { ...x, qris: { id: r.id!, url: r.qrUrl!, amount: r.amount!, status: "PENDING" } } : x)));
     });
   }
 
@@ -349,9 +382,10 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
         <Pay
           total={total}
           method={method}
-          setMethod={(m) => { setMethod(m); setPaid(0); setError(null); }}
-          splitMethod={splitMethod}
-          setSplitMethod={setSplitMethod}
+          setMethod={(m) => { setMethod(m); setPaid(0); setError(null); setRows(m === "Split" ? [{ method: "Tunai", amount: total }] : []); }}
+          rows={rows}
+          setRows={setRows}
+          onQrisBaris={buatQrisBaris}
           rek={rek}
           setRek={setRek}
           paid={paid}
@@ -622,7 +656,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
           <div className="flex items-center gap-2 text-14">
             <span>Refund lewat</span>
             <select value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 flex-1 rounded-md bg-muted px-2">
-              {["Tunai", ...SISA].map((m) => <option key={m}>{m}</option>)}
+              {OPSI_SPLIT.filter((m) => m !== "QRIS").map((m) => <option key={m} value={m}>{labelMetode(m)}</option>)}
             </select>
             <b>{rp(refund)}</b>
           </div>
@@ -1044,8 +1078,9 @@ function Pay(p: {
   total: number;
   method: Method;
   setMethod: (m: Method) => void;
-  splitMethod: string;
-  setSplitMethod: (m: string) => void;
+  rows: Baris[];
+  setRows: (f: (r: Baris[]) => Baris[]) => void;
+  onQrisBaris: (i: number) => void;
   rek: string;
   setRek: (m: string) => void;
   paid: number;
@@ -1064,7 +1099,11 @@ function Pay(p: {
   const change = p.paid - p.total;
   const quick = [p.total, Math.ceil(p.total / 50_000) * 50_000, Math.ceil(p.total / 100_000) * 100_000, Math.ceil(p.total / 100_000) * 100_000 + 100_000];
   const key = (k: string) => p.setPaid(k === "⌫" ? Math.floor(p.paid / 10) : Number(`${p.paid || ""}${k}`) || 0);
-  const ready = !p.pending && (cash ? p.paid >= p.total : split ? p.paid > 0 && p.paid < p.total : !qr);
+  const sisa = p.total - p.rows.reduce((n, r) => n + r.amount, 0);
+  const cekSplit = split ? bagiSplit(p.rows, p.total, OPSI_SPLIT.filter((m) => m !== "Tunai")) : null;
+  const splitOk = !!cekSplit && !("error" in cekSplit) && p.rows.every((r) => r.method !== "QRIS" || r.qris?.status === "PAID");
+  const ubah = (i: number, x: Partial<Baris>) => p.setRows((rs) => rs.map((r, k) => (k === i ? { ...r, ...x, qris: undefined } : r)));
+  const ready = !p.pending && (cash ? p.paid >= p.total : split ? splitOk : !qr);
   return (
     <div className="flex min-h-0 flex-1">
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-10 py-8">
@@ -1078,7 +1117,7 @@ function Pay(p: {
           <div className="grid grid-cols-4 gap-3">
             {METHODS.map((m) => (
               <button key={m} disabled={m === "QRIS" && !p.qrisOn} onClick={() => p.setMethod(m)} className={`rounded-lg border p-4 text-left text-16 font-semibold disabled:opacity-40 ${p.method === m ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>
-                {m === "Split" ? "Split (tunai + debit)" : m}
+                {m}
                 {m === "QRIS" && !p.qrisOn && <span className="block text-12 font-normal">Midtrans belum diatur</span>}
               </button>
             ))}
@@ -1096,10 +1135,47 @@ function Pay(p: {
               </>
             )}
           </div>
-        ) : cash || split ? (
+        ) : split ? (
+          <div className="space-y-3">
+            <p className="text-14 font-semibold">Pembayaran</p>
+            {p.rows.map((r, i) => {
+              const kunci = !!r.qris && r.qris.status !== "EXPIRED"; // QRIS sudah dibuat → metode & nominal terkunci
+              return (
+                <div key={i} className="space-y-2 rounded-lg border p-3">
+                  <div className="flex items-center gap-2">
+                    <select disabled={kunci} value={r.method} onChange={(e) => ubah(i, { method: e.target.value })} className="h-11 min-w-0 flex-1 rounded-md bg-muted px-3 text-16 disabled:opacity-60">
+                      {OPSI_SPLIT.map((m) => <option key={m} value={m} disabled={m === "QRIS" && !p.qrisOn}>{labelMetode(m)}{m === "QRIS" && !p.qrisOn ? " (Midtrans belum diatur)" : ""}</option>)}
+                    </select>
+                    <input disabled={kunci} type="number" inputMode="numeric" min={0} value={r.amount || ""} onChange={(e) => ubah(i, { amount: Math.max(0, Math.round(Number(e.target.value)) || 0) })} className="h-11 w-44 rounded-md bg-muted px-3 text-right text-16 font-semibold tabular-nums disabled:opacity-60" />
+                    <button disabled={r.qris?.status === "PAID" || p.rows.length === 1} onClick={() => p.setRows((rs) => rs.filter((_, k) => k !== i))} className="h-11 rounded-md px-3 text-14 text-muted-foreground disabled:opacity-30">Hapus</button>
+                  </div>
+                  {r.method === "QRIS" && (
+                    !r.qris || r.qris.status === "EXPIRED" ? (
+                      <button disabled={p.pending || !r.amount} onClick={() => p.onQrisBaris(i)} className="h-11 rounded-md bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-40">{p.pending ? "Membuat QRIS…" : "Tampilkan QRIS"}</button>
+                    ) : r.qris.status === "PAID" ? (
+                      <p className="text-14 font-semibold text-success">QRIS {rp(r.qris.amount)} lunas</p>
+                    ) : (
+                      <div className="flex items-center gap-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans */}
+                        <img src={r.qris.url} alt="QRIS" className="h-40 w-40 rounded-lg border bg-white p-1" />
+                        <p className="text-14 text-muted-foreground">Menunggu pembayaran… (QR juga tampil di layar pembeli)</p>
+                      </div>
+                    )
+                  )}
+                </div>
+              );
+            })}
+            <button onClick={() => p.setRows((rs) => [...rs, { method: "Debit BCA", amount: Math.max(0, sisa) }])} className="h-11 rounded-md border px-4 text-14 font-semibold">+ Tambah pembayaran</button>
+            <p className="text-16">
+              {sisa > 0 ? <>Sisa <b>{rp(sisa)}</b></> : cekSplit && !("error" in cekSplit) && cekSplit.change > 0 ? <span className="font-semibold text-success">Kembalian {rp(cekSplit.change)}</span> : sisa === 0 ? "Pas" : null}
+            </p>
+            {cekSplit && "error" in cekSplit && sisa <= 0 && <p className="text-14 text-destructive">{cekSplit.error}</p>}
+            <p className="text-14 text-muted-foreground">Pastikan tiap pembayaran debit/transfer sudah berhasil (struk EDC / mutasi), lalu tekan Lunas.</p>
+          </div>
+        ) : cash ? (
           <>
             <div className="space-y-3">
-              <p className="text-14 font-semibold">{split ? "Bagian tunai" : "Uang diterima"}</p>
+              <p className="text-14 font-semibold">Uang diterima</p>
               <div className="flex h-[72px] items-center rounded-lg border-2 border-foreground px-5 text-[32px] font-bold">{rp(p.paid)}</div>
               {cash && (
                 <div className="grid grid-cols-4 gap-2">
@@ -1109,15 +1185,7 @@ function Pay(p: {
                 </div>
               )}
             </div>
-            {split && (
-              <div className="flex items-center gap-3 text-16">
-                <span>Sisa {rp(Math.max(0, p.total - p.paid))} lewat</span>
-                <select value={p.splitMethod} onChange={(e) => p.setSplitMethod(e.target.value)} className="h-11 rounded-md bg-muted px-3">
-                  {SISA.map((m) => <option key={m} value={m}>{AKUN_METODE[m] && m.startsWith("Transfer") ? `Transfer ke ${AKUN_METODE[m]}` : m}</option>)}
-                </select>
-              </div>
-            )}
-            {cash && p.paid >= p.total && (
+            {p.paid >= p.total && (
               <div className="flex items-center justify-between rounded-lg bg-success/10 px-5 py-4 text-success">
                 <span className="text-18 font-semibold">Kembalian</span>
                 <span className="text-24 font-bold">{rp(change)}</span>
@@ -1140,7 +1208,7 @@ function Pay(p: {
         {p.error && <p className="text-14 text-destructive">{p.error}</p>}
       </div>
       <div className="flex w-[420px] shrink-0 flex-col justify-end gap-4 border-l bg-muted p-6">
-        {(cash || split) && (
+        {cash && (
           <div className="grid grid-cols-3 gap-2.5">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((k) => (
               <button key={k} onClick={() => key(k)} className="h-[72px] rounded-md border bg-background text-24 font-semibold">{k}</button>

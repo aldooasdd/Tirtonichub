@@ -7,6 +7,7 @@ test("bucketOf: transfer & online tak masuk kasir", () => {
   assert.equal(bucketOf("SHOPEE"), null);
   assert.equal(bucketOf("QRIS BRI"), "bri");
   assert.equal(bucketOf("Tunai"), "cash");
+  assert.equal(bucketOf("QRIS"), null); // QRIS Midtrans bukan uang laci
 });
 
 test("notaBuckets: kembalian dipotong dari cash", () => {

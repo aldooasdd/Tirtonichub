@@ -22,7 +22,7 @@ export function bucketOf(method: string): keyof Buckets | null {
   if (m.includes("mandiri")) return "mandiri";
   if (m.includes("bca")) return "bca";
   if (m.includes("bri")) return "bri";
-  return "cash"; // Tunai & lainnya
+  return /tunai|cash/.test(m) ? "cash" : null; // hanya tunai masuk laci; QRIS Midtrans (cair ke bank) & metode lain tidak
 }
 
 type Pay = { method?: string; amount?: number };
