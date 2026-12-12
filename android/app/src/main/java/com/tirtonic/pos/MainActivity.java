@@ -387,10 +387,17 @@ public class MainActivity extends Activity {
 
     /** Layar pembeli. Satu proses & profil WebView → BroadcastChannel dari /pos sampai ke sini. */
     private void showLayar() {
-        Display[] ds = ((DisplayManager) getSystemService(Context.DISPLAY_SERVICE))
-                .getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
-        if (ds.length == 0) return;
-        layar = new Presentation(this, ds[0]);
+        if (layar != null && layar.isShowing()) return;
+        DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+        Display[] ds = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+        Display tujuan = ds.length > 0 ? ds[0] : null;
+        // iMin kadang tidak menandai layar pembeli sebagai "presentation" → pakai layar mana pun selain layar utama.
+        if (tujuan == null) for (Display d : dm.getDisplays()) if (d.getDisplayId() != Display.DEFAULT_DISPLAY) { tujuan = d; break; }
+        if (tujuan == null) return;
+        try {
+            if (layar != null) layar.dismiss();
+        } catch (Throwable ignored) {}
+        layar = new Presentation(this, tujuan);
         WebView w = makeWebView(layar.getContext());
         w.setWebViewClient(new WebViewClient());
         w.loadUrl(BASE + "/pos/layar");
@@ -427,6 +434,13 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         CookieManager.getInstance().flush(); // sesi kasir tetap login setelah restart
+    }
+
+    /** Kembali ke aplikasi (mis. setelah Accurate POS sempat memakai layar pembeli) → ambil alih lagi. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (layar == null || !layar.isShowing()) showLayar();
     }
 
     @Override
