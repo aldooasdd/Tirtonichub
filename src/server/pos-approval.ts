@@ -6,6 +6,7 @@ import { prisma } from "@/server/db";
 import { sendGowa } from "@/server/wa";
 import { notifyBosses, notifyRole } from "@/server/notify";
 import { simpanDokDb } from "@/server/wms";
+import { qtyStok } from "@/server/pos-stock";
 import { keputusanWa, normPhone } from "@/lib/pos-rules";
 import type { Prisma } from "@/generated/prisma";
 
@@ -54,8 +55,15 @@ async function terapkanRetur(id: string, branchId: string, d: ReturData, userId:
   for (const l of d.lines)
     for (const epc of l.epcs)
       await prisma.rfidTag.upsert({ where: { epc }, create: { epc, sku: l.sku, branchId, userId }, update: { sku: l.sku, branchId, userId } });
+  // Senar 0,5: retur ½ jadi qty stok (½ + sisa ½ = 1 utuh; tanpa sisa → jadi sisa ½, stok tetap).
+  const items = [];
+  for (const l of d.lines) {
+    const qty = await qtyStok(l.sku, branchId, l.qty, "retur");
+    if (qty > 0) items.push({ sku: l.sku, nama: l.name, qty, rusak: 0 });
+  }
+  if (!items.length) return { ok: true, message: "Retur disetujui (sisa ½ senar dicatat, stok tidak berubah)." };
   const r = await simpanDokDb(
-    { jenis: "RETUR_JUAL", branchId, pihak: "Pembeli (kasir)", ref: d.notaNo, catatan: `${d.alasan} · refund ${d.method} ${rp(d.refund)} · ${id}`, items: d.lines.map((l) => ({ sku: l.sku, nama: l.name, qty: l.qty, rusak: 0 })) },
+    { jenis: "RETUR_JUAL", branchId, pihak: "Pembeli (kasir)", ref: d.notaNo, catatan: `${d.alasan} · refund ${d.method} ${rp(d.refund)} · ${id}`, items },
     userId,
   );
   return { ok: true, message: `Retur disetujui. ${r.message}` };
