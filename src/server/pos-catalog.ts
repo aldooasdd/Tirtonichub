@@ -20,6 +20,17 @@ export const cocokSku = (c: string) => [
     ? [{ platform: "TOKOPEDIA", modelId: c.slice(SKU_SEMENTARA.length) }, { platform: "TOKOPEDIA", modelId: "", itemId: c.slice(SKU_SEMENTARA.length) }]
     : []),
 ];
+/** Jasa toko (tanpa stok, tanpa HPP; jurnal ke pendapatan jasa lewat kategori "Jasa" dari nama). Ubah harga di sini.
+ *  ponytail: daftar tetap di kode; pindah ke tabel kalau jasa sering berubah. */
+export const JASA: PosProduct[] = [
+  { sku: "JASA-STENCIL", name: "Jasa Stencil Raket", price: 20000, stock: 0 },
+  { sku: "JASA-STRING-2K", name: "Jasa Stringing 2 Knots", price: 35000, stock: 0 },
+  { sku: "JASA-STRING-2K-BSS", name: "Jasa Stringing 2 Knots (Bawa Senar Sendiri)", price: 50000, stock: 0 },
+  { sku: "JASA-STRING-4K", name: "Jasa Stringing 4 Knots", price: 35000, stock: 0 },
+  { sku: "JASA-STRING-4K-BSS", name: "Jasa Stringing 4 Knots (Bawa Senar Sendiri)", price: 50000, stock: 0 },
+];
+export const jasaDari = (sku: string) => JASA.find((j) => j.sku.toLowerCase() === sku.trim().toLowerCase()) ?? null;
+
 export const toProduct = (it: Item): PosProduct => ({
   sku: skuDari(it),
   name: it.localName ? `${it.localName}${it.variant ? ` - ${it.variant}` : ""}` : it.name,
@@ -114,6 +125,7 @@ export async function buildCatalog(branchId: string | null, toko: Toko[] = []): 
       stocks,
     });
   }
+  for (const j of JASA) list.push({ ...j, key: j.sku.toLowerCase(), variant: null, img: null, stocks: [] });
   list.sort((a, c) => a.name.localeCompare(c.name));
   return { items: list, branchStock: owner.size > 0 && [...owner.values()].some((o) => o.mine) };
 }

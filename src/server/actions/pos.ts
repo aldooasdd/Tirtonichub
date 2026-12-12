@@ -9,7 +9,7 @@ import { rateLimit } from "@/server/rate-limit";
 import { notifyBranchHeads } from "@/server/notify";
 import { makeKey, putObject } from "@/server/storage";
 import { deductPosStock } from "@/server/pos-stock";
-import { best, buildCatalog, cocokSku, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
+import { best, buildCatalog, cocokSku, jasaDari, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
 import { notifyBosses } from "@/server/notify";
 import { dateKeyWIB } from "@/server/attendance/logic";
@@ -87,6 +87,8 @@ export async function posLookup(code: string): Promise<PosProduct | null> {
   await requireBranch();
   const c = code.trim();
   if (!c) return null;
+  const jasa = jasaDari(c);
+  if (jasa) return jasa;
   const items = await prisma.marketplaceItem.findMany({
     where: {
       deletedAt: null,
@@ -159,7 +161,9 @@ async function hargaResmi(skus: string[]) {
     const k = skuItem(it).toLowerCase();
     (g.get(k) ?? g.set(k, []).get(k)!).push(it);
   }
-  return new Map([...g].map(([k, v]) => [k, toProduct(best(v))]));
+  const m = new Map([...g].map(([k, v]) => [k, toProduct(best(v))]));
+  for (const c of list) { const j = jasaDari(c); if (j) m.set(j.sku.toLowerCase(), j); }
+  return m;
 }
 
 /** Keranjang → baris berharga resmi + total. Dipakai simpan nota & buat QRIS (nominal QRIS = total server). */
