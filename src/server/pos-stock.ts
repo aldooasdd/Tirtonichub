@@ -11,6 +11,7 @@ import { notifyRole } from "@/server/notify";
 import { logActivity } from "@/server/activity-log";
 import type { RoleCode } from "@/generated/prisma";
 import { cocokSku } from "@/server/pos-catalog";
+import { stokSetengah } from "@/lib/pos-rules";
 
 type Wh = { id: string; stock: number };
 export type StockLine = { sku: string; qty: number; fromBranchId: string };
@@ -34,15 +35,28 @@ async function writeStock(platform: string, itemId: string, modelId: string, whI
   else await tiktokSetStock(s.accessToken, s.cipher ?? "", itemId, modelId, whId || null, stock);
 }
 
+/** Senar 0,5 (hybrid): qty nota → qty stok bilangan bulat. Penanda "½ terbuka" per SKU+cabang = 1 baris PushLog
+ *  (ada = sisa ½). Hapus-atau-buat atomik, jadi dua nota bersamaan tidak memakai sisa yang sama. */
+export async function qtyStok(sku: string, branchId: string, q: number, arah: "jual" | "retur"): Promise<number> {
+  if (Number.isInteger(q)) return q;
+  const key = `setengah:${branchId}:${sku.toLowerCase()}`;
+  const ada = (await prisma.pushLog.deleteMany({ where: { key } })).count > 0;
+  const h = stokSetengah(q, ada, arah);
+  if (h.terbuka) await prisma.pushLog.create({ data: { key } }).catch(() => null);
+  return h.stok;
+}
+
 /** Jalan di belakang (kasir tak menunggu). Gagal → catat & beri tahu Tirtonic Channel. */
 export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; userId: string; role: RoleCode | undefined }) {
   const results: Result[] = [];
   const branches = await prisma.branch.findMany({ select: { id: true, warehouseIds: true } });
   const whOf = new Map(branches.map((b) => [b.id, new Set(b.warehouseIds)]));
 
+  // Senar 0,5: qty jadi qty stok (½ pertama potong 1, ½ berikutnya pakai sisa); 0 = tak ada yang dipotong.
+  lines = await Promise.all(lines.map(async (l) => (whOf.get(l.fromBranchId)?.size && l.sku ? { ...l, qty: await qtyStok(l.sku, l.fromBranchId, l.qty, "jual") } : l)));
   for (const l of lines) {
     const wh = whOf.get(l.fromBranchId);
-    if (!wh?.size || !l.sku) continue;
+    if (!wh?.size || !l.sku || l.qty <= 0) continue;
     const items = await prisma.marketplaceItem.findMany({
       where: {
         deletedAt: null,
@@ -78,7 +92,7 @@ export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; 
   // Kartu stok WMS: 1 gerak per baris nota (stok marketplace sudah dipotong di atas).
   const { tulisGerak } = await import("@/server/stok-gerak");
   for (const l of lines)
-    if (l.sku && whOf.get(l.fromBranchId)?.size)
+    if (l.sku && l.qty > 0 && whOf.get(l.fromBranchId)?.size)
       await tulisGerak({ sku: l.sku, branchId: l.fromBranchId, qty: -l.qty, jenis: "JUAL_POS", refType: "POS", refId: ctx.notaNo, userId: ctx.userId, results: results.filter((r) => r.sku === l.sku) }).catch(() => {});
 
   if (ctx.role)

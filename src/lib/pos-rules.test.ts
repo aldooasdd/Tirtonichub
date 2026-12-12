@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hitung, keputusanWa, kategori, potonganPromo } from "./pos-rules";
+import { hitung, keputusanWa, kategori, nilaiBaris, potonganPromo, qtySah, stokSetengah } from "./pos-rules";
 
 test("promo: beli 3 bola, 1 diskon 50%", () => {
   const promos = [{ sku: "BALL", nama: "Bola 3 diskon 50% 1", beli: 3, pct: 50 }];
@@ -48,4 +48,27 @@ test("bagiSplit: tunai lebih jadi kembalian, non-tunai tak boleh lebih", async (
   assert.ok("error" in bagiSplit([{ method: "Debit BCA", amount: 120_000 }], 100_000, M));
   assert.ok("error" in bagiSplit([{ method: "Debit BCA", amount: 50_000 }], 100_000, M));
   assert.ok("error" in bagiSplit([{ method: "Transfer", amount: 100_000 }], 100_000, M));
+});
+
+test("senar 0,5: validasi qty & nilai baris", () => {
+  const senar = "Senar Tenis Yonex Polytour Spin Potongan Reel 12m";
+  assert.equal(qtySah(senar, 0.5), true);
+  assert.equal(qtySah(senar, 1.5), true);
+  assert.equal(qtySah(senar, 0.3), false);
+  assert.equal(qtySah("Babolat Pure Aero 2023", 0.5), false);
+  assert.equal(qtySah("Babolat Pure Aero 2023", 2), true);
+  assert.equal(nilaiBaris(85001, 0.5), 42501);
+  assert.equal(hitung([{ sku: "S", price: 85000, qty: 0.5 }], [], 0).total, 42500);
+});
+
+test("senar 0,5: stok ½ terbuka", () => {
+  // jual ½ tanpa sisa → potong 1, sisa ½; jual ½ lagi → pakai sisa
+  assert.deepEqual(stokSetengah(0.5, false, "jual"), { stok: 1, terbuka: true });
+  assert.deepEqual(stokSetengah(0.5, true, "jual"), { stok: 0, terbuka: false });
+  assert.deepEqual(stokSetengah(1.5, false, "jual"), { stok: 2, terbuka: true });
+  assert.deepEqual(stokSetengah(1.5, true, "jual"), { stok: 1, terbuka: false });
+  assert.deepEqual(stokSetengah(2, true, "jual"), { stok: 2, terbuka: true });
+  // retur ½: ada sisa → jadi utuh (+1); tanpa sisa → jadi sisa ½
+  assert.deepEqual(stokSetengah(0.5, true, "retur"), { stok: 1, terbuka: false });
+  assert.deepEqual(stokSetengah(0.5, false, "retur"), { stok: 0, terbuka: true });
 });

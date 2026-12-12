@@ -18,7 +18,7 @@ import { sendGowa } from "@/server/wa";
 import { acePoints } from "@/server/ace-points";
 import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
 import { mintaSetuju, type ReturData } from "@/server/pos-approval";
-import { DISKON_BEBAS, DISKON_PILIHAN, bagiSplit, hitung, normPhone, type BarisBayar } from "@/lib/pos-rules";
+import { DISKON_BEBAS, DISKON_PILIHAN, bagiSplit, fmtQty, hitung, langkahQty, nilaiBaris, normPhone, qtySah, type BarisBayar } from "@/lib/pos-rules";
 import { DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 
 type Res = { ok: boolean; message?: string };
@@ -166,7 +166,8 @@ async function hitungKeranjang(branchId: string, input: PosCartInput) {
   for (const i of raw) {
     const p = harga.get(i.sku.trim().toLowerCase());
     if (!p) return { error: `SKU ${i.sku} tidak ada di Produk Master.` };
-    lines.push({ ...i, sku: p.sku, name: p.name, price: int(p.price), qty: Math.min(999, Math.max(1, Math.round(i.qty) || 1)) });
+    if (!qtySah(p.name, i.qty)) return { error: `${p.name}: jumlah tidak valid${langkahQty(p.name) < 1 ? " (kelipatan 0,5)" : ""}.` };
+    lines.push({ ...i, sku: p.sku, name: p.name, price: int(p.price), qty: i.qty });
   }
   const pct = int(input.discountPct);
   if (pct && !DISKON_PILIHAN.includes(pct)) return { error: "Pilihan diskon tidak valid." };
@@ -239,7 +240,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const items = k.lines.map((i) => {
     const from = i.fromBranchId && branchNames.get(i.fromBranchId);
     const epcs = (i.epcs ?? []).map((e) => String(e).trim().toUpperCase()).filter(Boolean).slice(0, 200);
-    return { name: `${i.name.trim()} (${i.sku})`.slice(0, 200), sku: i.sku, qty: i.qty, price: i.price, total: i.price * i.qty, note: from ? `Stok dari ${from}` : null, ...(epcs.length ? { epcs } : {}) };
+    return { name: `${i.name.trim()} (${i.sku})`.slice(0, 200), sku: i.sku, qty: i.qty, price: i.price, total: nilaiBaris(i.price, i.qty), note: from ? `Stok dari ${from}` : null, ...(epcs.length ? { epcs } : {}) };
   });
   const potong = k.promo + k.diskon;
   const discountNote = [k.promo ? `Promo ${k.promoLabel.join(", ")} −${rpx(k.promo)}` : "", k.pct ? `Diskon ${k.pct}% · ${input.discountReason.trim().slice(0, 80)}${k.pct > DISKON_BEBAS ? " · disetujui Owner" : ""}` : ""].filter(Boolean).join(" · ") || null;
@@ -289,7 +290,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   // Struk ke WA pelanggan (nomor berita/OTP).
   void sendGowa(
     phone,
-    [`*TIRTONIC ${branch.name}*`, `Nota ${notaNo}`, ...items.map((i) => `${i.qty} × ${i.name} ${rpx(i.total)}`), potong ? `Potongan −${rpx(potong)}` : "", `*Total ${rpx(total)}* (${payments.map((p) => p.method).join(" + ")})`, points ? `+${points} Ace Points (cair setelah nota diverifikasi)` : "", "Terima kasih!"].filter(Boolean).join("\n"),
+    [`*TIRTONIC ${branch.name}*`, `Nota ${notaNo}`, ...items.map((i) => `${fmtQty(i.qty)} × ${i.name} ${rpx(i.total)}`), potong ? `Potongan −${rpx(potong)}` : "", `*Total ${rpx(total)}* (${payments.map((p) => p.method).join(" + ")})`, points ? `+${points} Ace Points (cair setelah nota diverifikasi)` : "", "Terima kasih!"].filter(Boolean).join("\n"),
   ).catch(() => false);
   return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change, points, lines: k.lines.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price })), sub: k.sub, promo: k.promo, discount: k.diskon };
 }
@@ -338,7 +339,7 @@ export async function posMintaDiskon(input: PosCartInput): Promise<Res & { id?: 
     `Kasir: ${u.nickname || u.fullName}`,
     `Belanja: ${rpx(k.total)} → potong ${rpx(Math.round((k.total * pct) / 100))}`,
     `Alasan: ${input.discountReason}`,
-    ...k.lines.map((l) => `• ${l.qty} × ${l.name}`),
+    ...k.lines.map((l) => `• ${fmtQty(l.qty)} × ${l.name}`),
   ].join("\n"));
   if ("error" in r) return { ok: false, message: r.error };
   return { ok: true, id: r.id, message: r.terkirim ? "WA terkirim ke Owner. Menunggu balasan…" : "WA gagal terkirim — minta Owner setujui dari Tirtonichub (menu Kontrol Kasir)." };
@@ -391,16 +392,17 @@ export async function posMintaRetur(input: { cashierId: string; notaNo: string; 
   for (const l of input.lines.filter((x) => x.qty > 0)) {
     const n = nota.lines.find((x) => x.sku.toLowerCase() === l.sku.toLowerCase());
     if (!n) return { ok: false, message: `${l.sku} tidak ada di nota ${nota.notaNo}.` };
-    const qty = Math.round(l.qty);
+    const qty = langkahQty(n.name) < 1 ? Math.round(l.qty * 2) / 2 : Math.round(l.qty);
+    if (!qtySah(n.name, qty)) return { ok: false, message: `${n.name}: jumlah retur tidak valid.` };
     if (qty + (sudah.get(n.sku.toLowerCase()) ?? 0) > n.qty) return { ok: false, message: `${n.name}: retur melebihi jumlah di nota.` };
-    lines.push({ sku: n.sku, name: n.name, price: Math.round(n.price * faktor), qty, epcs: [...new Set(l.epcs.map((e) => e.trim().toUpperCase()).filter(Boolean))].slice(0, qty) });
+    lines.push({ sku: n.sku, name: n.name, price: Math.round(n.price * faktor), qty, epcs: [...new Set(l.epcs.map((e) => e.trim().toUpperCase()).filter(Boolean))].slice(0, Math.ceil(qty)) });
   }
   if (!lines.length) return { ok: false, message: "Belum ada barang retur." };
-  const refund = lines.reduce((n, l) => n + l.price * l.qty, 0);
+  const refund = lines.reduce((n, l) => n + nilaiBaris(l.price, l.qty), 0);
   const r = await mintaSetuju("RETUR", branch.id, u.id, { notaNo: nota.notaNo, lines, alasan: input.alasan.trim().slice(0, 200), refund, method: input.method }, [
     `↩️ Retur kasir ${branch.name}`,
     `Nota ${nota.notaNo} · kasir ${u.nickname || u.fullName}`,
-    ...lines.map((l) => `• ${l.qty} × ${l.name}${l.epcs.length ? ` (RFID ${l.epcs.length})` : ""}`),
+    ...lines.map((l) => `• ${fmtQty(l.qty)} × ${l.name}${l.epcs.length ? ` (RFID ${l.epcs.length})` : ""}`),
     `Alasan: ${input.alasan.trim()}`,
     `Refund ${input.method}: ${rpx(refund)}`,
   ].join("\n"));

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
 import { pickSource, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
-import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, bagiSplit, hitung, kategori, type Promo } from "@/lib/pos-rules";
+import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, bagiSplit, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
 import { DISPLAY_CHANNEL, type DisplayMsg } from "@/components/pos/customer-display";
 import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
@@ -158,7 +158,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       m = { type: "qris", url: q.url, total: q.amount };
     }
     else if (cart.length && user)
-      m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: l.price * l.qty })), subtotal: t.sub, discount: t.promo + t.diskon, total, sales: user.name };
+      m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: nilaiBaris(l.price, l.qty) })), subtotal: t.sub, discount: t.promo + t.diskon, total, sales: user.name };
     try {
       const ch = new BroadcastChannel(DISPLAY_CHANNEL);
       ch.postMessage(m);
@@ -249,7 +249,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
     });
   }
   // Qty dikurangi / dihapus → stiker RFID terakhir ikut keluar dari daftar.
-  const setQty = (sku: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.sku !== sku) : c.map((l) => (l.sku === sku ? withSource({ ...l, qty, epcs: l.epcs.slice(0, qty) }) : l))));
+  const setQty = (sku: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.sku !== sku) : c.map((l) => (l.sku === sku ? withSource({ ...l, qty, epcs: l.epcs.slice(0, Math.ceil(qty)) }) : l))));
   const setFrom = (sku: string, from: string) => setCart((c) => c.map((l) => (l.sku === sku ? { ...l, from, tie: null, manual: true } : l)));
   const labelOf = (l: Line, id: string | null) => l.stocks.find((x) => x.branchId === id)?.label ?? "";
   const cartInput = () => ({
@@ -415,9 +415,9 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
         <div className="flex w-[420px] shrink-0 flex-col border-l">
           <div className="space-y-2 p-5 pb-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-primary px-3 py-1 text-12 font-semibold text-primary-foreground">Aktif{cart.length ? ` · ${cart.reduce((n, l) => n + l.qty, 0)}` : ""}</span>
+              <span className="rounded-full bg-primary px-3 py-1 text-12 font-semibold text-primary-foreground">Aktif{cart.length ? ` · ${fmtQty(cart.reduce((n, l) => n + l.qty, 0))}` : ""}</span>
               {held.map((h, i) => (
-                <button key={i} onClick={() => resume(i)} className="rounded-full border px-3 py-1 text-12">Ditahan · {h.cart.reduce((n, l) => n + l.qty, 0)}</button>
+                <button key={i} onClick={() => resume(i)} className="rounded-full border px-3 py-1 text-12">Ditahan · {fmtQty(h.cart.reduce((n, l) => n + l.qty, 0))}</button>
               ))}
               <button onClick={hold} disabled={!cart.length} className="ml-auto rounded-md border px-2.5 py-1 text-12 disabled:opacity-40">Tahan <kbd className="text-muted-foreground">F8</kbd></button>
               {cart.length > 0 && <button onClick={() => set({ cart: [] })} className="text-12 text-destructive">Kosongkan</button>}
@@ -458,11 +458,11 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
                     </p>
                   </div>
                   <div className="flex items-center rounded-md border">
-                    <button onClick={() => setQty(l.sku, l.qty - 1)} className="grid h-9 w-9 place-items-center" aria-label="Kurangi">{l.qty === 1 ? <Trash2 className="h-4 w-4" /> : <Minus className="h-4 w-4" />}</button>
-                    <span className="w-6 text-center text-16 font-semibold">{l.qty}</span>
-                    <button onClick={() => setQty(l.sku, l.qty + 1)} className="grid h-9 w-9 place-items-center" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
+                    <button onClick={() => setQty(l.sku, l.qty - langkahQty(l.name))} className="grid h-9 w-9 place-items-center" aria-label="Kurangi">{l.qty <= langkahQty(l.name) ? <Trash2 className="h-4 w-4" /> : <Minus className="h-4 w-4" />}</button>
+                    <span className="min-w-6 text-center text-16 font-semibold">{fmtQty(l.qty)}</span>
+                    <button onClick={() => setQty(l.sku, l.qty + langkahQty(l.name))} className="grid h-9 w-9 place-items-center" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
                   </div>
-                  <p className="w-24 text-right text-16 font-semibold">{rp(l.price * l.qty)}</p>
+                  <p className="w-24 text-right text-16 font-semibold">{rp(nilaiBaris(l.price, l.qty))}</p>
                   {l.tie && (
                     <div className="flex w-full flex-wrap items-center gap-2 rounded-md bg-warning/10 px-3 py-2 text-12">
                       <span className="text-warning">Stok cabang sendiri kurang, stok cabang lain sama. Ambil dari:</span>
@@ -607,7 +607,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
     }
     const l = nota.lines.find((x) => x.sku.toUpperCase() === c);
     if (!l) return setMsg(`${c} tidak ada di nota ini.`);
-    ubah(l.sku, (r) => ({ ...r, qty: Math.min(l.qty, r.qty + 1) }));
+    ubah(l.sku, (r) => ({ ...r, qty: Math.min(l.qty, r.qty + langkahQty(l.name)) }));
     setSel(l.sku);
     setMsg(null);
   }
@@ -618,7 +618,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
       if (r.ok) setWait(r.id!);
     });
   const faktor = nota?.sub ? nota.total / nota.sub : 1;
-  const refund = nota ? Object.entries(rows).reduce((n, [sku, v]) => n + Math.round((nota.lines.find((l) => l.sku === sku)?.price ?? 0) * faktor) * v.qty, 0) : 0;
+  const refund = nota ? Object.entries(rows).reduce((n, [sku, v]) => n + nilaiBaris(Math.round((nota.lines.find((l) => l.sku === sku)?.price ?? 0) * faktor), v.qty), 0) : 0;
 
   return (
     <Modal title="Retur / tukar ukuran" onClose={onClose}>
@@ -648,11 +648,11 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
               <div key={l.sku} onClick={() => setSel(l.sku)} className={`flex items-center gap-2 rounded-md border p-2 text-14 ${sel === l.sku ? "border-primary" : ""}`}>
                 <div className="min-w-0 flex-1">
                   <p className="truncate">{l.name}</p>
-                  <p className="text-12 text-muted-foreground">{l.sku} · dibeli {l.qty} · RFID ditulis {r.epcs.length}</p>
+                  <p className="text-12 text-muted-foreground">{l.sku} · dibeli {fmtQty(l.qty)} · RFID ditulis {r.epcs.length}</p>
                 </div>
-                <button onClick={() => ubah(l.sku, (x) => ({ qty: Math.max(0, x.qty - 1), epcs: x.epcs.slice(0, Math.max(0, x.qty - 1)) }))} className="grid h-8 w-8 place-items-center rounded border" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
-                <span className="w-5 text-center font-semibold">{r.qty}</span>
-                <button onClick={() => ubah(l.sku, (x) => ({ ...x, qty: Math.min(l.qty, x.qty + 1) }))} className="grid h-8 w-8 place-items-center rounded border" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
+                <button onClick={() => ubah(l.sku, (x) => { const q = Math.max(0, x.qty - langkahQty(l.name)); return { qty: q, epcs: x.epcs.slice(0, Math.ceil(q)) }; })} className="grid h-8 w-8 place-items-center rounded border" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
+                <span className="min-w-5 text-center font-semibold">{fmtQty(r.qty)}</span>
+                <button onClick={() => ubah(l.sku, (x) => ({ ...x, qty: Math.min(l.qty, x.qty + langkahQty(l.name)) }))} className="grid h-8 w-8 place-items-center rounded border" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
               </div>
             );
           })}
@@ -1266,7 +1266,7 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
       {s.lines.map((l, i) => (
         <div key={i} className="my-1.5">
           <p>{l.name}</p>
-          {dots(`\u00a0\u00a0${l.qty} x ${rp(l.price)}`, rp(l.qty * l.price))}
+          {dots(`\u00a0\u00a0${fmtQty(l.qty)} x ${rp(l.price)}`, rp(nilaiBaris(l.price, l.qty)))}
         </div>
       ))}
       {dash}

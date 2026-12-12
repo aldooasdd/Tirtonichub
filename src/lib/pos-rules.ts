@@ -24,7 +24,7 @@ export function potonganPromo(lines: BarisHitung[], promos: Promo[]): { total: n
 }
 
 export function hitung(lines: BarisHitung[], promos: Promo[], pct: number) {
-  const sub = lines.reduce((n, l) => n + l.price * l.qty, 0);
+  const sub = lines.reduce((n, l) => n + nilaiBaris(l.price, l.qty), 0);
   const promo = potonganPromo(lines, promos);
   const diskon = Math.round(((sub - promo.total) * Math.max(0, Math.min(pct, 100))) / 100);
   return { sub, promo: promo.total, promoLabel: promo.label, diskon, total: sub - promo.total - diskon };
@@ -50,6 +50,27 @@ export function kategori(name: string): (typeof KATEGORI)[number] {
     if (i >= 0 && (!best || i < best.i)) best = { i, k };
   }
   return best?.k ?? "Aksesoris";
+}
+
+/** Senar boleh dijual 0,5 (hybrid); barang lain per 1. */
+export const langkahQty = (name: string) => (kategori(name) === "Senar" ? 0.5 : 1);
+export function qtySah(name: string, q: number): boolean {
+  const s = langkahQty(name);
+  return Number.isFinite(q) && q >= s && q <= 999 && Math.abs(q / s - Math.round(q / s)) < 1e-9;
+}
+/** Nilai baris dibulatkan ke rupiah (0,5 × harga ganjil). */
+export const nilaiBaris = (price: number, qty: number) => Math.round(price * qty);
+/** Tampilan qty: 0,5 / 1,5 / 2. */
+export const fmtQty = (q: number) => q.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+
+/** Stok senar hybrid (stok tetap bilangan bulat): `terbuka` = ada ½ potongan sisa di SKU+cabang itu.
+ *  Jual ½: belum ada sisa → potong 1 stok & sisa ½ terbuka; ada sisa → pakai sisa (stok tak dipotong).
+ *  Retur ½ kebalikannya: ada sisa → jadi 1 utuh (stok +1); belum ada → jadi sisa ½. */
+export function stokSetengah(q: number, terbuka: boolean, arah: "jual" | "retur"): { stok: number; terbuka: boolean } {
+  const utuh = Math.floor(q + 1e-9);
+  if (q - utuh < 0.25) return { stok: utuh, terbuka };
+  if (arah === "jual") return terbuka ? { stok: utuh, terbuka: false } : { stok: utuh + 1, terbuka: true };
+  return terbuka ? { stok: utuh + 1, terbuka: false } : { stok: utuh, terbuka: true };
 }
 
 /** Saran tambahan per kategori: kata kunci barang yang ditawarkan. */
