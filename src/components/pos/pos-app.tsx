@@ -1312,7 +1312,8 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
       {!!s.points && <p className="text-center text-[10.5px]">Poin didapat: +{s.points}</p>}
       <svg viewBox={`0 0 ${qr.n} ${qr.n}`} shapeRendering="crispEdges" className="mx-auto mb-0.5 mt-1.5 block w-[32mm]"><path d={qr.d} fill="#000" /></svg>
       <p className="text-center text-[10.5px]">{no.length >= 10 ? "Scan: riwayat belanja & poin kamu" : "tirtonic.com"}</p>
-      <p className="mb-0.5 mt-2 text-center text-[37px] font-bold" style={{ fontFamily: '"Brush Script MT", "Snell Roundhand", "Dancing Script", cursive' }}>Terima kasih!</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/struk-terimakasih.png" alt="Thank you!" className="mx-auto mb-1 mt-2 block w-[70%]" />
       <p className="text-center text-[10.5px]">Tukar/retur maks. 7 hari dengan struk ini.<br />Barang belum dipakai &amp; label utuh.</p>
       <div className="mt-2 flex justify-between text-[10.5px] font-bold"><span>CS {CS_STRUK}</span><span>TIRTONIC.COM</span></div>
     </div>
