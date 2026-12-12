@@ -7,6 +7,11 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.app.PendingIntent;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothSocket;
+import java.io.OutputStream;
+import java.util.UUID;
 import android.content.Intent;
 import android.hardware.display.DisplayManager;
 import android.hardware.usb.UsbConstants;
@@ -55,6 +60,7 @@ public class MainActivity extends Activity {
             // bukan perangkat iMin / layanan printer tak ada → cetak lewat dialog Android
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (android.os.Build.VERSION.SDK_INT >= 31) requestPermissions(new String[]{"android.permission.BLUETOOTH_CONNECT"}, 1);
         CookieManager.getInstance().setAcceptCookie(true);
 
         web = makeWebView(this);
@@ -161,8 +167,63 @@ public class MainActivity extends Activity {
         Toast.makeText(this, m, Toast.LENGTH_LONG).show();
     }
 
-    /** 1) layanan printer iMin  2) printer USB internal (ESC/POS mentah)  3) dialog Android. */
+    static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+
+    /** Printer Bluetooth yang sudah dipasangkan (iMin: printer bawaan muncul sebagai printer BT virtual, dipakai Accurate POS). */
+    private BluetoothDevice printerBt() {
+        try {
+            BluetoothAdapter ad = BluetoothAdapter.getDefaultAdapter();
+            if (ad == null || !ad.isEnabled()) return null;
+            BluetoothDevice pilih = null;
+            for (BluetoothDevice d : ad.getBondedDevices()) {
+                String n = String.valueOf(d.getName()).toLowerCase();
+                int kelas = d.getBluetoothClass() == null ? 0 : d.getBluetoothClass().getMajorDeviceClass();
+                if (n.contains("printer") || n.contains("imin") || n.contains("neostra") || kelas == 0x0600) {
+                    pilih = d;
+                    if (n.contains("inner") || n.contains("imin") || n.contains("neostra")) break;
+                }
+            }
+            return pilih;
+        } catch (SecurityException e) {
+            return null;
+        }
+    }
+
+    /** Kirim ESC/POS lewat Bluetooth SPP. null = berhasil; selain itu alasan gagal. */
+    private String cetakBt(BluetoothDevice d, byte[] data) {
+        BluetoothSocket so = null;
+        try {
+            so = d.createRfcommSocketToServiceRecord(SPP);
+            so.connect();
+            OutputStream o = so.getOutputStream();
+            for (int i = 0; i < data.length; i += 4096) {
+                o.write(data, i, Math.min(4096, data.length - i));
+                o.flush();
+            }
+            Thread.sleep(800); // beri waktu printer menerima sebelum soket ditutup
+            return null;
+        } catch (Throwable e) {
+            return "BT " + d.getName() + ": " + e.getMessage();
+        } finally {
+            try { if (so != null) so.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    /** 1) printer Bluetooth (seperti Accurate POS)  2) layanan printer iMin  3) USB  4) dialog Android. */
     private void kirimKePrinter(Bitmap bmp) {
+        BluetoothDevice bt = printerBt();
+        if (bt != null) {
+            info("Mencetak ke " + bt.getName() + "…");
+            new Thread(() -> {
+                String gagal = cetakBt(bt, escpos(bmp));
+                if (gagal != null) runOnUiThread(() -> { info(gagal); kirimKeSdk(bmp); });
+            }).start();
+            return;
+        }
+        kirimKeSdk(bmp);
+    }
+
+    private void kirimKeSdk(Bitmap bmp) {
         try {
             if (PrinterHelper.getNeoPrinterService() != null) {
                 PrinterHelper p = PrinterHelper.getInstance();
