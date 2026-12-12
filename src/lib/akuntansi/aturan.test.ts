@@ -47,6 +47,22 @@ test("transfer ke rekening pilihan kasir & QRIS Midtrans dipotong MDR", () => {
   assert.equal(debit(b, "720002"), 1_400);
 });
 
+test("EDC: Kartu Kredit & Debit dipotong MDR per metode, rekening dapat bersih", () => {
+  const P2 = { ...PETA, "bayar:Kredit BCA": "110121", "bayar:Debit BRI": "110130" };
+  const h = jurnalJual({ notaNo: "JOG-3", soldAt: new Date(), branchName: "Jogja", channel: "offline", subtotal: 0, grandTotal: 300_000,
+    payments: [{ method: "Kredit BCA", amount: 200_000 }, { method: "Debit BRI", amount: 100_000 }], items: [] }, (k) => P2[k as keyof typeof P2] ?? null, () => null, { "Kredit BCA": 0.018, "Debit BRI": 0.0015, QRIS: 0.007 });
+  const b = h.draft!.baris;
+  assert.equal(selisih(b), 0);
+  assert.equal(debit(b, "110121"), 196_400);
+  assert.equal(debit(b, "110130"), 99_850);
+  assert.equal(debit(b, "720002"), 3_750);
+  // tanpa MDR (bawaan 0) → bruto penuh, tanpa baris admin bank
+  const n = jurnalJual({ notaNo: "JOG-4", soldAt: new Date(), branchName: "Jogja", channel: "offline", subtotal: 0, grandTotal: 50_000,
+    payments: [{ method: "Kredit BCA", amount: 50_000 }], items: [] }, (k) => P2[k as keyof typeof P2] ?? null, () => null, { "Kredit BCA": 0 });
+  assert.equal(debit(n.draft!.baris, "110121"), 50_000);
+  assert.equal(debit(n.draft!.baris, "720002"), 0);
+});
+
 test("pengeluaran dari rekening persis (AKUN:) & data lama (BCA)", () => {
   const baru = jurnalKeluar({ spentAt: new Date(), amount: 50_000, description: "ongkir", category: "Bensin", source: "AKUN:110199", branchName: null }, peta);
   assert.equal(kredit(baru.draft!.baris, "110199"), 50_000);

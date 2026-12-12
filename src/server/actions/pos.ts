@@ -19,7 +19,7 @@ import { acePoints } from "@/server/ace-points";
 import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
 import { mintaSetuju, type ReturData } from "@/server/pos-approval";
 import { DISKON_BEBAS, DISKON_PILIHAN, bagiSplit, hitung, normPhone, type BarisBayar } from "@/lib/pos-rules";
-import { TRANSFER_KASIR } from "@/lib/rekening";
+import { DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 
 type Res = { ok: boolean; message?: string };
 
@@ -126,14 +126,14 @@ export type PosSaleInput = PosCartInput & {
   salesId: string;
   customer: string;
   phone: string;
-  method: string; // Tunai | Debit BCA | Debit BRI | Debit Mandiri | Transfer BCA/BRI/Mandiri (rekening Yupie) | QRIS | Split
+  method: string; // Tunai | Debit BCA/BRI/Mandiri | Kredit BCA/BRI/Mandiri (EDC) | Transfer BCA/BRI/Mandiri (rekening Yupie) | QRIS | Split
   paid: number; // uang tunai diterima (Tunai)
   splits?: BarisBayar[]; // Split: baris pembayaran (metode + nominal; QRIS + qrisId). Tunai boleh lebih → kembalian.
   qrisId?: string | null;
 };
 export type PosSaleResult = Res & { notaNo?: string; soldAt?: string; total?: number; change?: number; points?: number; lines?: { sku: string; name: string; qty: number; price: number }[]; sub?: number; promo?: number; discount?: number };
 
-const MANUAL = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", ...TRANSFER_KASIR]; // transfer wajib pilih rekening
+const MANUAL = ["Tunai", ...DEBIT_KASIR, ...KREDIT_KASIR, ...TRANSFER_KASIR]; // EDC & transfer wajib pilih bank/rekening
 const int = (v: number) => Math.max(0, Math.round(Number(v)) || 0);
 const rpx = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const awalHariWib = () => new Date(`${new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)}T00:00:00+07:00`);
@@ -379,7 +379,7 @@ export async function posMintaRetur(input: { cashierId: string; notaNo: string; 
   const u = await pengguna(branch.id, input.cashierId);
   if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
   if (!input.alasan.trim()) return { ok: false, message: "Isi alasan retur." };
-  if (!MANUAL.includes(input.method)) return { ok: false, message: "Pilih cara refund." };
+  if (!MANUAL.includes(input.method) || input.method.startsWith("Kredit ")) return { ok: false, message: "Pilih cara refund." }; // refund kartu kredit tidak lewat kasir (void EDC bank)
   const nota = await posNota(input.notaNo);
   if (!nota) return { ok: false, message: "Nota tidak ditemukan di cabang ini." };
   // Qty yang sudah pernah diretur dari nota ini (disetujui / menunggu) ikut dihitung.

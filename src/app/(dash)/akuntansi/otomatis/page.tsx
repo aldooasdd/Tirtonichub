@@ -3,7 +3,7 @@ import { prisma } from "@/server/db";
 import { akunPilihan, petaSemua, PETA_TETAP, hariIni, cutoff, getSetting } from "@/server/akuntansi";
 import { simpanPeta } from "@/server/actions/akuntansi";
 import { SUMBER, MDR_QRIS, type Sumber } from "@/server/akuntansi-otomatis";
-import { TRANSFER_KASIR } from "@/lib/rekening";
+import { DEBIT_KASIR, KREDIT_KASIR, METODE_MDR, TRANSFER_KASIR } from "@/lib/rekening";
 import { kota } from "@/lib/akuntansi/aturan";
 import { PostingForm } from "@/components/akuntansi/posting-form";
 import { Judul, Pesan, Kotak, Belum, inputCls, tombolCls, awalBulan } from "@/components/akuntansi/ui";
@@ -44,14 +44,14 @@ export default async function OtomatisPage({ searchParams }: { searchParams: Pro
     prisma.branch.findMany({ select: { name: true }, orderBy: { name: "asc" } }),
     prisma.cashout.groupBy({ by: ["category"], where: { approvedAt: { not: null } }, _count: true }),
     prisma.akSetting.findUnique({ where: { key: "posting:terakhir" } }),
-    getSetting("mdr:QRIS"),
+    Promise.all(METODE_MDR.map(async (m) => [m, await getSetting(`mdr:${m}`)] as const)),
   ]);
   const lap = terakhir ? (JSON.parse(terakhir.value) as { kurang: Record<string, number>; tanpaModal: string[]; tanpaModalJumlah: number }) : null;
   const kota2 = cabang.filter((b) => !/office|kantor/i.test(b.name)).map((b) => kota(b.name)); // Tirtonic Office = kantor, tidak berjualan
   const kunci = [
     ...PETA_TETAP,
     ...kota2.flatMap((k) => [`bayar:Tunai:${k}`, `setor:${k}`]),
-    ...["Debit BCA", "Debit BRI", "Debit Mandiri", ...TRANSFER_KASIR, "Transfer", "QRIS"].map((m) => `bayar:${m}`),
+    ...[...DEBIT_KASIR, ...KREDIT_KASIR, ...TRANSFER_KASIR, "Transfer", "QRIS"].map((m) => `bayar:${m}`),
     ...["MANDIRI", "BCA", "BRI"].map((b) => `bank:${b}`),
     ...["Raket", "Sepatu", "Senar", "Apparel", "Aksesoris"].flatMap((k) => kota2.map((c) => `persediaan:${k}:${c}`)),
     "cair:SHOPEE", "cair:TOKOPEDIA", "mp:WEBSITE", "penjualan:SHOPEE", "penjualan:TOKOPEDIA", "penjualan:WEBSITE",
@@ -94,10 +94,17 @@ export default async function OtomatisPage({ searchParams }: { searchParams: Pro
               </label>
             ))}
           </div>
-          <label className="flex items-center gap-3 border-t pt-3 text-14">
-            <span>MDR QRIS Midtrans (%) · dibukukan ke biaya admin bank</span>
-            <input name="mdrQris" type="number" step="0.01" min="0" max="10" defaultValue={mdr ?? MDR_QRIS} className={`${inputCls} w-24`} />
-          </label>
+          <div className="space-y-2 border-t pt-3 text-14">
+            <p>MDR per metode (%) · rekening dapat bersih, potongan dibukukan ke biaya admin bank</p>
+            <div className="grid gap-x-6 gap-y-2 lg:grid-cols-3">
+              {mdr.map(([m, v]) => (
+                <label key={m} className="flex items-center gap-3">
+                  <span className="flex-1">{m === "QRIS" ? "QRIS Midtrans" : m}</span>
+                  <input name={`mdr:${m}`} type="number" step="0.01" min="0" max="10" defaultValue={v ?? (m === "QRIS" ? MDR_QRIS : "0")} className={`${inputCls} w-24`} />
+                </label>
+              ))}
+            </div>
+          </div>
           <div className="flex flex-wrap items-end gap-2 border-t pt-3">
             <input name="kunciBaru" placeholder="Kunci lain, mis. bayar:Shopee" className={`${inputCls} w-64`} />
             <input name="akunBaru" list="peta-akun" placeholder="Kode akun" className={`${inputCls} w-32`} />

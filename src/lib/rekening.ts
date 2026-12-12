@@ -13,6 +13,9 @@ export const AKUN_METODE: Record<string, string> = {
   "QRIS Mandiri": "Bank Mandiri - Bisnis",
   "Debit Selain Mandiri": "Bank Mandiri - Bisnis",
   "CC Mandiri": "Bank Mandiri - Bisnis",
+  "Kredit BCA": "BCA - Tirtonic Global", // kartu kredit lewat EDC bank (kasir)
+  "Kredit BRI": "BRI - Tirtonic Global",
+  "Kredit Mandiri": "Bank Mandiri - Bisnis",
   SHOPEE: "BCA - Tirtonic Global",
   TOKOPEDIA: "BCA - Tirtonic Global",
   WEBSITE: "BCA - Tirtonic Global",
@@ -40,3 +43,10 @@ export function akunOf(method: string): string {
 
 /** Pilihan rekening tujuan "Transfer" di kasir. */
 export const TRANSFER_KASIR = Object.keys(AKUN_METODE).filter((m) => m.startsWith("Transfer "));
+
+/** EDC bank di kasir: hanya Debit & Kartu Kredit (QRIS hanya Midtrans). Metode tersimpan "Debit BCA", "Kredit BRI", dst. */
+export const BANK_EDC = ["BCA", "BRI", "Mandiri"];
+export const DEBIT_KASIR = BANK_EDC.map((b) => `Debit ${b}`);
+export const KREDIT_KASIR = BANK_EDC.map((b) => `Kredit ${b}`);
+/** Metode yang bisa punya MDR (AkSetting "mdr:<metode>", persen). Bawaan: QRIS 0.7, lainnya 0. */
+export const METODE_MDR = ["QRIS", ...DEBIT_KASIR, ...KREDIT_KASIR];

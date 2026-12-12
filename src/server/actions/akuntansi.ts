@@ -12,6 +12,7 @@ import { siapkan, cocokkan } from "@/lib/akuntansi/cocok-nama";
 import { r2, akumulasi, jurnalKas, KAS_JENIS, type Baris, type KasJenis } from "@/lib/akuntansi/aturan";
 import { simpanJurnal, setSetting, petaSemua, jadiPeta, mulaiBuku, cutoff, awalHari, akhirHari, isTgl, n, tglWib } from "@/server/akuntansi";
 import { posting, susutkan, SUMBER, type Sumber } from "@/server/akuntansi-otomatis";
+import { METODE_MDR } from "@/lib/rekening";
 
 /** Balik ke halaman dengan pesan (?ok= / ?err=). */
 function balik(path: string, pesan: string, ok = true): never {
@@ -167,8 +168,11 @@ export async function simpanPeta(form: FormData) {
     if (k.startsWith("peta:")) ops.push(prisma.akSetting.upsert({ where: { key: k }, create: { key: k, value: String(v) }, update: { value: String(v) } }));
   }
   const kunciBaru = str(form, "kunciBaru"), akunBaru = str(form, "akunBaru");
-  const mdr = str(form, "mdrQris");
-  if (mdr && Number(mdr) >= 0 && Number(mdr) <= 10) ops.push(prisma.akSetting.upsert({ where: { key: "mdr:QRIS" }, create: { key: "mdr:QRIS", value: String(Number(mdr)) }, update: { value: String(Number(mdr)) } }));
+  // MDR per metode (persen 0–10): input "mdr:QRIS", "mdr:Debit BCA", "mdr:Kredit BCA", dst.
+  for (const m of METODE_MDR) {
+    const v = str(form, `mdr:${m}`);
+    if (v && Number(v) >= 0 && Number(v) <= 10) ops.push(prisma.akSetting.upsert({ where: { key: `mdr:${m}` }, create: { key: `mdr:${m}`, value: String(Number(v)) }, update: { value: String(Number(v)) } }));
+  }
   if (kunciBaru && akunBaru) ops.push(prisma.akSetting.upsert({ where: { key: `peta:${kunciBaru}` }, create: { key: `peta:${kunciBaru}`, value: akunBaru }, update: { value: akunBaru } }));
   await prisma.$transaction(ops);
   await catat("ak_peta", { jumlah: ops.length });

@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition }
 import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
 import { pickSource, type BranchStock } from "@/lib/pos-source";
-import { AKUN_METODE, TRANSFER_KASIR } from "@/lib/rekening";
+import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, bagiSplit, hitung, kategori, type Promo } from "@/lib/pos-rules";
 import { DISPLAY_CHANNEL, type DisplayMsg } from "@/components/pos/customer-display";
 import {
@@ -30,10 +30,12 @@ type Flash = { ok: boolean; title: string; sub: string } | null;
 
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-const METHODS = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer", "QRIS", "Split"] as const;
+const METHODS = ["Tunai", "Debit", "Kartu Kredit", "Transfer", "QRIS", "Split"] as const;
+// Metode yang wajib pilih bank/rekening: EDC bank (Debit & Kartu Kredit) dan Transfer (rekening Yupie).
+const PILIHAN: Partial<Record<string, string[]>> = { Debit: DEBIT_KASIR, "Kartu Kredit": KREDIT_KASIR, Transfer: TRANSFER_KASIR };
 type Method = (typeof METHODS)[number];
-const OPSI_SPLIT = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", ...TRANSFER_KASIR, "QRIS"];
-const labelMetode = (m: string) => (m.startsWith("Transfer ") && AKUN_METODE[m] ? `Transfer ke ${AKUN_METODE[m]}` : m);
+const OPSI_SPLIT = ["Tunai", ...DEBIT_KASIR, ...KREDIT_KASIR, ...TRANSFER_KASIR, "QRIS"];
+const labelMetode = (m: string) => (m.startsWith("Transfer ") && AKUN_METODE[m] ? `Transfer ke ${AKUN_METODE[m]}` : m.startsWith("Kredit ") ? `Kartu Kredit ${m.slice(7)}` : m);
 type Baris = { method: string; amount: number; qris?: Qris }; // Split: satu baris pembayaran
 const kosong = (): Order => ({ cart: [], phone: "", customer: "", disc: null });
 const baseName = (p: PosCatalogItem) => (p.variant && p.name.endsWith(` - ${p.variant}`) ? p.name.slice(0, -(p.variant.length + 3)) : p.name);
@@ -60,7 +62,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
   const [held, setHeld] = useState<Order[]>([]);
   const [method, setMethod] = useState<Method>("Tunai");
   const [rows, setRows] = useState<Baris[]>([]); // Split
-  const [rek, setRek] = useState(TRANSFER_KASIR[0]); // Transfer: rekening tujuan dipilih kasir
+  const [rek, setRek] = useState(TRANSFER_KASIR[0]); // Debit/Kartu Kredit/Transfer: bank EDC / rekening tujuan dipilih kasir (metode lengkap, mis. "Kredit BCA")
   const [paid, setPaid] = useState(0);
   const [qris, setQris] = useState<Qris | null>(null);
   const [result, setResult] = useState<(StrukData & { points: number }) | null>(null);
@@ -259,7 +261,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
 
   function pay() {
     setError(null);
-    const metode = method === "Transfer" ? rek : method;
+    const metode = PILIHAN[method] ? rek : method;
     start(async () => {
       const r: PosSaleResult = await posSave({
         ...cartInput(),
@@ -382,7 +384,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
         <Pay
           total={total}
           method={method}
-          setMethod={(m) => { setMethod(m); setPaid(0); setError(null); setRows(m === "Split" ? [{ method: "Tunai", amount: total }] : []); }}
+          setMethod={(m) => { setMethod(m); setPaid(0); setError(null); if (PILIHAN[m]) setRek(PILIHAN[m]![0]); setRows(m === "Split" ? [{ method: "Tunai", amount: total }] : []); }}
           rows={rows}
           setRows={setRows}
           onQrisBaris={buatQrisBaris}
@@ -656,7 +658,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
           <div className="flex items-center gap-2 text-14">
             <span>Refund lewat</span>
             <select value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 flex-1 rounded-md bg-muted px-2">
-              {OPSI_SPLIT.filter((m) => m !== "QRIS").map((m) => <option key={m} value={m}>{labelMetode(m)}</option>)}
+              {OPSI_SPLIT.filter((m) => m !== "QRIS" && !m.startsWith("Kredit ")).map((m) => <option key={m} value={m}>{labelMetode(m)}</option>)}
             </select>
             <b>{rp(refund)}</b>
           </div>
@@ -1194,15 +1196,15 @@ function Pay(p: {
           </>
         ) : (
           <>
-            {p.method === "Transfer" && (
+            {PILIHAN[p.method] && (
               <label className="flex items-center gap-3 text-16">
-                <span>Transfer ke rekening</span>
+                <span>{p.method === "Transfer" ? "Transfer ke rekening" : `${p.method} lewat EDC bank`}</span>
                 <select value={p.rek} onChange={(e) => p.setRek(e.target.value)} className="h-11 rounded-md bg-muted px-3">
-                  {TRANSFER_KASIR.map((m) => <option key={m} value={m}>{AKUN_METODE[m]}</option>)}
+                  {PILIHAN[p.method]!.map((m) => <option key={m} value={m}>{p.method === "Transfer" ? AKUN_METODE[m] : m.split(" ").pop()}</option>)}
                 </select>
               </label>
             )}
-            <p className="text-14 text-muted-foreground">Pastikan pembayaran {p.method === "Transfer" ? `transfer ke ${AKUN_METODE[p.rek]}` : p.method} sebesar {rp(p.total)} sudah berhasil (struk EDC / mutasi), lalu tekan Lunas.</p>
+            <p className="text-14 text-muted-foreground">Pastikan pembayaran {p.method === "Transfer" ? `transfer ke ${AKUN_METODE[p.rek]}` : PILIHAN[p.method] ? labelMetode(p.rek) : p.method} sebesar {rp(p.total)} sudah berhasil (struk EDC / mutasi), lalu tekan Lunas.</p>
           </>
         )}
         {p.error && <p className="text-14 text-destructive">{p.error}</p>}
@@ -1248,7 +1250,7 @@ function Struk({ s }: { s: StrukData }) {
       {row("Subtotal", s.sub.toLocaleString("id-ID"))}
       {s.potong > 0 && row("Potongan", `-${s.potong.toLocaleString("id-ID")}`)}
       {row("TOTAL", s.total.toLocaleString("id-ID"), true)}
-      {s.pays.map((p, i) => <div key={i}>{row(p.method, (s.pays.length === 1 && p.method === "Tunai" ? s.paid : p.amount).toLocaleString("id-ID"))}</div>)}
+      {s.pays.map((p, i) => <div key={i}>{row(labelMetode(p.method), (s.pays.length === 1 && p.method === "Tunai" ? s.paid : p.amount).toLocaleString("id-ID"))}</div>)}
       {s.change > 0 && row("Kembali", s.change.toLocaleString("id-ID"))}
       <p className="my-1 border-t border-dashed border-black" />
       <p className="text-center">Terima kasih!</p>
