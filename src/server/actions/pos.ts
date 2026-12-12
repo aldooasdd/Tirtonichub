@@ -23,6 +23,10 @@ import { TRANSFER_KASIR } from "@/lib/rekening";
 
 type Res = { ok: boolean; message?: string };
 
+/** Trial POS: cabang yang namanya mengandung salah satu kata di POS_TANPA_ACC (bawaan "jogja") tanpa ACC nota. */
+const tanpaAcc = (cabang: string) =>
+  (process.env.POS_TANPA_ACC ?? "jogja").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean).some((k) => cabang.toLowerCase().includes(k));
+
 // ---------- Login mesin ----------
 
 /** Login mesin kasir: password menentukan cabang (password unik per cabang). */
@@ -261,6 +265,8 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
       branchName: branch.name,
       photoKey: "", // ponytail: "" = dari /pos (tanpa foto nota)
       createdById: cashier.id,
+      // Trial POS: cabang di POS_TANPA_ACC (bawaan "jogja") langsung final, tanpa ACC Kepala Cabang & Finance → masuk jurnal malam itu.
+      ...(tanpaAcc(branch.name) ? { branchApprovedAt: soldAt, branchApprovedById: cashier.id, approvedAt: soldAt, approvedById: cashier.id } : {}),
     },
   });
 
