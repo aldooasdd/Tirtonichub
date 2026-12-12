@@ -3,6 +3,8 @@
 import { prisma } from "@/server/db";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
 import { requireMenu } from "@/server/auth/akses";
+import { setSetting } from "@/server/akuntansi";
+import { cekEdc, type Edc } from "@/lib/edc";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { rateLimit } from "@/server/rate-limit";
@@ -45,6 +47,19 @@ export async function posLogin(password: string): Promise<Res> {
 
 export async function posLogout(): Promise<Res> {
   await clearPosCookie();
+  return { ok: true };
+}
+
+/** Tirtonic Channel: simpan daftar mesin EDC cabang (AkSetting "edc:<branchId>"). Belum tersambung ke mesin. */
+export async function posSimpanEdc(branchId: string, list: Edc[]): Promise<Res> {
+  const ctx = await requireMenu("pos");
+  const b = await prisma.branch.findUnique({ where: { id: branchId }, select: { name: true } });
+  if (!b || /office/i.test(b.name)) return { ok: false, message: "Cabang tidak valid." };
+  const r = cekEdc(list);
+  if ("error" in r) return { ok: false, message: r.error };
+  await setSetting(`edc:${branchId}`, JSON.stringify(r.list));
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "pos_edc", entity: "Branch", entityId: branchId, after: { edc: r.list } });
   return { ok: true };
 }
 

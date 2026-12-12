@@ -9,6 +9,8 @@ import { CabangClient } from "@/components/pos/cabang-client";
 import { PosCampaigns } from "@/components/pos/pos-campaigns";
 import { PosWarehouses } from "@/components/pos/pos-warehouses";
 import { PosPromos } from "@/components/pos/pos-promos";
+import { PosEdc } from "@/components/pos/pos-edc";
+import type { Edc } from "@/lib/edc";
 import { loadWarehouses } from "@/server/pos-warehouses";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
@@ -75,6 +77,14 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
   const branchName = new Map(branches.map((b) => [b.id, b.name]));
   // ponytail: cabang Office (kantor) bukan toko → tak ikut kasir. Tetap ada di Kelola cabang (absen).
   const stores = branches.filter((b) => !/office/i.test(b.name));
+  const edcRows = await prisma.akSetting.findMany({ where: { key: { in: stores.map((b) => `edc:${b.id}`) } } });
+  const edcOf = (id: string): Edc[] => {
+    try {
+      return JSON.parse(edcRows.find((r) => r.key === `edc:${id}`)?.value ?? "[]");
+    } catch {
+      return [];
+    }
+  };
 
   const omzet = sales.reduce((n, s) => n + s.grandTotal, 0);
   const items = sales.flatMap((s) => s.items as Item[]);
@@ -181,6 +191,8 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
       {kelola && (
         <>
       <PosPromos promos={promos} />
+
+      <PosEdc branches={stores.map((b) => ({ id: b.id, name: b.name, edc: edcOf(b.id) }))} />
 
       <PosCampaigns
         branches={stores.map((b) => ({ id: b.id, name: b.name }))}
