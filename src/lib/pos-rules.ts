@@ -119,3 +119,15 @@ export function bagiSplit(rows: BarisBayar[], total: number, metode: string[]): 
   const bersih = total - non;
   return { payments: bersih ? [{ method: "Tunai", amount: bersih }, ...payments] : payments, change: tunai - bersih };
 }
+
+// ---------- Struk (cetak 80 mm & PDF WA) ----------
+export const WEB_STRUK = "https://www.tirtonic.com";
+export const CS_STRUK = "0851-1145-5113"; // Customer Care, sama semua cabang
+/** Alamat cabang dipendekkan untuk struk (tanpa RW, Kec./Kota/Kabupaten, provinsi & kode pos). */
+export const alamatPendek = (a: string) =>
+  a.replace(/,\s*(Daerah Istimewa Yogyakarta|DI Yogyakarta|Jawa Tengah|Jawa Timur|Jawa Barat)\b.*$/i, "").replace(/RW\.?\s*\d+,\s*/gi, "").replace(/\b(Kec\.|Kota|Kabupaten)\s+/g, "");
+/** Link riwayat belanja & poin pelanggan (QR di struk). Nomor kosong → beranda. */
+export const linkRiwayat = (phone?: string | null) => {
+  const no = (phone ?? "").replace(/\D/g, "");
+  return no.length >= 10 ? `${WEB_STRUK}/riwayat/${no.replace(/^0/, "62")}` : WEB_STRUK;
+};

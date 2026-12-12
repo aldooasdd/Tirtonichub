@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
 import { pickSource, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
-import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, bagiSplit, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
+import { ALASAN_DISKON, CS_STRUK, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, alamatPendek, bagiSplit, linkRiwayat, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
 import { DISPLAY_CHANNEL, QrisView, type DisplayMsg } from "@/components/pos/customer-display";
 import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
@@ -1234,11 +1234,6 @@ function Pay(p: {
   );
 }
 
-const WEB_STRUK = "https://www.tirtonic.com";
-const CS_STRUK = "0851-1145-5113"; // Customer Care, sama semua cabang
-/** Alamat cabang dipendekkan untuk struk (tanpa RW, Kec./Kota/Kabupaten, provinsi & kode pos). */
-const alamatPendek = (a: string) =>
-  a.replace(/,\s*(Daerah Istimewa Yogyakarta|DI Yogyakarta|Jawa Tengah|Jawa Timur|Jawa Barat)\b.*$/i, "").replace(/RW\.?\s*\d+,\s*/gi, "").replace(/\b(Kec\.|Kota|Kabupaten)\s+/g, "");
 
 /** Struk thermal 80 mm (area cetak 72 mm) (hitam saja): gaya mesin ketik, garis putus-putus, QR riwayat belanja pelanggan. */
 type PosNative = { printStruk?: (html: string) => void };
@@ -1256,7 +1251,7 @@ function cetakStruk() {
 function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
   const t = new Date(s.soldAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "");
   const no = (s.phone ?? "").replace(/\D/g, "");
-  const link = no.length >= 10 ? `${WEB_STRUK}/riwayat/${no.replace(/^0/, "62")}` : WEB_STRUK;
+  const link = linkRiwayat(s.phone);
   // Sinkron (tanpa await) supaya QR sudah ada saat window.print() dipanggil.
   const qr = useMemo(() => {
     const m = QRCode.create(link, { errorCorrectionLevel: "M" }).modules;
