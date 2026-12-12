@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CircleCheck } from "lucide-react";
 
 export type DisplayMsg =
-  | { type: "cart"; lines: { name: string; qty: number; total: number }[]; subtotal: number; discount: number; total: number; sales: string }
+  | { type: "cart"; lines: { name: string; qty: number; total: number }[]; subtotal: number; discount: number; total: number; sales: string; pelanggan?: string | null }
   | { type: "done"; total: number; change: number }
   | { type: "qris"; url: string; total: number }
   | { type: "idle" };
@@ -21,7 +21,7 @@ export function QrisView({ url, kecil = false }: { url: string; kecil?: boolean 
 type Slide = { id: string; url: string; isVideo: boolean };
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
-/** Layar pembeli: campaign bergantian saat kosong, keranjang saat transaksi, terima kasih saat selesai. */
+/** Layar pembeli: panel belanja kiri + campaign kanan + teks berjalan; QRIS & transaksi berhasil layar penuh. */
 export function CustomerDisplay({ branch, slides }: { branch: string; slides: Slide[] }) {
   const [msg, setMsg] = useState<DisplayMsg>({ type: "idle" });
   const [i, setI] = useState(0);
@@ -41,43 +41,10 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
   // Gambar 8 detik; video sampai selesai (onEnded).
   const cur = slides.length ? slides[i % slides.length] : null;
   useEffect(() => {
-    if (msg.type !== "idle" || !cur || cur.isVideo || slides.length < 2) return;
+    if (msg.type === "qris" || msg.type === "done" || !cur || cur.isVideo || slides.length < 2) return;
     const t = setTimeout(() => setI((n) => n + 1), 8_000);
     return () => clearTimeout(t);
   }, [i, cur, msg.type, slides.length]);
-
-  if (msg.type === "cart")
-    return (
-      <div className="flex h-screen bg-white text-[#1a1a1a]">
-        <div className="flex min-w-0 flex-1 flex-col p-12">
-          <div className="flex items-baseline justify-between pb-4">
-            <p className="text-[28px] font-bold">Belanjaan Anda</p>
-            <p className="text-16 text-[#8a8a8e]">{msg.lines.reduce((n, l) => n + l.qty, 0)} barang</p>
-          </div>
-          <div className="min-h-0 flex-1 overflow-hidden">
-            {msg.lines.slice(-8).map((l, k) => (
-              <div key={k} className="flex items-center gap-4 border-b border-[#e8e8e8] py-4 text-18">
-                <span className="w-10 font-semibold text-[#8a8a8e]">{l.qty}×</span>
-                <span className="min-w-0 flex-1 truncate">{l.name}</span>
-                <span className="font-semibold">{rp(l.total)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="flex w-[460px] flex-col justify-between bg-[#1a1a1a] p-12 text-white">
-          <div>
-            <p className="text-[22px] font-bold">Tirtonic</p>
-            <p className="text-14 text-white/60">{branch} · Dilayani: {msg.sales}</p>
-          </div>
-          <div className="space-y-3">
-            <div className="flex justify-between text-16"><span className="text-white/60">Subtotal</span><span>{rp(msg.subtotal)}</span></div>
-            {msg.discount > 0 && <div className="flex justify-between text-16"><span className="text-white/60">Hemat</span><span className="text-[#4ade80]">− {rp(msg.discount)}</span></div>}
-            <p className="text-16 text-white/60">Total bayar</p>
-            <p className="text-[52px] font-bold tracking-tight">{rp(msg.total)}</p>
-          </div>
-        </div>
-      </div>
-    );
 
   if (msg.type === "qris")
     return (
@@ -107,22 +74,65 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
       </div>
     );
 
-  if (!cur)
-    return (
-      <div className="flex h-screen flex-col items-center justify-center gap-2 bg-[#1a1a1a] text-white">
-        <p className="text-[40px] font-bold">Selamat datang di Tirtonic</p>
-        <p className="text-18 text-white/60">{branch}</p>
-      </div>
-    );
-
+  // Susunan seperti layar pembeli Accurate: panel belanja kiri, campaign kanan, teks berjalan bawah.
+  const cart = msg.type === "cart" ? msg : null;
+  const jumlah = cart ? cart.lines.reduce((n, l) => n + l.qty, 0) : 0;
   return (
-    <div className="h-screen overflow-hidden bg-black">
-      {cur.isVideo ? (
-        <video key={cur.id} src={cur.url} autoPlay muted playsInline loop={slides.length < 2} onEnded={() => setI((n) => n + 1)} className="h-full w-full object-cover" />
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element -- campaign dari storage
-        <img key={cur.id} src={cur.url} alt="" className="h-full w-full object-cover" />
-      )}
+    <div className="flex h-screen flex-col overflow-hidden bg-[#1a1a1a] text-white">
+      <div className="flex min-h-0 flex-1">
+        <div className="flex w-[34%] min-w-[300px] flex-col border-r border-white/10">
+          <div className="border-b border-white/10 px-6 py-5">
+            <div className="flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-ball.png" alt="" className="h-7 w-7 invert" />
+              <span className="text-20 font-bold">Tirtonic</span>
+              <span className="ml-auto text-12 text-white/50">{branch}</span>
+            </div>
+            <div className="mt-4 space-y-1 text-14">
+              <p><span className="inline-block w-24 text-white/50">Kasir</span>{cart?.sales ?? "-"}</p>
+              <p><span className="inline-block w-24 text-white/50">Pelanggan</span>{cart?.pelanggan || "-"}</p>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-hidden px-6 py-3">
+            {cart?.lines.slice(-9).map((l, k) => (
+              <div key={k} className="flex items-baseline gap-3 border-b border-white/10 py-2.5 text-14">
+                <span className="w-9 shrink-0 text-white/50">{l.qty}x</span>
+                <span className="min-w-0 flex-1 truncate">{l.name}</span>
+                <span className="font-semibold tabular-nums">{rp(l.total)}</span>
+              </div>
+            ))}
+            {!cart && <p className="pt-10 text-center text-14 text-white/40">Selamat datang di Tirtonic</p>}
+          </div>
+          <div className="space-y-1.5 border-t border-white/10 px-6 py-4 text-14">
+            <div className="flex justify-between"><span className="text-white/50">Total barang</span><span className="tabular-nums">{jumlah}</span></div>
+            <div className="flex justify-between"><span className="text-white/50">Diskon / promo</span><span className="tabular-nums">{cart?.discount ? `- ${rp(cart.discount)}` : rp(0)}</span></div>
+            <div className="flex items-baseline justify-between pt-2"><span className="text-18 font-semibold">Total</span><span className="text-[34px] font-bold tabular-nums">{rp(cart?.total ?? 0)}</span></div>
+          </div>
+        </div>
+        <div className="relative min-w-0 flex-1 bg-black">
+          {cur ? (
+            cur.isVideo ? (
+              <video key={cur.id} src={cur.url} autoPlay muted playsInline loop={slides.length < 2} onEnded={() => setI((n) => n + 1)} className="h-full w-full object-cover" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- campaign dari storage
+              <img key={cur.id} src={cur.url} alt="" className="h-full w-full object-cover" />
+            )
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-ball.png" alt="" className="h-20 w-20 invert" />
+              <p className="text-[32px] font-bold">Tirtonic Tennis Store</p>
+              <p className="text-16 text-white/50">Authentic · Best price · Trusted</p>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="overflow-hidden whitespace-nowrap border-t border-white/10 py-2 text-14 font-semibold tracking-wide text-white/80">
+        <style>{`@keyframes jalan { from { transform: translateX(0) } to { transform: translateX(-50%) } }`}</style>
+        <div className="inline-block" style={{ animation: "jalan 30s linear infinite" }}>
+          {Array.from({ length: 4 }, () => "TIRTONIC TENNIS STORE  •  JOGJA - SOLO - SEMARANG  •  AUTHENTIC - BEST PRICE - TRUSTED  •  ").join("")}
+        </div>
+      </div>
     </div>
   );
 }

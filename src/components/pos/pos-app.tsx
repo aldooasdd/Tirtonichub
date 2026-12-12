@@ -160,13 +160,13 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       m = { type: "qris", url: q.url, total: q.amount };
     }
     else if (cart.length && user)
-      m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: nilaiBaris(l.price, l.qty) })), subtotal: t.sub, discount: t.promo + t.diskon, total, sales: user.name };
+      m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: nilaiBaris(l.price, l.qty) })), subtotal: t.sub, discount: t.promo + t.diskon, total, sales: user.name, pelanggan: member?.name ?? (phone.replace(/\D/g, "").length >= 10 ? phone : null) };
     try {
       const ch = new BroadcastChannel(DISPLAY_CHANNEL);
       ch.postMessage(m);
       ch.close();
     } catch {}
-  }, [cart, t.sub, t.promo, t.diskon, total, stage, result, user, method, qris, rows]);
+  }, [cart, t.sub, t.promo, t.diskon, total, stage, result, user, method, qris, rows, member, phone]);
 
   // Cetak ulang struk setelah datanya tampil.
   useEffect(() => {
