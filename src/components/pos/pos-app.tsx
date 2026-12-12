@@ -1288,7 +1288,7 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
       <style>{`@media print { @page { size: 80mm auto; margin: 0 4mm } body * { visibility: hidden } #struk, #struk * { visibility: visible } #struk { position: absolute; left: 0; top: 0 } }`}</style>
       <div className="flex justify-between font-bold tracking-wide"><span>STRUK</span><span>No. {s.notaNo}</span></div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/struk-logo.png" alt="Tirtonic Tennis Store" className="mx-auto mb-1 mt-2.5 block w-[88%]" />
+      <img src="/struk-logo.png" alt="Tirtonic Tennis Store" className="mx-auto mb-1 mt-2.5 block w-[62%]" />
       {alamat && <p className="text-center text-[10.5px]">{alamatPendek(alamat)}</p>}
       {dash}
       <p className="text-center font-bold">{t}</p>
@@ -1313,7 +1313,7 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
       <svg viewBox={`0 0 ${qr.n} ${qr.n}`} shapeRendering="crispEdges" className="mx-auto mb-0.5 mt-1.5 block w-[32mm]"><path d={qr.d} fill="#000" /></svg>
       <p className="text-center text-[10.5px]">{no.length >= 10 ? "Scan: riwayat belanja & poin kamu" : "tirtonic.com"}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/struk-terimakasih.png" alt="Thank you!" className="mx-auto mb-1 mt-2 block w-[70%]" />
+      <img src="/struk-terimakasih.png" alt="Thank you!" className="mx-auto mb-1 mt-2 block w-[42%]" />
       <p className="text-center text-[10.5px]">Tukar/retur maks. 7 hari dengan struk ini.<br />Barang belum dipakai &amp; label utuh.</p>
       <div className="mt-2 flex justify-between text-[10.5px] font-bold"><span>CS {CS_STRUK}</span><span>TIRTONIC.COM</span></div>
     </div>
