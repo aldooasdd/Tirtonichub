@@ -14,7 +14,7 @@ import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server
 import { notifyBosses } from "@/server/notify";
 import { dateKeyWIB } from "@/server/attendance/logic";
 import { webAmbil, webSerahkan, websiteReady, type WebAmbil } from "@/server/marketplace/website";
-import { sendGowa } from "@/server/wa";
+import { sendGowa, sendWa } from "@/server/wa";
 import { acePoints } from "@/server/ace-points";
 import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
 import { mintaSetuju, type ReturData } from "@/server/pos-approval";
@@ -287,10 +287,27 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const member = await acePoints(phone).catch(() => null);
   const rate = member && "tierLabel" in member ? member.rpPerAce : 0;
   const points = rate ? Math.floor(total / rate) : 0;
-  // Struk ke WA pelanggan (nomor berita/OTP).
-  void sendGowa(
+  // Struk ke WA pelanggan lewat nomor Customer Care (n8n, sama seperti tirtonic.com), bukan WA internal Tirtonichub.
+  const riwayat = `https://www.tirtonic.com/riwayat/${phone.replace(/\D/g, "").replace(/^0/, "62")}`;
+  void sendWa(
     phone,
-    [`*TIRTONIC ${branch.name}*`, `Nota ${notaNo}`, ...items.map((i) => `${fmtQty(i.qty)} × ${i.name} ${rpx(i.total)}`), potong ? `Potongan −${rpx(potong)}` : "", `*Total ${rpx(total)}* (${payments.map((p) => p.method).join(" + ")})`, points ? `+${points} Ace Points (cair setelah nota diverifikasi)` : "", "Terima kasih!"].filter(Boolean).join("\n"),
+    [
+      `*TIRTONIC ${branch.name.replace(/^Tirtonic\s+/i, "").toUpperCase()}*`,
+      `Nota ${notaNo} · ${soldAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" })}`,
+      `Kasir: ${cashier.fullName}`,
+      "",
+      ...items.map((i) => `${fmtQty(i.qty)} × ${i.name}\n   ${rpx(i.total)}`),
+      "",
+      potong ? `Potongan −${rpx(potong)}` : "",
+      `*Total ${rpx(total)}*`,
+      ...payments.map((p) => `${p.method} ${rpx(p.amount)}`),
+      change ? `Kembali ${rpx(change)}` : "",
+      points ? `+${points} Ace Points (cair setelah nota diverifikasi)` : "",
+      "",
+      `Riwayat belanja & poin: ${riwayat}`,
+      "Tukar/retur maks. 7 hari dengan nota ini, barang belum dipakai & label utuh.",
+      "Terima kasih sudah belanja di Tirtonic!",
+    ].filter((x, i, a) => x !== "" || (a[i - 1] !== "" && i > 0)).join("\n"),
   ).catch(() => false);
   return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change, points, lines: k.lines.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price })), sub: k.sub, promo: k.promo, discount: k.diskon };
 }
