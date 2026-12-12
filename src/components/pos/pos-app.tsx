@@ -4,6 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition }
 import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
 import { pickSource, type BranchStock } from "@/lib/pos-source";
+import { AKUN_METODE, TRANSFER_KASIR } from "@/lib/rekening";
 import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, hitung, kategori, type Promo } from "@/lib/pos-rules";
 import { DISPLAY_CHANNEL, type DisplayMsg } from "@/components/pos/customer-display";
 import {
@@ -31,7 +32,7 @@ const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 const METHODS = ["Tunai", "Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer", "QRIS", "Split"] as const;
 type Method = (typeof METHODS)[number];
-const SISA = ["Debit BCA", "Debit BRI", "Debit Mandiri", "Transfer"];
+const SISA = ["Debit BCA", "Debit BRI", "Debit Mandiri", ...TRANSFER_KASIR];
 const kosong = (): Order => ({ cart: [], phone: "", customer: "", disc: null });
 const baseName = (p: PosCatalogItem) => (p.variant && p.name.endsWith(` - ${p.variant}`) ? p.name.slice(0, -(p.variant.length + 3)) : p.name);
 
@@ -57,6 +58,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
   const [held, setHeld] = useState<Order[]>([]);
   const [method, setMethod] = useState<Method>("Tunai");
   const [splitMethod, setSplitMethod] = useState(SISA[0]);
+  const [rek, setRek] = useState(TRANSFER_KASIR[0]); // Transfer: rekening tujuan dipilih kasir
   const [paid, setPaid] = useState(0);
   const [qris, setQris] = useState<Qris | null>(null);
   const [result, setResult] = useState<(StrukData & { points: number }) | null>(null);
@@ -234,20 +236,21 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
 
   function pay() {
     setError(null);
+    const metode = method === "Transfer" ? rek : method;
     start(async () => {
       const r: PosSaleResult = await posSave({
         ...cartInput(),
         salesId: user!.id, // sales = pengguna POS yang login
         customer,
         phone,
-        method,
+        method: metode,
         paid,
         splitCash: method === "Split" ? paid : undefined,
         splitMethod: method === "Split" ? splitMethod : undefined,
         qrisId: method === "QRIS" ? qris?.id : null,
       });
       if (!r.ok) return setError(r.message ?? "Gagal menyimpan.");
-      const pays = method === "Split" ? [{ method: "Tunai", amount: paid }, { method: splitMethod, amount: r.total! - paid }] : [{ method, amount: r.total! }];
+      const pays = method === "Split" ? [{ method: "Tunai", amount: paid }, { method: splitMethod, amount: r.total! - paid }] : [{ method: metode, amount: r.total! }];
       setResult({
         notaNo: r.notaNo!, soldAt: r.soldAt!, cashier: user!.name, sales: user!.name, lines: r.lines ?? [], sub: r.sub ?? 0, potong: (r.promo ?? 0) + (r.discount ?? 0),
         total: r.total!, pays, paid: method === "Tunai" || method === "Split" ? paid : r.total!, change: r.change ?? 0, points: r.points ?? 0,
@@ -349,6 +352,8 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
           setMethod={(m) => { setMethod(m); setPaid(0); setError(null); }}
           splitMethod={splitMethod}
           setSplitMethod={setSplitMethod}
+          rek={rek}
+          setRek={setRek}
           paid={paid}
           setPaid={setPaid}
           qrisOn={!!info?.qris}
@@ -1041,6 +1046,8 @@ function Pay(p: {
   setMethod: (m: Method) => void;
   splitMethod: string;
   setSplitMethod: (m: string) => void;
+  rek: string;
+  setRek: (m: string) => void;
   paid: number;
   setPaid: (n: number) => void;
   qrisOn: boolean;
@@ -1106,7 +1113,7 @@ function Pay(p: {
               <div className="flex items-center gap-3 text-16">
                 <span>Sisa {rp(Math.max(0, p.total - p.paid))} lewat</span>
                 <select value={p.splitMethod} onChange={(e) => p.setSplitMethod(e.target.value)} className="h-11 rounded-md bg-muted px-3">
-                  {SISA.map((m) => <option key={m}>{m}</option>)}
+                  {SISA.map((m) => <option key={m} value={m}>{AKUN_METODE[m] && m.startsWith("Transfer") ? `Transfer ke ${AKUN_METODE[m]}` : m}</option>)}
                 </select>
               </div>
             )}
@@ -1118,7 +1125,17 @@ function Pay(p: {
             )}
           </>
         ) : (
-          <p className="text-14 text-muted-foreground">Pastikan pembayaran {p.method} sebesar {rp(p.total)} sudah berhasil (struk EDC / mutasi), lalu tekan Lunas.</p>
+          <>
+            {p.method === "Transfer" && (
+              <label className="flex items-center gap-3 text-16">
+                <span>Transfer ke rekening</span>
+                <select value={p.rek} onChange={(e) => p.setRek(e.target.value)} className="h-11 rounded-md bg-muted px-3">
+                  {TRANSFER_KASIR.map((m) => <option key={m} value={m}>{AKUN_METODE[m]}</option>)}
+                </select>
+              </label>
+            )}
+            <p className="text-14 text-muted-foreground">Pastikan pembayaran {p.method === "Transfer" ? `transfer ke ${AKUN_METODE[p.rek]}` : p.method} sebesar {rp(p.total)} sudah berhasil (struk EDC / mutasi), lalu tekan Lunas.</p>
+          </>
         )}
         {p.error && <p className="text-14 text-destructive">{p.error}</p>}
       </div>

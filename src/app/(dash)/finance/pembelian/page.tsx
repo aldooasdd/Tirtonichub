@@ -2,6 +2,7 @@ import { requireFinance } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
 import { PembelianTable, type PembelianRow } from "@/components/cash/pembelian-table";
+import { rekeningBayar } from "@/server/akuntansi";
 
 export default async function FinancePembelianPage() {
   await requireFinance();
@@ -35,5 +36,5 @@ export default async function FinancePembelianPage() {
     checkedBy: r.checkedById ? checkerName.get(r.checkedById) ?? null : null,
   }));
 
-  return <PembelianTable rows={data} branches={branches} />;
+  return <PembelianTable rows={data} branches={branches} rekening={await rekeningBayar()} />;
 }

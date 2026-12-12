@@ -124,8 +124,9 @@ function barisHpp(items: { sku?: string | null; name: string; qty: number; kateg
   return { baris, tanpaModal };
 }
 
-/** Penjualan (nota kasir / penjualan online yang sudah ACC Finance). HPP dari harga modal Hub per SKU. */
-export function jurnalJual(j: Jual, peta: Peta, modal: (sku: string) => number | null): Hasil & { tanpaModal: string[] } {
+/** Penjualan (nota kasir / penjualan online yang sudah ACC Finance). HPP dari harga modal Hub per SKU.
+ *  mdrQris = potongan QRIS Midtrans (pecahan, mis. 0.007): uang cair bersih + beban admin bank. */
+export function jurnalJual(j: Jual, peta: Peta, modal: (sku: string) => number | null, mdrQris = 0): Hasil & { tanpaModal: string[] } {
   const kurang: string[] = [];
   const baris: Baris[] = [];
   const cab = kota(j.branchName);
@@ -140,7 +141,9 @@ export function jurnalJual(j: Jual, peta: Peta, modal: (sku: string) => number |
   for (const p of j.payments) {
     if (!p.amount) continue;
     dibayar += p.amount;
-    baris.push({ akun: ambil(`bayar:${p.method}:${cab}`, `bayar:${p.method}`), debit: p.amount, kredit: 0 });
+    const fee = p.method === "QRIS" ? r2(p.amount * mdrQris) : 0;
+    baris.push({ akun: ambil(`bayar:${p.method}:${cab}`, `bayar:${p.method}`), debit: p.amount - fee, kredit: 0 });
+    if (fee) baris.push({ akun: ambil("adminbank"), debit: fee, kredit: 0 });
   }
   if (diskon > 0) baris.push({ akun: ambil("diskon"), debit: diskon, kredit: 0 });
   const kurangBayar = r2(j.grandTotal - dibayar);
@@ -161,7 +164,8 @@ export type Keluar = { spentAt: Date; amount: number; description: string; categ
 export function jurnalKeluar(k: Keluar, peta: Peta): Hasil {
   const cab = kota(k.branchName);
   const beban = cari(peta, `beban:${k.category ?? "-"}`, "beban:lain");
-  const kas = k.source === "KASIR" ? cari(peta, `bayar:Tunai:${cab}`, "bayar:Tunai") : cari(peta, `bank:${k.source}`);
+  // AKUN:<kode> = rekening persis yang dipilih; MANDIRI/BCA/BRI = data lama lewat peta.
+  const kas = k.source.startsWith("AKUN:") ? { akun: k.source.slice(5), kunci: k.source } : k.source === "KASIR" ? cari(peta, `bayar:Tunai:${cab}`, "bayar:Tunai") : cari(peta, `bank:${k.source}`);
   const kurang = [beban, kas].filter((x) => !x.akun).map((x) => x.kunci);
   return jadi({ tanggal: k.spentAt, ket: `${k.category ?? "Pengeluaran"}: ${k.description}`.slice(0, 200), cabang: cab, baris: [
     { akun: beban.akun ?? "", debit: k.amount, kredit: 0 },

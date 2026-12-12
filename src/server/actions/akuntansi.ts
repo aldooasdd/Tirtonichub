@@ -167,6 +167,8 @@ export async function simpanPeta(form: FormData) {
     if (k.startsWith("peta:")) ops.push(prisma.akSetting.upsert({ where: { key: k }, create: { key: k, value: String(v) }, update: { value: String(v) } }));
   }
   const kunciBaru = str(form, "kunciBaru"), akunBaru = str(form, "akunBaru");
+  const mdr = str(form, "mdrQris");
+  if (mdr && Number(mdr) >= 0 && Number(mdr) <= 10) ops.push(prisma.akSetting.upsert({ where: { key: "mdr:QRIS" }, create: { key: "mdr:QRIS", value: String(Number(mdr)) }, update: { value: String(Number(mdr)) } }));
   if (kunciBaru && akunBaru) ops.push(prisma.akSetting.upsert({ where: { key: `peta:${kunciBaru}` }, create: { key: `peta:${kunciBaru}`, value: akunBaru }, update: { value: akunBaru } }));
   await prisma.$transaction(ops);
   await catat("ak_peta", { jumlah: ops.length });

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { notaJpeg } from "@/lib/image";
-import { CASHOUT_SOURCES, sourceLabel } from "@/lib/cashout-source";
+import { pilihanSumber, sourceLabel, type Rekening } from "@/lib/cashout-source";
 import { scanCashoutNota, saveCashout } from "@/server/actions/cashout";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
@@ -44,7 +44,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </label>
 );
 
-export function CashoutForm({ rows, categories, branches, defaultBranchId }: { rows: CashoutRow[]; categories: string[]; branches: Branch[]; defaultBranchId: string | null }) {
+export function CashoutForm({ rows, categories, branches, rekening, defaultBranchId }: { rows: CashoutRow[]; categories: string[]; branches: Branch[]; rekening: Rekening[]; defaultBranchId: string | null }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -171,9 +171,9 @@ export function CashoutForm({ rows, categories, branches, defaultBranchId }: { r
             <Textarea value={draft.description} onChange={(e) => upd({ description: e.target.value })} rows={2} placeholder="Beli apa / untuk apa" />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Uang keluar dari">
+            <Field label="Bayar dari">
               <select value={draft.source} onChange={(e) => upd({ source: e.target.value })} className="h-9 w-full rounded-md border bg-background px-2 text-14">
-                {CASHOUT_SOURCES.map((s) => (
+                {pilihanSumber(rekening).map((s) => (
                   <option key={s.key} value={s.key}>
                     {s.label}
                   </option>
@@ -194,7 +194,7 @@ export function CashoutForm({ rows, categories, branches, defaultBranchId }: { r
           {draft.source === "KASIR" ? (
             <p className="text-12 text-muted-foreground">Mengurangi saldo cash laci kasir cabang ini.</p>
           ) : (
-            <p className="text-12 text-muted-foreground">Dibayar dari rekening {sourceLabel(draft.source).replace("Bank ", "")}: tidak mengurangi saldo kasir.</p>
+            <p className="text-12 text-muted-foreground">Dibayar dari rekening {sourceLabel(draft.source, rekening)}: tidak mengurangi saldo kasir.</p>
           )}
           <Field label="Waktu (opsional)">
             <Input type="datetime-local" value={draft.spentAt} onChange={(e) => upd({ spentAt: e.target.value })} />
@@ -225,7 +225,7 @@ export function CashoutForm({ rows, categories, branches, defaultBranchId }: { r
                   <p className="text-11 text-muted-foreground">
                     {r.spentAt}
                     {r.category ? ` · ${r.category}` : ""}
-                    {` · ${sourceLabel(r.source)}`}
+                    {` · ${sourceLabel(r.source, rekening)}`}
                     {r.description ? ` · ${r.description}` : ""}
                   </p>
                 </div>

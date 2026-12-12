@@ -9,6 +9,9 @@ import { notifyBosses, notifyRole } from "@/server/notify";
 import { parseSalesNotaViaN8n } from "@/server/n8n-sales";
 import { parseWIB } from "@/lib/datetime";
 import { isCashoutSource } from "@/lib/cashout-source";
+import { rekeningBayar } from "@/server/akuntansi";
+
+const sumberOk = async (s: string) => isCashoutSource(s) && (!s.startsWith("AKUN:") || (await rekeningBayar()).some((r) => `AKUN:${r.kode}` === s));
 
 export type ActionResult = { ok: boolean; message?: string };
 
@@ -69,7 +72,7 @@ export async function saveCashout(input: SaveInput): Promise<ActionResult> {
   if (!description) return { ok: false, message: "Keterangan wajib diisi." };
 
   const source = input.source ?? "KASIR";
-  if (!isCashoutSource(source)) return { ok: false, message: "Pilih sumber uang." };
+  if (!(await sumberOk(source))) return { ok: false, message: "Pilih sumber uang." };
   // Cabang yang mengeluarkan uang: pilihan di form, default cabang user pengirim.
   const branchId = input.branchId || ctx.branchId || null;
   const br = branchId ? await prisma.branch.findUnique({ where: { id: branchId }, select: { id: true, name: true } }) : null;
@@ -163,7 +166,7 @@ export async function updateCashout(
     ? await prisma.branch.findUnique({ where: { id: input.branchId }, select: { id: true, name: true } })
     : null;
   if (input.branchId && !br) return { ok: false, message: "Cabang tidak ditemukan." };
-  if (input.source && !isCashoutSource(input.source)) return { ok: false, message: "Sumber uang tidak dikenal." };
+  if (input.source && input.source !== before.source && !(await sumberOk(input.source))) return { ok: false, message: "Sumber uang tidak dikenal." };
 
   const after = await prisma.cashout.update({
     where: { id },
