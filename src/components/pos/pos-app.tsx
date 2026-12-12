@@ -7,6 +7,7 @@ import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarc
 import { pickSource, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 import { ALASAN_DISKON, CS_STRUK, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, alamatPendek, bagiSplit, linkRiwayat, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
+import { keBase64, strukEscpos } from "@/lib/struk-escpos";
 import { DISPLAY_CHANNEL, QrisView, type DisplayMsg } from "@/components/pos/customer-display";
 import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
@@ -176,7 +177,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
 
   // APK iMin: struk langsung tercetak sekali setelah Lunas.
   useEffect(() => {
-    if (stage !== "done" || !result || !posNative()?.printStruk) return;
+    if (stage !== "done" || !result || !(posNative()?.printStruk || posNative()?.cetakEscpos)) return;
     const h = setTimeout(cetakStruk, 300);
     return () => clearTimeout(h);
   }, [stage, result]);
@@ -1251,12 +1252,14 @@ function Pay(p: {
 
 
 /** Struk thermal 80 mm (area cetak 72 mm) (hitam saja): gaya mesin ketik, garis putus-putus, QR riwayat belanja pelanggan. */
-type PosNative = { printStruk?: (html: string) => void; bukaLaci?: () => void };
+type PosNative = { printStruk?: (html: string) => void; cetakEscpos?: (b64: string) => void; bukaLaci?: () => void };
 const posNative = () => (typeof window === "undefined" ? undefined : (window as unknown as { TirtonicPos?: PosNative }).TirtonicPos);
 /** Cetak struk: di APK iMin langsung ke printer bawaan (tanpa dialog); di browser lewat window.print(). */
 function cetakStruk() {
   const el = document.getElementById("struk");
   const pos = posNative();
+  // APK v1.7+: struk sudah berupa perintah printer (ESC/POS) → langsung ke printer, ringan.
+  if (el?.dataset.escpos && pos?.cetakEscpos) return pos.cetakEscpos(el.dataset.escpos);
   if (!el || !pos?.printStruk) return window.print();
   // HTML mandiri untuk WebView offscreen di APK: stylesheet halaman + #struk saja.
   const css = Array.from(document.querySelectorAll('link[rel="stylesheet"], style')).map((n) => n.outerHTML).join("");
@@ -1274,13 +1277,14 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
     for (let y = 0; y < m.size; y++) for (let x = 0; x < m.size; x++) if (m.get(x, y)) d += `M${x} ${y}h1v1h-1z`;
     return { n: m.size, d };
   }, [link]);
+  const escpos = useMemo(() => keBase64(strukEscpos(s, alamat)), [s, alamat]);
   const rp = (n: number) => n.toLocaleString("id-ID");
   const dots = (a: string, b: string) => (
     <div className="flex items-baseline gap-0.5"><span>{a}</span><span className="min-w-2 flex-1 -translate-y-[4px] border-b-[2px] border-dotted border-black" /><span className="whitespace-nowrap">{b}</span></div>
   );
   const dash = <p className="my-[9px] border-t-[2px] border-dashed border-black" />;
   return (
-    <div id="struk" className="hidden w-[72mm] bg-white px-[1mm] py-[4mm] text-[12.5px] leading-[1.35] text-black print:block" style={{ fontFamily: '"Courier New", Courier, monospace' }}>
+    <div id="struk" data-escpos={escpos} className="hidden w-[72mm] bg-white px-[1mm] py-[4mm] text-[12.5px] leading-[1.35] text-black print:block" style={{ fontFamily: '"Courier New", Courier, monospace' }}>
       <style>{`@media print { @page { size: 80mm auto; margin: 0 4mm } body * { visibility: hidden } #struk, #struk * { visibility: visible } #struk { position: absolute; left: 0; top: 0 } }`}</style>
       <div className="flex justify-between font-bold tracking-wide"><span>STRUK</span><span>No. {s.notaNo}</span></div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
