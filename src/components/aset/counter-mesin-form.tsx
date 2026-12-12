@@ -1,27 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { bacaCounter, simpanCounter } from "@/server/actions/aset";
 
-type Mesin = { id: string; kode: string; nama: string; petunjuk: string };
+export type Mesin = { id: string; kode: string; nama: string; petunjuk: string };
 
-/** Buka kasir: foto counter tiap mesin senar cabang → AI baca → staf cek angkanya → simpan. */
-export function CounterMesinForm({ mesin }: { mesin: Mesin[] }) {
-  return (
-    <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
-      <div>
-        <h2 className="text-16 font-semibold">Foto Counter Mesin Senar</h2>
-        <p className="text-12 text-muted-foreground">Wajib sebelum buka kasir. Foto layar counter tiap mesin, lalu cek angka yang terbaca.</p>
-      </div>
-      {mesin.map((m) => <SatuMesin key={m.id} m={m} />)}
-    </section>
-  );
-}
-
-function SatuMesin({ m }: { m: Mesin }) {
-  const router = useRouter();
+/** Satu langkah buka kasir: foto counter mesin → n8n baca → staf cek angkanya → simpan → onDone. */
+export function SatuMesin({ m, onDone }: { m: Mesin; onDone: () => void }) {
   const [baca, setBaca] = useState<{ key: string; nilaiAi: number | null } | null>(null);
   const [nilai, setNilai] = useState("");
   const [pesan, setPesan] = useState("");
@@ -49,7 +35,7 @@ function SatuMesin({ m }: { m: Mesin }) {
     setBusy(false);
     if (!r.ok) return setPesan(r.message);
     if (r.peringatan) return setPeringatan(r.peringatan);
-    router.refresh();
+    onDone();
   }
 
   return (

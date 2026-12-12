@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { openCashSession, closeCashSession } from "@/server/actions/cash";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SatuMesin, type Mesin } from "@/components/aset/counter-mesin-form";
 
 type Amounts = { cash: number; mandiri: number; bca: number; bri: number };
 const empty: Amounts = { cash: 0, mandiri: 0, bca: 0, bri: 0 };
@@ -33,27 +34,49 @@ function AmountGrid({ v, set }: { v: Amounts; set: (a: Amounts) => void }) {
   );
 }
 
-export function CashOpenForm() {
+/** Buka kasir bertahap: saldo dulu → foto counter tiap mesin senar → saldo disimpan.
+ *  HP: tampil popup layar penuh. Server tetap tolak buka saldo sebelum semua counter tersimpan. */
+export function CashOpenForm({ mesin = [] }: { mesin?: Mesin[] }) {
   const router = useRouter();
   const [v, setV] = useState<Amounts>(empty);
+  const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const total = mesin.length + 1;
   async function submit() {
     setBusy(true);
+    setMsg("");
     const r = await openCashSession(v);
     setBusy(false);
     if (!r.ok) return setMsg(r.message ?? "Gagal.");
     router.refresh();
   }
+  const m = step > 0 ? mesin[step - 1] : null;
   return (
-    <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
+    <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30 max-sm:fixed max-sm:inset-0 max-sm:z-50 max-sm:overflow-y-auto max-sm:rounded-none max-sm:border-0 max-sm:bg-background">
       <div>
-        <h2 className="text-16 font-semibold">Buka Saldo Kasir</h2>
-        <p className="text-12 text-muted-foreground">Input saldo awal laci + EDC sebelum mulai. Wajib (sekali per cabang/hari).</p>
+        {total > 1 && <p className="text-12 text-muted-foreground tabular-nums">Langkah {step + 1} dari {total}</p>}
+        <h2 className="text-16 font-semibold">{m ? "Foto Counter Mesin Senar" : "Buka Saldo Kasir"}</h2>
+        <p className="text-12 text-muted-foreground">
+          {m ? "Foto layar counter, lalu cek angka yang terbaca." : "Input saldo awal laci + EDC sebelum mulai. Wajib (sekali per cabang/hari)."}
+        </p>
       </div>
-      <AmountGrid v={v} set={setV} />
+      {m ? (
+        <SatuMesin key={m.id} m={m} onDone={() => (step < mesin.length ? setStep(step + 1) : submit())} />
+      ) : (
+        <AmountGrid v={v} set={setV} />
+      )}
       {msg && <p className="text-12 text-destructive">{msg}</p>}
-      <Button disabled={busy} onClick={submit}>{busy ? "Menyimpan…" : "Buka saldo"}</Button>
+      {busy && m && <p className="text-12 text-muted-foreground">Membuka saldo…</p>}
+      <div className="flex gap-2">
+        {step > 0 && <Button variant="outline" disabled={busy} onClick={() => setStep(step - 1)}>Kembali</Button>}
+        {!m && (mesin.length ? (
+          <Button onClick={() => setStep(1)}>Lanjut</Button>
+        ) : (
+          <Button disabled={busy} onClick={submit}>{busy ? "Menyimpan…" : "Buka saldo"}</Button>
+        ))}
+        {m && msg && <Button disabled={busy} onClick={submit}>Coba buka saldo lagi</Button>}
+      </div>
     </section>
   );
 }

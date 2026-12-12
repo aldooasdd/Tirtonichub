@@ -13,7 +13,6 @@ import { KalenderClient } from "@/components/kalender/kalender-client";
 import { PENGUMUM } from "@/server/kalender-wa";
 import { computeBranchCash, zeroBuckets, loadBranchCashBoards, loadBranchSalesTrends, loadCashMovements, loadCashSessions, kasirShift, mustCloseCash, type Buckets } from "@/lib/cash";
 import { CashOpenForm, CashCloseForm } from "@/components/cash/cash-forms";
-import { CounterMesinForm } from "@/components/aset/counter-mesin-form";
 import { counterBelum } from "@/server/mesin-senar";
 import { BranchCashBoard } from "@/components/cash/branch-cash-board";
 import { CashDashboard } from "@/components/cash/cash-dashboard";
@@ -176,8 +175,7 @@ export default async function BerandaPage() {
         <Kpi label="Pengajuan pending" value={pending} bg="bg-kpi-2" small={isHeadBranch} />
       </section>
 
-      {needOpenCash && counterMesin.length > 0 && <CounterMesinForm mesin={counterMesin} />}
-      {needOpenCash && <CashOpenForm />}
+      {needOpenCash && <CashOpenForm mesin={counterMesin} />}
 
       {ABSEN_ON && (
         <section className="rounded-2xl border bg-card p-6">
