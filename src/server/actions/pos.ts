@@ -614,3 +614,14 @@ export async function deletePosCampaign(id: string): Promise<Res> {
   await logActivity({ ...ctx, ip }, { action: "pos_campaign_delete", entity: "PosCampaign", entityId: id });
   return { ok: true };
 }
+
+/** Buka laci manual dari menu kasir (APK): dicatat di log aktivitas. */
+export async function posBukaLaci(userId: string): Promise<Res> {
+  const branch = await requireBranch();
+  const u = await pengguna(branch.id, userId);
+  if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  const role = u.roles[0]?.role.code;
+  const { ip } = await clientMeta();
+  if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_buka_laci", entity: "Branch", entityId: branch.id });
+  return { ok: true };
+}

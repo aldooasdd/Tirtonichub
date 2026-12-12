@@ -73,6 +73,11 @@ public class MainActivity extends Activity {
             }
 
             @JavascriptInterface
+            public void bukaLaci() {
+                runOnUiThread(MainActivity.this::bukaLaciNative);
+            }
+
+            @JavascriptInterface
             public void printStruk(String html) {
                 runOnUiThread(() -> printStrukHtml(html));
             }
@@ -221,6 +226,32 @@ public class MainActivity extends Activity {
             return;
         }
         kirimKeSdk(bmp);
+    }
+
+    /** ESC p 0: pulsa ke laci yang dicolok di port DK printer. */
+    static final byte[] BUKA_LACI = {0x1B, 0x70, 0x00, 0x19, (byte) 0xFA};
+
+    /** Buka laci uang: lewat printer Bluetooth (seperti Accurate), kalau tak ada lewat SDK iMin. Menutup tetap manual. */
+    private void bukaLaciNative() {
+        BluetoothDevice bt = printerBt();
+        if (bt != null) {
+            new Thread(() -> {
+                String gagal = cetakBt(bt, BUKA_LACI);
+                if (gagal != null) runOnUiThread(this::bukaLaciSdk);
+            }).start();
+            return;
+        }
+        bukaLaciSdk();
+    }
+
+    private void bukaLaciSdk() {
+        try {
+            if (PrinterHelper.getNeoPrinterService() == null) { info("Laci: printer tidak tersambung"); return; }
+            if (!printerSiap) nyalakanPrinter();
+            PrinterHelper.getInstance().openDrawer();
+        } catch (Throwable e) {
+            info("Laci gagal dibuka: " + e.getMessage());
+        }
     }
 
     private void kirimKeSdk(Bitmap bmp) {
