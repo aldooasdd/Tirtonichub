@@ -5,9 +5,23 @@ export type PosProduct = { sku: string; name: string; price: number; stock: numb
 
 // Harga toko: pakai listing Tirtonic.com dulu, lalu Tokopedia, Shopee.
 const RANK: Record<string, number> = { WEBSITE: 0, TOKOPEDIA: 1, SHOPEE: 2 };
-type Item = { platform: string; itemId?: string; name: string; localName: string | null; variant: string | null; sku: string | null; localSku: string | null; price: number; stock: number };
+type Item = { platform: string; itemId?: string; modelId?: string; name: string; localName: string | null; variant: string | null; sku: string | null; localSku: string | null; price: number; stock: number };
+
+/** Barang Tokopedia tanpa SKU tetap bisa dijual di kasir: SKU sementara "TT-<id varian/produk>" (dicari lewat ketik nama).
+ *  ponytail: Shopee tanpa SKU tidak ikut (stok cabang dari gudang Tokopedia); isi SKU asli di Produk Master tetap disarankan. */
+export const SKU_SEMENTARA = "TT-";
+export const skuDari = (it: Pick<Item, "platform" | "itemId" | "modelId" | "sku" | "localSku">) =>
+  it.localSku || it.sku || (it.platform === "TOKOPEDIA" && (it.modelId || it.itemId) ? SKU_SEMENTARA + (it.modelId || it.itemId) : "");
+/** Filter Prisma MarketplaceItem untuk 1 SKU (termasuk SKU sementara). */
+export const cocokSku = (c: string) => [
+  { localSku: { equals: c, mode: "insensitive" as const } },
+  { localSku: null, sku: { equals: c, mode: "insensitive" as const } },
+  ...(c.toUpperCase().startsWith(SKU_SEMENTARA) && c.length > SKU_SEMENTARA.length
+    ? [{ platform: "TOKOPEDIA", modelId: c.slice(SKU_SEMENTARA.length) }, { platform: "TOKOPEDIA", modelId: "", itemId: c.slice(SKU_SEMENTARA.length) }]
+    : []),
+];
 export const toProduct = (it: Item): PosProduct => ({
-  sku: it.localSku ?? it.sku ?? "",
+  sku: skuDari(it),
   name: it.localName ? `${it.localName}${it.variant ? ` - ${it.variant}` : ""}` : it.name,
   price: it.price,
   stock: it.stock,
@@ -55,7 +69,7 @@ export async function tokoGudang(): Promise<Toko[]> {
 export async function buildCatalog(branchId: string | null, toko: Toko[] = []): Promise<PosCatalog> {
   const [items, details, branches, names] = await Promise.all([
     prisma.marketplaceItem.findMany({
-      where: { deletedAt: null, OR: [{ localSku: { not: null } }, { sku: { not: null } }] },
+      where: { deletedAt: null, OR: [{ localSku: { not: null } }, { sku: { not: null } }, { platform: "TOKOPEDIA" }] },
       select: { platform: true, itemId: true, modelId: true, name: true, localName: true, variant: true, sku: true, localSku: true, price: true, stock: true, image: true, whStock: true },
     }),
     prisma.marketplaceProduct.findMany({ select: { platform: true, productId: true, images: true } }),

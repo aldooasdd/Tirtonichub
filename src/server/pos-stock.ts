@@ -10,6 +10,7 @@ import { bolehUbah } from "@/lib/flags";
 import { notifyRole } from "@/server/notify";
 import { logActivity } from "@/server/activity-log";
 import type { RoleCode } from "@/generated/prisma";
+import { cocokSku } from "@/server/pos-catalog";
 
 type Wh = { id: string; stock: number };
 export type StockLine = { sku: string; qty: number; fromBranchId: string };
@@ -46,7 +47,7 @@ export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; 
       where: {
         deletedAt: null,
         platform: { in: ["TOKOPEDIA", "SHOPEE"] },
-        OR: [{ localSku: { equals: l.sku, mode: "insensitive" } }, { localSku: null, sku: { equals: l.sku, mode: "insensitive" } }],
+        OR: cocokSku(l.sku),
       },
     });
     for (const it of items) {
@@ -107,7 +108,7 @@ export async function aturStokCabang(sku: string, keys: string[], hitung: (befor
       deletedAt: null,
       shopId: { not: DEMO },
       platform: { in: platforms ?? ["TOKOPEDIA", "SHOPEE"] },
-      OR: [{ localSku: { equals: sku, mode: "insensitive" } }, { localSku: null, sku: { equals: sku, mode: "insensitive" } }],
+      OR: cocokSku(sku),
     },
   });
   const results: Result[] = [];
