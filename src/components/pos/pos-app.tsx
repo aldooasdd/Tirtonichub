@@ -7,7 +7,7 @@ import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarc
 import { pickSource, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 import { ALASAN_DISKON, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, bagiSplit, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
-import { DISPLAY_CHANNEL, type DisplayMsg } from "@/components/pos/customer-display";
+import { DISPLAY_CHANNEL, QrisView, type DisplayMsg } from "@/components/pos/customer-display";
 import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
   posAmbilCari, posAmbilSerah, posQris, posQrisCek, posSave, posTags, posTutupShift,
@@ -1133,8 +1133,7 @@ function Pay(p: {
               <button disabled={p.pending} onClick={p.onQris} className="h-14 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground disabled:opacity-40">{p.pending ? "Membuat QRIS…" : "Tampilkan QRIS"}</button>
             ) : (
               <>
-                {/* eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans */}
-                <img src={p.qris.url} alt="QRIS" className="h-72 w-72 rounded-lg border bg-white p-2" />
+                <QrisView url={p.qris.url} />
                 <p className="text-14 text-muted-foreground">{p.qris.status === "PAID" ? "Lunas — menyimpan nota…" : "Menunggu pembayaran… lunas otomatis dari Midtrans (QR juga tampil di layar pembeli)."}</p>
               </>
             )}
@@ -1160,8 +1159,7 @@ function Pay(p: {
                       <p className="text-14 font-semibold text-success">QRIS {rp(r.qris.amount)} lunas</p>
                     ) : (
                       <div className="flex items-center gap-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans */}
-                        <img src={r.qris.url} alt="QRIS" className="h-40 w-40 rounded-lg border bg-white p-1" />
+                        <QrisView url={r.qris.url} kecil />
                         <p className="text-14 text-muted-foreground">Menunggu pembayaran… (QR juga tampil di layar pembeli)</p>
                       </div>
                     )
