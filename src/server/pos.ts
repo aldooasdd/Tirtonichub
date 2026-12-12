@@ -22,13 +22,13 @@ export async function clearPosCookie() {
 }
 
 /** Cabang mesin ini, atau null bila belum login / password cabang sudah diganti. */
-export async function getPosBranch(): Promise<{ id: string; name: string } | null> {
+export async function getPosBranch(): Promise<{ id: string; name: string; address: string | null } | null> {
   const raw = (await cookies()).get(COOKIE)?.value;
   const [id, tag] = raw?.split(".") ?? [];
   if (!id || !tag || !/^[0-9a-f]{64}$/.test(tag)) return null;
-  const b = await prisma.branch.findUnique({ where: { id }, select: { id: true, name: true, posPasswordHash: true } });
+  const b = await prisma.branch.findUnique({ where: { id }, select: { id: true, name: true, address: true, posPasswordHash: true } });
   if (!b?.posPasswordHash || !safeEqualHex(tag, sign(b.id, b.posPasswordHash))) return null;
-  return { id: b.id, name: b.name };
+  return { id: b.id, name: b.name, address: b.address };
 }
 
 /** "Tirtonic Cabang Jogja" → "JOG". */

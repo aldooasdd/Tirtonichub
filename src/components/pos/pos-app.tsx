@@ -1,5 +1,6 @@
 "use client";
 
+import QRCode from "qrcode";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
@@ -21,7 +22,7 @@ type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null 
 type Info = Awaited<ReturnType<typeof posInfo>>;
 type Member = Awaited<ReturnType<typeof posMember>>;
 type Qris = { id: string; url: string; amount: number; status: string };
-type StrukData = { notaNo: string; soldAt: string; cashier: string; sales: string; lines: { name: string; qty: number; price: number }[]; sub: number; potong: number; total: number; pays: { method: string; amount: number }[]; paid: number; change: number };
+type StrukData = { notaNo: string; soldAt: string; cashier: string; sales: string; phone?: string | null; points?: number; lines: { name: string; qty: number; price: number }[]; sub: number; potong: number; total: number; pays: { method: string; amount: number }[]; paid: number; change: number };
 // EPC stiker UHF = hex 24–32 huruf; barcode lebih pendek.
 const isTag = (v: string) => /^[0-9A-F]{24,32}$/i.test(v);
 // Sumber stok dihitung ulang tiap qty berubah, kecuali kasir sudah memilih sendiri.
@@ -53,7 +54,7 @@ function beep(ok: boolean) {
   } catch {}
 }
 
-export function PosApp({ branch, users }: { branch: { id: string; name: string }; users: User[] }) {
+export function PosApp({ branch, users }: { branch: { id: string; name: string; address?: string | null }; users: User[] }) {
   const router = useRouter();
   const cat = useCatalog();
   const [user, setUser] = useState<User | null>(null);
@@ -277,7 +278,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
       const b = method === "Split" ? bagiSplit(rows, r.total!, OPSI_SPLIT.filter((m) => m !== "Tunai")) : null;
       const pays = b && !("error" in b) ? b.payments : [{ method: metode, amount: r.total! }];
       setResult({
-        notaNo: r.notaNo!, soldAt: r.soldAt!, cashier: user!.name, sales: user!.name, lines: r.lines ?? [], sub: r.sub ?? 0, potong: (r.promo ?? 0) + (r.discount ?? 0),
+        notaNo: r.notaNo!, soldAt: r.soldAt!, cashier: user!.name, sales: user!.name, phone, lines: r.lines ?? [], sub: r.sub ?? 0, potong: (r.promo ?? 0) + (r.discount ?? 0),
         total: r.total!, pays, paid: method === "Tunai" ? paid : r.total!, change: r.change ?? 0, points: r.points ?? 0,
       });
       setStage("done");
@@ -348,7 +349,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
       {(modal === "po" || modal === "senar") && <AmbilModal jenis={modal} userId={user.id} phone={phone} onClose={() => setModal(null)} />}
       {modal === "cetak" && <CetakModal onClose={() => setModal(null)} onPick={(s) => { setModal(null); setReprint(s); }} />}
       {modal === "shift" && <ShiftModal userId={user.id} onClose={() => setModal(null)} onDone={() => { setModal(null); setOrder(kosong()); setHeld([]); setUser(null); }} />}
-      {reprint && <Struk s={reprint} />}
+      {reprint && <Struk s={reprint} alamat={branch.address} />}
     </>
   );
 
@@ -356,7 +357,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string }
     return (
       <div className="flex h-screen flex-col bg-muted">
         {header}
-        <Struk s={result} />
+        <Struk s={result} alamat={branch.address} />
         <div className="flex flex-1 flex-col items-center justify-center gap-6 print:hidden">
           <CircleCheck className="h-16 w-16 text-success" />
           <div className="text-center">
@@ -549,7 +550,7 @@ function DiskonModal({ onClose, onApply }: { onClose: () => void; onApply: (pct:
 
 type NotaPos = NonNullable<Awaited<ReturnType<typeof posNota>>>;
 const keStruk = (n: NotaPos): StrukData => ({
-  notaNo: n.notaNo, soldAt: n.soldAt, cashier: n.employee ?? "", sales: n.salesman ?? "", lines: n.lines, sub: n.sub, potong: n.sub - n.total, total: n.total, pays: n.payments,
+  notaNo: n.notaNo, soldAt: n.soldAt, cashier: n.employee ?? "", sales: n.salesman ?? "", phone: n.phone, lines: n.lines, sub: n.sub, potong: n.sub - n.total, total: n.total, pays: n.payments,
   paid: n.payments.reduce((a, p) => a + p.amount, 0), change: 0,
 });
 
@@ -1227,33 +1228,61 @@ function Pay(p: {
   );
 }
 
-function Struk({ s }: { s: StrukData }) {
-  const t = new Date(s.soldAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" });
-  const row = (a: string, b: string, bold = false) => (
-    <div className={`flex justify-between ${bold ? "text-[14px] font-bold" : ""}`}><span>{a}</span><span>{b}</span></div>
+const WEB_STRUK = "https://www.tirtonic.com";
+const CS_STRUK = "0851-1145-5113"; // Customer Care, sama semua cabang
+/** Alamat cabang dipendekkan untuk struk 58 mm (tanpa RW, Kec./Kota/Kabupaten, provinsi & kode pos). */
+const alamatPendek = (a: string) =>
+  a.replace(/,\s*(Daerah Istimewa Yogyakarta|DI Yogyakarta|Jawa Tengah|Jawa Timur|Jawa Barat)\b.*$/i, "").replace(/RW\.?\s*\d+,\s*/gi, "").replace(/\b(Kec\.|Kota|Kabupaten)\s+/g, "");
+
+/** Struk thermal 58 mm (hitam saja): gaya mesin ketik, garis putus-putus, QR riwayat belanja pelanggan. */
+function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
+  const t = new Date(s.soldAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+  const no = (s.phone ?? "").replace(/\D/g, "");
+  const link = no.length >= 10 ? `${WEB_STRUK}/riwayat/${no.replace(/^0/, "62")}` : WEB_STRUK;
+  // Sinkron (tanpa await) supaya QR sudah ada saat window.print() dipanggil.
+  const qr = useMemo(() => {
+    const m = QRCode.create(link, { errorCorrectionLevel: "M" }).modules;
+    let d = "";
+    for (let y = 0; y < m.size; y++) for (let x = 0; x < m.size; x++) if (m.get(x, y)) d += `M${x} ${y}h1v1h-1z`;
+    return { n: m.size, d };
+  }, [link]);
+  const rp = (n: number) => n.toLocaleString("id-ID");
+  const dots = (a: string, b: string) => (
+    <div className="flex items-baseline gap-0.5"><span>{a}</span><span className="min-w-2 flex-1 -translate-y-[3px] border-b-[1.5px] border-dotted border-black" /><span className="whitespace-nowrap">{b}</span></div>
   );
+  const dash = <p className="my-[7px] border-t-[1.5px] border-dashed border-black" />;
   return (
-    <div id="struk" className="hidden w-[58mm] bg-white p-2 text-[11px] leading-snug text-black print:block">
+    <div id="struk" className="hidden w-[58mm] bg-white px-[3mm] py-[4mm] text-[10px] leading-[1.35] text-black print:block" style={{ fontFamily: '"Courier New", Courier, monospace' }}>
       <style>{`@media print { @page { size: 58mm auto; margin: 0 } body * { visibility: hidden } #struk, #struk * { visibility: visible } #struk { position: absolute; left: 0; top: 0 } }`}</style>
-      <p className="text-center text-[16px] font-bold">TIRTONIC</p>
-      <p className="my-1 border-t border-dashed border-black" />
-      <p>{s.notaNo} · {t}</p>
-      <p>Kasir: {s.cashier} · Sales: {s.sales}</p>
-      <p className="my-1 border-t border-dashed border-black" />
+      <div className="flex justify-between font-bold tracking-wide"><span>STRUK</span><span>No. {s.notaNo}</span></div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/struk-logo.png" alt="Tirtonic Tennis Store" className="mx-auto mb-1 mt-2.5 block w-[88%]" />
+      {alamat && <p className="text-center text-[8.5px]">{alamatPendek(alamat)}</p>}
+      {dash}
+      <p className="text-center font-bold">{t}</p>
+      <p className="text-center text-[8.5px]">Kasir: {s.cashier}</p>
+      {dash}
       {s.lines.map((l, i) => (
-        <div key={i}>
+        <div key={i} className="my-1.5">
           <p>{l.name}</p>
-          {row(`  ${l.qty} x ${l.price.toLocaleString("id-ID")}`, (l.qty * l.price).toLocaleString("id-ID"))}
+          {dots(`\u00a0\u00a0${l.qty} x ${rp(l.price)}`, rp(l.qty * l.price))}
         </div>
       ))}
-      <p className="my-1 border-t border-dashed border-black" />
-      {row("Subtotal", s.sub.toLocaleString("id-ID"))}
-      {s.potong > 0 && row("Potongan", `-${s.potong.toLocaleString("id-ID")}`)}
-      {row("TOTAL", s.total.toLocaleString("id-ID"), true)}
-      {s.pays.map((p, i) => <div key={i}>{row(labelMetode(p.method), (s.pays.length === 1 && p.method === "Tunai" ? s.paid : p.amount).toLocaleString("id-ID"))}</div>)}
-      {s.change > 0 && row("Kembali", s.change.toLocaleString("id-ID"))}
-      <p className="my-1 border-t border-dashed border-black" />
-      <p className="text-center">Terima kasih!</p>
+      {dash}
+      {dots("Subtotal", rp(s.sub))}
+      {s.potong > 0 && dots("Potongan", `-${rp(s.potong)}`)}
+      <div className="mt-1 flex justify-between text-[14px] font-bold"><span>TOTAL:</span><span>Rp{rp(s.total)}</span></div>
+      <div className="mt-1">
+        {s.pays.map((p, i) => <div key={i}>{dots(p.method, rp(s.pays.length === 1 && p.method === "Tunai" ? s.paid : p.amount))}</div>)}
+        {s.change > 0 && dots("Kembali", rp(s.change))}
+      </div>
+      {dash}
+      {!!s.points && <p className="text-center text-[8.5px]">Poin didapat: +{s.points}</p>}
+      <svg viewBox={`0 0 ${qr.n} ${qr.n}`} shapeRendering="crispEdges" className="mx-auto mb-0.5 mt-1.5 block w-[26mm]"><path d={qr.d} fill="#000" /></svg>
+      <p className="text-center text-[8.5px]">{no.length >= 10 ? "Scan: riwayat belanja & poin kamu" : "tirtonic.com"}</p>
+      <p className="mb-0.5 mt-2 text-center text-[30px] font-bold" style={{ fontFamily: '"Brush Script MT", "Snell Roundhand", "Dancing Script", cursive' }}>Terima kasih!</p>
+      <p className="text-center text-[8.5px]">Tukar/retur maks. 7 hari dengan struk ini.<br />Barang belum dipakai &amp; label utuh.</p>
+      <div className="mt-2 flex justify-between text-[8.5px] font-bold"><span>CS {CS_STRUK}</span><span>TIRTONIC.COM</span></div>
     </div>
   );
 }
