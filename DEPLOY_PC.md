@@ -51,9 +51,10 @@ Simpan → buka `https://tirtonichub.com`.
 > tes domain dari HP pakai data seluler; di PC pakai `http://localhost:3000`.
 
 ## Update berikutnya
-Otomatis: push ke `main` → workflow `.github/workflows/deploy.yml` jalan di self-hosted runner PC
-(`C:\actions-runner`, jalan sebagai user Windows via Task Scheduler supaya bisa akses Docker Desktop;
-repo variable `DEPLOY_DIR` = folder clone ini). Manual:
+Otomatis: push ke `main` → workflow `.github/workflows/deploy.yml` jalan di self-hosted runner server
+Ubuntu (`~/actions-runner`, service systemd `actions.runner.aldooasdd-Tirtonichub.tirtonichub-server`,
+jalan sebagai user `tirtonichub` yang ada di grup `docker`; repo variable `DEPLOY_DIR` = folder clone ini).
+Log runner: `journalctl -u 'actions.runner.*' -f`. Manual:
 ```bash
 git pull
 docker compose up -d --build

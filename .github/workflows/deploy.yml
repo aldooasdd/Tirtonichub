@@ -1,6 +1,8 @@
-# Auto-deploy ke PC server (self-hosted runner Windows + Docker Desktop).
-# Butuh repo variable DEPLOY_DIR = folder clone di PC (berisi .env).
-# Sengaja cuma push ke main / manual: repo public, jangan jalankan kode PR fork di PC.
+# Auto-deploy ke PC server (self-hosted runner Ubuntu + Docker Engine).
+# Runner: ~/actions-runner di server, jalan sebagai service systemd
+# (actions.runner.aldooasdd-Tirtonichub.tirtonichub-server).
+# Butuh repo variable DEPLOY_DIR = folder clone di server (berisi .env).
+# Sengaja cuma push ke main / manual: repo public, jangan jalankan kode PR fork di server.
 name: Deploy PC
 
 on:
@@ -14,38 +16,30 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: [self-hosted, Linux]
     defaults:
       run:
-        # Bypass cuma untuk skrip step ini; execution policy PC tidak diubah.
-        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command ". '{0}'"
+        shell: bash
         working-directory: ${{ vars.DEPLOY_DIR }}
     steps:
       - name: Pull
         run: |
+          set -euo pipefail
           git fetch origin main
-          if ($LASTEXITCODE) { exit 1 }
           git reset --hard origin/main
-          if ($LASTEXITCODE) { exit 1 }
 
       - name: Build + up
-        run: |
-          docker compose up -d --build
-          if ($LASTEXITCODE) { exit 1 }
+        run: docker compose up -d --build
 
       - name: Migrasi DB
-        run: |
-          docker compose exec -T web pnpm db:deploy
-          if ($LASTEXITCODE) { exit 1 }
+        run: docker compose exec -T web pnpm db:deploy
 
       - name: Health check
         run: |
-          for ($i = 0; $i -lt 30; $i++) {
-            try {
-              $r = Invoke-WebRequest http://localhost:3000/ -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 5
-              if ($r.StatusCode -eq 200) { "OK"; exit 0 }
-            } catch {}
-            Start-Sleep 2
-          }
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -L --max-time 5 -w '%{http_code}' http://localhost:3000/ || true)
+            if [ "$code" = "200" ]; then echo "OK"; exit 0; fi
+            sleep 2
+          done
           docker compose logs web --tail 50
           exit 1
