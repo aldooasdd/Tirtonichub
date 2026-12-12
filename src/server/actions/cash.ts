@@ -30,6 +30,9 @@ export async function openCashSession(a: Amounts): Promise<ActionResult> {
   if (shift !== "PAGI") return { ok: false, message: "Hanya wakil shift pertama (Pagi) yang buka kasir." };
   const exists = await prisma.cashSession.findUnique({ where: { branchId_date: { branchId: ctx.branchId, date } } });
   if (exists) return { ok: false, message: "Kasir hari ini sudah dibuka." };
+  const { counterBelum } = await import("@/server/mesin-senar");
+  const belum = await counterBelum(ctx.branchId);
+  if (belum.length) return { ok: false, message: `Foto counter mesin senar dulu: ${belum.map((m) => m.kode).join(", ")}.` };
 
   await prisma.cashSession.create({
     data: {

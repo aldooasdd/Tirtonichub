@@ -1929,3 +1929,55 @@ model StatusMateri {
 
   @@index([jenis, aktif])
 }
+
+/// Aset perusahaan (mesin senar, printer, PC kasir, …). Dikelola Admin & Bos (/admin/aset).
+/// Mesin senar: `profil` = logika hitung mesin itu (ikut pindah bersama mesinnya) — lib/mesin-senar.
+model Aset {
+  id        String    @id @default(cuid())
+  kode      String    @unique // mis. "MSN-01", ditempel di badan aset
+  nama      String
+  jenis     String // MESIN_SENAR | PRINTER | KOMPUTER | LAINNYA
+  merek     String?
+  model     String?
+  serial    String?
+  branchId  String? // lokasi sekarang (null = gudang/kantor)
+  status    String    @default("AKTIF") // AKTIF | SERVIS | RUSAK | NONAKTIF
+  tglBeli   DateTime? @db.Date
+  catatan   String?
+  profil    Json? // MESIN_SENAR: { digit, petunjuk } — lib/mesin-senar ProfilMesin
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([branchId])
+}
+
+/// Riwayat pindah lokasi aset. Mesin senar: counter dicatat saat dicabut & dipasang.
+model AsetPindah {
+  id            String   @id @default(cuid())
+  asetId        String
+  dariBranchId  String?
+  keBranchId    String?
+  counterCabut  Int?
+  counterPasang Int?
+  catatan       String?
+  olehId        String
+  at            DateTime @default(now())
+
+  @@index([asetId, at])
+}
+
+/// Bacaan counter mesin senar saat buka kasir (1 per mesin per hari). Counter akhir hari D = bacaan hari D+1.
+model CounterMesin {
+  id        String   @id @default(cuid())
+  asetId    String
+  branchId  String // lokasi mesin saat dibaca
+  tanggal   DateTime @db.Date
+  nilai     Int // dikonfirmasi staf
+  nilaiAi   Int? // hasil baca AI dari foto (null = gagal baca)
+  foto      String // key storage
+  olehId    String
+  createdAt DateTime @default(now())
+
+  @@unique([asetId, tanggal])
+  @@index([branchId, tanggal])
+}

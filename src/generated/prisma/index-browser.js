@@ -1513,6 +1513,47 @@ exports.Prisma.StatusMateriScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.AsetScalarFieldEnum = {
+  id: 'id',
+  kode: 'kode',
+  nama: 'nama',
+  jenis: 'jenis',
+  merek: 'merek',
+  model: 'model',
+  serial: 'serial',
+  branchId: 'branchId',
+  status: 'status',
+  tglBeli: 'tglBeli',
+  catatan: 'catatan',
+  profil: 'profil',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AsetPindahScalarFieldEnum = {
+  id: 'id',
+  asetId: 'asetId',
+  dariBranchId: 'dariBranchId',
+  keBranchId: 'keBranchId',
+  counterCabut: 'counterCabut',
+  counterPasang: 'counterPasang',
+  catatan: 'catatan',
+  olehId: 'olehId',
+  at: 'at'
+};
+
+exports.Prisma.CounterMesinScalarFieldEnum = {
+  id: 'id',
+  asetId: 'asetId',
+  branchId: 'branchId',
+  tanggal: 'tanggal',
+  nilai: 'nilai',
+  nilaiAi: 'nilaiAi',
+  foto: 'foto',
+  olehId: 'olehId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1723,7 +1764,10 @@ exports.Prisma.ModelName = {
   AkHpp: 'AkHpp',
   StatusPaket: 'StatusPaket',
   StatusItem: 'StatusItem',
-  StatusMateri: 'StatusMateri'
+  StatusMateri: 'StatusMateri',
+  Aset: 'Aset',
+  AsetPindah: 'AsetPindah',
+  CounterMesin: 'CounterMesin'
 };
 
 /**
