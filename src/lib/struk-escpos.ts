@@ -1,3 +1,4 @@
+import { LOGO, TERIMA_KASIH } from "@/lib/struk-gambar";
 import { CS_STRUK, alamatPendek, fmtQty, linkRiwayat, nilaiBaris } from "@/lib/pos-rules";
 
 /** Data struk (sama dengan struk cetak di /pos). */
@@ -35,11 +36,20 @@ export function strukEscpos(s: StrukEscpos, alamat?: string | null): Uint8Array 
   const tebal = (on: boolean) => cmd(0x1b, 0x45, on ? 1 : 0);
   const besar = (n: number) => cmd(0x1d, 0x21, n); // 0x00 normal, 0x11 dobel lebar+tinggi
   const garis = () => teks("-".repeat(W));
+  /** Gambar 1-bit (GS v 0) per pita 64 baris supaya buffer printer aman. */
+  const gambar = (g: { wb: number; h: number; b64: string }) => {
+    const bin = atob(g.b64);
+    for (let y0 = 0; y0 < g.h; y0 += 64) {
+      const bh = Math.min(64, g.h - y0);
+      cmd(0x1d, 0x76, 0x30, 0, g.wb & 0xff, g.wb >> 8, bh & 0xff, bh >> 8);
+      for (let i = y0 * g.wb; i < (y0 + bh) * g.wb; i++) b.push(bin.charCodeAt(i));
+    }
+  };
   const t = new Date(s.soldAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "");
 
   cmd(0x1b, 0x40); // reset
   tebal(true); teks(kiriKanan("STRUK", `No. ${s.notaNo}`, " ")); tebal(false);
-  rata(1); besar(0x11); tebal(true); teks("TIRTONIC"); besar(0); teks("TENNIS STORE"); tebal(false);
+  rata(1); gambar(LOGO);
   if (alamat) bungkus(alamatPendek(alamat)).forEach(teks);
   rata(0); garis();
   rata(1); tebal(true); teks(t); tebal(false); teks(`Kasir: ${s.cashier}`); rata(0);
@@ -67,7 +77,7 @@ export function strukEscpos(s: StrukEscpos, alamat?: string | null): Uint8Array 
   cmd(0x1d, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30);
   teks((s.phone ?? "").replace(/\D/g, "").length >= 10 ? "Scan: riwayat belanja & poin kamu" : "tirtonic.com");
   teks("");
-  besar(0x11); tebal(true); teks("Terima kasih!"); besar(0); tebal(false);
+  gambar(TERIMA_KASIH);
   teks("Tukar/retur maks. 7 hari dengan struk ini.");
   teks("Barang belum dipakai & label utuh.");
   rata(0); teks("");
