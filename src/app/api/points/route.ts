@@ -37,6 +37,49 @@ export async function GET(req: NextRequest) {
   }
 
   const phone = normPhone(req.nextUrl.searchParams.get("phone"));
+  // Dashboard pembeli tirtonic.com (tab Pesanan Toko): mode=nota → nota toko offline final milik nomor ini;
+  // mode=pdf&nota=JOG-0001 → PDF nota (hanya kalau nomornya cocok). Proxy di server tirtonic.com, secret tak ke browser.
+  const mode = req.nextUrl.searchParams.get("mode");
+  if (mode === "nota" || mode === "pdf") {
+    if (!phone) return mode === "nota" ? Response.json({ nota: [] }) : new Response("Not found", { status: 404 });
+    const lokal = "0" + phone.slice(2);
+    const milik = { OR: [{ phone: { in: [phone, lokal] } }, { customer: { in: [phone, lokal] } }] };
+    const where = { channel: "offline", approvedAt: { not: null }, ...milik };
+    const cabang = (b: string | null) => (b ?? "").replace(/^Tirtonic\s+(Cabang\s+)?/i, "").trim() || "-";
+    const bersih = (n: string) => n.replace(/\s*\([^()]+\)$/, "");
+    type It = { name: string; qty: number; price: number; total?: number };
+    if (mode === "nota") {
+      const rows = await prisma.salesReport.findMany({
+        where,
+        orderBy: { soldAt: "desc" },
+        take: 50,
+        select: { notaNo: true, soldAt: true, branchName: true, items: true, grandTotal: true, payments: true, discountNote: true },
+      });
+      return Response.json({
+        nota: rows.map((r) => ({
+          notaNo: r.notaNo,
+          soldAt: r.soldAt.toISOString(),
+          cabang: cabang(r.branchName),
+          items: ((r.items as It[] | null) ?? []).map((i) => ({ name: bersih(i.name), qty: i.qty, price: i.price, total: i.total ?? Math.round(i.qty * i.price) })),
+          total: r.grandTotal,
+          payments: (r.payments as { method: string; amount: number }[] | null) ?? [],
+          discountNote: r.discountNote,
+        })),
+      });
+    }
+    const notaNo = (req.nextUrl.searchParams.get("nota") ?? "").trim().toUpperCase();
+    const r = notaNo ? await prisma.salesReport.findFirst({ where: { ...where, notaNo } }) : null;
+    if (!r) return new Response("Not found", { status: 404 });
+    const alamat = r.branchName ? (await prisma.branch.findUnique({ where: { name: r.branchName }, select: { address: true } }))?.address : null;
+    const { buatStrukPdf } = await import("@/server/struk-pdf");
+    const pdf = await buatStrukPdf({
+      notaNo: r.notaNo ?? notaNo, soldAt: r.soldAt, cabang: r.branchName ?? "", alamat, kasir: r.employee ?? "", phone,
+      lines: ((r.items as It[] | null) ?? []).map((i) => ({ name: bersih(i.name), qty: i.qty, price: i.price })),
+      sub: r.subtotal, potong: Math.max(0, r.subtotal - r.grandTotal), total: r.grandTotal,
+      pays: (r.payments as { method: string; amount: number }[] | null) ?? [], change: 0, points: 0,
+    });
+    return new Response(pdf.slice().buffer as ArrayBuffer, { headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="Nota-${r.notaNo}.pdf"` } });
+  }
   if (!phone) return Response.json(emptyPayload());
 
   const r = await acePoints(phone, { coach: req.nextUrl.searchParams.get("coach") === "1", prive: req.nextUrl.searchParams.get("prive") === "1", raw: req.nextUrl.searchParams.get("raw") === "1" });
