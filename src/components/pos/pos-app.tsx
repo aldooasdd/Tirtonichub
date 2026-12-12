@@ -169,9 +169,16 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
   // Cetak ulang struk setelah datanya tampil.
   useEffect(() => {
     if (!reprint) return;
-    const h = setTimeout(() => window.print(), 100);
+    const h = setTimeout(cetakStruk, 100);
     return () => clearTimeout(h);
   }, [reprint]);
+
+  // APK iMin: struk langsung tercetak sekali setelah Lunas.
+  useEffect(() => {
+    if (stage !== "done" || !result || !posNative()?.printStruk) return;
+    const h = setTimeout(cetakStruk, 300);
+    return () => clearTimeout(h);
+  }, [stage, result]);
 
   // Pintasan: / cari · F2 diskon · F4 bayar · F8 tahan.
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -372,7 +379,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
             </div>
           )}
           <div className="flex gap-3">
-            <button onClick={() => window.print()} className="h-14 rounded-md border bg-background px-8 text-16 font-semibold">Cetak struk</button>
+            <button onClick={cetakStruk} className="h-14 rounded-md border bg-background px-8 text-16 font-semibold">Cetak struk</button>
             <button autoFocus onClick={reset} className="h-14 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground">{held.length ? "Lanjut pesanan ditahan" : "Transaksi baru"}</button>
           </div>
         </div>
@@ -1229,11 +1236,23 @@ function Pay(p: {
 
 const WEB_STRUK = "https://www.tirtonic.com";
 const CS_STRUK = "0851-1145-5113"; // Customer Care, sama semua cabang
-/** Alamat cabang dipendekkan untuk struk 58 mm (tanpa RW, Kec./Kota/Kabupaten, provinsi & kode pos). */
+/** Alamat cabang dipendekkan untuk struk (tanpa RW, Kec./Kota/Kabupaten, provinsi & kode pos). */
 const alamatPendek = (a: string) =>
   a.replace(/,\s*(Daerah Istimewa Yogyakarta|DI Yogyakarta|Jawa Tengah|Jawa Timur|Jawa Barat)\b.*$/i, "").replace(/RW\.?\s*\d+,\s*/gi, "").replace(/\b(Kec\.|Kota|Kabupaten)\s+/g, "");
 
-/** Struk thermal 58 mm (hitam saja): gaya mesin ketik, garis putus-putus, QR riwayat belanja pelanggan. */
+/** Struk thermal 80 mm (area cetak 72 mm) (hitam saja): gaya mesin ketik, garis putus-putus, QR riwayat belanja pelanggan. */
+type PosNative = { printStruk?: (html: string) => void };
+const posNative = () => (typeof window === "undefined" ? undefined : (window as unknown as { TirtonicPos?: PosNative }).TirtonicPos);
+/** Cetak struk: di APK iMin langsung ke printer bawaan (tanpa dialog); di browser lewat window.print(). */
+function cetakStruk() {
+  const el = document.getElementById("struk");
+  const pos = posNative();
+  if (!el || !pos?.printStruk) return window.print();
+  // HTML mandiri untuk WebView offscreen di APK: stylesheet halaman + #struk saja.
+  const css = Array.from(document.querySelectorAll('link[rel="stylesheet"], style')).map((n) => n.outerHTML).join("");
+  pos.printStruk(`<!doctype html><html><head><meta charset="utf-8">${css}<style>html,body{margin:0;background:#fff}#struk{display:block!important;position:static!important}</style></head><body>${el.outerHTML}</body></html>`);
+}
+
 function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
   const t = new Date(s.soldAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "");
   const no = (s.phone ?? "").replace(/\D/g, "");
@@ -1247,19 +1266,19 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
   }, [link]);
   const rp = (n: number) => n.toLocaleString("id-ID");
   const dots = (a: string, b: string) => (
-    <div className="flex items-baseline gap-0.5"><span>{a}</span><span className="min-w-2 flex-1 -translate-y-[3px] border-b-[1.5px] border-dotted border-black" /><span className="whitespace-nowrap">{b}</span></div>
+    <div className="flex items-baseline gap-0.5"><span>{a}</span><span className="min-w-2 flex-1 -translate-y-[4px] border-b-[2px] border-dotted border-black" /><span className="whitespace-nowrap">{b}</span></div>
   );
-  const dash = <p className="my-[7px] border-t-[1.5px] border-dashed border-black" />;
+  const dash = <p className="my-[9px] border-t-[2px] border-dashed border-black" />;
   return (
-    <div id="struk" className="hidden w-[58mm] bg-white px-[3mm] py-[4mm] text-[10px] leading-[1.35] text-black print:block" style={{ fontFamily: '"Courier New", Courier, monospace' }}>
-      <style>{`@media print { @page { size: 58mm auto; margin: 0 } body * { visibility: hidden } #struk, #struk * { visibility: visible } #struk { position: absolute; left: 0; top: 0 } }`}</style>
+    <div id="struk" className="hidden w-[72mm] bg-white px-[1mm] py-[4mm] text-[12.5px] leading-[1.35] text-black print:block" style={{ fontFamily: '"Courier New", Courier, monospace' }}>
+      <style>{`@media print { @page { size: 80mm auto; margin: 0 4mm } body * { visibility: hidden } #struk, #struk * { visibility: visible } #struk { position: absolute; left: 0; top: 0 } }`}</style>
       <div className="flex justify-between font-bold tracking-wide"><span>STRUK</span><span>No. {s.notaNo}</span></div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/struk-logo.png" alt="Tirtonic Tennis Store" className="mx-auto mb-1 mt-2.5 block w-[88%]" />
-      {alamat && <p className="text-center text-[8.5px]">{alamatPendek(alamat)}</p>}
+      {alamat && <p className="text-center text-[10.5px]">{alamatPendek(alamat)}</p>}
       {dash}
       <p className="text-center font-bold">{t}</p>
-      <p className="text-center text-[8.5px]">Kasir: {s.cashier}</p>
+      <p className="text-center text-[10.5px]">Kasir: {s.cashier}</p>
       {dash}
       {s.lines.map((l, i) => (
         <div key={i} className="my-1.5">
@@ -1270,18 +1289,18 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
       {dash}
       {dots("Subtotal", rp(s.sub))}
       {s.potong > 0 && dots("Potongan", `-${rp(s.potong)}`)}
-      <div className="mt-1 flex justify-between text-[14px] font-bold"><span>TOTAL:</span><span>Rp{rp(s.total)}</span></div>
+      <div className="mt-1 flex justify-between text-[17px] font-bold"><span>TOTAL:</span><span>Rp{rp(s.total)}</span></div>
       <div className="mt-1">
         {s.pays.map((p, i) => <div key={i}>{dots(p.method, rp(s.pays.length === 1 && p.method === "Tunai" ? s.paid : p.amount))}</div>)}
         {s.change > 0 && dots("Kembali", rp(s.change))}
       </div>
       {dash}
-      {!!s.points && <p className="text-center text-[8.5px]">Poin didapat: +{s.points}</p>}
-      <svg viewBox={`0 0 ${qr.n} ${qr.n}`} shapeRendering="crispEdges" className="mx-auto mb-0.5 mt-1.5 block w-[26mm]"><path d={qr.d} fill="#000" /></svg>
-      <p className="text-center text-[8.5px]">{no.length >= 10 ? "Scan: riwayat belanja & poin kamu" : "tirtonic.com"}</p>
-      <p className="mb-0.5 mt-2 text-center text-[30px] font-bold" style={{ fontFamily: '"Brush Script MT", "Snell Roundhand", "Dancing Script", cursive' }}>Terima kasih!</p>
-      <p className="text-center text-[8.5px]">Tukar/retur maks. 7 hari dengan struk ini.<br />Barang belum dipakai &amp; label utuh.</p>
-      <div className="mt-2 flex justify-between text-[8.5px] font-bold"><span>CS {CS_STRUK}</span><span>TIRTONIC.COM</span></div>
+      {!!s.points && <p className="text-center text-[10.5px]">Poin didapat: +{s.points}</p>}
+      <svg viewBox={`0 0 ${qr.n} ${qr.n}`} shapeRendering="crispEdges" className="mx-auto mb-0.5 mt-1.5 block w-[32mm]"><path d={qr.d} fill="#000" /></svg>
+      <p className="text-center text-[10.5px]">{no.length >= 10 ? "Scan: riwayat belanja & poin kamu" : "tirtonic.com"}</p>
+      <p className="mb-0.5 mt-2 text-center text-[37px] font-bold" style={{ fontFamily: '"Brush Script MT", "Snell Roundhand", "Dancing Script", cursive' }}>Terima kasih!</p>
+      <p className="text-center text-[10.5px]">Tukar/retur maks. 7 hari dengan struk ini.<br />Barang belum dipakai &amp; label utuh.</p>
+      <div className="mt-2 flex justify-between text-[10.5px] font-bold"><span>CS {CS_STRUK}</span><span>TIRTONIC.COM</span></div>
     </div>
   );
 }
