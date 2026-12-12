@@ -9,7 +9,7 @@ import { rateLimit } from "@/server/rate-limit";
 import { notifyBranchHeads } from "@/server/notify";
 import { makeKey, putObject } from "@/server/storage";
 import { deductPosStock } from "@/server/pos-stock";
-import { best, buildCatalog, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
+import { best, buildCatalog, cocokSku, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
 import { notifyBosses } from "@/server/notify";
 import { dateKeyWIB } from "@/server/attendance/logic";
@@ -85,7 +85,7 @@ export async function posLookup(code: string): Promise<PosProduct | null> {
   const items = await prisma.marketplaceItem.findMany({
     where: {
       deletedAt: null,
-      OR: [{ localSku: { equals: c, mode: "insensitive" } }, { localSku: null, sku: { equals: c, mode: "insensitive" } }],
+      OR: cocokSku(c),
     },
   });
   return items.length ? toProduct(best(items)) : null;
@@ -148,11 +148,11 @@ async function hargaResmi(skus: string[]) {
   const list = [...new Set(skus.map((s) => s.trim()).filter(Boolean))];
   if (!list.length) return new Map<string, PosProduct>();
   const items = await prisma.marketplaceItem.findMany({
-    where: { deletedAt: null, OR: list.flatMap((c) => [{ localSku: { equals: c, mode: "insensitive" as const } }, { localSku: null, sku: { equals: c, mode: "insensitive" as const } }]) },
+    where: { deletedAt: null, OR: list.flatMap(cocokSku) },
   });
   const g = new Map<string, typeof items>();
   for (const it of items) {
-    const k = (it.localSku ?? it.sku ?? "").toLowerCase();
+    const k = skuItem(it).toLowerCase();
     (g.get(k) ?? g.set(k, []).get(k)!).push(it);
   }
   return new Map([...g].map(([k, v]) => [k, toProduct(best(v))]));
