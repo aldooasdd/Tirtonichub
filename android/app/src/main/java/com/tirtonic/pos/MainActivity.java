@@ -3,6 +3,9 @@ package com.tirtonic.pos;
 import android.app.Activity;
 import android.app.Presentation;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.hardware.display.DisplayManager;
 import android.os.Bundle;
 import android.print.PrintManager;
@@ -14,6 +17,9 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
+import com.imin.printer.INeoPrinterCallback;
+import com.imin.printer.PrinterHelper;
 
 /**
  * Pembungkus kasir iMin: layar utama = /pos, layar pembeli (display kedua) = /pos/layar.
@@ -28,16 +34,27 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        WebView.enableSlowWholeDocumentDraw(); // WebView offscreen struk digambar utuh, bukan hanya area terlihat
+        try {
+            PrinterHelper.getInstance().initPrinterService(this);
+        } catch (Throwable ignored) {
+            // bukan perangkat iMin / layanan printer tak ada → cetak lewat dialog Android
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         CookieManager.getInstance().setAcceptCookie(true);
 
         web = makeWebView(this);
-        // window.print() diabaikan WebView → arahkan ke print Android (printer bawaan iMin via print service).
+        // window.print() diabaikan WebView → arahkan ke print Android (cadangan).
+        // printStruk(html) → langsung ke printer bawaan iMin lewat SDK, tanpa dialog.
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void print() {
-                runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE))
-                        .print("Struk", web.createPrintDocumentAdapter("Struk"), null));
+                runOnUiThread(MainActivity.this::printDialog);
+            }
+
+            @JavascriptInterface
+            public void printStruk(String html) {
+                runOnUiThread(() -> printStrukHtml(html));
             }
         }, "TirtonicPos");
         web.setWebViewClient(new WebViewClient() {
@@ -49,6 +66,66 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl(BASE + "/pos");
         showLayar();
+    }
+
+    private void printDialog() {
+        ((PrintManager) getSystemService(Context.PRINT_SERVICE)).print("Struk", web.createPrintDocumentAdapter("Struk"), null);
+    }
+
+    /** Callback kosong (hasil cetak tidak ditunggu). */
+    static final INeoPrinterCallback DIAM = new INeoPrinterCallback() {
+        @Override public void onRunResult(boolean ok) {}
+        @Override public void onReturnString(String s) {}
+        @Override public void onRaiseException(int code, String msg) {}
+        @Override public void onPrintResult(int code, String msg) {}
+    };
+
+    /** Lebar area cetak printer 80 mm = 576 titik (203 dpi); struk web dirancang 72 mm. */
+    static final int LEBAR = 576;
+    static final float MM_CSS = 72f * 96f / 25.4f; // 72 mm dalam px CSS
+
+    /** Render HTML struk di WebView offscreen → Bitmap → printer iMin, lalu feed & potong. */
+    private void printStrukHtml(String html) {
+        if (PrinterHelper.getNeoPrinterService() == null) {
+            printDialog();
+            return;
+        }
+        WebView w = makeWebView(this);
+        w.setBackgroundColor(Color.WHITE);
+        w.getSettings().setUseWideViewPort(false);
+        w.getSettings().setLoadWithOverviewMode(false);
+        float skala = LEBAR / MM_CSS; // 1 px CSS = skala titik printer
+        w.setInitialScale(Math.round(skala * 100));
+        w.measure(View.MeasureSpec.makeMeasureSpec(LEBAR, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(10, View.MeasureSpec.EXACTLY));
+        w.layout(0, 0, LEBAR, 10);
+        w.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                // ponytail: jeda tetap 500 ms untuk logo & font; naikkan kalau logo kadang belum tampil.
+                v.postDelayed(() -> v.evaluateJavascript("document.getElementById('struk').getBoundingClientRect().height", h -> {
+                    try {
+                        int tinggi = Math.round(Float.parseFloat(h) * skala) + 8;
+                        v.measure(View.MeasureSpec.makeMeasureSpec(LEBAR, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(tinggi, View.MeasureSpec.EXACTLY));
+                        v.layout(0, 0, LEBAR, tinggi);
+                        v.postDelayed(() -> {
+                            Bitmap bmp = Bitmap.createBitmap(LEBAR, tinggi, Bitmap.Config.ARGB_8888);
+                            Canvas c = new Canvas(bmp);
+                            c.drawColor(Color.WHITE);
+                            v.draw(c);
+                            PrinterHelper p = PrinterHelper.getInstance();
+                            p.printBitmap(bmp, DIAM);
+                            p.printAndFeedPaper(100);
+                            p.partialCut();
+                            v.destroy();
+                        }, 200);
+                    } catch (Throwable e) {
+                        v.destroy();
+                        printDialog();
+                    }
+                }), 500);
+            }
+        });
+        w.loadDataWithBaseURL(BASE + "/pos", html, "text/html", "utf-8", null);
     }
 
     /** Layar pembeli. Satu proses & profil WebView → BroadcastChannel dari /pos sampai ke sini. */
