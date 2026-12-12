@@ -14,7 +14,7 @@ import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server
 import { notifyBosses } from "@/server/notify";
 import { dateKeyWIB } from "@/server/attendance/logic";
 import { webAmbil, webSerahkan, websiteReady, type WebAmbil } from "@/server/marketplace/website";
-import { sendGowa, sendWa } from "@/server/wa";
+import { gowaFile, sendGowa, sendWa } from "@/server/wa";
 import { acePoints } from "@/server/ace-points";
 import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
 import { mintaSetuju, type ReturData } from "@/server/pos-approval";
@@ -293,28 +293,42 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const member = await acePoints(phone).catch(() => null);
   const rate = member && "tierLabel" in member ? member.rpPerAce : 0;
   const points = rate ? Math.floor(total / rate) : 0;
-  // Struk ke WA pelanggan lewat nomor Customer Care (n8n, sama seperti tirtonic.com), bukan WA internal Tirtonichub.
-  const riwayat = `https://www.tirtonic.com/riwayat/${phone.replace(/\D/g, "").replace(/^0/, "62")}`;
-  void sendWa(
-    phone,
-    [
-      `*TIRTONIC ${branch.name.replace(/^Tirtonic\s+/i, "").toUpperCase()}*`,
-      `Nota ${notaNo} · ${soldAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" })}`,
-      `Kasir: ${cashier.fullName}`,
-      "",
-      ...items.map((i) => `${fmtQty(i.qty)} × ${i.name}\n   ${rpx(i.total)}`),
-      "",
-      potong ? `Potongan −${rpx(potong)}` : "",
-      `*Total ${rpx(total)}*`,
-      ...payments.map((p) => `${p.method} ${rpx(p.amount)}`),
-      change ? `Kembali ${rpx(change)}` : "",
-      points ? `+${points} Ace Points (cair setelah nota diverifikasi)` : "",
-      "",
-      `Riwayat belanja & poin: ${riwayat}`,
-      "Tukar/retur maks. 7 hari dengan nota ini, barang belum dipakai & label utuh.",
-      "Terima kasih sudah belanja di Tirtonic!",
-    ].filter((x, i, a) => x !== "" || (a[i - 1] !== "" && i > 0)).join("\n"),
-  ).catch(() => false);
+  // Nota PDF ke WA pelanggan dari nomor Customer Care (akun GOWA berlabel "Customer Care" di GOWA_INBOX).
+  // Gagal / akun tak ada → teks lewat n8n Customer Care (sendWa). Jalan di belakang, kasir tidak menunggu.
+  const kirimTeks = () => {
+    const riwayat = `https://www.tirtonic.com/riwayat/${phone.replace(/\D/g, "").replace(/^0/, "62")}`;
+    void sendWa(
+      phone,
+      [
+        `*TIRTONIC ${branch.name.replace(/^Tirtonic\s+/i, "").toUpperCase()}*`,
+        `Nota ${notaNo} · ${soldAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" })}`,
+        `Kasir: ${cashier.fullName}`,
+        "",
+        ...items.map((i) => `${fmtQty(i.qty)} × ${i.name}\n   ${rpx(i.total)}`),
+        "",
+        potong ? `Potongan −${rpx(potong)}` : "",
+        `*Total ${rpx(total)}*`,
+        ...payments.map((p) => `${p.method} ${rpx(p.amount)}`),
+        change ? `Kembali ${rpx(change)}` : "",
+        points ? `+${points} Ace Points (cair setelah nota diverifikasi)` : "",
+        "",
+        `Riwayat belanja & poin: ${riwayat}`,
+        "Tukar/retur maks. 7 hari dengan nota ini, barang belum dipakai & label utuh.",
+        "Terima kasih sudah belanja di Tirtonic!",
+      ].filter((x, i, a) => x !== "" || (a[i - 1] !== "" && i > 0)).join("\n"),
+    ).catch(() => false);
+  };
+  void (async () => {
+    const cs = (await import("@/server/gowa-inbox")).gowaAkun().find((a) => /customer\s*care/i.test(a.label));
+    if (!cs) return kirimTeks();
+    const { buatStrukPdf } = await import("@/server/struk-pdf");
+    const pdf = await buatStrukPdf({
+      notaNo, soldAt, cabang: branch.name, alamat: branch.address, kasir: cashier.fullName, phone,
+      lines: k.lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })), sub: k.sub, potong, total, pays: payments, change, points,
+    });
+    const ok = await gowaFile(phone, `Nota ${notaNo} - Total ${rpx(total)}\nTerima kasih sudah belanja di Tirtonic!`, pdf.slice().buffer as ArrayBuffer, `Nota-${notaNo}.pdf`, "application/pdf", { base: cs.base, auth: cs.auth });
+    if (!ok) kirimTeks();
+  })().catch((e) => (console.error("[pos] nota pdf", e), kirimTeks()));
   // Langsung masuk jurnal (posting aman diulang; malam tetap diposting ulang). Belum ada neraca awal → diam.
   if (tanpaAcc(branch.name))
     void import("@/server/akuntansi-otomatis")

@@ -81,14 +81,15 @@ export async function gowaText(to: string, message: string): Promise<boolean> {
   return !!res?.ok;
 }
 
-export async function gowaFile(to: string, caption: string, data: ArrayBuffer, name: string, type = "application/pdf"): Promise<boolean> {
-  const base = gowaBase();
+/** conf = akun GOWA lain (mis. Customer Care dari GOWA_INBOX); kosong = GOWA_URL (WA Tirtonichub). */
+export async function gowaFile(to: string, caption: string, data: ArrayBuffer, name: string, type = "application/pdf", conf?: GowaConf): Promise<boolean> {
+  const base = conf ? conf.base?.replace(/\/$/, "") : gowaBase();
   if (!base) return false;
   const fd = new FormData();
   fd.set("phone", tujuan(to));
   fd.set("caption", caption);
   fd.set("file", new Blob([data], { type }), name);
-  const res = await fetch(`${base}/send/file`, { method: "POST", headers: gowaAuth(process.env.GOWA_BASIC_AUTH), body: fd, signal: AbortSignal.timeout(60000) }).catch(() => null);
+  const res = await fetch(`${base}/send/file`, { method: "POST", headers: gowaAuth(conf ? conf.auth : process.env.GOWA_BASIC_AUTH), body: fd, signal: AbortSignal.timeout(60000) }).catch(() => null);
   return !!res?.ok;
 }
 
