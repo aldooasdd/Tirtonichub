@@ -321,7 +321,8 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
             ))}
           </div>
         )}
-        <button onClick={() => { setOrder(kosong()); setHeld([]); setStage("sale"); setUser(null); }} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+        {/* Ganti kasir di tengah transaksi: keranjang, pesanan ditahan & tahap bayar tetap; nota tercatat atas kasir yang menekan Lunas. Tutup shift tetap mengosongkan. */}
+        <button onClick={() => setUser(null)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
           <UserRound className="h-4 w-4" /> Ganti pengguna
         </button>
       </div>
