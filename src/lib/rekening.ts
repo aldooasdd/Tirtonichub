@@ -16,6 +16,7 @@ export const AKUN_METODE: Record<string, string> = {
   SHOPEE: "BCA - Tirtonic Global",
   TOKOPEDIA: "BCA - Tirtonic Global",
   WEBSITE: "BCA - Tirtonic Global",
+  QRIS: "BCA - Tirtonic Global", // QRIS dinamis Midtrans di kasir, cair ke BCA Tirtonic Global (dipotong MDR)
   "Transfer BCA": "BCA - an Yupie Milenia",
   "Transfer BRI": "BRI - an Yupie Milenia",
   "Transfer Mandiri": "Mandiri - an Yupie Milenia",
@@ -36,3 +37,6 @@ export function akunOf(method: string): string {
   if (/tunai|cash/.test(n)) return TUNAI;
   return BY_NORM.get(n) ?? TAK_TERPETAKAN;
 }
+
+/** Pilihan rekening tujuan "Transfer" di kasir. */
+export const TRANSFER_KASIR = Object.keys(AKUN_METODE).filter((m) => m.startsWith("Transfer "));

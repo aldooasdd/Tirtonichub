@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { jurnalJual, jurnalKeluar, jurnalTerima, rapikan, selisih, neraca, labaRugi, akumulasi, susutBulan, kota, type Peta } from "./aturan";
 import { bacaNeraca, bacaFaktur, bacaPersediaan, kenali } from "./baca-accurate";
 
-const PETA: Record<string, string> = { "bayar:Tunai:Jogja": "110110", "bayar:QRIS": "110122", penjualan: "400001", diskon: "400004", piutang: "110310", hpp: "5101", "persediaan:Raket": "110410", persediaan: "110401", belumtagih: "210203", "beban:Bensin": "600003" };
+const PETA: Record<string, string> = { "bayar:Tunai:Jogja": "110110", "bayar:QRIS": "110122", penjualan: "400001", diskon: "400004", piutang: "110310", hpp: "5101", "persediaan:Raket": "110410", persediaan: "110401", belumtagih: "210203", "beban:Bensin": "600003", "bayar:Transfer BCA": "110115", adminbank: "720002", "bank:BCA": "110120" };
 const peta: Peta = (k) => PETA[k] ?? null;
 const debit = (b: { akun: string; debit: number }[], a: string) => b.filter((x) => x.akun === a).reduce((s, x) => s + x.debit, 0);
 const kredit = (b: { akun: string; kredit: number }[], a: string) => b.filter((x) => x.akun === a).reduce((s, x) => s + x.kredit, 0);
@@ -35,6 +35,23 @@ test("pengeluaran kasir & barang masuk seimbang", () => {
   const t = jurnalTerima({ batchId: "b", supplier: "Yonex", qcAt: new Date(), items: [{ nilai: 1000, kategori: "Raket" }, { nilai: 500, kategori: "Bola" }] }, peta);
   assert.equal(kredit(t.draft!.baris, "210203"), 1500);
   assert.equal(debit(t.draft!.baris, "110401"), 500);
+});
+
+test("transfer ke rekening pilihan kasir & QRIS Midtrans dipotong MDR", () => {
+  const h = jurnalJual({ notaNo: "JOG-2", soldAt: new Date(), branchName: "Jogja", channel: "offline", subtotal: 0, grandTotal: 300_000,
+    payments: [{ method: "Transfer BCA", amount: 100_000 }, { method: "QRIS", amount: 200_000 }], items: [] }, peta, () => null, 0.007);
+  const b = h.draft!.baris;
+  assert.equal(selisih(b), 0);
+  assert.equal(debit(b, "110115"), 100_000);
+  assert.equal(debit(b, "110122"), 198_600);
+  assert.equal(debit(b, "720002"), 1_400);
+});
+
+test("pengeluaran dari rekening persis (AKUN:) & data lama (BCA)", () => {
+  const baru = jurnalKeluar({ spentAt: new Date(), amount: 50_000, description: "ongkir", category: "Bensin", source: "AKUN:110199", branchName: null }, peta);
+  assert.equal(kredit(baru.draft!.baris, "110199"), 50_000);
+  const lama = jurnalKeluar({ spentAt: new Date(), amount: 50_000, description: "ongkir", category: "Bensin", source: "BCA", branchName: null }, peta);
+  assert.equal(kredit(lama.draft!.baris, "110120"), 50_000);
 });
 
 test("rapikan menggabung & membuang nol; neraca dan laba rugi", () => {

@@ -5,7 +5,7 @@ import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { deleteCashout, toggleCashoutChecked, updateCashout } from "@/server/actions/cashout";
 import { fmtInt } from "@/lib/money-input";
-import { CASHOUT_SOURCES, sourceLabel } from "@/lib/cashout-source";
+import { pilihanSumber, sourceLabel, type Rekening } from "@/lib/cashout-source";
 import { RupiahInput } from "@/components/ui/rupiah-input";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
@@ -30,14 +30,14 @@ export type PembelianRow = {
 type Branch = { id: string; name: string };
 const field = "h-9 w-full rounded-md border bg-background px-2 text-14";
 
-export function PembelianTable({ rows: allRows, branches }: { rows: PembelianRow[]; branches: Branch[] }) {
+export function PembelianTable({ rows: allRows, branches, rekening }: { rows: PembelianRow[]; branches: Branch[]; rekening: Rekening[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   // Cari di semua kolom teks + jumlah (angka tanpa titik juga cocok).
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = words.length
     ? allRows.filter((r) => {
-        const hay = [r.tgl, r.category, r.branch, sourceLabel(r.source), r.description, r.by, String(r.amount), fmtInt(r.amount)].join(" ").toLowerCase();
+        const hay = [r.tgl, r.category, r.branch, sourceLabel(r.source, rekening), r.description, r.by, String(r.amount), fmtInt(r.amount)].join(" ").toLowerCase();
         return words.every((w) => hay.includes(w));
       })
     : allRows;
@@ -167,7 +167,7 @@ export function PembelianTable({ rows: allRows, branches }: { rows: PembelianRow
                         ))}
                       </select>
                       <select value={form.source} onChange={set("source")} className={`${field} mt-2`} aria-label="Sumber uang">
-                        {CASHOUT_SOURCES.map((x) => (
+                        {[...pilihanSumber(rekening), ...(pilihanSumber(rekening).some((x) => x.key === form.source) ? [] : [{ key: form.source, label: `${sourceLabel(form.source, rekening)} (lama)` }])].map((x) => (
                           <option key={x.key} value={x.key}>
                             {x.label}
                           </option>
@@ -210,7 +210,7 @@ export function PembelianTable({ rows: allRows, branches }: { rows: PembelianRow
                     <td className="p-3">{r.category}</td>
                     <td className="p-3">
                       {r.branch}
-                      <span className={`block text-12 ${r.source === "KASIR" ? "text-muted-foreground" : "text-sky-600"}`}>{sourceLabel(r.source)}</span>
+                      <span className={`block text-12 ${r.source === "KASIR" ? "text-muted-foreground" : "text-sky-600"}`}>{sourceLabel(r.source, rekening)}</span>
                     </td>
                     <td className="p-3">{r.description}</td>
                     <td className="p-3">{r.by}</td>

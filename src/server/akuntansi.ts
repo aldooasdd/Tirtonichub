@@ -1,6 +1,7 @@
 // Akuntansi uji coba (pengganti Accurate): saldo, jurnal, peta akun. Aturan murni di src/lib/akuntansi/aturan.ts.
 import { Prisma } from "@/generated/prisma";
 import { prisma } from "@/server/db";
+import { AKUN_METODE } from "@/lib/rekening";
 import { rapikan, selisih, r2, type AkunSaldo, type Draft, type Peta } from "@/lib/akuntansi/aturan";
 
 export const n = (d: Prisma.Decimal | number | null | undefined) => (d == null ? 0 : Number(d));
@@ -56,6 +57,12 @@ export async function petaSemua(): Promise<Map<string, string>> {
     const kota = b.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").trim();
     const kas = akun.find((a) => a.nama.toLowerCase() === `kas kasir ${kota}`.toLowerCase());
     if (kas) m.set(`bayar:Tunai:${kota}`, kas.kode);
+  }
+  // Metode bayar → rekening (tabel Finance di lib/rekening), dicocokkan dengan nama akun.
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const [metode, nama] of Object.entries(AKUN_METODE)) {
+    const a = akun.find((x) => norm(x.nama) === norm(nama));
+    if (a) m.set(`bayar:${metode}`, a.kode);
   }
   for (const r of rows) {
     const k = r.key.slice(5);
@@ -144,6 +151,13 @@ export async function akunPilihan() {
   const akun = await prisma.akAkun.findMany({ where: { aktif: true }, orderBy: { kode: "asc" }, select: { kode: true, nama: true, tipe: true, induk: true } });
   const induk = new Set(akun.map((a) => a.induk).filter(Boolean));
   return akun.filter((a) => !induk.has(a.kode)).map(({ kode, nama, tipe }) => ({ kode, nama, tipe }));
+}
+
+/** Rekening "Bayar dari" untuk pengeluaran: akun Kas & Bank BCA/BRI/Mandiri (bukan kas kasir, forex, saldo marketplace/web). */
+export async function rekeningBayar() {
+  return (await akunPilihan())
+    .filter((a) => a.tipe === "BANK" && /\b(bca|bri|mandiri)\b/i.test(a.nama) && !/forex|\bkas\b|marketplace|website|shopee|tokopedia|usd/i.test(a.nama))
+    .map(({ kode, nama }) => ({ kode, nama }));
 }
 
 /** Harga modal per SKU (huruf kecil): rata-rata nota Purchasing lolos QC (Rupiah); bila belum ada, HPP Accurate yang sudah cocok (status OK). */

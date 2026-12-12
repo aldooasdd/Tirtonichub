@@ -4,6 +4,9 @@ import { kategori } from "@/lib/pos-rules";
 import { jurnalJual, jurnalKeluar, jurnalSetor, jurnalMpFee, jurnalMpCair, jurnalTerima, jurnalPesanan, jurnalReturKasir, jurnalStok, kota, susutBulan, type Hasil, type Baris } from "@/lib/akuntansi/aturan";
 import { simpanJurnal, petaSemua, jadiPeta, modalPerSku, mulaiBuku, setSetting, getSetting, n, tglWib, akhirHari } from "@/server/akuntansi";
 
+/** MDR QRIS Midtrans bawaan (persen); Finance ubah di Jurnal Otomatis (AkSetting "mdr:QRIS"). */
+export const MDR_QRIS = "0.7";
+
 export const SUMBER = {
   JUAL: "Penjualan (nota kasir & online ACC Finance)",
   BELI: "Input Pembelian / pengeluaran kas (ACC)",
@@ -48,6 +51,7 @@ export async function posting(opt: { dari: Date; sampai: Date; sumber: Sumber[];
 
   if (opt.sumber.includes("JUAL")) {
     const modal = await modalPerSku();
+    const mdr = Number((await getSetting("mdr:QRIS")) ?? MDR_QRIS) / 100;
     const rows = await prisma.salesReport.findMany({
       where: { approvedAt: { not: null }, soldAt: tgl },
       select: { id: true, notaNo: true, soldAt: true, branchName: true, channel: true, subtotal: true, grandTotal: true, payments: true, items: true },
@@ -56,7 +60,7 @@ export async function posting(opt: { dari: Date; sampai: Date; sumber: Sumber[];
       if (!cabangCocok(r.branchName)) continue;
       const items = ((r.items as { sku?: string; name?: string; qty?: number }[] | null) ?? []).map((i) => ({ sku: i.sku ?? null, name: String(i.name ?? ""), qty: Number(i.qty) || 0, kategori: kategori(String(i.name ?? "")) }));
       const payments = ((r.payments as { method?: string; amount?: number }[] | null) ?? []).map((p) => ({ method: String(p.method ?? "Lain"), amount: Number(p.amount) || 0 }));
-      const h = jurnalJual({ ...r, payments, items }, peta, (sku) => modal.get(sku.trim().toLowerCase()) ?? null);
+      const h = jurnalJual({ ...r, payments, items }, peta, (sku) => modal.get(sku.trim().toLowerCase()) ?? null, mdr || 0);
       h.tanpaModal.forEach((s) => tanpa.add(s));
       await simpan("JUAL", r.id, h);
     }
