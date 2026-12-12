@@ -6,7 +6,17 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.app.PendingIntent;
+import android.content.Intent;
 import android.hardware.display.DisplayManager;
+import android.hardware.usb.UsbConstants;
+import android.hardware.usb.UsbDevice;
+import android.hardware.usb.UsbDeviceConnection;
+import android.hardware.usb.UsbEndpoint;
+import android.hardware.usb.UsbInterface;
+import android.hardware.usb.UsbManager;
+import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
 import android.os.Bundle;
 import android.print.PrintManager;
 import android.view.Display;
@@ -84,12 +94,8 @@ public class MainActivity extends Activity {
     static final int LEBAR = 576;
     static final float MM_CSS = 72f * 96f / 25.4f; // 72 mm dalam px CSS
 
-    /** Render HTML struk di WebView offscreen → Bitmap → printer iMin, lalu feed & potong. */
+    /** Render HTML struk di WebView offscreen → Bitmap → printer (layanan iMin, atau USB ESC/POS), lalu feed & potong. */
     private void printStrukHtml(String html) {
-        if (PrinterHelper.getNeoPrinterService() == null) {
-            printDialog();
-            return;
-        }
         WebView w = makeWebView(this);
         w.setBackgroundColor(Color.WHITE);
         w.getSettings().setUseWideViewPort(false);
@@ -112,20 +118,116 @@ public class MainActivity extends Activity {
                             Canvas c = new Canvas(bmp);
                             c.drawColor(Color.WHITE);
                             v.draw(c);
-                            PrinterHelper p = PrinterHelper.getInstance();
-                            p.printBitmap(bmp, DIAM);
-                            p.printAndFeedPaper(100);
-                            p.partialCut();
                             v.destroy();
+                            kirimKePrinter(bmp);
                         }, 200);
                     } catch (Throwable e) {
                         v.destroy();
+                        info("Struk gagal digambar: " + e.getMessage());
                         printDialog();
                     }
                 }), 500);
             }
         });
         w.loadDataWithBaseURL(BASE + "/pos", html, "text/html", "utf-8", null);
+    }
+
+    private void info(String m) {
+        Toast.makeText(this, m, Toast.LENGTH_LONG).show();
+    }
+
+    /** 1) layanan printer iMin  2) printer USB internal (ESC/POS mentah)  3) dialog Android. */
+    private void kirimKePrinter(Bitmap bmp) {
+        try {
+            if (PrinterHelper.getNeoPrinterService() != null) {
+                PrinterHelper p = PrinterHelper.getInstance();
+                p.printBitmap(bmp, DIAM);
+                p.printAndFeedPaper(100);
+                p.partialCut();
+                return;
+            }
+        } catch (Throwable e) {
+            info("Layanan printer iMin error: " + e.getMessage());
+        }
+        String usb = cetakUsb(bmp);
+        if (usb == null) return;
+        info("Printer tidak ketemu (" + usb + ") — pakai dialog cetak");
+        try { PrinterHelper.getInstance().initPrinterService(this); } catch (Throwable ignored) {}
+        printDialog();
+    }
+
+    static final String IZIN_USB = "com.tirtonic.pos.USB";
+
+    /** Cetak bitmap lewat printer USB (kelas printer / bulk OUT). null = berhasil; selain itu alasan gagal. */
+    private String cetakUsb(Bitmap bmp) {
+        UsbManager um = (UsbManager) getSystemService(Context.USB_SERVICE);
+        if (um == null) return "tanpa USB";
+        for (UsbDevice d : um.getDeviceList().values()) {
+            for (int i = 0; i < d.getInterfaceCount(); i++) {
+                UsbInterface itf = d.getInterface(i);
+                if (itf.getInterfaceClass() != UsbConstants.USB_CLASS_PRINTER) continue;
+                UsbEndpoint out = null;
+                for (int e = 0; e < itf.getEndpointCount(); e++) {
+                    UsbEndpoint ep = itf.getEndpoint(e);
+                    if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.getDirection() == UsbConstants.USB_DIR_OUT) out = ep;
+                }
+                if (out == null) continue;
+                if (!um.hasPermission(d)) {
+                    int f = android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+                    um.requestPermission(d, PendingIntent.getBroadcast(this, 0, new Intent(IZIN_USB).setPackage(getPackageName()), f));
+                    info("Izinkan akses printer (centang 'selalu'), lalu tekan Cetak struk lagi");
+                    return null;
+                }
+                UsbDeviceConnection con = um.openDevice(d);
+                if (con == null) return "gagal buka USB";
+                try {
+                    con.claimInterface(itf, true);
+                    byte[] data = escpos(bmp);
+                    for (int o = 0; o < data.length; o += 16384) {
+                        int n = Math.min(16384, data.length - o);
+                        byte[] part = new byte[n];
+                        System.arraycopy(data, o, part, 0, n);
+                        if (con.bulkTransfer(out, part, n, 5000) < 0) return "kirim USB gagal";
+                    }
+                    return null;
+                } finally {
+                    con.releaseInterface(itf);
+                    con.close();
+                }
+            }
+        }
+        return "tak ada printer USB";
+    }
+
+    /** Bitmap → ESC/POS raster (GS v 0) per pita 128 baris, lalu feed & potong sebagian. */
+    static byte[] escpos(Bitmap bmp) {
+        int w = bmp.getWidth(), h = bmp.getHeight(), wb = (w + 7) / 8;
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        o.write(0x1B); o.write(0x40); // ESC @ reset
+        int[] px = new int[w];
+        for (int y0 = 0; y0 < h; y0 += 128) {
+            int bh = Math.min(128, h - y0);
+            o.write(0x1D); o.write(0x76); o.write(0x30); o.write(0);
+            o.write(wb & 0xFF); o.write(wb >> 8); o.write(bh & 0xFF); o.write(bh >> 8);
+            for (int y = y0; y < y0 + bh; y++) {
+                bmp.getPixels(px, 0, w, 0, y, w, 1);
+                for (int xb = 0; xb < wb; xb++) {
+                    int b = 0;
+                    for (int k = 0; k < 8; k++) {
+                        int x = xb * 8 + k;
+                        if (x < w) {
+                            int c = px[x];
+                            int lum = (((c >> 16) & 0xFF) * 30 + ((c >> 8) & 0xFF) * 59 + (c & 0xFF) * 11) / 100;
+                            if (lum < 128) b |= 0x80 >> k;
+                        }
+                    }
+                    o.write(b);
+                }
+            }
+        }
+        o.write(0x1B); o.write(0x64); o.write(5); // feed 5 baris
+        o.write(0x1D); o.write(0x56); o.write(66); o.write(0); // potong sebagian
+        return o.toByteArray();
     }
 
     /** Layar pembeli. Satu proses & profil WebView → BroadcastChannel dari /pos sampai ke sini. */
