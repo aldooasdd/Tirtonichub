@@ -149,11 +149,18 @@ public class MainActivity extends Activity {
         } catch (Throwable e) {
             info("Layanan printer iMin error: " + e.getMessage());
         }
-        String usb = cetakUsb(bmp);
-        if (usb == null) return;
-        info("Printer tidak ketemu (" + usb + ") — pakai dialog cetak");
-        try { PrinterHelper.getInstance().initPrinterService(this); } catch (Throwable ignored) {}
-        printDialog();
+        // USB di thread latar: bulkTransfer bisa menunggu lama, jangan bekukan layar.
+        new Thread(() -> {
+            String usb;
+            try { usb = cetakUsb(bmp); } catch (Throwable e) { usb = "error " + e.getMessage(); }
+            if (usb == null) return;
+            String alasan = usb;
+            runOnUiThread(() -> {
+                info("Printer tidak ketemu (" + alasan + ") — pakai dialog cetak");
+                try { PrinterHelper.getInstance().initPrinterService(this); } catch (Throwable ignored) {}
+                printDialog();
+            });
+        }).start();
     }
 
     static final String IZIN_USB = "com.tirtonic.pos.USB";
@@ -174,8 +181,10 @@ public class MainActivity extends Activity {
                 if (out == null) continue;
                 if (!um.hasPermission(d)) {
                     int f = android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
-                    um.requestPermission(d, PendingIntent.getBroadcast(this, 0, new Intent(IZIN_USB).setPackage(getPackageName()), f));
-                    info("Izinkan akses printer (centang 'selalu'), lalu tekan Cetak struk lagi");
+                    runOnUiThread(() -> {
+                        um.requestPermission(d, PendingIntent.getBroadcast(this, 0, new Intent(IZIN_USB).setPackage(getPackageName()), f));
+                        info("Izinkan akses printer (centang 'selalu'), lalu tekan Cetak struk lagi");
+                    });
                     return null;
                 }
                 UsbDeviceConnection con = um.openDevice(d);
@@ -187,7 +196,7 @@ public class MainActivity extends Activity {
                         int n = Math.min(16384, data.length - o);
                         byte[] part = new byte[n];
                         System.arraycopy(data, o, part, 0, n);
-                        if (con.bulkTransfer(out, part, n, 5000) < 0) return "kirim USB gagal";
+                        if (con.bulkTransfer(out, part, n, 2000) < 0) return "kirim USB gagal (" + d.getVendorId() + ":" + d.getProductId() + ")";
                     }
                     return null;
                 } finally {
