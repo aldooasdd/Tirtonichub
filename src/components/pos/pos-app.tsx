@@ -324,8 +324,9 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       <div className="relative flex items-center gap-4 text-14">
         <span className="font-medium">{user.name}</span>
         <button onClick={() => setMenu((m) => !m)} className="flex items-center gap-1.5 rounded-md border px-3 py-1.5"><Menu className="h-4 w-4" /> Menu</button>
+        {menu && <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />}
         {menu && (
-          <div className="absolute right-32 top-10 z-30 w-56 rounded-lg border bg-background p-1 shadow-lg">
+          <div className="fixed right-6 top-16 z-50 w-60 rounded-lg border bg-background p-1 shadow-lg">
             {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Cetak ulang struk"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
@@ -869,6 +870,9 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
   const { items, bySku, branchStock } = cat;
   const [q, setQ] = useState(""); // teks cari (ditunda); isi kolom tidak di-render ulang tiap huruf, supaya scan cepat di iMin
   const [kat, setKat] = useState<(typeof KATEGORI)[number]>("Semua");
+  // ponytail: gambar 60 kartu dulu (iMin berat kalau ribuan kartu+foto); cari/scan tetap ke semua barang.
+  const [batas, setBatas] = useState(60);
+  useEffect(() => setBatas(60), [q, kat]);
   const [varian, setVarian] = useState<PosCatalogItem[] | null>(null);
   const [kb, setKb] = useState(false); // keyboard layar hanya kalau diminta
   const [flash, setFlash] = useState<Flash>(null);
@@ -1048,7 +1052,7 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
         {!items && <p className="py-16 text-center text-14 text-muted-foreground">Memuat barang dari Produk Master…</p>}
         {items && groups.length === 0 && <p className="py-16 text-center text-14 text-muted-foreground">Tidak ada barang cocok.</p>}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
-          {groups.map((g) => {
+          {groups.slice(0, batas).map((g) => {
             const p = g[0];
             const stok = g.reduce((n, x) => n + x.stock, 0);
             return (
@@ -1072,6 +1076,11 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
             );
           })}
         </div>
+        {groups.length > batas && (
+          <button onClick={() => setBatas((b) => b + 60)} className="mt-3 w-full rounded-md border py-3 text-14 font-medium">
+            Tampilkan lebih banyak ({groups.length - batas} lagi)
+          </button>
+        )}
       </div>
       {varian && (
         <Modal title={baseName(varian[0])} onClose={() => setVarian(null)}>
