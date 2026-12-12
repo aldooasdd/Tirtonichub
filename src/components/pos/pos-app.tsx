@@ -12,6 +12,7 @@ import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
   posAmbilCari, posAmbilSerah, posQris, posQrisCek, posSave, posTags, posTutupShift,
   type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
+  posBukaLaci,
 } from "@/server/actions/pos";
 
 type User = { id: string; name: string; role: string };
@@ -288,6 +289,8 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
         notaNo: r.notaNo!, soldAt: r.soldAt!, cashier: user!.name, sales: user!.name, phone, lines: r.lines ?? [], sub: r.sub ?? 0, potong: (r.promo ?? 0) + (r.discount ?? 0),
         total: r.total!, pays, paid: method === "Tunai" ? paid : r.total!, change: r.change ?? 0, points: r.points ?? 0,
       });
+      // Laci uang terbuka otomatis kalau ada pembayaran tunai (APK iMin).
+      if (pays.some((p) => p.method === "Tunai")) posNative()?.bukaLaci?.();
       setStage("done");
     });
   }
@@ -326,6 +329,9 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
             {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Cetak ulang struk"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
+            {posNative()?.bukaLaci && (
+              <button onClick={() => { setMenu(false); posNative()?.bukaLaci?.(); void posBukaLaci(user.id); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">Buka laci</button>
+            )}
           </div>
         )}
         {/* Ganti kasir di tengah transaksi: keranjang, pesanan ditahan & tahap bayar tetap; nota tercatat atas kasir yang menekan Lunas. Tutup shift tetap mengosongkan. */}
@@ -1236,7 +1242,7 @@ function Pay(p: {
 
 
 /** Struk thermal 80 mm (area cetak 72 mm) (hitam saja): gaya mesin ketik, garis putus-putus, QR riwayat belanja pelanggan. */
-type PosNative = { printStruk?: (html: string) => void };
+type PosNative = { printStruk?: (html: string) => void; bukaLaci?: () => void };
 const posNative = () => (typeof window === "undefined" ? undefined : (window as unknown as { TirtonicPos?: PosNative }).TirtonicPos);
 /** Cetak struk: di APK iMin langsung ke printer bawaan (tanpa dialog); di browser lewat window.print(). */
 function cetakStruk() {
