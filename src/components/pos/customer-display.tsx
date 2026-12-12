@@ -10,6 +10,14 @@ export type DisplayMsg =
   | { type: "idle" };
 
 export const DISPLAY_CHANNEL = "tirtonic-pos-layar";
+
+/** QR Midtrans: gambar (Core API) atau halaman Snap (iframe, Snap mengizinkan disematkan). */
+export function QrisView({ url, kecil = false }: { url: string; kecil?: boolean }) {
+  if (url.includes("/snap/"))
+    return <iframe src={url} title="QRIS" className={`rounded-lg border bg-white ${kecil ? "h-[480px] w-[320px]" : "h-[620px] w-[400px]"}`} />;
+  // eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans
+  return <img src={url} alt="QRIS" className={`rounded-lg border bg-white ${kecil ? "h-40 w-40 p-1" : "h-72 w-72 p-2"}`} />;
+}
 type Slide = { id: string; url: string; isVideo: boolean };
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
@@ -75,8 +83,10 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-5 bg-white text-[#1a1a1a]">
         <p className="text-[32px] font-bold">Scan QRIS untuk bayar</p>
-        {/* eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans */}
-        <img src={msg.url} alt="QRIS" className="h-[360px] w-[360px]" />
+        {msg.url.includes("/snap/") ? <QrisView url={msg.url} /> : (
+          // eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans
+          <img src={msg.url} alt="QRIS" className="h-[360px] w-[360px]" />
+        )}
         <p className="text-[44px] font-bold">{rp(msg.total)}</p>
         <p className="text-16 text-[#8a8a8e]">Bisa dibayar dari semua e-wallet & m-banking</p>
       </div>
