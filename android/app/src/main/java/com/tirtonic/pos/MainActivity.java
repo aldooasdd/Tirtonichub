@@ -29,6 +29,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import com.imin.printer.INeoPrinterCallback;
+import com.imin.printer.InitPrinterCallback;
 import com.imin.printer.PrinterHelper;
 
 /**
@@ -46,7 +47,10 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         WebView.enableSlowWholeDocumentDraw(); // WebView offscreen struk digambar utuh, bukan hanya area terlihat
         try {
-            PrinterHelper.getInstance().initPrinterService(this);
+            PrinterHelper.getInstance().initPrinterService(this, new InitPrinterCallback() {
+                @Override public void onConnected() { nyalakanPrinter(); }
+                @Override public void onDisconnected() { printerSiap = false; }
+            });
         } catch (Throwable ignored) {
             // bukan perangkat iMin / layanan printer tak ada → cetak lewat dialog Android
         }
@@ -82,6 +86,26 @@ public class MainActivity extends Activity {
         ((PrintManager) getSystemService(Context.PRINT_SERVICE)).print("Struk", web.createPrintDocumentAdapter("Struk"), null);
     }
 
+    private volatile boolean printerSiap = false;
+
+    /** Layanan iMin tersambung → printer wajib di-init dulu, kalau tidak perintah cetak diabaikan diam-diam. */
+    private void nyalakanPrinter() {
+        try {
+            PrinterHelper.getInstance().initPrinter(getPackageName(), LAPOR);
+            printerSiap = true;
+        } catch (Throwable e) {
+            runOnUiThread(() -> info("Init printer gagal: " + e.getMessage()));
+        }
+    }
+
+    /** Callback yang melaporkan error printer ke layar. */
+    final INeoPrinterCallback LAPOR = new INeoPrinterCallback() {
+        @Override public void onRunResult(boolean ok) {}
+        @Override public void onReturnString(String s) {}
+        @Override public void onRaiseException(int code, String msg) { runOnUiThread(() -> info("Printer error " + code + ": " + msg)); }
+        @Override public void onPrintResult(int code, String msg) { if (code != 0) runOnUiThread(() -> info("Hasil cetak " + code + ": " + msg)); }
+    };
+
     /** Callback kosong (hasil cetak tidak ditunggu). */
     static final INeoPrinterCallback DIAM = new INeoPrinterCallback() {
         @Override public void onRunResult(boolean ok) {}
@@ -96,6 +120,7 @@ public class MainActivity extends Activity {
 
     /** Render HTML struk di WebView offscreen → Bitmap → printer (layanan iMin, atau USB ESC/POS), lalu feed & potong. */
     private void printStrukHtml(String html) {
+        info("Menyiapkan struk…");
         WebView w = makeWebView(this);
         w.setBackgroundColor(Color.WHITE);
         w.getSettings().setUseWideViewPort(false);
@@ -141,7 +166,11 @@ public class MainActivity extends Activity {
         try {
             if (PrinterHelper.getNeoPrinterService() != null) {
                 PrinterHelper p = PrinterHelper.getInstance();
-                p.printBitmap(bmp, DIAM);
+                if (!printerSiap) nyalakanPrinter();
+                int st = p.getPrinterStatus();
+                // 0 = normal; selain itu (kertas habis, tutup terbuka, dll.) tetap dicoba tapi kode ditampilkan.
+                info(st == 0 ? "Mencetak struk…" : "Mencetak… status printer " + st);
+                p.printBitmap(bmp, LAPOR);
                 p.printAndFeedPaper(100);
                 p.partialCut();
                 return;
