@@ -285,7 +285,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   let tagLepas = 0;
   for (const i of items) if (i.epcs?.length) tagLepas += (await prisma.rfidTag.deleteMany({ where: { epc: { in: i.epcs }, sku: { equals: i.sku, mode: "insensitive" } } })).count;
   if (role) await logActivity({ userId: cashier.id, activeRole: role, ip }, { action: "pos_sale", entity: "SalesReport", entityId: rep.id, after: { notaNo, total, potong, discountNote, payments, ...(tagLepas ? { tagLepas } : {}) } });
-  await notifyBranchHeads(branch.id, {
+  if (!tanpaAcc(branch.name)) await notifyBranchHeads(branch.id, {
     type: "sales_pending",
     title: `Penjualan kasir perlu ACC: Rp ${new Intl.NumberFormat("id-ID").format(total)} · ${sales.fullName}`,
     link: "/cabang/approval-penjualan",
