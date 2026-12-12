@@ -73,6 +73,12 @@ public class MainActivity extends Activity {
             }
 
             @JavascriptInterface
+            public void cetakEscpos(String b64) {
+                byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                runOnUiThread(() -> kirimRaw(data, true));
+            }
+
+            @JavascriptInterface
             public void bukaLaci() {
                 runOnUiThread(MainActivity.this::bukaLaciNative);
             }
@@ -228,20 +234,36 @@ public class MainActivity extends Activity {
         kirimKeSdk(bmp);
     }
 
+    /** Kirim byte ESC/POS: 1) layanan printer iMin (sendRAWData)  2) printer Bluetooth  3) USB. */
+    private void kirimRaw(byte[] data, boolean struk) {
+        try {
+            if (PrinterHelper.getNeoPrinterService() != null) {
+                if (!printerSiap) nyalakanPrinter();
+                if (struk) info("Mencetak struk…");
+                PrinterHelper.getInstance().sendRAWData(data, LAPOR);
+                return;
+            }
+        } catch (Throwable e) {
+            info("Printer iMin error: " + e.getMessage());
+        }
+        BluetoothDevice bt = printerBt();
+        new Thread(() -> {
+            String gagal = bt != null ? cetakBt(bt, data) : "tak ada printer Bluetooth";
+            if (gagal == null) return;
+            String usb;
+            try { usb = cetakUsbRaw(data); } catch (Throwable e) { usb = "USB error " + e.getMessage(); }
+            if (usb == null) return;
+            String alasan = gagal + "; " + usb;
+            runOnUiThread(() -> info("Printer tidak ketemu: " + alasan));
+        }).start();
+    }
+
     /** ESC p 0: pulsa ke laci yang dicolok di port DK printer. */
     static final byte[] BUKA_LACI = {0x1B, 0x70, 0x00, 0x19, (byte) 0xFA};
 
     /** Buka laci uang: lewat printer Bluetooth (seperti Accurate), kalau tak ada lewat SDK iMin. Menutup tetap manual. */
     private void bukaLaciNative() {
-        BluetoothDevice bt = printerBt();
-        if (bt != null) {
-            new Thread(() -> {
-                String gagal = cetakBt(bt, BUKA_LACI);
-                if (gagal != null) runOnUiThread(this::bukaLaciSdk);
-            }).start();
-            return;
-        }
-        bukaLaciSdk();
+        kirimRaw(BUKA_LACI, false);
     }
 
     private void bukaLaciSdk() {
@@ -288,6 +310,10 @@ public class MainActivity extends Activity {
 
     /** Cetak bitmap lewat printer USB (kelas printer / bulk OUT). null = berhasil; selain itu alasan gagal. */
     private String cetakUsb(Bitmap bmp) {
+        return cetakUsbRaw(escpos(bmp));
+    }
+
+    private String cetakUsbRaw(byte[] data) {
         UsbManager um = (UsbManager) getSystemService(Context.USB_SERVICE);
         if (um == null) return "tanpa USB";
         for (UsbDevice d : um.getDeviceList().values()) {
@@ -312,7 +338,6 @@ public class MainActivity extends Activity {
                 if (con == null) return "gagal buka USB";
                 try {
                     con.claimInterface(itf, true);
-                    byte[] data = escpos(bmp);
                     for (int o = 0; o < data.length; o += 16384) {
                         int n = Math.min(16384, data.length - o);
                         byte[] part = new byte[n];
