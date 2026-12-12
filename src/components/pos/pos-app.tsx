@@ -1053,13 +1053,13 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
               >
                 <div className="aspect-square w-full overflow-hidden rounded-md bg-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element -- foto CDN marketplace, lazy */}
-                  {p.img && <img src={p.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+                  {p.img ? <img src={p.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : p.sku.startsWith("JASA-") && <img src="/logo-ball.png" alt="" className="m-auto h-full w-1/2 object-contain invert" />}
                 </div>
                 <p className="line-clamp-2 text-14 font-medium leading-snug">{g.length > 1 ? baseName(p) : p.name}</p>
                 <p className="truncate text-12 text-muted-foreground">{g.length > 1 ? `${g.length} varian · ${g.map((x) => x.variant).slice(0, 4).join(" · ")}` : p.variant ?? ""}</p>
                 <div className="flex items-center justify-between">
                   <span className="text-14 font-semibold">{rp(p.price)}</span>
-                  <span className={`text-12 ${stok <= 0 ? "text-destructive" : stok <= 2 ? "text-warning" : "text-muted-foreground"}`}>{stok <= 0 ? "Habis" : `${branchStock ? "Stok cabang" : "Stok online"} ${stok}`}</span>
+                  {!p.sku.startsWith("JASA-") && <span className={`text-12 ${stok <= 0 ? "text-destructive" : stok <= 2 ? "text-warning" : "text-muted-foreground"}`}>{stok <= 0 ? "Habis" : `${branchStock ? "Stok cabang" : "Stok online"} ${stok}`}</span>}
                 </div>
                 {g.length === 1 && stokChips(p)}
               </button>
