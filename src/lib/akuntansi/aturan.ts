@@ -125,8 +125,10 @@ function barisHpp(items: { sku?: string | null; name: string; qty: number; kateg
 }
 
 /** Penjualan (nota kasir / penjualan online yang sudah ACC Finance). HPP dari harga modal Hub per SKU.
- *  mdrQris = potongan QRIS Midtrans (pecahan, mis. 0.007): uang cair bersih + beban admin bank. */
-export function jurnalJual(j: Jual, peta: Peta, modal: (sku: string) => number | null, mdrQris = 0): Hasil & { tanpaModal: string[] } {
+ *  mdr = potongan per metode (pecahan, mis. { QRIS: 0.007, "Kredit BCA": 0.018 }; angka = QRIS saja):
+ *  rekening dapat bersih, selisih ke beban admin bank. */
+export function jurnalJual(j: Jual, peta: Peta, modal: (sku: string) => number | null, mdr: number | Record<string, number> = 0): Hasil & { tanpaModal: string[] } {
+  const tarif = typeof mdr === "number" ? { QRIS: mdr } : mdr;
   const kurang: string[] = [];
   const baris: Baris[] = [];
   const cab = kota(j.branchName);
@@ -141,7 +143,7 @@ export function jurnalJual(j: Jual, peta: Peta, modal: (sku: string) => number |
   for (const p of j.payments) {
     if (!p.amount) continue;
     dibayar += p.amount;
-    const fee = p.method === "QRIS" ? r2(p.amount * mdrQris) : 0;
+    const fee = r2(p.amount * (tarif[p.method] ?? 0));
     baris.push({ akun: ambil(`bayar:${p.method}:${cab}`, `bayar:${p.method}`), debit: p.amount - fee, kredit: 0 });
     if (fee) baris.push({ akun: ambil("adminbank"), debit: fee, kredit: 0 });
   }
