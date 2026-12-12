@@ -39,3 +39,13 @@ test("kategori: seri Mizuno 'Racket Sport' tetap Apparel", () => {
   assert.equal(kategori("Raket Tenis Yonex Ezone 98"), "Raket");
   assert.equal(kategori("Kaos Kaki Babolat"), "Aksesoris");
 });
+
+test("bagiSplit: tunai lebih jadi kembalian, non-tunai tak boleh lebih", async () => {
+  const { bagiSplit } = await import("./pos-rules");
+  const M = ["Debit BCA", "Transfer BRI", "QRIS"];
+  assert.deepEqual(bagiSplit([{ method: "Debit BCA", amount: 60_000 }, { method: "Tunai", amount: 50_000 }], 100_000, M), { payments: [{ method: "Tunai", amount: 40_000 }, { method: "Debit BCA", amount: 60_000 }], change: 10_000 });
+  assert.deepEqual(bagiSplit([{ method: "Debit BCA", amount: 30_000 }, { method: "QRIS", amount: 70_000, qrisId: "q1" }], 100_000, M), { payments: [{ method: "Debit BCA", amount: 30_000 }, { method: "QRIS", amount: 70_000, ref: "q1" }], change: 0 });
+  assert.ok("error" in bagiSplit([{ method: "Debit BCA", amount: 120_000 }], 100_000, M));
+  assert.ok("error" in bagiSplit([{ method: "Debit BCA", amount: 50_000 }], 100_000, M));
+  assert.ok("error" in bagiSplit([{ method: "Transfer", amount: 100_000 }], 100_000, M));
+});

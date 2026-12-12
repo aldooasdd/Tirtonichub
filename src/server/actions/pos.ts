@@ -18,7 +18,7 @@ import { sendGowa } from "@/server/wa";
 import { acePoints } from "@/server/ace-points";
 import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
 import { mintaSetuju, type ReturData } from "@/server/pos-approval";
-import { DISKON_BEBAS, DISKON_PILIHAN, hitung, normPhone } from "@/lib/pos-rules";
+import { DISKON_BEBAS, DISKON_PILIHAN, bagiSplit, hitung, normPhone, type BarisBayar } from "@/lib/pos-rules";
 import { TRANSFER_KASIR } from "@/lib/rekening";
 
 type Res = { ok: boolean; message?: string };
@@ -127,9 +127,8 @@ export type PosSaleInput = PosCartInput & {
   customer: string;
   phone: string;
   method: string; // Tunai | Debit BCA | Debit BRI | Debit Mandiri | Transfer BCA/BRI/Mandiri (rekening Yupie) | QRIS | Split
-  paid: number; // uang tunai diterima (Tunai / bagian tunai Split)
-  splitCash?: number; // Split: bagian tunai
-  splitMethod?: string; // Split: sisa lewat metode ini (debit/transfer)
+  paid: number; // uang tunai diterima (Tunai)
+  splits?: BarisBayar[]; // Split: baris pembayaran (metode + nominal; QRIS + qrisId). Tunai boleh lebih → kembalian.
   qrisId?: string | null;
 };
 export type PosSaleResult = Res & { notaNo?: string; soldAt?: string; total?: number; change?: number; points?: number; lines?: { sku: string; name: string; qty: number; price: number }[]; sub?: number; promo?: number; discount?: number };
@@ -204,12 +203,15 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
     payments = [{ method: "Tunai", amount: total }];
     change = paid - total;
   } else if (input.method === "Split") {
-    const cash = int(input.splitCash ?? 0);
-    if (!cash || cash >= total) return { ok: false, message: "Bagian tunai harus lebih kecil dari total." };
-    if (!MANUAL.includes(input.splitMethod ?? "") || input.splitMethod === "Tunai") return { ok: false, message: "Pilih metode sisa bayar." };
-    if (int(input.paid) < cash) return { ok: false, message: "Uang tunai diterima kurang." };
-    payments = [{ method: "Tunai", amount: cash }, { method: input.splitMethod!, amount: total - cash }];
-    change = int(input.paid) - cash;
+    const b = bagiSplit(input.splits ?? [], total, [...MANUAL.filter((m) => m !== "Tunai"), "QRIS"]);
+    if ("error" in b) return { ok: false, message: b.error };
+    for (const p of b.payments.filter((x) => x.method === "QRIS")) {
+      const q = p.ref ? await prisma.posQris.findUnique({ where: { id: p.ref } }) : null;
+      if (!q || q.branchId !== branch.id || q.notaNo) return { ok: false, message: "Tagihan QRIS tidak valid." };
+      if (q.status !== "PAID") return { ok: false, message: "QRIS belum lunas." };
+      if (q.amount !== p.amount) return { ok: false, message: "Nominal QRIS beda dengan baris pembayaran — buat QRIS ulang." };
+    }
+    ({ payments, change } = b);
   } else if (input.method === "QRIS") {
     const q = input.qrisId ? await prisma.posQris.findUnique({ where: { id: input.qrisId } }) : null;
     if (!q || q.branchId !== branch.id || q.notaNo) return { ok: false, message: "Tagihan QRIS tidak valid." };
@@ -229,8 +231,9 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   // Persetujuan diskon & QRIS hanya boleh dipakai 1 nota.
   if (k.pct > DISKON_BEBAS && !(await prisma.posApproval.updateMany({ where: { id: input.approvalId!, status: "SETUJU" }, data: { status: "DIPAKAI" } })).count)
     return { ok: false, message: "Persetujuan diskon sudah terpakai." };
-  if (input.method === "QRIS" && !(await prisma.posQris.updateMany({ where: { id: input.qrisId!, notaNo: null }, data: { notaNo } })).count)
-    return { ok: false, message: "QRIS ini sudah dipakai nota lain." };
+  for (const p of payments)
+    if (p.method === "QRIS" && !(await prisma.posQris.updateMany({ where: { id: p.ref!, notaNo: null }, data: { notaNo } })).count)
+      return { ok: false, message: "QRIS ini sudah dipakai nota lain." };
 
   const branchNames = new Map((await prisma.branch.findMany({ select: { id: true, name: true } })).map((b) => [b.id, b.name]));
   const items = k.lines.map((i) => {
@@ -407,16 +410,19 @@ export async function posMintaRetur(input: { cashierId: string; notaNo: string; 
 
 // ---------- QRIS dinamis (Midtrans) ----------
 
-export async function posQris(input: PosCartInput): Promise<Res & { id?: string; qrUrl?: string; amount?: number }> {
+/** nominal = Split: QRIS sebesar baris itu (≤ total); kosong = seluruh total. */
+export async function posQris(input: PosCartInput, nominal?: number): Promise<Res & { id?: string; qrUrl?: string; amount?: number }> {
   const branch = await requireBranch();
   if (!midtransSiap()) return { ok: false, message: "Midtrans belum diatur di server (MIDTRANS_SERVER_KEY)." };
   const k = await hitungKeranjang(branch.id, input);
   if ("error" in k) return { ok: false, message: k.error };
+  const amount = nominal == null ? k.total : int(nominal);
+  if (!amount || amount > k.total) return { ok: false, message: "Nominal QRIS harus 1 s.d. total." };
   const id = `POS-${notaPrefix(branch.name)}-${Date.now().toString(36).toUpperCase()}`;
-  const c = await qrisCharge(id, k.total);
+  const c = await qrisCharge(id, amount);
   if ("error" in c) return { ok: false, message: `QRIS gagal: ${c.error}` };
-  await prisma.posQris.create({ data: { id, branchId: branch.id, amount: k.total, qrUrl: c.qrUrl } });
-  return { ok: true, id, qrUrl: c.qrUrl, amount: k.total };
+  await prisma.posQris.create({ data: { id, branchId: branch.id, amount, qrUrl: c.qrUrl } });
+  return { ok: true, id, qrUrl: c.qrUrl, amount };
 }
 
 export async function posQrisCek(id: string): Promise<string> {
