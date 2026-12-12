@@ -903,7 +903,7 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
   function pick(p: Addable) {
     onAdd(p);
     beep(true);
-    setFlash({ ok: true, title: `Ditambahkan: ${p.name}`, sub: `${p.variant ? `${p.variant} · ` : ""}${rp(p.price)}` });
+    setFlash({ ok: true, title: `Ditambahkan: ${p.name}`, sub: rp(p.price) });
   }
 
   // Stiker RFID dikumpulkan sebentar (sapuan bisa membaca banyak sekaligus), lalu dicari barangnya.
