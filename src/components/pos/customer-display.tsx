@@ -85,7 +85,7 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
             <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-ball.png" alt="" className="h-7 w-7 invert" />
-              <span className="text-20 font-bold">Tirtonic</span>
+              <span className="text-20 font-bold">Tirtonic Store</span>
               <span className="ml-auto text-12 text-white/50">{branch}</span>
             </div>
             <div className="mt-4 space-y-1 text-14">
