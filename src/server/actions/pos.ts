@@ -458,10 +458,24 @@ export async function posNota(notaNo: string) {
   };
 }
 
-/** 15 nota POS terakhir cabang ini (cetak ulang struk). */
-export async function posNotaTerakhir() {
+/** Riwayat transaksi kasir cabang ini: per tanggal (WIB, "YYYY-MM-DD") atau cari no. nota / nama / no. WA (semua tanggal). Maks 200. */
+export async function posNotaTerakhir(f: { tanggal?: string; q?: string } = {}) {
   const branch = await requireBranch();
-  return prisma.salesReport.findMany({ where: { branchId: branch.id, photoKey: "" }, orderBy: { createdAt: "desc" }, take: 15, select: { notaNo: true, total: true, soldAt: true, customer: true } });
+  const q = f.q?.trim();
+  const hari = /^\d{4}-\d{2}-\d{2}$/.test(f.tanggal ?? "") ? new Date(`${f.tanggal}T00:00:00+07:00`) : null;
+  const digit = q?.replace(/\D/g, "") ?? "";
+  return prisma.salesReport.findMany({
+    where: {
+      branchId: branch.id,
+      photoKey: "",
+      ...(q
+        ? { OR: [{ notaNo: { contains: q, mode: "insensitive" } }, { customer: { contains: q, mode: "insensitive" } }, ...(digit.length >= 4 ? [{ phone: { contains: digit.replace(/^0/, "") } }] : [])] }
+        : hari ? { soldAt: { gte: hari, lt: new Date(hari.getTime() + 86_400_000) } } : {}),
+    },
+    orderBy: { soldAt: "desc" },
+    take: q || hari ? 200 : 15,
+    select: { notaNo: true, total: true, soldAt: true, customer: true, phone: true, employee: true, payments: true },
+  });
 }
 
 /** Retur: kasir scan barang (RFID/barcode) dari nota → WA ke Stockroom. Disetujui → stok & stiker kembali. */
