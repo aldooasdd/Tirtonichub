@@ -131,15 +131,15 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-ball.png" alt="" className="h-20 w-20 invert" />
               <p className="text-[32px] font-bold">Tirtonic Tennis Store</p>
-              <p className="text-16 text-white/50">Authentic · Best price · Trusted</p>
+              <p className="text-16 text-white/50">Authentic · Trusted · Specialized</p>
             </div>
           )}
         </div>
       </div>
-      <div className="overflow-hidden whitespace-nowrap border-t border-white/10 py-2 text-14 font-semibold tracking-wide text-white/80">
+      <div className="overflow-hidden whitespace-nowrap border-t border-white/10 py-2 text-14 font-bold text-white/80">
         <style>{`@keyframes jalan { from { transform: translateX(0) } to { transform: translateX(-50%) } }`}</style>
         <div className="inline-block" style={{ animation: "jalan 30s linear infinite" }}>
-          {Array.from({ length: 4 }, () => "TIRTONIC TENNIS STORE  •  JOGJA - SOLO - SEMARANG  •  AUTHENTIC - BEST PRICE - TRUSTED  •  ").join("")}
+          {Array.from({ length: 4 }, () => "Tirtonic Tennis Store  •  Jogja - Solo - Semarang  •  Authentic - Trusted - Specialized  •  ").join("")}
         </div>
       </div>
     </div>
