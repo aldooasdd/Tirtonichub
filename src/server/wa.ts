@@ -69,28 +69,36 @@ export async function gowaSender(conf: GowaConf): Promise<{ ok: boolean; number:
 const gowaBase = () => process.env.GOWA_URL?.replace(/\/$/, "");
 const tujuan = (to: string) => (to.includes("@") ? to : toJid(to));
 
-export async function gowaText(to: string, message: string): Promise<boolean> {
+/** id pesan dari jawaban GOWA (untuk mencocokkan reply di grup); "ok" bila GOWA tidak mengirim id. null = gagal. */
+async function idPesan(res: Response | null): Promise<string | null> {
+  if (!res?.ok) return null;
+  const j = (await res.json().catch(() => null)) as { results?: { message_id?: string; id?: string } } | null;
+  return j?.results?.message_id ?? j?.results?.id ?? "ok";
+}
+
+/** replyTo = id pesan yang dikutip (balasan). */
+export async function gowaText(to: string, message: string, replyTo?: string): Promise<string | null> {
   const base = gowaBase();
-  if (!base) return false;
+  if (!base) return null;
   const res = await fetch(`${base}/send/message`, {
     method: "POST",
     headers: { "content-type": "application/json", ...gowaAuth(process.env.GOWA_BASIC_AUTH) },
-    body: JSON.stringify({ phone: tujuan(to), message }),
+    body: JSON.stringify({ phone: tujuan(to), message, ...(replyTo ? { reply_message_id: replyTo } : {}) }),
     signal: AbortSignal.timeout(15000),
   }).catch(() => null);
-  return !!res?.ok;
+  return idPesan(res);
 }
 
 /** conf = akun GOWA lain (mis. Customer Care dari GOWA_INBOX); kosong = GOWA_URL (WA Tirtonichub). */
-export async function gowaFile(to: string, caption: string, data: ArrayBuffer, name: string, type = "application/pdf", conf?: GowaConf): Promise<boolean> {
+export async function gowaFile(to: string, caption: string, data: ArrayBuffer, name: string, type = "application/pdf", conf?: GowaConf): Promise<string | null> {
   const base = conf ? conf.base?.replace(/\/$/, "") : gowaBase();
-  if (!base) return false;
+  if (!base) return null;
   const fd = new FormData();
   fd.set("phone", tujuan(to));
   fd.set("caption", caption);
   fd.set("file", new Blob([data], { type }), name);
   const res = await fetch(`${base}/send/file`, { method: "POST", headers: gowaAuth(conf ? conf.auth : process.env.GOWA_BASIC_AUTH), body: fd, signal: AbortSignal.timeout(60000) }).catch(() => null);
-  return !!res?.ok;
+  return idPesan(res);
 }
 
 /** JID grup WA dari nama (tidak peka huruf besar). null = tidak ketemu / GOWA mati. */

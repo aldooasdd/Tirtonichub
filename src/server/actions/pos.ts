@@ -640,3 +640,27 @@ export async function posBukaLaci(userId: string): Promise<Res> {
   if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_buka_laci", entity: "Branch", entityId: branch.id });
   return { ok: true };
 }
+
+// ---------- Nota pesanan online ----------
+
+/** Pesanan online (Shopee/Tokopedia/website) yang di-reply admin grup WA dengan nama cabang ini, 14 hari terakhir. */
+export async function posNotaOnline() {
+  const branch = await requireBranch();
+  const os = await prisma.marketplaceOrder.findMany({
+    where: { branchId: branch.id, orderedAt: { gte: new Date(Date.now() - 14 * 86_400_000) } },
+    orderBy: { orderedAt: "desc" },
+    take: 60,
+  });
+  return os.map((o) => ({
+    id: o.id, platform: o.platform, orderSn: o.orderSn, buyer: o.recipient ?? o.buyer, total: o.total, payment: o.payment,
+    orderedAt: o.orderedAt.toISOString(), notaAt: o.notaAt?.toISOString() ?? null,
+    lines: ((o.items as { name?: string; qty?: number; price?: number }[] | null) ?? []).map((i) => ({ name: i.name ?? "-", qty: i.qty ?? 1, price: i.price ?? 0 })),
+  }));
+}
+
+/** Tandai nota online sudah dicetak. */
+export async function posNotaOnlineCetak(id: string): Promise<Res> {
+  const branch = await requireBranch();
+  await prisma.marketplaceOrder.updateMany({ where: { id, branchId: branch.id }, data: { notaAt: new Date() } });
+  return { ok: true };
+}

@@ -10,6 +10,7 @@ import * as lg from "./shopee-logistics";
 import * as tt from "./tiktok-ops";
 import { call as ttCall } from "./tiktok";
 import { gowaFile, gowaText, cariGrup, kirimFotoBarang } from "@/server/wa";
+import { catatPesanGrup } from "./nota-online";
 
 const MULAI = new Date("2026-12-07T16:00:00Z"); // 7 Des 2026 23.00 WIB
 const PERLU_KIRIM = ["READY_TO_SHIP", "AWAITING_SHIPMENT"];
@@ -117,7 +118,8 @@ export async function autoLabelTick() {
         if (o.platform === "TOKOPEDIA" && (o.shippingType === "SELLER" || !o.packageId)) continue; // kirim sendiri / paket belum ada
         if (done.has(`autoship:${o.id}`) || !(await kunci(`autoship:${o.id}`))) continue;
         if (kurirInstan(o.courier)) {
-          await gowaText(to, `⚡ Pesanan instan masuk: *${nama}*${o.courier ? ` (${o.courier})` : ""}\n${isi(o)}\nAtur pengiriman manual di Hub kalau barang sudah siap (driver langsung dipesan). Label dikirim otomatis setelahnya.`);
+          const id = await gowaText(to, `⚡ Pesanan instan masuk: *${nama}*${o.courier ? ` (${o.courier})` : ""}\n${isi(o)}\nAtur pengiriman manual di Hub kalau barang sudah siap (driver langsung dipesan). Label dikirim otomatis setelahnya.`);
+          await catatPesanGrup(id, o.platform, o.orderSn); // reply nama cabang → nota di POS
           continue;
         }
         try {
@@ -139,9 +141,13 @@ export async function autoLabelTick() {
         if (resi && resi !== o.trackingNo) await prisma.marketplaceOrder.update({ where: { id: o.id }, data: { trackingNo: resi } });
         if (!(await kunci(`label:${o.id}`))) continue;
         const caption = [`*${nama}*`, resi ? `Resi: ${resi}` : null, o.courier ? `Kurir: ${o.courier}` : null, isi(o), o.buyerNote ? `Catatan pembeli: ${o.buyerNote}` : null].filter(Boolean).join("\n");
-        if (!(await gowaFile(to, caption, data, `Label ${o.orderSn}.pdf`))) {
+        const id = await gowaFile(to, caption, data, `Label ${o.orderSn}.pdf`);
+        if (!id) {
           await prisma.pushLog.delete({ where: { key: `label:${o.id}` } }).catch(() => null); // coba lagi tick berikutnya
-        } else await kirimFotoBarang(to, (o.items as { name?: string; qty?: number; image?: string | null }[] | null) ?? []);
+        } else {
+          await catatPesanGrup(id, o.platform, o.orderSn); // reply nama cabang → nota di POS
+          await kirimFotoBarang(to, (o.items as { name?: string; qty?: number; image?: string | null }[] | null) ?? []);
+        }
       } catch (e) {
         console.error("[auto-label] label", nama, e instanceof Error ? e.message : e); // resi/label belum siap → ulang
       }
