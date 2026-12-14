@@ -374,7 +374,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
           list={online}
           onClose={() => setModal(null)}
           onPick={(o) => {
-            setReprint({ notaNo: `${PLATFORM_NOTA[o.platform] ?? o.platform} ${o.orderSn}`, soldAt: o.orderedAt, cashier: user.name, sales: user.name, phone: null, lines: o.lines, sub: o.sub, potong: o.potong, total: o.sub - o.potong, pays: [{ method: PLATFORM_NOTA[o.platform] ?? o.platform, amount: o.sub - o.potong }], paid: o.sub - o.potong, change: 0 });
+            setReprint({ label: KODE_ONLINE[o.platform] ?? "ONLINE", notaNo: o.orderSn, soldAt: o.orderedAt, cashier: user.name, sales: user.name, phone: null, lines: o.lines, sub: o.sub, potong: o.potong, total: o.sub - o.potong, pays: [{ method: PLATFORM_NOTA[o.platform] ?? o.platform, amount: o.sub - o.potong }], paid: o.sub - o.potong, change: 0 });
             void posNotaOnlineCetak(o.id);
             setOnline((l) => l.map((x) => (x.id === o.id ? { ...x, notaAt: new Date().toISOString() } : x)));
           }}
@@ -773,6 +773,7 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
 }
 
 const PLATFORM_NOTA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
+const KODE_ONLINE: Record<string, string> = { SHOPEE: "SHPP", TOKOPEDIA: "TKPD", WEBSITE: "WEB" }; // pojok kiri atas nota online
 type NotaOnline = Awaited<ReturnType<typeof posNotaOnline>>[number];
 
 /** Nota pesanan online cabang ini (admin reply nama cabang di grup WA). Potongan = selisih harga barang − dibayar (ongkir tidak masuk nota). */
