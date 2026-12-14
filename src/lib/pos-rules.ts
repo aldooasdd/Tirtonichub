@@ -122,6 +122,10 @@ export function bagiSplit(rows: BarisBayar[], total: number, metode: string[]): 
 
 // ---------- Struk (cetak 80 mm & PDF WA) ----------
 export const WEB_STRUK = "https://www.tirtonic.com";
+// Ace Points dipakai di kasir: semua saldo sekaligus, maksimal sebesar total (sisa tetap tersimpan). Min. tukar sama dengan tirtonic.com.
+export const ACE_RP = 1000;
+export const MIN_POIN = 50;
+export const poinMaks = (saldo: number, total: number) => (saldo >= MIN_POIN ? Math.max(0, Math.min(Math.floor(saldo), Math.floor(total / ACE_RP))) : 0);
 export const CS_STRUK = "0851-1145-5113"; // Customer Care, sama semua cabang
 export const WA_ADMIN = [CS_STRUK, "0851-6321-5511"] as const; // WA admin 1 & 2 di kaki struk
 export const IG_STRUK = "@tirtonic.id";
