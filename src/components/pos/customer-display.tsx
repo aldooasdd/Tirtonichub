@@ -21,9 +21,10 @@ export function QrisView({ url, kecil = false }: { url: string; kecil?: boolean 
 type Slide = { id: string; url: string; isVideo: boolean };
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
-/** Layar pembeli: panel belanja kiri + campaign kanan + teks berjalan; QRIS & transaksi berhasil layar penuh. */
+/** Layar pembeli: panel belanja kiri + campaign/QRIS kanan + teks berjalan; transaksi berhasil layar penuh. */
 export function CustomerDisplay({ branch, slides }: { branch: string; slides: Slide[] }) {
   const [msg, setMsg] = useState<DisplayMsg>({ type: "idle" });
+  const [last, setLast] = useState<Extract<DisplayMsg, { type: "cart" }> | null>(null); // keranjang tetap tampil saat QRIS
   const [i, setI] = useState(0);
 
   // Kasir (/pos) mengirim isi keranjang lewat BroadcastChannel di perangkat yang sama.
@@ -33,6 +34,8 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
     ch.onmessage = (e: MessageEvent<DisplayMsg>) => {
       clearTimeout(t);
       setMsg(e.data);
+      if (e.data.type === "cart") setLast(e.data);
+      else if (e.data.type !== "qris") setLast(null);
       if (e.data.type === "done") t = setTimeout(() => setMsg({ type: "idle" }), 10_000);
     };
     return () => { clearTimeout(t); ch.close(); };
@@ -45,19 +48,6 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
     const t = setTimeout(() => setI((n) => n + 1), 8_000);
     return () => clearTimeout(t);
   }, [i, cur, msg.type, slides.length]);
-
-  if (msg.type === "qris")
-    return (
-      <div className="flex h-screen flex-col items-center justify-center gap-5 bg-white text-[#1a1a1a]">
-        <p className="text-[32px] font-bold">Scan QRIS untuk bayar</p>
-        {msg.url.includes("/snap/") ? <QrisView url={msg.url} /> : (
-          // eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans
-          <img src={msg.url} alt="QRIS" className="h-[360px] w-[360px]" />
-        )}
-        <p className="text-[44px] font-bold">{rp(msg.total)}</p>
-        <p className="text-16 text-[#8a8a8e]">Bisa dibayar dari semua e-wallet & m-banking</p>
-      </div>
-    );
 
   if (msg.type === "done")
     return (
@@ -75,7 +65,7 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
     );
 
   // Susunan seperti layar pembeli Accurate: panel belanja kiri, campaign kanan, teks berjalan bawah.
-  const cart = msg.type === "cart" ? msg : null;
+  const cart = msg.type === "cart" ? msg : msg.type === "qris" ? last : null;
   const jumlah = cart ? cart.lines.reduce((n, l) => n + l.qty, 0) : 0;
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#1a1a1a] text-white">
@@ -110,7 +100,27 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
           </div>
         </div>
         <div className="relative min-w-0 flex-1 bg-black">
-          {cur ? (
+          {msg.type === "qris" ? (
+            <div className="flex h-full items-center justify-center bg-[#f2f2f3] p-8 text-[#1a1a1a]">
+              <div className="flex flex-col items-center rounded-2xl bg-white px-12 py-8 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
+                <p className="text-16 text-[#6b6b70]">Bayar dengan QRIS</p>
+                <p className="mt-1 text-[40px] font-bold tabular-nums">{rp(msg.total)}</p>
+                <div className="mt-5 overflow-hidden rounded-xl border border-black/10">
+                  {msg.url.includes("/snap/") ? (
+                    <iframe src={msg.url} title="QRIS" className="h-[520px] w-[380px] bg-white" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans
+                    <img src={msg.url} alt="QRIS" className="h-[340px] w-[340px] bg-white p-3" />
+                  )}
+                </div>
+                <p className="mt-5 text-14 text-[#6b6b70]">Scan dengan aplikasi e-wallet atau m-banking apa pun</p>
+                <p className="mt-2 flex items-center gap-2 text-12 text-[#8a8a8e]">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#22c55e]" />
+                  Menunggu pembayaran
+                </p>
+              </div>
+            </div>
+          ) : cur ? (
             cur.isVideo ? (
               <video key={cur.id} src={cur.url} autoPlay muted playsInline loop={slides.length < 2} onEnded={() => setI((n) => n + 1)} className="h-full w-full object-cover" />
             ) : (
