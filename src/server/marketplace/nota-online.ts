@@ -45,8 +45,13 @@ export async function balasanGrup(p: Any): Promise<boolean> {
   if (!log) return false;
   const [platform, ...sn] = log.key.slice(`grupmsg:${r.rep}:`.length).split(":");
   const orderSn = sn.join(":");
-  const cabang = cocokCabang(r.text, await prisma.branch.findMany({ select: { id: true, name: true } }));
-  if (!cabang) return false;
+  const branches = await prisma.branch.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
+  const cabang = cocokCabang(r.text, branches);
+  if (!cabang) {
+    // reply ke notifikasi pesanan tapi cabang tidak dikenal (mis. Semarang belum ada di Hub) → beri tahu pilihan yang ada
+    await gowaText(r.chat, `Cabang "${r.text.slice(0, 30)}" belum ada di Hub. Reply dengan salah satu: ${branches.map((b) => b.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").toLowerCase()).join(" / ")}`, r.id).catch(() => null);
+    return true;
+  }
   const n = await prisma.marketplaceOrder.updateMany({ where: { platform, orderSn }, data: { branchId: cabang.id, notaAt: null } });
   if (n.count)
     await gowaText(r.chat, `✅ ${NAMA[platform] ?? platform} ${orderSn} disiapkan *${cabang.name}*.\nSilakan cetak nota di POS ${cabang.name} (tombol *Nota online*).`, r.id).catch(() => null);
