@@ -100,19 +100,18 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
           </div>
         </div>
         <div className="relative min-w-0 flex-1 bg-black">
-          {msg.type === "qris" ? (
+          {msg.type === "qris" && msg.url.includes("/snap/") ? (
+            // ponytail: Snap sudah memuat nominal + QR; beri tinggi penuh supaya QR tidak terpotong. Core API (MIDTRANS_MODE=core) → kartu QR di bawah.
+            <div className="flex h-full justify-center bg-white">
+              <iframe src={msg.url} title="QRIS" className="h-full w-[460px] max-w-full" />
+            </div>
+          ) : msg.type === "qris" ? (
             <div className="flex h-full items-center justify-center bg-[#f2f2f3] p-8 text-[#1a1a1a]">
               <div className="flex flex-col items-center rounded-2xl bg-white px-12 py-8 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
                 <p className="text-16 text-[#6b6b70]">Bayar dengan QRIS</p>
                 <p className="mt-1 text-[40px] font-bold tabular-nums">{rp(msg.total)}</p>
-                <div className="mt-5 overflow-hidden rounded-xl border border-black/10">
-                  {msg.url.includes("/snap/") ? (
-                    <iframe src={msg.url} title="QRIS" className="h-[520px] w-[380px] bg-white" />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans
-                    <img src={msg.url} alt="QRIS" className="h-[340px] w-[340px] bg-white p-3" />
-                  )}
-                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans */}
+                <img src={msg.url} alt="QRIS" className="mt-5 h-[min(360px,50vh)] w-[min(360px,50vh)] rounded-xl border border-black/10 bg-white p-3" />
                 <p className="mt-5 text-14 text-[#6b6b70]">Scan dengan aplikasi e-wallet atau m-banking apa pun</p>
                 <p className="mt-2 flex items-center gap-2 text-12 text-[#8a8a8e]">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-[#22c55e]" />
