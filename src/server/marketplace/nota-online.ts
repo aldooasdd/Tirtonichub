@@ -35,6 +35,8 @@ export function cocokCabang<B extends { name: string }>(text: string, branches: 
   return hit.length === 1 ? hit[0] : null;
 }
 
+// ponytail: cabang yang belum ikut nota online; hapus dari regex saat Semarang siap.
+const NONAKTIF = /semarang/i;
 const NAMA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
 
 /** Reply admin di grup → tetapkan cabang pesanan. true = ditangani. */
@@ -45,7 +47,7 @@ export async function balasanGrup(p: Any): Promise<boolean> {
   if (!log) return false;
   const [platform, ...sn] = log.key.slice(`grupmsg:${r.rep}:`.length).split(":");
   const orderSn = sn.join(":");
-  const branches = await prisma.branch.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
+  const branches = (await prisma.branch.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } })).filter((b) => !NONAKTIF.test(b.name));
   const cabang = cocokCabang(r.text, branches);
   if (!cabang) {
     // reply ke notifikasi pesanan tapi cabang tidak dikenal (mis. Semarang belum ada di Hub) → beri tahu pilihan yang ada
