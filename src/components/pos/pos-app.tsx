@@ -3,10 +3,10 @@
 import QRCode from "qrcode";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, Printer, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
 import { pickSource, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
-import { ALASAN_DISKON, CS_STRUK, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, alamatPendek, bagiSplit, linkRiwayat, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
+import { ALASAN_DISKON, IG_STRUK, SLOGAN_STRUK, WA_ADMIN, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, alamatPendek, bagiSplit, linkRiwayat, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
 import { keBase64, strukEscpos } from "@/lib/struk-escpos";
 import { DISPLAY_CHANNEL, QrisView, type DisplayMsg } from "@/components/pos/customer-display";
 import {
@@ -24,7 +24,7 @@ type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null 
 type Info = Awaited<ReturnType<typeof posInfo>>;
 type Member = Awaited<ReturnType<typeof posMember>>;
 type Qris = { id: string; url: string; amount: number; status: string };
-type StrukData = { notaNo: string; soldAt: string; cashier: string; sales: string; phone?: string | null; points?: number; lines: { name: string; qty: number; price: number }[]; sub: number; potong: number; total: number; pays: { method: string; amount: number }[]; paid: number; change: number };
+type StrukData = { label?: string; notaNo: string; soldAt: string; cashier: string; sales: string; phone?: string | null; points?: number; lines: { name: string; qty: number; price: number }[]; sub: number; potong: number; total: number; pays: { method: string; amount: number }[]; paid: number; change: number };
 // EPC stiker UHF = hex 24–32 huruf; barcode lebih pendek.
 const isTag = (v: string) => /^[0-9A-F]{24,32}$/i.test(v);
 // Sumber stok dihitung ulang tiap qty berubah, kecuali kasir sudah memilih sendiri.
@@ -175,13 +175,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
     return () => clearTimeout(h);
   }, [reprint]);
 
-  // APK iMin: struk langsung tercetak sekali setelah Lunas.
-  useEffect(() => {
-    if (stage !== "done" || !result || !(posNative()?.printStruk || posNative()?.cetakEscpos)) return;
-    const h = setTimeout(cetakStruk, 300);
-    return () => clearTimeout(h);
-  }, [stage, result]);
-
+  // Struk tidak tercetak otomatis setelah Lunas: kasir tekan tombol Print.
   // Pintasan: / cari · F2 diskon · F4 bayar · F8 tahan.
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
@@ -387,8 +381,8 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
             </div>
           )}
           <div className="flex gap-3">
-            <button onClick={cetakStruk} className="h-14 rounded-md border bg-background px-8 text-16 font-semibold">Cetak struk</button>
-            <button autoFocus onClick={reset} className="h-14 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground">{held.length ? "Lanjut pesanan ditahan" : "Transaksi baru"}</button>
+            <button onClick={cetakStruk} className="flex h-14 items-center gap-2 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground"><Printer className="h-5 w-5" /> Print struk</button>
+            <button autoFocus onClick={reset} className="h-14 rounded-md border bg-background px-8 text-16 font-semibold">{held.length ? "Lanjut pesanan ditahan" : "Transaksi baru"}</button>
           </div>
         </div>
       </div>
@@ -1286,9 +1280,9 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
   return (
     <div id="struk" data-escpos={escpos} className="hidden w-[72mm] bg-white px-[1mm] py-[4mm] text-[12.5px] leading-[1.35] text-black print:block" style={{ fontFamily: '"Courier New", Courier, monospace' }}>
       <style>{`@media print { @page { size: 80mm auto; margin: 0 4mm } body * { visibility: hidden } #struk, #struk * { visibility: visible } #struk { position: absolute; left: 0; top: 0 } }`}</style>
-      <div className="flex justify-between font-bold tracking-wide"><span>STRUK</span><span>No. {s.notaNo}</span></div>
+      <div className="flex justify-between font-bold tracking-wide"><span>{s.label ?? "STRUK"}</span><span>No. {s.notaNo}</span></div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/struk-logo.png" alt="Tirtonic Tennis Store" className="mx-auto mb-1 mt-2.5 block w-[62%]" />
+      <img src="/struk-logo.png" alt="Tirtonic Tennis Store" className="mx-auto mb-3 mt-2.5 block w-[50%]" />
       {alamat && <p className="text-center text-[10.5px]">{alamatPendek(alamat)}</p>}
       {dash}
       <p className="text-center font-bold">{t}</p>
@@ -1310,12 +1304,15 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
       </div>
       {dash}
       {!!s.points && <p className="text-center text-[10.5px]">Poin didapat: +{s.points}</p>}
+      <p className="mt-1 text-center text-[11px] font-bold">{SLOGAN_STRUK}</p>
       <svg viewBox={`0 0 ${qr.n} ${qr.n}`} shapeRendering="crispEdges" className="mx-auto mb-0.5 mt-1.5 block w-[32mm]"><path d={qr.d} fill="#000" /></svg>
       <p className="text-center text-[10.5px]">{no.length >= 10 ? "Scan: riwayat belanja & poin kamu" : "tirtonic.com"}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/struk-terimakasih.png" alt="Thank you!" className="mx-auto mb-1 mt-2 block w-[42%]" />
       <p className="text-center text-[10.5px]">Tukar/retur maks. 7 hari dengan struk ini.<br />Barang belum dipakai &amp; label utuh.</p>
-      <div className="mt-2 flex justify-between text-[10.5px] font-bold"><span>CS {CS_STRUK}</span><span>TIRTONIC.COM</span></div>
+      <div className="mt-2 flex justify-between text-[10.5px] font-bold"><span>WA {WA_ADMIN[0]}</span><span>WA {WA_ADMIN[1]}</span></div>
+      <p className="text-center text-[10.5px]">IG {IG_STRUK}</p>
+      <p className="text-center text-[10.5px]">www.tirtonic.com</p>
     </div>
   );
 }
