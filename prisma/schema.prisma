@@ -593,12 +593,15 @@ model MarketplaceOrder {
   deliveryOptionId String?
   shippingType     String? // TIKTOK (kurir platform) | SELLER (kirim sendiri)
   ga4At            DateTime? // tirtonic.com: purchase terkirim ke GA4 (Measurement Protocol), cegah dobel
+  branchId         String? // cabang penyiap: admin reply notifikasi grup WA dengan nama cabang → nota muncul di POS cabang itu
+  notaAt           DateTime? // nota online sudah dicetak di POS
   orderedAt        DateTime
   updatedAtMp      DateTime
   syncedAt         DateTime  @updatedAt
 
   @@unique([platform, orderSn])
   @@index([orderedAt])
+  @@index([branchId])
 }
 
 model MarketplaceItem {

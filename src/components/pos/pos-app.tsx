@@ -13,7 +13,7 @@ import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
   posAmbilCari, posAmbilSerah, posQris, posQrisCek, posSave, posTags, posTutupShift,
   type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
-  posBukaLaci,
+  posBukaLaci, posNotaOnline, posNotaOnlineCetak,
 } from "@/server/actions/pos";
 
 type User = { id: string; name: string; role: string };
@@ -72,7 +72,16 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [member, setMember] = useState<Member>(null);
-  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | null>(null);
+  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | null>(null);
+  const [online, setOnline] = useState<Awaited<ReturnType<typeof posNotaOnline>>>([]);
+  // Nota pesanan online (reply nama cabang di grup WA): cek tiap menit.
+  useEffect(() => {
+    const ambil = () => posNotaOnline().then(setOnline).catch(() => {});
+    ambil();
+    const h = setInterval(ambil, 60_000);
+    return () => clearInterval(h);
+  }, []);
+  const onlineBaru = online.filter((o) => !o.notaAt).length;
   const [menu, setMenu] = useState(false);
   const [reprint, setReprint] = useState<StrukData | null>(null);
   const [pending, start] = useTransition();
@@ -318,6 +327,9 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       </div>
       <div className="relative flex items-center gap-4 text-14">
         <span className="font-medium">{user.name}</span>
+        <button onClick={() => setModal("online")} className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 ${onlineBaru ? "border-primary bg-primary text-primary-foreground" : ""}`}>
+          Nota online{onlineBaru > 0 && <b className="rounded-full bg-background px-1.5 text-12 text-foreground">{onlineBaru}</b>}
+        </button>
         <button onClick={() => setMenu((m) => !m)} className="flex items-center gap-1.5 rounded-md border px-3 py-1.5"><Menu className="h-4 w-4" /> Menu</button>
         {menu && <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />}
         {menu && (
@@ -357,6 +369,17 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       )}
       {modal === "retur" && <ReturModal userId={user.id} onClose={() => setModal(null)} />}
       {(modal === "po" || modal === "senar") && <AmbilModal jenis={modal} userId={user.id} phone={phone} onClose={() => setModal(null)} />}
+      {modal === "online" && (
+        <OnlineModal
+          list={online}
+          onClose={() => setModal(null)}
+          onPick={(o) => {
+            setReprint({ notaNo: `${PLATFORM_NOTA[o.platform] ?? o.platform} ${o.orderSn}`, soldAt: o.orderedAt, cashier: user.name, sales: user.name, phone: null, lines: o.lines, sub: o.sub, potong: o.potong, total: o.sub - o.potong, pays: [{ method: PLATFORM_NOTA[o.platform] ?? o.platform, amount: o.sub - o.potong }], paid: o.sub - o.potong, change: 0 });
+            void posNotaOnlineCetak(o.id);
+            setOnline((l) => l.map((x) => (x.id === o.id ? { ...x, notaAt: new Date().toISOString() } : x)));
+          }}
+        />
+      )}
       {modal === "cetak" && <CetakModal onClose={() => setModal(null)} onPick={(s) => { setModal(null); setReprint(s); }} />}
       {modal === "shift" && <ShiftModal userId={user.id} onClose={() => setModal(null)} onDone={() => { setModal(null); setOrder(kosong()); setHeld([]); setUser(null); }} />}
       {reprint && <Struk s={reprint} alamat={branch.address} />}
@@ -744,6 +767,35 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
                 {o.status === "selesai" && <button disabled={pending} onClick={() => serah("stringing", o.id)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Raket sudah diambil</button>}
               </div>
             ))}
+      </div>
+    </Modal>
+  );
+}
+
+const PLATFORM_NOTA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
+type NotaOnline = Awaited<ReturnType<typeof posNotaOnline>>[number];
+
+/** Nota pesanan online cabang ini (admin reply nama cabang di grup WA). Potongan = selisih harga barang − dibayar (ongkir tidak masuk nota). */
+function OnlineModal({ list, onClose, onPick }: { list: NotaOnline[]; onClose: () => void; onPick: (o: NotaOnline & { sub: number; potong: number }) => void }) {
+  return (
+    <Modal title="Nota online" onClose={onClose}>
+      {list.length === 0 && <p className="text-14 text-muted-foreground">Belum ada pesanan online untuk cabang ini. Admin reply notifikasi pesanan di grup WA dengan nama cabang.</p>}
+      <div className="space-y-2">
+        {list.map((o) => {
+          const sub = o.lines.reduce((n, l) => n + l.price * l.qty, 0);
+          const potong = Math.max(0, sub - o.total);
+          return (
+            <div key={o.id} className={`rounded-md border p-3 text-14 ${o.notaAt ? "opacity-60" : ""}`}>
+              <div className="flex items-center justify-between gap-2">
+                <b>{PLATFORM_NOTA[o.platform] ?? o.platform} · {o.orderSn}</b>
+                <button onClick={() => onPick({ ...o, sub, potong })} className="rounded-md border bg-background px-3 py-1.5 font-semibold hover:bg-muted">{o.notaAt ? "Cetak ulang" : "Cetak"}</button>
+              </div>
+              <p className="text-muted-foreground">{o.buyer ?? "-"} · {new Date(o.orderedAt).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+              {o.lines.map((l, k) => <p key={k}>{l.qty}x {l.name}</p>)}
+              <p className="mt-1 font-semibold">{rp(sub - potong)}{o.notaAt ? " · sudah dicetak" : ""}</p>
+            </div>
+          );
+        })}
       </div>
     </Modal>
   );

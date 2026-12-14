@@ -3,6 +3,7 @@
 import { prisma } from "@/server/db";
 import { gowaText, kirimFotoBarang } from "@/server/wa";
 import { grup } from "./auto-label";
+import { catatPesanGrup } from "./nota-online";
 import type { GrupWeb } from "./website";
 
 const MULAI = new Date("2026-12-10T07:40:00Z"); // pesanan lunas sebelum fitur aktif tidak dikabarkan
@@ -37,7 +38,11 @@ export async function kabariGrupWeb(list: GrupWeb[]) {
     } catch {
       continue; // sudah dikabarkan
     }
-    if (!(await gowaText(to, teksGrupWeb(o)).catch(() => false))) await prisma.pushLog.delete({ where: { key } }).catch(() => null); // ulang sinkron berikutnya
-    else await kirimFotoBarang(to, o.foto);
+    const id = await gowaText(to, teksGrupWeb(o)).catch(() => null);
+    if (!id) await prisma.pushLog.delete({ where: { key } }).catch(() => null); // ulang sinkron berikutnya
+    else {
+      await catatPesanGrup(id, "WEBSITE", o.sn); // reply nama cabang → nota di POS
+      await kirimFotoBarang(to, o.foto);
+    }
   }
 }

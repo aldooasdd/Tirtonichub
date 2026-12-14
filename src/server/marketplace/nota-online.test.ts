@@ -1,0 +1,24 @@
+import { test } from "node:test";
+import assert from "node:assert";
+import { cocokCabang, parseReplyGrup } from "./nota-online";
+
+const B = [{ name: "Tirtonic Jogja" }, { name: "Tirtonic Solo" }, { name: "Tirtonic Semarang" }];
+
+test("cocokCabang", () => {
+  assert.strictEqual(cocokCabang("Jogja", B)?.name, "Tirtonic Jogja");
+  assert.strictEqual(cocokCabang(" solo ", B)?.name, "Tirtonic Solo");
+  assert.strictEqual(cocokCabang("SEMARANG!", B)?.name, "Tirtonic Semarang");
+  assert.strictEqual(cocokCabang("tirtonic", B), null); // lebih dari satu
+  assert.strictEqual(cocokCabang("ok siap kak dikirim", B), null);
+  assert.strictEqual(cocokCabang("jk", B), null);
+  assert.strictEqual(cocokCabang("yogya", [{ name: "Tirtonic Yogyakarta" }])?.name, "Tirtonic Yogyakarta");
+  assert.strictEqual(cocokCabang("jogja", [{ name: "Tirtonic Yogyakarta" }])?.name, "Tirtonic Yogyakarta");
+});
+
+test("parseReplyGrup", () => {
+  assert.deepStrictEqual(parseReplyGrup({ chat_id: "123@g.us", message: { text: "jogja", id: "B", replied_id: "A" } }), { chat: "123@g.us", rep: "A", text: "jogja" });
+  assert.deepStrictEqual(parseReplyGrup({ event: "message", payload: { chat_id: "9@g.us", body: "solo", replied_to_id: "X" } }), { chat: "9@g.us", rep: "X", text: "solo" });
+  assert.strictEqual(parseReplyGrup({ chat_id: "628@s.whatsapp.net", message: { text: "jogja", replied_id: "A" } }), null);
+  assert.strictEqual(parseReplyGrup({ chat_id: "1@g.us", message: { text: "jogja" } }), null);
+  assert.deepStrictEqual(parseReplyGrup({ from: "628@s.whatsapp.net in 1203@g.us", message: { text: "jogja", replied_id: "A" } }), { chat: "1203@g.us", rep: "A", text: "jogja" });
+});

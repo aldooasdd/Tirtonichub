@@ -3,6 +3,7 @@ import { sahMeta, simpanPesan } from "@/server/meta-inbox";
 import { parseGowa, simpanMediaGowa } from "@/server/gowa-inbox";
 import { balasanWa } from "@/server/pos-approval";
 import { balasanTransfer } from "@/server/chat-order";
+import { balasanGrup } from "@/server/marketplace/nota-online";
 
 /** Pesan WA dari GOWA (instance ke-?akun=n) → Inbox; ?akun=otp → persetujuan kasir. Ditandatangani GOWA_WEBHOOK_SECRET (X-Hub-Signature-256). */
 export async function POST(req: NextRequest) {
@@ -14,6 +15,7 @@ export async function POST(req: NextRequest) {
     const ev = parseGowa(p, akun);
     // ?akun=otp = nomor berita/OTP (GOWA_URL): hanya untuk balasan "setuju"/"tolak" persetujuan kasir, tidak masuk Inbox.
     if (akun === "otp") {
+      if (await balasanGrup(p)) return NextResponse.json({ ok: true }); // reply nama cabang di grup online order
       if (ev?.dir === "in" && !(await balasanWa(ev.contactId, ev.text)) && (await balasanTransfer(ev.contactId, ev.text)) === null) console.log("gowa otp: balasan tak cocok", ev.contactId, ev.text.slice(0, 40));
       return NextResponse.json({ ok: true });
     }
