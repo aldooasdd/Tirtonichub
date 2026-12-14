@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hitung, keputusanWa, kategori, nilaiBaris, potonganPromo, qtySah, stokSetengah } from "./pos-rules";
+import { hitung, keputusanWa, kategori, nilaiBaris, poinMaks, potonganPromo, qtySah, stokSetengah } from "./pos-rules";
 
 test("promo: beli 3 bola, 1 diskon 50%", () => {
   const promos = [{ sku: "BALL", nama: "Bola 3 diskon 50% 1", beli: 3, pct: 50 }];
@@ -71,4 +71,11 @@ test("senar 0,5: stok ½ terbuka", () => {
   // retur ½: ada sisa → jadi utuh (+1); tanpa sisa → jadi sisa ½
   assert.deepEqual(stokSetengah(0.5, true, "retur"), { stok: 1, terbuka: false });
   assert.deepEqual(stokSetengah(0.5, false, "retur"), { stok: 0, terbuka: true });
+});
+
+test("poinMaks: semua saldo, maks sebesar total, min 50", () => {
+  assert.strictEqual(poinMaks(120, 500_000), 120);
+  assert.strictEqual(poinMaks(800, 350_500), 350); // sisa 450 tetap tersimpan
+  assert.strictEqual(poinMaks(49, 500_000), 0);
+  assert.strictEqual(poinMaks(60, 0), 0);
 });

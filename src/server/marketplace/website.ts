@@ -22,6 +22,11 @@ async function hub<T>(init: { query?: Record<string, string>; body?: unknown }):
   return j;
 }
 
+// --- Ace Points (saldo resmi di tirtonic.com: earned + referral − terpakai) untuk kasir /pos ---
+export const poinWeb = (phone: string) => hub<{ balance: number; tierLabel: string }>({ query: { type: "poin", phone } });
+export const tukarPoinWeb = (phone: string, points: number, note: string, by: string) => hub<{ id: string }>({ body: { action: "tukarPoin", phone, points, note, by } });
+export const batalTukarWeb = (id: string) => hub<{ ok: boolean }>({ body: { action: "batalTukar", id } });
+
 // Status web → status gaya marketplace (tab Kelola Pesanan).
 const ORDER_STATUS: Record<string, string> = { PAID: "AWAITING_SHIPMENT", SHIPPED: "IN_TRANSIT", DELIVERED: "COMPLETED", CANCELLED: "CANCELLED" };
 const PRE_STATUS: Record<string, string> = { DP_PAID: "ON_HOLD", WAITING_LUNAS: "ON_HOLD", LUNAS: "AWAITING_SHIPMENT", SHIPPED: "IN_TRANSIT", CANCELLED: "CANCELLED" };

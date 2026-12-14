@@ -20,7 +20,7 @@ import { gowaFile, sendGowa, sendWa } from "@/server/wa";
 import { acePoints } from "@/server/ace-points";
 import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
 import { mintaSetuju, type ReturData } from "@/server/pos-approval";
-import { DISKON_BEBAS, DISKON_PILIHAN, bagiSplit, fmtQty, hitung, langkahQty, nilaiBaris, normPhone, qtySah, type BarisBayar } from "@/lib/pos-rules";
+import { ACE_RP, DISKON_BEBAS, DISKON_PILIHAN, bagiSplit, fmtQty, hitung, langkahQty, nilaiBaris, normPhone, qtySah, type BarisBayar } from "@/lib/pos-rules";
 import { DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 
 type Res = { ok: boolean; message?: string };
@@ -143,6 +143,7 @@ export type PosCartInput = {
   discountPct: number;
   discountReason: string;
   approvalId?: string | null; // wajib bila diskon > DISKON_BEBAS
+  poin?: number; // Ace Points dipakai sebagai potongan (dipotong di tirtonic.com saat simpan)
 };
 export type PosSaleInput = PosCartInput & {
   salesId: string;
@@ -153,7 +154,7 @@ export type PosSaleInput = PosCartInput & {
   splits?: BarisBayar[]; // Split: baris pembayaran (metode + nominal; QRIS + qrisId). Tunai boleh lebih → kembalian.
   qrisId?: string | null;
 };
-export type PosSaleResult = Res & { notaNo?: string; soldAt?: string; total?: number; change?: number; points?: number; lines?: { sku: string; name: string; qty: number; price: number }[]; sub?: number; promo?: number; discount?: number };
+export type PosSaleResult = Res & { notaNo?: string; soldAt?: string; total?: number; change?: number; points?: number; lines?: { sku: string; name: string; qty: number; price: number }[]; sub?: number; promo?: number; discount?: number; poinRp?: number };
 
 const MANUAL = ["Tunai", ...DEBIT_KASIR, ...KREDIT_KASIR, ...TRANSFER_KASIR]; // EDC & transfer wajib pilih bank/rekening
 const int = (v: number) => Math.max(0, Math.round(Number(v)) || 0);
@@ -202,7 +203,9 @@ async function hitungKeranjang(branchId: string, input: PosCartInput) {
     if (!a || a.kind !== "DISKON" || a.branchId !== branchId || a.status !== "SETUJU" || (d?.pct ?? 0) < pct) return { error: `Diskon ${pct}% belum disetujui Owner.` };
   }
   const promos = await prisma.posPromo.findMany({ where: { aktif: true } });
-  return { lines, pct, ...hitung(lines, promos, pct) };
+  const h = hitung(lines, promos, pct);
+  const poin = Math.min(int(input.poin ?? 0), Math.floor(h.total / ACE_RP));
+  return { lines, pct, ...h, poin, poinRp: poin * ACE_RP, total: h.total - poin * ACE_RP };
 }
 
 /** Simpan penjualan kasir → masuk alur penjualan offline biasa (ACC Kepala Cabang → Finance). */
@@ -253,12 +256,26 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const notaNo = `${notaPrefix(branch.name)}-${String(count + 1).padStart(4, "0")}`;
   const soldAt = new Date();
 
+  // Ace Points dipotong dulu di tirtonic.com (saldo resmi); nota gagal tersimpan → poin dikembalikan.
+  let tukarId: string | null = null;
+  if (k.poin) {
+    try {
+      tukarId = (await (await import("@/server/marketplace/website")).tukarPoinWeb(phone, k.poin, `Nota ${notaNo} · ${branch.name}`, `POS ${branch.name}`)).id;
+    } catch (e) {
+      return { ok: false, message: `Poin gagal dipakai: ${e instanceof Error ? e.message.replace(/^Tirtonic\.com: /, "") : e}` };
+    }
+  }
+  const gagal = async (message: string): Promise<PosSaleResult> => {
+    if (tukarId) await (await import("@/server/marketplace/website")).batalTukarWeb(tukarId).catch(() => null);
+    return { ok: false, message };
+  };
+
   // Persetujuan diskon & QRIS hanya boleh dipakai 1 nota.
   if (k.pct > DISKON_BEBAS && !(await prisma.posApproval.updateMany({ where: { id: input.approvalId!, status: "SETUJU" }, data: { status: "DIPAKAI" } })).count)
-    return { ok: false, message: "Persetujuan diskon sudah terpakai." };
+    return gagal("Persetujuan diskon sudah terpakai.");
   for (const p of payments)
     if (p.method === "QRIS" && !(await prisma.posQris.updateMany({ where: { id: p.ref!, notaNo: null }, data: { notaNo } })).count)
-      return { ok: false, message: "QRIS ini sudah dipakai nota lain." };
+      return gagal("QRIS ini sudah dipakai nota lain.");
 
   const branchNames = new Map((await prisma.branch.findMany({ select: { id: true, name: true } })).map((b) => [b.id, b.name]));
   const items = k.lines.map((i) => {
@@ -266,8 +283,12 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
     const epcs = (i.epcs ?? []).map((e) => String(e).trim().toUpperCase()).filter(Boolean).slice(0, 200);
     return { name: `${i.name.trim()} (${i.sku})`.slice(0, 200), sku: i.sku, qty: i.qty, price: i.price, total: nilaiBaris(i.price, i.qty), note: from ? `Stok dari ${from}` : null, ...(epcs.length ? { epcs } : {}) };
   });
-  const potong = k.promo + k.diskon;
-  const discountNote = [k.promo ? `Promo ${k.promoLabel.join(", ")} −${rpx(k.promo)}` : "", k.pct ? `Diskon ${k.pct}% · ${input.discountReason.trim().slice(0, 80)}${k.pct > DISKON_BEBAS ? " · disetujui Owner" : ""}` : ""].filter(Boolean).join(" · ") || null;
+  const potong = k.promo + k.diskon + k.poinRp;
+  const discountNote = [
+    k.promo ? `Promo ${k.promoLabel.join(", ")} −${rpx(k.promo)}` : "",
+    k.pct ? `Diskon ${k.pct}% · ${input.discountReason.trim().slice(0, 80)}${k.pct > DISKON_BEBAS ? " · disetujui Owner" : ""}` : "",
+    k.poin ? `Ace Points ${k.poin} poin −${rpx(k.poinRp)}` : "",
+  ].filter(Boolean).join(" · ") || null;
 
   const rep = await prisma.salesReport.create({
     data: {
@@ -291,6 +312,9 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
       createdById: cashier.id,
       ...(tanpaAcc(branch.name) ? { branchApprovedAt: soldAt, branchApprovedById: cashier.id, approvedAt: soldAt, approvedById: cashier.id } : {}),
     },
+  }).catch(async (e) => {
+    await gagal("");
+    throw e;
   });
 
   const { ip } = await clientMeta();
@@ -356,7 +380,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
         return posting({ dari: awal, sampai: new Date(), sumber: ["JUAL"], cabang: branch.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").trim(), userId: cashier.id });
       })
       .catch((e) => console.error("[pos] jurnal langsung", e));
-  return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change, points, lines: k.lines.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price })), sub: k.sub, promo: k.promo, discount: k.diskon };
+  return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change, points, lines: k.lines.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price })), sub: k.sub, promo: k.promo, discount: k.diskon, poinRp: k.poinRp };
 }
 
 // ---------- Info kasir ----------
@@ -385,7 +409,9 @@ export async function posMember(phoneRaw: string) {
     prisma.salesReport.findFirst({ where: { phone, customer: { not: null } }, orderBy: { soldAt: "desc" }, select: { customer: true } }),
   ]);
   if (!("tierLabel" in p)) return null;
-  return { name: last?.customer ?? null, tier: String(p.tierLabel), balance: Number(p.balance ?? 0), rpPerAce: Number(p.rpPerAce ?? 0), count: Number(p.count ?? 0) };
+  // Saldo resmi dari tirtonic.com (termasuk poin online, referral, dan yang sudah ditukar); gagal → hitungan Hub.
+  const web = await (await import("@/server/marketplace/website")).poinWeb(phone).catch(() => null);
+  return { name: last?.customer ?? null, tier: String(p.tierLabel), balance: web ? Number(web.balance) : Number(p.balance ?? 0), rpPerAce: Number(p.rpPerAce ?? 0), count: Number(p.count ?? 0) };
 }
 
 // ---------- Persetujuan (diskon > 5% ke Owner, retur ke Stockroom) ----------

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, Printer, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
 import { pickSource, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
-import { ALASAN_DISKON, IG_STRUK, SLOGAN_STRUK, WA_ADMIN, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, alamatPendek, bagiSplit, linkRiwayat, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
+import { ACE_RP, MIN_POIN, poinMaks, ALASAN_DISKON, IG_STRUK, SLOGAN_STRUK, WA_ADMIN, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, alamatPendek, bagiSplit, linkRiwayat, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
 import { keBase64, strukEscpos } from "@/lib/struk-escpos";
 import { DISPLAY_CHANNEL, QrisView, type DisplayMsg } from "@/components/pos/customer-display";
 import {
@@ -20,7 +20,7 @@ type User = { id: string; name: string; role: string };
 type Line = PosProduct & { qty: number; stocks: BranchStock[]; from: string | null; tie: string[] | null; manual: boolean; epcs: string[] }; // epcs = stiker RFID yang di-scan
 type Addable = PosProduct & { stocks?: BranchStock[]; epc?: string };
 type Disc = { pct: number; reason: string; approvalId?: string; status: "OK" | "MENUNGGU" };
-type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null };
+type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null; pakaiPoin?: boolean };
 type Info = Awaited<ReturnType<typeof posInfo>>;
 type Member = Awaited<ReturnType<typeof posMember>>;
 type Qris = { id: string; url: string; amount: number; status: string };
@@ -91,7 +91,9 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
 
   const promos: Promo[] = info?.promos ?? [];
   const t = hitung(cart.map((l) => ({ sku: l.sku, price: l.price, qty: l.qty })), promos, disc?.status === "OK" ? disc.pct : 0);
-  const total = t.total;
+  // Ace Points: kasir tanya pelanggan; dipakai = semua saldo sekaligus (maks. sebesar total).
+  const poin = order.pakaiPoin && member ? poinMaks(member.balance, t.total) : 0;
+  const total = t.total - poin * ACE_RP;
 
   // Header kasir: penjualan saya + terlaris + promo (muat ulang tiap ganti pengguna / selesai transaksi).
   const doneNota = result?.notaNo;
@@ -169,13 +171,13 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       m = { type: "qris", url: q.url, total: q.amount };
     }
     else if (cart.length && user)
-      m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: nilaiBaris(l.price, l.qty) })), subtotal: t.sub, discount: t.promo + t.diskon, total, sales: user.name, pelanggan: member?.name ?? (phone.replace(/\D/g, "").length >= 10 ? phone : null) };
+      m = { type: "cart", lines: cart.map((l) => ({ name: l.name, qty: l.qty, total: nilaiBaris(l.price, l.qty) })), subtotal: t.sub, discount: t.promo + t.diskon, poin: poin * ACE_RP, total, sales: user.name, pelanggan: member?.name ?? (phone.replace(/\D/g, "").length >= 10 ? phone : null), member: member ? { tier: member.tier, balance: member.balance } : null };
     try {
       const ch = new BroadcastChannel(DISPLAY_CHANNEL);
       ch.postMessage(m);
       ch.close();
     } catch {}
-  }, [cart, t.sub, t.promo, t.diskon, total, stage, result, user, method, qris, rows, member, phone]);
+  }, [cart, t.sub, t.promo, t.diskon, poin, total, stage, result, user, method, qris, rows, member, phone]);
 
   // Cetak ulang struk setelah datanya tampil.
   useEffect(() => {
@@ -270,6 +272,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
     discountPct: disc?.status === "OK" ? disc.pct : 0,
     discountReason: disc?.reason ?? "",
     approvalId: disc?.approvalId ?? null,
+    poin,
   });
 
   function pay() {
@@ -290,7 +293,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       const b = method === "Split" ? bagiSplit(rows, r.total!, OPSI_SPLIT.filter((m) => m !== "Tunai")) : null;
       const pays = b && !("error" in b) ? b.payments : [{ method: metode, amount: r.total! }];
       setResult({
-        notaNo: r.notaNo!, soldAt: r.soldAt!, cashier: user!.name, sales: user!.name, phone, lines: r.lines ?? [], sub: r.sub ?? 0, potong: (r.promo ?? 0) + (r.discount ?? 0),
+        notaNo: r.notaNo!, soldAt: r.soldAt!, cashier: user!.name, sales: user!.name, phone, lines: r.lines ?? [], sub: r.sub ?? 0, potong: (r.promo ?? 0) + (r.discount ?? 0) + (r.poinRp ?? 0),
         total: r.total!, pays, paid: method === "Tunai" ? paid : r.total!, change: r.change ?? 0, points: r.points ?? 0,
       });
       // Laci uang terbuka otomatis kalau ada pembayaran tunai (APK iMin).
@@ -456,13 +459,19 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
             </div>
             <p className="text-14 text-muted-foreground">Sales: <span className="font-semibold text-foreground">{user.name}</span> · masuk bonus</p>
             <div className="flex gap-2">
-              <input value={phone} onChange={(e) => set({ phone: e.target.value })} inputMode="tel" placeholder="No. WA pelanggan (wajib)" className="h-11 min-w-0 flex-1 rounded-md bg-muted px-3 text-14 outline-none" />
+              <input value={phone} onChange={(e) => set({ phone: e.target.value, pakaiPoin: false })} inputMode="tel" placeholder="No. WA pelanggan (wajib)" className="h-11 min-w-0 flex-1 rounded-md bg-muted px-3 text-14 outline-none" />
               <input value={customer} onChange={(e) => set({ customer: e.target.value })} placeholder="Nama (opsional)" className="h-11 w-36 rounded-md bg-muted px-3 text-14 outline-none" />
             </div>
             {member ? (
               <div className="rounded-md bg-muted px-3 py-2 text-12">
                 <p className="font-semibold">{member.name ?? "Member"} · {member.tier}</p>
-                <p className="text-muted-foreground">{member.balance.toLocaleString("id-ID")} Ace Points (= {rp(member.balance * 1000)}) · {member.count} nota</p>
+                <p className="text-muted-foreground">{member.balance.toLocaleString("id-ID")} Ace Points (= {rp(member.balance * ACE_RP)}) · {member.count} nota</p>
+                {member.balance >= MIN_POIN && cart.length > 0 && (
+                  <button onClick={() => set({ pakaiPoin: !order.pakaiPoin })} className={`mt-2 w-full rounded-md border px-3 py-2 text-14 font-semibold ${order.pakaiPoin ? "border-success bg-success/10 text-success" : "bg-background"}`}>
+                    {order.pakaiPoin ? `✓ Pakai ${poin.toLocaleString("id-ID")} poin (−${rp(poin * ACE_RP)}) · batalkan` : `Pakai poin? ${poinMaks(member.balance, t.total).toLocaleString("id-ID")} poin = −${rp(poinMaks(member.balance, t.total) * ACE_RP)}`}
+                  </button>
+                )}
+                {member.balance > 0 && member.balance < MIN_POIN && <p className="mt-1 text-muted-foreground">Poin bisa dipakai mulai {MIN_POIN} poin.</p>}
               </div>
             ) : phone.replace(/\D/g, "").length >= 10 ? (
               <p className="text-12 text-muted-foreground">Pelanggan baru — otomatis jadi member setelah bayar.</p>
@@ -536,6 +545,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
                 </>
               )}
             </div>
+            {poin > 0 && <div className="flex justify-between text-14 text-success"><span>Ace Points · {poin.toLocaleString("id-ID")} poin</span><span>− {rp(poin * ACE_RP)}</span></div>}
             <div className="flex items-center justify-between py-1"><span className="text-18 font-semibold">Total</span><span className="text-24 font-bold">{rp(total)}</span></div>
             {error && <p className="text-12 text-destructive">{error}</p>}
             <button disabled={!ready} onClick={toPay} className="h-14 w-full rounded-md bg-primary text-18 font-semibold text-primary-foreground disabled:opacity-40">

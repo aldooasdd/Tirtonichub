@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CircleCheck } from "lucide-react";
 
 export type DisplayMsg =
-  | { type: "cart"; lines: { name: string; qty: number; total: number }[]; subtotal: number; discount: number; total: number; sales: string; pelanggan?: string | null }
+  | { type: "cart"; lines: { name: string; qty: number; total: number }[]; subtotal: number; discount: number; poin?: number; total: number; sales: string; pelanggan?: string | null; member?: { tier: string; balance: number } | null }
   | { type: "done"; total: number; change: number }
   | { type: "qris"; url: string; total: number }
   | { type: "idle" };
@@ -81,6 +81,12 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
             <div className="mt-4 space-y-1 text-14">
               <p><span className="inline-block w-24 text-white/50">Kasir</span>{cart?.sales ?? "-"}</p>
               <p><span className="inline-block w-24 text-white/50">Pelanggan</span>{cart?.pelanggan || "-"}</p>
+              {cart?.member && (
+                <>
+                  <p><span className="inline-block w-24 text-white/50">Member</span>{cart.member.tier}</p>
+                  <p><span className="inline-block w-24 text-white/50">Ace Points</span><span className="font-semibold tabular-nums">{cart.member.balance.toLocaleString("id-ID")} poin</span><span className="text-white/50"> · {rp(cart.member.balance * 1000)}</span></p>
+                </>
+              )}
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-hidden px-6 py-3">
@@ -96,6 +102,7 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
           <div className="space-y-1.5 border-t border-white/10 px-6 py-4 text-14">
             <div className="flex justify-between"><span className="text-white/50">Total barang</span><span className="tabular-nums">{jumlah}</span></div>
             <div className="flex justify-between"><span className="text-white/50">Diskon / promo</span><span className="tabular-nums">{cart?.discount ? `- ${rp(cart.discount)}` : rp(0)}</span></div>
+            {!!cart?.poin && <div className="flex justify-between text-[#4ade80]"><span>Pakai Ace Points</span><span className="tabular-nums">- {rp(cart.poin)}</span></div>}
             <div className="flex items-baseline justify-between pt-2"><span className="text-18 font-semibold">Total</span><span className="text-[34px] font-bold tabular-nums">{rp(cart?.total ?? 0)}</span></div>
           </div>
         </div>
