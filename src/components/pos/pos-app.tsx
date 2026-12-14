@@ -337,7 +337,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
         {menu && <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />}
         {menu && (
           <div className="fixed right-6 top-16 z-50 w-60 rounded-lg border bg-background p-1 shadow-lg">
-            {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Cetak ulang struk"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
+            {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
             {posNative()?.bukaLaci && (
@@ -813,26 +813,62 @@ function OnlineModal({ list, onClose, onPick }: { list: NotaOnline[]; onClose: (
 }
 
 function CetakModal({ onClose, onPick }: { onClose: () => void; onPick: (s: StrukData) => void }) {
+  const hariIni = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const [tanggal, setTanggal] = useState(hariIni);
+  const [q, setQ] = useState("");
+  const cari = useDeferredValue(q);
   const [list, setList] = useState<Awaited<ReturnType<typeof posNotaTerakhir>> | null>(null);
+  const [buka, setBuka] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Awaited<ReturnType<typeof posNota>>>(null);
   const [pending, start] = useTransition();
   useEffect(() => {
-    posNotaTerakhir().then(setList).catch(() => setList([]));
-  }, []);
+    let batal = false;
+    posNotaTerakhir({ tanggal, q: cari }).then((l) => !batal && setList(l)).catch(() => !batal && setList([]));
+    return () => { batal = true; };
+  }, [tanggal, cari]);
+  const lihat = (no: string) => {
+    if (buka === no) return setBuka(null);
+    setBuka(no);
+    setDetail(null);
+    start(async () => setDetail(await posNota(no)));
+  };
+  const jam = (d: Date | string) => new Date(d).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+  const jumlah = list?.reduce((n, x) => n + x.total, 0) ?? 0;
   return (
-    <Modal title="Cetak ulang struk" onClose={onClose}>
+    <Modal title="Riwayat transaksi" onClose={onClose}>
+      <div className="mb-3 flex gap-2">
+        <input type="date" value={tanggal} max={hariIni} onChange={(e) => setTanggal(e.target.value)} disabled={!!q.trim()} className="h-10 rounded-md bg-muted px-3 text-14 outline-none disabled:opacity-40" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari no. nota / nama / no. WA" className="h-10 min-w-0 flex-1 rounded-md bg-muted px-3 text-14 outline-none" />
+      </div>
       {!list && <p className="text-14 text-muted-foreground">Memuat…</p>}
-      {list?.length === 0 && <p className="text-14 text-muted-foreground">Belum ada nota kasir.</p>}
+      {list?.length === 0 && <p className="text-14 text-muted-foreground">Tidak ada transaksi.</p>}
+      {!!list?.length && <p className="mb-2 text-12 text-muted-foreground">{list.length} transaksi · {rp(jumlah)}</p>}
       <div className="space-y-1">
         {list?.map((n) => (
-          <button
-            key={n.notaNo}
-            disabled={pending}
-            onClick={() => start(async () => { const d = await posNota(n.notaNo!); if (d) onPick(keStruk(d)); })}
-            className="flex w-full justify-between rounded-md px-3 py-2.5 text-left text-14 hover:bg-muted"
-          >
-            <span>{n.notaNo} · {new Date(n.soldAt).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })} · {n.customer ?? "—"}</span>
-            <b>{rp(n.total)}</b>
-          </button>
+          <div key={n.notaNo} className="rounded-md border">
+            <button onClick={() => lihat(n.notaNo!)} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-14 hover:bg-muted">
+              <span className="min-w-0">
+                <b>{n.notaNo}</b> · {q.trim() ? new Date(n.soldAt).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short" }) + " " : ""}{jam(n.soldAt)}
+                <span className="block truncate text-12 text-muted-foreground">{n.customer ?? n.phone ?? "—"} · Kasir {n.employee} · {(n.payments as { method: string }[] | null)?.map((p) => p.method).join(", ")}</span>
+              </span>
+              <b className="shrink-0">{rp(n.total)}</b>
+            </button>
+            {buka === n.notaNo && (
+              <div className="border-t px-3 py-2 text-14">
+                {!detail ? (
+                  <p className="text-muted-foreground">Memuat…</p>
+                ) : (
+                  <>
+                    {detail.lines.map((l, k) => (
+                      <div key={k} className="flex justify-between gap-3"><span className="min-w-0 truncate">{fmtQty(l.qty)}× {l.name}</span><span>{rp(nilaiBaris(l.price, l.qty))}</span></div>
+                    ))}
+                    {detail.discountNote && <p className="mt-1 text-12 text-success">{detail.discountNote}</p>}
+                    <button disabled={pending} onClick={() => onPick(keStruk(detail))} className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary text-14 font-semibold text-primary-foreground"><Printer className="h-4 w-4" /> Cetak ulang struk</button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         ))}
       </div>
     </Modal>
