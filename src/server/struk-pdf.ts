@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import QRCode from "qrcode";
-import { CS_STRUK, alamatPendek, fmtQty, linkRiwayat } from "@/lib/pos-rules";
+import { IG_STRUK, SLOGAN_STRUK, WA_ADMIN, alamatPendek, fmtQty, linkRiwayat } from "@/lib/pos-rules";
 
 export type NotaPdf = {
   notaNo: string;
@@ -55,7 +55,7 @@ export async function buatStrukPdf(n: NotaPdf): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const [reg, bold, ital] = await Promise.all([doc.embedFont(StandardFonts.Courier), doc.embedFont(StandardFonts.CourierBold), doc.embedFont(StandardFonts.TimesRomanBoldItalic)]);
   const logo = await readFile(path.join(process.cwd(), "public", "struk-logo.png")).then((b) => doc.embedPng(b)).catch(() => null);
-  const logoW = (W - 2 * M) * 0.88;
+  const logoW = (W - 2 * M) * 0.6;
   const logoH = logo ? (logo.height / logo.width) * logoW : 0;
   const link = linkRiwayat(n.phone);
   const qr = QRCode.create(link, { errorCorrectionLevel: "M" }).modules;
@@ -65,7 +65,7 @@ export async function buatStrukPdf(n: NotaPdf): Promise<Uint8Array> {
   const ops: Op[] = [
     { t: "dua", a: "STRUK", b: `No. ${n.notaNo}`, size: FS, bold: true },
     { t: "jarak", h: 6 },
-    ...(logo ? [{ t: "logo" } as Op] : [{ t: "teks", s: "TIRTONIC TENNIS STORE", size: 12, bold: true, align: "c" } as Op]),
+    ...(logo ? [{ t: "logo" } as Op, { t: "jarak", h: 6 } as Op] : [{ t: "teks", s: "TIRTONIC TENNIS STORE", size: 12, bold: true, align: "c" } as Op]),
     ...(n.alamat ? bungkus(alamatPendek(n.alamat), Math.floor((W - 2 * M) / (7 * 0.6))).map((s): Op => ({ t: "teks", s, size: 7, align: "c" })) : []),
     { t: "garis" },
     { t: "teks", s: tgl, size: FS, bold: true, align: "c" },
@@ -84,6 +84,8 @@ export async function buatStrukPdf(n: NotaPdf): Promise<Uint8Array> {
   ops.push({ t: "garis" });
   if (n.points) ops.push({ t: "teks", s: `Poin didapat: +${n.points}`, size: 7, align: "c" });
   ops.push(
+    { t: "teks", s: SLOGAN_STRUK, size: FS, bold: true, align: "c" },
+    { t: "jarak", h: 4 },
     { t: "qr" },
     { t: "teks", s: link === linkRiwayat() ? "tirtonic.com" : "Scan: riwayat belanja & poin kamu", size: 7, align: "c" },
     { t: "jarak", h: 6 },
@@ -92,7 +94,9 @@ export async function buatStrukPdf(n: NotaPdf): Promise<Uint8Array> {
     { t: "teks", s: "Tukar/retur maks. 7 hari dengan struk ini.", size: 7, align: "c" },
     { t: "teks", s: "Barang belum dipakai & label utuh.", size: 7, align: "c" },
     { t: "jarak", h: 6 },
-    { t: "dua", a: `CS ${CS_STRUK}`, b: "TIRTONIC.COM", size: 7, bold: true },
+    { t: "dua", a: `WA ${WA_ADMIN[0]}`, b: `WA ${WA_ADMIN[1]}`, size: 7, bold: true },
+    { t: "teks", s: `IG ${IG_STRUK}`, size: 7, align: "c" },
+    { t: "teks", s: "www.tirtonic.com", size: 7, align: "c" },
   );
 
   const tinggi = (o: Op) =>
