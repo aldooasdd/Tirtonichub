@@ -14,7 +14,7 @@ export async function catatPesanGrup(id: string | null, platform: string, orderS
 }
 
 /** Webhook GOWA → reply di grup: { chat, rep (id pesan yang di-reply), text }. null = bukan reply grup. */
-export function parseReplyGrup(p: Any): { chat: string; rep: string; text: string } | null {
+export function parseReplyGrup(p: Any): { chat: string; rep: string; text: string; id?: string } | null {
   if (p?.event && p.event !== "message") return null;
   const x: Any = p?.payload ?? p;
   // format lama: from = "628…@s.whatsapp.net in 1203…@g.us"; from_me tidak disaring (admin bisa reply dari nomor yang sama)
@@ -22,7 +22,8 @@ export function parseReplyGrup(p: Any): { chat: string; rep: string; text: strin
   if (!chat) return null;
   const rep = x.message?.replied_id ?? x.replied_id ?? x.replied_to_id ?? x.quoted_message_id ?? x.context?.quoted_message_id;
   const text = String(x.message?.text ?? x.body ?? (typeof x.text === "string" ? x.text : "")).trim();
-  return rep && text ? { chat, rep: String(rep), text } : null;
+  const id = x.message?.id ?? x.id;
+  return rep && text ? { chat, rep: String(rep), text, ...(id ? { id: String(id) } : {}) } : null;
 }
 
 /** "jogja" → cabang yang namanya memuat kata itu (tepat satu). */
@@ -47,6 +48,7 @@ export async function balasanGrup(p: Any): Promise<boolean> {
   const cabang = cocokCabang(r.text, await prisma.branch.findMany({ select: { id: true, name: true } }));
   if (!cabang) return false;
   const n = await prisma.marketplaceOrder.updateMany({ where: { platform, orderSn }, data: { branchId: cabang.id, notaAt: null } });
-  if (n.count) await gowaText(r.chat, `✅ ${NAMA[platform] ?? platform} ${orderSn} → ${cabang.name}. Nota muncul di POS (tombol Nota online).`).catch(() => null);
+  if (n.count)
+    await gowaText(r.chat, `✅ ${NAMA[platform] ?? platform} ${orderSn} disiapkan *${cabang.name}*.\nSilakan cetak nota di POS ${cabang.name} (tombol *Nota online*).`, r.id).catch(() => null);
   return n.count > 0;
 }
