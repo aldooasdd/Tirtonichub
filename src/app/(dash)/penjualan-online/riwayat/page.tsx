@@ -9,7 +9,37 @@ type SP = { semua?: string; tanggal?: string; cabang?: string };
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const ymd = (s?: string) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "");
-const ALL_CAP = 500; // ponytail: "tampilkan semua" dibatasi 500 baris; tambah paginasi kalau sering lewat
+const ALL_CAP = 500;
+
+const kata = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length >= 2);
+let indeks: { at: number; fotoSku: Map<string, string>; fotoNama: (nama: string) => string | undefined } | null = null;
+/** Indeks foto Produk Master (SKU + kata nama/varian), disimpan 10 menit supaya "Show more" (500 baris) tidak lambat. */
+async function indeksFoto() {
+  if (indeks && Date.now() - indeks.at < 10 * 60_000) return indeks;
+  const katalog = await prisma.marketplaceItem.findMany({ where: { image: { not: null }, deletedAt: null }, select: { sku: true, localSku: true, name: true, localName: true, variant: true, image: true } });
+  const fotoSku = new Map<string, string>();
+  for (const m of katalog) for (const k of [m.localSku, m.sku]) if (k && !fotoSku.has(k.toUpperCase())) fotoSku.set(k.toUpperCase(), m.image!);
+  const kecil = (u: string) => (/susercontent\.com\/file\/[^_/]+$/.test(u) ? `${u}_tn` : u); // Shopee: versi thumbnail
+  const kat = katalog.map((m) => ({ img: kecil(m.image!), w: new Set(kata(`${m.localName ?? m.name} ${m.variant ?? ""}`)) }));
+  const pos = new Map<string, number[]>(); // kata → indeks katalog
+  kat.forEach((k, i) => k.w.forEach((w) => (pos.get(w) ?? pos.set(w, []).get(w)!).push(i)));
+  const cache = new Map<string, string | undefined>();
+  // cocok nama = ≥70% kata nota ada di nama+varian Produk Master; kandidat hanya dari 2 kata paling jarang
+  const fotoNama = (nama: string) => {
+    if (cache.has(nama)) return cache.get(nama);
+    const w = kata(nama);
+    const jarang = w.filter((x) => pos.has(x)).sort((x, y) => pos.get(x)!.length - pos.get(y)!.length).slice(0, 2);
+    let best: { img: string; skor: number } | undefined;
+    for (const i of new Set(jarang.flatMap((x) => pos.get(x)!))) {
+      const skor = w.filter((x) => kat[i].w.has(x)).length / w.length;
+      if (skor >= 0.7 && (!best || skor > best.skor)) best = { img: kat[i].img, skor };
+    }
+    cache.set(nama, best?.img);
+    return best?.img;
+  };
+  indeks = { at: Date.now(), fotoSku, fotoNama };
+  return indeks;
+} // ponytail: "tampilkan semua" dibatasi 500 baris; tambah paginasi kalau sering lewat
 
 /** Riwayat penjualan yang sudah disetujui: online & offline di kartu terpisah, 5 terbaru + tampilkan semua. */
 export default async function RiwayatPenjualanPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -38,24 +68,7 @@ export default async function RiwayatPenjualanPage({ searchParams }: { searchPar
   const ids = [...new Set(semuaBaris.flatMap((r) => [r.approvedById, r.salesUserId]).filter((x): x is string => !!x))];
   // Foto produk: foto yang diunggah sales, kalau tidak ada → foto Produk Master (SKU POS, atau nama barang dari nota).
   const skuBarang = (it: Item) => it.sku ?? it.name.match(/\(([^()]+)\)$/)?.[1] ?? null;
-  const katalog = await prisma.marketplaceItem.findMany({ where: { image: { not: null }, deletedAt: null }, select: { sku: true, localSku: true, name: true, localName: true, variant: true, image: true } });
-  const fotoSku = new Map<string, string>();
-  for (const m of katalog) for (const k of [m.localSku, m.sku]) if (k && !fotoSku.has(k.toUpperCase())) fotoSku.set(k.toUpperCase(), m.image!);
-  const kata = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length >= 2);
-  const kat = katalog.map((m) => ({ img: m.image!, w: new Set(kata(`${m.localName ?? m.name} ${m.variant ?? ""}`)) }));
-  const fotoNamaCache = new Map<string, string | undefined>();
-  // ponytail: cocok nama = kata nota yang ada di nama+varian Produk Master (≥70%); pindah ke indeks kalau katalog besar
-  const fotoNama = (nama: string) => {
-    if (fotoNamaCache.has(nama)) return fotoNamaCache.get(nama);
-    const w = kata(nama);
-    let best: { img: string; skor: number } | undefined;
-    for (const k of kat) {
-      const skor = w.filter((x) => k.w.has(x)).length / (w.length || 1);
-      if (skor >= 0.7 && (!best || skor > best.skor)) best = { img: k.img, skor };
-    }
-    fotoNamaCache.set(nama, best?.img);
-    return best?.img;
-  };
+  const { fotoSku, fotoNama } = await indeksFoto();
   const fotoBarang = (it: Item) => fotoSku.get((skuBarang(it) ?? "").toUpperCase()) ?? (/^jasa\b/i.test(it.name) ? undefined : fotoNama(it.name.replace(/\s*\([^()]+\)$/, "")));
   // Online: marketplace dari no. pesanan (MarketplaceOrder) atau teks pembayaran.
   const sns = online.map((r) => r.notaNo).filter((x): x is string => !!x);
