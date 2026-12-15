@@ -257,7 +257,9 @@ ${a.contoh || "(belum ada)"}
 
 Aturan:
 - 1–3 bubble pendek seperti orang mengetik di HP. Tanpa poin-poin, tanpa markdown/bold, tanpa salam pembuka panjang. Jangan ulangi pertanyaan pelanggan. Tidak perlu sapa ulang di tengah percakapan.
-- Harga & stok HANYA dari tool cari_produk. Tidak ketemu / ragu → bilang dicek dulu, besok pagi dikabari (perlu_os true).
+- Harga & stok HANYA dari tool cari_produk. Cari dulu dengan 2–3 kata kunci berbeda (merek saja, merek + tipe, merek + jenis barang).
+- Produk tidak ada di hasil, atau stoknya 0 → jawab sold / kosong kak dengan santai, lalu tawarkan yang mirip dari hasil cari yang stoknya ada (perlu_os false). Jangan bilang "dicek manual dulu" untuk stok.
+- Ukuran / warna yang ditanya tidak ada di hasil → bilang ukuran / warna itu sold, sebut yang masih ada.
 - Jangan janji diskon, gratis ongkir, tanggal kirim, atau apa pun yang tidak ada di info. Jangan kirim nomor rekening atau minta transfer.
 - Komplain, retur, refund, barang rusak, nego harga, pelanggan marah, pesanan rumit → tanggapi singkat menenangkan, bilang tim cek besok pagi, perlu_os true.
 - Pertanyaan aneh / di luar toko: tanggapi singkat dan santai seperti orang biasa, lalu kembali ke urusan toko. Jangan pernah menulis penjelasan panjang, kode, terjemahan, tugas, resep, atau jawaban ensiklopedia: admin toko tidak melakukan itu.
@@ -288,13 +290,33 @@ const TOOLS: Anthropic.Tool[] = [
   },
 ];
 
+const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "");
+/** Cari produk tanpa harus persis: "k-swiss tas pink" → semua kata ada di nama (tanda hubung/spasi diabaikan). */
+async function cariLonggar(q: string, kanal: string) {
+  const persis = await cariProduk(q, kanal).catch(() => []);
+  if (persis.length) return persis;
+  const kata = q.split(/\s+/).map(norm).filter((w) => w.length >= 2);
+  if (!kata.length) return [];
+  // kandidat dari kata terpanjang (biasanya merek/tipe), lalu disaring semua kata; kurang → minimal separuh kata
+  const dasar = [...kata].sort((a, b) => b.length - a.length);
+  for (const k of dasar.slice(0, 2)) {
+    const calon = await cariProduk(q.split(/\s+/).find((w) => norm(w) === k) ?? k, kanal).catch(() => []);
+    const skor = (n: string) => kata.filter((w) => norm(n).includes(w)).length;
+    const cocok = calon.filter((p) => skor(p.name) === kata.length);
+    if (cocok.length) return cocok;
+    const sebagian = calon.filter((p) => skor(p.name) >= Math.ceil(kata.length / 2)).sort((a, b) => skor(b.name) - skor(a.name));
+    if (sebagian.length) return sebagian;
+  }
+  return [];
+}
+
 /** riwayat: lama → baru. Kembalikan balasan (belum dikirim). */
 export async function tulisBalasan(riwayat: { dir: string; text: string; img?: string | null }[], now = new Date(), a?: AturBot, mp?: "SHOPEE" | "TOKOPEDIA"): Promise<Balasan> {
   const atur = a ?? (await aturBot());
   cekKunci(atur.ai);
   const sys = sistem(atur, now, mp && (mp === "SHOPEE" ? "Shopee" : "Tokopedia"));
   const cari = async (q: unknown) => {
-    const hasil = await cariProduk(String(q ?? "").slice(0, 80), mp ?? "WEBSITE").catch(() => []);
+    const hasil = await cariLonggar(String(q ?? "").slice(0, 80), mp ?? "WEBSITE");
     return hasil.length ? hasil.slice(0, 12).map((p) => `${p.name} | Rp${p.price.toLocaleString("id-ID")} | ${p.stok}`).join("\n") : "tidak ada hasil";
   };
   const hasil = (x: { pesan?: string[]; perlu_os?: boolean; alasan?: string }): Balasan => ({ pesan: (x.pesan ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 3), perluOs: !!x.perlu_os, alasan: x.alasan ?? "" });
