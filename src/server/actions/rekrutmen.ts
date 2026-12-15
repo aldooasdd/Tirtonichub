@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireHr } from "@/server/auth/rbac";
 import { logActivity } from "@/server/activity-log";
 import { prisma } from "@/server/db";
-import { sendGowa } from "@/server/wa";
+import { sendGowa, sendWa } from "@/server/wa";
+import { gowaAkun } from "@/server/gowa-inbox";
 import { analisisPelamar } from "@/server/rekrutmen-ai";
 import { webPelamar, webLowongan, STATUS_PELAMAR, ALAMAT_CABANG, type Lowongan, type Pelamar } from "@/server/rekrutmen";
 
@@ -90,7 +91,10 @@ export async function kirimInterview(id: string, j: { tanggal: string; jam: stri
     "",
     "HR Tirtonic Tennis Store",
   ].join("\n");
-  if (!(await sendGowa(p.telepon, pesan))) return { ok: false, message: "WA gagal terkirim. Cek koneksi WhatsApp Tirtonichub (GOWA)." };
+  // Dari nomor Customer Care: akun GOWA berlabel "Customer Care" di GOWA_INBOX, cadangan n8n Customer Care (sendWa).
+  const cs = gowaAkun().find((a) => /customer\s*care/i.test(a.label));
+  const terkirim = (cs && (await sendGowa(p.telepon, pesan, { base: cs.base, auth: cs.auth }))) || (await sendWa(p.telepon, pesan));
+  if (!terkirim) return { ok: false, message: "WA gagal terkirim. Cek koneksi WhatsApp Customer Care." };
   const u = await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true } });
   const interview = { tanggal: j.tanggal, jam: j.jam, cabang: j.cabang, catatan, dikirimAt: new Date().toISOString(), oleh: u?.fullName ?? "HR" };
   await webPelamar({ body: { id, status: "INTERVIEW", interview } }).catch(() => null);
