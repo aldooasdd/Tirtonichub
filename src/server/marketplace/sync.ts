@@ -199,12 +199,17 @@ export async function syncOrders(platform: Platform, days = 7): Promise<{ total:
 
   if (shop.shopId !== DEMO && platform === "SHOPEE") {
     // Settlement per order: batch 20/panggilan (get_escrow_detail_batch), maks 200 per sinkron; gagal batch → satu-satu.
-    const needEscrow = await prisma.marketplaceOrder.findMany({ where: { platform, shopId: shop.shopId, status: "COMPLETED", netAmount: null }, orderBy: { orderedAt: "desc" }, take: 200 });
+    // Belum punya rincian dana (termasuk yang sudah ada netAmount dari versi lama); gagal/belum settle → coba lagi ≥6 jam.
+    const needEscrow = await prisma.marketplaceOrder.findMany({
+      where: { platform, shopId: shop.shopId, status: "COMPLETED", finance: { equals: Prisma.DbNull }, OR: [{ financeAt: null }, { financeAt: { lt: new Date(Date.now() - 6 * 3600_000) } }] },
+      orderBy: { orderedAt: "desc" },
+      take: 200,
+    });
     let okE = 0;
     let errE = "";
-    const keep = async (o: (typeof needEscrow)[number], e: { revenue: number; fee: number; amount: number }) => {
+    const keep = async (o: (typeof needEscrow)[number], { finance, ...e }: shopee.ShopeeEscrow) => {
       okE++;
-      await prisma.marketplaceOrder.update({ where: { id: o.id }, data: { netAmount: e.amount } });
+      await prisma.marketplaceOrder.update({ where: { id: o.id }, data: { netAmount: e.amount, finance, financeAt: new Date() } });
       await prisma.marketplacePayout.upsert({
         where: { platform_refId: { platform, refId: o.orderSn } },
         create: { platform, shopId: shop.shopId, refId: o.orderSn, ...e, paidAt: o.updatedAtMp },
@@ -224,6 +229,7 @@ export async function syncOrders(platform: Platform, days = 7): Promise<{ total:
                 return null;
               }));
         if (e) await keep(o, e);
+        else await prisma.marketplaceOrder.update({ where: { id: o.id }, data: { financeAt: new Date() } });
       }
     }
     if (needEscrow.length) {
