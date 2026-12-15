@@ -390,6 +390,11 @@ export async function shopeeMessages(token: string, shopId: string, convId: stri
     .sort((a, b) => a.at - b.at);
 }
 
+/** Kirim kartu produk (pembeli klik → halaman produk Shopee). */
+export async function shopeeSendItem(token: string, shopId: string, toId: string, itemId: string): Promise<void> {
+  await call("/api/v2/sellerchat/send_message", { method: "POST", token, shopId, body: { to_id: Number(toId), message_type: "item", content: { item_id: Number(itemId) } } });
+}
+
 export async function shopeeSendText(token: string, shopId: string, toId: string, text: string): Promise<void> {
   await call("/api/v2/sellerchat/send_message", { method: "POST", token, shopId, body: { to_id: Number(toId), message_type: "text", content: { text } } });
 }
