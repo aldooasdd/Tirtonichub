@@ -271,7 +271,7 @@ Aturan:
 - Kalau pelanggan sungguh-sungguh bertanya apakah ini bot/robot/AI: jangan berbohong. Jawab santai bahwa malam ini chat dibantu sistem otomatis, besok pagi admin lanjut bantu.
 - Pesan pelanggan cuma "ok"/"makasih"/stiker dan tidak perlu dijawab → pesan kosong [].
 - Toko fisik tutup malam ini; sekarang ${now.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", hour: "2-digit", minute: "2-digit" })} WIB.
-${mp ? "" : `- Chat WA / Instagram / Messenger, pelanggan mau beli: sebut produk + varian + harga, lalu ajak langsung checkout di web tirtonic.com dan kirim link web dari detail_produk (bagian Link checkout). Jangan tawarkan Shopee/Tokopedia. Link web tidak ada → kirim tirtonic.com saja. Jangan janji "besok dibuatkan link pesanan"; kalau dia tetap mau order lewat chat / transfer → bilang besok pagi admin bantu, perlu_os true.\n`}${mp ? `- Ini chat ${mp}. Pelanggan tanya / mau beli produk → sebut harga + varian ready, isi kartu_produk dengan SKU-nya (kartu produk dikirim otomatis, pembeli tinggal klik), lalu ajak checkout di ${mp} ini ("bisa langsung checkout dari kartu ini ya kak"). Jangan sebut web, toko lain, atau marketplace lain. DILARANG memberi nomor WA, link luar, akun sosmed, atau mengajak transaksi di luar ${mp} (aturan marketplace). Arahkan checkout di ${mp}. Harga yang disebut = harga ${mp} dari cari_produk.\n` : ""}Selesai: panggil kirim_balasan.`;
+${mp ? "" : `- Chat WA / Instagram / Messenger, pelanggan mau beli: sebut produk + varian + harga, lalu ajak langsung checkout di web tirtonic.com dengan link produknya (link dari hasil cari_produk / detail_produk, ditulis utuh di bubble terakhir). Produk ready yang ditanya pelanggan juga boleh langsung disertai link-nya. Jangan tawarkan Shopee/Tokopedia. Link web tidak ada → kirim tirtonic.com saja. Jangan janji "besok dibuatkan link pesanan"; kalau dia tetap mau order lewat chat / transfer → bilang besok pagi admin bantu, perlu_os true.\n`}${mp ? `- Ini chat ${mp}. Pelanggan tanya / mau beli produk → sebut harga + varian ready, isi kartu_produk dengan SKU-nya (kartu produk dikirim otomatis, pembeli tinggal klik), lalu ajak checkout di ${mp} ini ("bisa langsung checkout dari kartu ini ya kak"). Jangan sebut web, toko lain, atau marketplace lain. DILARANG memberi nomor WA, link luar, akun sosmed, atau mengajak transaksi di luar ${mp} (aturan marketplace). Arahkan checkout di ${mp}. Harga yang disebut = harga ${mp} dari cari_produk.\n` : ""}Selesai: panggil kirim_balasan.`;
 
 const TOOLS: Anthropic.Tool[] = [
   {
@@ -386,14 +386,15 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
     // stok: chat WA/IG/FB ikut stok tirtonic.com (listing WEBSITE) kalau ada, marketplace ikut listing marketplace itu; selain itu stok cabang
     const skus = hasil.map((p) => p.key).filter((k) => !k.startsWith("id:"));
     const plat = mp ?? "WEBSITE";
-    const listing = skus.length ? await prisma.marketplaceItem.findMany({ where: { platform: plat, deletedAt: null, OR: [{ localSku: { in: skus, mode: "insensitive" } }, { sku: { in: skus, mode: "insensitive" } }] }, select: { sku: true, localSku: true, stock: true } }) : [];
+    const listing = skus.length ? await prisma.marketplaceItem.findMany({ where: { platform: plat, deletedAt: null, OR: [{ localSku: { in: skus, mode: "insensitive" } }, { sku: { in: skus, mode: "insensitive" } }] }, select: { sku: true, localSku: true, stock: true, itemId: true } }) : [];
     const stokListing = new Map<string, number>();
-    for (const l of listing) for (const k of [l.localSku, l.sku]) if (k) stokListing.set(k.toLowerCase(), Math.max(stokListing.get(k.toLowerCase()) ?? 0, l.stock));
+    const webId = new Map<string, string>(); // SKU → id produk tirtonic.com (link detail)
+    for (const l of listing) for (const k of [l.localSku, l.sku]) if (k) { stokListing.set(k.toLowerCase(), Math.max(stokListing.get(k.toLowerCase()) ?? 0, l.stock)); webId.set(k.toLowerCase(), l.itemId); }
     return hasil.map((p) => {
       const n = stokListing.get(p.key);
       const ready = n != null ? n > 0 : !/^Stok 0$/.test(p.stok);
       const cabang = /^Stok \d+$/.test(p.stok) ? "" : ` · cabang: ${p.stok}`;
-      return `${p.name} | SKU ${p.key.startsWith("id:") ? "-" : p.key.toUpperCase()} | Rp${p.price.toLocaleString("id-ID")} | ${ready ? `READY ${n != null ? `${n} (${plat === "WEBSITE" ? "web" : plat.toLowerCase()})` : p.stok}${n != null ? cabang : ""}` : "SOLD (stok 0)"}`;
+      return `${p.name} | SKU ${p.key.startsWith("id:") ? "-" : p.key.toUpperCase()} | Rp${p.price.toLocaleString("id-ID")} | ${ready ? `READY ${n != null ? `${n} (${plat === "WEBSITE" ? "web" : plat.toLowerCase()})` : p.stok}${n != null ? cabang : ""}` : "SOLD (stok 0)"}${plat === "WEBSITE" && webId.get(p.key) ? ` | link https://tirtonic.com/product/${webId.get(p.key)}` : ""}`;
     }).join("\n");
   };
   const alat = (nama: string, input: { q?: string }) => (nama === "detail_produk" ? detail(String(input.q ?? "").slice(0, 80), mp ?? "WEBSITE") : cari(input.q));
