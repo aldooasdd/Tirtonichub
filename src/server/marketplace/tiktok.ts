@@ -559,6 +559,7 @@ export async function tiktokMessages(token: string, cipher: string, convId: stri
       text: CARD_TYPES.has(m.type) ? "" : ttText(m.type, m.content),
       card: CARD_TYPES.has(m.type) ? { title: TT_TYPE[m.type] ?? m.type, body: cardBody(m.plaintext, m.content) } : null,
       image: m.type === "IMAGE" ? ttContent(m.content).url ?? null : null,
+      ...(m.type === "PRODUCT_CARD" && (ttContent(m.content) as { product_id?: string }).product_id ? { itemId: String((ttContent(m.content) as { product_id?: string }).product_id) } : {}),
       at: m.create_time * 1000,
     }))
     .sort((a, b) => a.at - b.at);

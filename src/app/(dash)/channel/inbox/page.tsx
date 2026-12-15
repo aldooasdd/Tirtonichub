@@ -83,15 +83,24 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       const convId = aktif.key.slice(mp.length + 1);
       const r = await cached(`mp:msg:${aktif.key}`, 10_000, () => chatMessages(mp, convId));
       if (!r.ok) gagal = r.message ?? "Pesan gagal dimuat.";
-      pesan = (r.messages ?? []).map((m) => ({
+      // kartu produk: foto + nama + harga dari Produk Master (item_id listing marketplace)
+      const ids = [...new Set((r.messages ?? []).map((m) => m.itemId).filter((x): x is string => !!x))];
+      const produk = new Map<string, { name: string; price: number; image: string | null }>();
+      for (const p of ids.length ? await prisma.marketplaceItem.findMany({ where: { platform: mp, itemId: { in: ids } }, select: { itemId: true, name: true, localName: true, price: true, image: true } }) : [])
+        if (!produk.has(p.itemId) || (!produk.get(p.itemId)!.image && p.image)) produk.set(p.itemId, { name: p.localName ?? p.name, price: p.price, image: p.image });
+      pesan = (r.messages ?? []).map((m) => {
+        const pr = m.itemId ? produk.get(m.itemId) : undefined;
+        const kartu = m.card ? `${m.card.title}\n${pr ? `${pr.name}\nRp${new Intl.NumberFormat("id-ID").format(pr.price)}` : m.card.body || `ID ${m.itemId ?? "-"}`}` : null;
+        return {
         id: m.id,
         dir: m.system || m.bot ? "sys" : m.mine ? "out" : "in",
-        text: m.card ? `${m.card.title}\n${m.card.body}` : m.text,
-        img: m.image,
+        text: kartu ?? m.text,
+        img: m.image ?? pr?.image ?? null,
         at: m.at,
         by: m.bot ? "Bot" : null,
         error: null,
-      }));
+        };
+      });
       info = `${mp === "SHOPEE" ? "Shopee" : "Tokopedia"} · jangan kirim nomor WA / link luar (aturan marketplace)`;
       const w = { platform: mp, buyer: { equals: aktif.name, mode: "insensitive" as const } };
       const [agg, last] = await Promise.all([
