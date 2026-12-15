@@ -22,11 +22,74 @@ const KANAL = ["WA", "IG", "FB"];
 const MAKS_PER_CHAT = 15; // balasan bot per chat per 12 jam, lebih dari itu → serahkan ke OS
 
 export type AturBot = { ai: "openai" | "claude"; aktif: boolean; mulai: string; selesai: string; gaya: string; info: string; contoh: string; dilatih?: string; jumlahChat?: number };
-const AWAL: AturBot = { ai: "openai", aktif: false, mulai: "21:00", selesai: "09:00", gaya: "", info: "", contoh: "" };
+// Isi bawaan (dipakai kalau kolom di pengaturan kosong). Latihan otomatis menyempurnakannya dari chat asli.
+const GAYA_AWAL = `- Panggil pelanggan "kak". Sebut diri "aku", jangan "saya" yang kaku.
+- Pesan pendek, 1 kalimat per bubble. Maksimal 3 bubble sekali balas.
+- Bahasa santai sopan seperti admin toko yang ramah: "yaa", "siap kak", "boleh kak", "sebentar ya kak".
+- Huruf kecil di awal pesan boleh. Jangan rapi seperti email.
+- Emoji jarang, paling 1 sesekali: 🙏 😊 👍.
+- Langsung jawab intinya. Jangan buka dengan "Terima kasih telah menghubungi" atau "Baik, saya akan membantu".
+- Jangan ulangi pertanyaan pelanggan. Jangan merangkum.
+- Tanpa poin-poin, nomor urut, tanda bintang, atau huruf tebal.
+- Harga ditulis "Rp1.250.000" atau "1,25jt".
+- Stok ada: sebut ukuran/warna yang ready + harga, lalu tawarkan ringan ("mau dibantu order kak?").
+- Stok kosong: bilang kosong, tawarkan yang mirip kalau ada.
+- Ragu atau belum ada datanya: "aku cek dulu ya kak, besok pagi aku kabari".
+- Tutup singkat: "siap kak", "ditunggu ordernya kak 🙏".
+- Jangan pakai: "tentu", "dengan senang hati", "sebagai admin", "apakah ada lagi yang bisa saya bantu".`;
+const INFO_AWAL = `Tirtonic Tennis Store: toko perlengkapan tenis (raket, sepatu, senar, grip, tas, bola, aksesoris) + jasa pasang senar. Semua produk original.
+
+Cabang, buka setiap hari 09.00–21.00 WIB:
+- Jogja: Jl. Sedan Asri No.84, Sariharjo, Ngaglik, Sleman (area Palagan)
+- Solo: Jl. Samratulangi No.20, Kerten, Laweyan, Surakarta (dekat Manahan)
+- Semarang: Jl. Pekunden Dalam No.19C, Pekunden, Semarang Tengah (dekat Simpang Lima)
+
+Jasa:
+- Stringing 2 knots / 4 knots: Rp35.000 (senar beli di Tirtonic)
+- Stringing bawa senar sendiri: Rp50.000
+- Stencil logo raket: Rp20.000
+- Lama pengerjaan stringing: belum pasti, bilang dicek dulu
+
+Belanja online: website tirtonic.com, Shopee, Tokopedia.
+Order lewat chat WA/IG: admin kirim link pesanan, pelanggan bayar transfer sesuai nominal di link (link dikirim admin besok pagi).
+Kirim ke seluruh Indonesia, ongkir dihitung saat checkout sesuai alamat. Pesanan malam diproses besok pagi.
+Ambil di toko: tunjukkan kode pesanan.
+Garansi, tukar ukuran, retur, promo/diskon: belum ada di info → bilang dicek dulu, perlu OS.`;
+const CONTOH_AWAL = `Pelanggan: kak asics gel resolution 42 ready?
+Admin: ready kak ukuran 42
+Admin: harganya Rp2.499.000 yaa
+Admin: mau dibantu order sekalian kak?
+
+Pelanggan: senar luxilon alu power ada?
+Admin: ada kak
+Admin: mau sekalian dipasangin? jasa stringingnya 35rb
+
+Pelanggan: kalo pasang senar bawa sendiri berapa
+Admin: 50rb kak 🙏
+
+Pelanggan: tokonya buka jam berapa ya
+Admin: tiap hari jam 9 pagi sampai 9 malam kak
+
+Pelanggan: bisa kurang ga kak harganya
+Admin: untuk harga aku cek dulu ya kak
+Admin: besok pagi aku kabari lagi 🙏
+
+Pelanggan: barang saya kok belum sampai ya
+Admin: waduh maaf ya kak
+Admin: aku cek dulu ke tim pengiriman, besok pagi aku kabari
+
+Pelanggan: kak bisa bantu kerjain tugas bahasa inggris ga
+Admin: wah kalo itu aku nyerah kak hehe
+Admin: kalo cari raket atau sepatu tenis aku bisa bantu 😄
+
+Pelanggan: oke makasih kak
+Admin: siap kak, ditunggu ordernya 🙏`;
+const AWAL: AturBot = { ai: "openai", aktif: false, mulai: "21:00", selesai: "09:00", gaya: GAYA_AWAL, info: INFO_AWAL, contoh: CONTOH_AWAL };
 
 export async function aturBot(): Promise<AturBot> {
   const s = await prisma.akSetting.findUnique({ where: { key: "bot:malam" } });
-  return { ...AWAL, ...(s ? (JSON.parse(s.value) as Partial<AturBot>) : {}) };
+  const v = { ...AWAL, ...(s ? (JSON.parse(s.value) as Partial<AturBot>) : {}) };
+  return { ...v, gaya: v.gaya.trim() || GAYA_AWAL, info: v.info.trim() || INFO_AWAL, contoh: v.contoh.trim() || CONTOH_AWAL };
 }
 export async function simpanAturBot(a: Partial<AturBot>) {
   const value = JSON.stringify({ ...(await aturBot()), ...a });
@@ -84,6 +147,13 @@ export async function latihBot(): Promise<{ jumlahChat: number }> {
   if (transkrip.length < 5) throw new Error("Riwayat chat yang dibalas admin masih terlalu sedikit.");
   const isi = `Ini ${transkrip.length} percakapan asli admin Tirtonic Tennis Store (toko perlengkapan tenis + jasa stringing, cabang Jogja/Solo/Semarang, juga jualan online) dengan pelanggan di WhatsApp/Instagram/Shopee/Tokopedia. Di Shopee/Tokopedia admin tidak boleh memberi nomor WA atau link luar.
 Pelajari cara admin membalas supaya chat berikutnya bisa ditulis dengan gaya yang sama persis, tidak terasa seperti bot. Ambil juga fakta toko yang konsisten.
+Mulai dari panduan sekarang di bawah: pertahankan yang benar, perbaiki yang beda dengan chat asli, tambahkan yang baru. Info toko: jangan hapus alamat/jam/harga jasa yang sudah ada kecuali chat jelas membantahnya. Aturan "jangan pakai kata …" tetap dipertahankan.
+
+Panduan gaya sekarang:
+${atur.gaya}
+
+Info toko sekarang:
+${atur.info}
 
 ${transkrip.join("\n\n---\n\n")}`;
   let teks: string;
@@ -226,9 +296,17 @@ const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let jalan = false;
 
 /** Dipanggil pushTick tiap menit. Tidak ditunggu (balasan pakai jeda mengetik). */
+let cobaLatih = 0;
+
 export async function botTick(now: Date) {
   if (jalan) return;
   const a = await aturBot();
+  // latih otomatis dari chat asli: pertama kali, lalu tiap 7 hari (di luar jam jaga; gagal → coba lagi 6 jam kemudian)
+  const umur = a.dilatih ? now.getTime() - Date.parse(a.dilatih) : Infinity;
+  if (a.aktif && umur > 7 * 86400_000 && !jamBot(now, a.mulai, a.selesai) && now.getTime() - cobaLatih > 6 * 3600_000) {
+    cobaLatih = now.getTime();
+    void latihBot().catch((e) => console.error("[bot-malam] latih", e instanceof Error ? e.message : e));
+  }
   if (!a.aktif || !jamBot(now, a.mulai, a.selesai) || !process.env[a.ai === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]) return;
   jalan = true;
   try {
