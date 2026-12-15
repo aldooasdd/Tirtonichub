@@ -1,5 +1,6 @@
 "use client";
 
+import { JamInput } from "@/components/ui/jam-input";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -127,7 +128,7 @@ export function PelamarDetail({ p, cvUrl, rincian, karakter }: { p: Pelamar; cvU
         )}
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="space-y-1 text-14"><span>Tanggal</span><Input type="date" value={iv.tanggal} onChange={(e) => setIv({ ...iv, tanggal: e.target.value })} /></label>
-          <label className="space-y-1 text-14"><span>Jam</span><Input type="time" value={iv.jam} onChange={(e) => setIv({ ...iv, jam: e.target.value })} /></label>
+          <label className="space-y-1 text-14"><span>Jam</span><JamInput value={iv.jam} onChange={(jam) => setIv({ ...iv, jam })} /></label>
           <label className="space-y-1 text-14">
             <span>Cabang</span>
             <select value={iv.cabang} onChange={(e) => setIv({ ...iv, cabang: e.target.value })} className="h-9 w-full rounded-md border bg-transparent px-3 text-14">

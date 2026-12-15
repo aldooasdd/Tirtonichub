@@ -2,6 +2,7 @@
 // Halaman Otomasi (Workflow Automation) gaya Attio: daftar workflow, Builder React Flow, Runs, Approval Inbox, Audit, Konfigurasi.
 // Semua aksi lewat server action (izin dicek di server). Uji coba (Test Run) tidak mengubah data.
 
+import { JamInput } from "@/components/ui/jam-input";
 import "@xyflow/react/dist/style.css";
 import { Fragment, useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -264,7 +265,7 @@ function PolicyCard({ p, edit, onSaved }: { p: Policy; edit: boolean; onSaved: (
       {p.key === "notify.channel" && <div className="flex gap-4 text-[13px]">{[["app", "Aplikasi (lonceng + push)"], ["app_wa", "Aplikasi + WhatsApp"]].map(([k, l]) => <label key={k} className="flex items-center gap-2"><input type="radio" disabled={!edit} checked={c.channel === k} onChange={() => setC({ channel: k })} />{l}</label>)}</div>}
       {p.key === "reminder.schedule" && (
         <div className="grid gap-2 text-[13px]">
-          <label className="flex items-center gap-2">Jam batas Deadline Ready (WIB) <input type="time" disabled={!edit} className={inp} value={String(c.deadlineTime ?? "")} onChange={(e) => setC({ ...c, deadlineTime: e.target.value })} /></label>
+          <label className="flex items-center gap-2">Jam batas Deadline Ready <JamInput disabled={!edit} value={String(c.deadlineTime ?? "")} onChange={(v) => setC({ ...c, deadlineTime: v })} /></label>
           <div className="flex flex-wrap items-center gap-2">Kirim pengingat {[0, 1, 2].map((i) => <input key={i} type="number" min={1} max={168} disabled={!edit} placeholder="jam" className={inp + " w-20"} value={offs[i] ?? ""} onChange={(e) => { const o = [...offs]; o[i] = Number(e.target.value); setC({ ...c, offsetsHours: o.filter((x) => x > 0) }); }} />)} jam sebelumnya</div>
           <label className="flex items-center gap-2"><input type="radio" disabled={!edit} checked={c.recipients === "pic"} onChange={() => setC({ ...c, recipients: "pic" })} />Ke PIC kartu</label>
           <label className="flex items-center gap-2"><input type="checkbox" disabled={!edit} checked={c.wa === true} onChange={(e) => setC({ ...c, wa: e.target.checked })} />Kirim juga lewat WhatsApp (khusus pengingat deadline)</label>
@@ -273,7 +274,7 @@ function PolicyCard({ p, edit, onSaved }: { p: Policy; edit: boolean; onSaved: (
       {p.key === "performance.checkpoints" && (
         <div className="grid gap-2 text-[13px]">
           <div className="flex gap-3">{[1, 7, 30].map((d) => <label key={d} className="flex items-center gap-1.5"><input type="checkbox" disabled={!edit} checked={days.includes(d)} onChange={(e) => setC({ ...c, days: e.target.checked ? [...days, d].sort((a, b) => a - b) : days.filter((x) => x !== d) })} />D+{d}</label>)}</div>
-          <label className="flex items-center gap-2">Jam kirim (WIB) <input type="time" disabled={!edit} className={inp} value={String(c.sendTime ?? "")} onChange={(e) => setC({ ...c, sendTime: e.target.value })} /></label>
+          <label className="flex items-center gap-2">Jam kirim <JamInput disabled={!edit} value={String(c.sendTime ?? "")} onChange={(v) => setC({ ...c, sendTime: v })} /></label>
           <label className="flex items-center gap-2">Penerima <select disabled={!edit} className={inp} value={String(c.recipients ?? "")} onChange={(e) => setC({ ...c, recipients: e.target.value })}><option value="">Pilih…</option>{Object.entries(RECIPIENTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
           <label className="flex items-center gap-2"><input type="checkbox" disabled={!edit} checked={c.wa === true} onChange={(e) => setC({ ...c, wa: e.target.checked })} />Kirim juga lewat WhatsApp (khusus pengingat metrik)</label>
           <p className="text-[12px] text-[#73777F]">Hanya pengingat untuk mencatat metrik di tab CPR. Tidak ada data analitik yang diambil otomatis (belum ada integrasi Meta).</p>

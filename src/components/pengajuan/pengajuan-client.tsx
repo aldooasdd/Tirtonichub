@@ -1,5 +1,6 @@
 "use client";
 
+import { JamInput } from "@/components/ui/jam-input";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -261,11 +262,11 @@ function AjukanDialog({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label>Jam masuk (opsional)</Label>
-                <Input type="time" value={jamMasuk} onChange={(e) => setJamMasuk(e.target.value)} />
+                <JamInput opsional value={jamMasuk} onChange={setJamMasuk} />
               </div>
               <div className="space-y-2">
                 <Label>Jam pulang (opsional)</Label>
-                <Input type="time" value={jamPulang} onChange={(e) => setJamPulang(e.target.value)} />
+                <JamInput opsional value={jamPulang} onChange={setJamPulang} />
               </div>
             </div>
           )}
