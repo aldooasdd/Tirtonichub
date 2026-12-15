@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { cocokCabang, parseReplyGrup } from "./nota-online";
+import { cocokCabang, parseReplyGrup, pilihShift } from "./nota-online";
 
 const B = [{ name: "Tirtonic Jogja" }, { name: "Tirtonic Solo" }, { name: "Tirtonic Semarang" }];
 
@@ -25,4 +25,12 @@ test("parseReplyGrup", () => {
   assert.strictEqual(parseReplyGrup({ chat_id: "628@s.whatsapp.net", message: { text: "jogja", replied_id: "A" } }), null);
   assert.strictEqual(parseReplyGrup({ chat_id: "1@g.us", message: { text: "jogja" } }), null);
   assert.deepStrictEqual(parseReplyGrup({ from: "628@s.whatsapp.net in 1203@g.us", message: { text: "jogja", replied_id: "A" } }), { chat: "1203@g.us", rep: "A", text: "jogja" });
+});
+
+test("pilihShift", () => {
+  const R = [{ code: "P", u: "a" }, { code: "S", u: "b" }, { code: "LONG", u: "c" }, { code: "O", u: "d" }, { code: "CUTI", u: "e" }];
+  assert.deepStrictEqual(pilihShift(R, "10:00").map((r) => r.u), ["a", "c"]);
+  assert.deepStrictEqual(pilihShift(R, "15:00").map((r) => r.u), ["a", "b", "c"]);
+  assert.deepStrictEqual(pilihShift(R, "22:30").map((r) => r.u), ["a", "b", "c"]); // di luar jam → semua yang masuk
+  assert.deepStrictEqual(pilihShift([{ code: "O" }], "10:00"), []);
 });
