@@ -222,3 +222,44 @@ export async function isiNamaIg(limit = 10): Promise<void> {
     if (n) await prisma.inboxThread.update({ where: { id: t.id }, data: { name: n } });
   }
 }
+
+let tarikTerakhir = 0;
+/** Riwayat DM Instagram lama lewat Conversations API (webhook hanya kirim pesan baru sejak tersambung).
+ *  Jalan di belakang, paling cepat tiap 30 menit; maks 500 percakapan × 25 pesan terakhir. Pesan yang sudah ada dilewati. */
+export function tarikDmIg(): void {
+  const token = process.env.META_IG_TOKEN;
+  if (!token || Date.now() - tarikTerakhir < 30 * 60_000) return;
+  tarikTerakhir = Date.now();
+  void (async () => {
+    type Msg = { id: string; message?: string; created_time: string; from?: { id: string; username?: string }; attachments?: { data?: { image_data?: { url?: string } }[] } };
+    type Conv = { participants?: { data?: { id: string; username?: string }[] }; messages?: { data?: Msg[] } };
+    const get = async <T,>(url: string) => (await (await fetch(url, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20_000) })).json()) as T & { error?: { message?: string } };
+    const akun = await get<{ instagram_business_account?: { id: string } }>(`${GRAPH}/me?fields=instagram_business_account`);
+    const kita = akun.instagram_business_account?.id;
+    if (!kita) return console.error("[dm-ig] akun IG tidak ketemu", akun.error?.message ?? "");
+    let url: string | undefined = `${GRAPH}/me/conversations?platform=instagram&limit=25&fields=participants,messages.limit(25){id,message,created_time,from,attachments}`;
+    let n = 0;
+    let baru = 0;
+    for (let hal = 0; url && hal < 20; hal++) {
+      const j: { data?: Conv[]; paging?: { next?: string }; error?: { message?: string } } = await get(url);
+      if (j.error) return console.error("[dm-ig]", j.error.message);
+      for (const c of j.data ?? []) {
+        const dia = c.participants?.data?.find((p) => p.id !== kita);
+        if (!dia) continue;
+        n++;
+        const ev: MetaEvent[] = (c.messages?.data ?? []).map((m) => {
+          const foto = m.attachments?.data?.find((a) => a.image_data?.url)?.image_data?.url;
+          return {
+            channel: "IG", accountId: kita, contactId: dia.id, dir: m.from?.id === kita ? "out" : "in",
+            text: m.message || (foto ? "[Foto]" : "[lampiran]"), metaId: m.id, at: new Date(m.created_time.replace(/\+0000$/, "Z")), riwayat: true, ...(foto ? { mediaUrl: foto } : {}),
+          };
+        });
+        baru += (await simpanPesan(ev)).length;
+        // nama dari peserta hanya untuk chat yang belum bernama (jangan timpa "Nama (@user)" dari webhook)
+        if (dia.username) await prisma.inboxThread.updateMany({ where: { channel: "IG", accountId: kita, contactId: dia.id, OR: [{ name: null }, { name: "" }] }, data: { name: `@${dia.username}` } });
+      }
+      url = j.paging?.next;
+    }
+    console.log(`[dm-ig] ${n} percakapan, ${baru} pesan baru`);
+  })().catch((e) => console.error("[dm-ig]", e));
+}

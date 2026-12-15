@@ -52,9 +52,12 @@ export function waLabels(): Promise<Map<string, string>> {
 const srcThread = (t: { channel: string; accountId: string }) => (t.channel === "WA" ? (t.accountId.startsWith("gowa:") ? t.accountId : `wa:${t.accountId}`) : t.channel);
 
 /** Daftar sumber + semua chat (terbaru dulu). userId = admin login (untuk "Milik saya"). */
-export async function muatInbox(userId: string): Promise<{ sumber: Sumber[]; baris: Baris[]; errors: string[] }> {
+export async function muatInbox(userId: string, src?: string): Promise<{ sumber: Sumber[]; baris: Baris[]; errors: string[] }> {
+  // Sumber dipilih (IG / FB / satu nomor WA) → 300 chat terbaru sumber itu saja, supaya tidak tertutup chat WA yang ramai.
+  const filter =
+    src === "IG" || src === "FB" ? { channel: src } : src?.startsWith("wa:") ? { channel: "WA", accountId: src.slice(3) } : src?.startsWith("gowa:") ? { channel: "WA", accountId: src } : { channel: { not: "IGK" } }; // komentar IG punya menu sendiri
   const [threads, labels, shopee, tokped] = await Promise.all([
-    prisma.inboxThread.findMany({ where: { channel: { not: "IGK" } }, orderBy: { lastAt: "desc" }, take: 200 }), // komentar IG punya menu sendiri
+    prisma.inboxThread.findMany({ where: filter, orderBy: { lastAt: "desc" }, take: src ? 300 : 200 }),
     waLabels(),
     activeShop("SHOPEE"),
     activeShop("TOKOPEDIA"),

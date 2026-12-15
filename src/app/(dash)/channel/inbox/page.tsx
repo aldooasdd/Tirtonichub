@@ -4,7 +4,7 @@ import { tandaiSelesai } from "@/server/actions/inbox";
 import { can } from "@/server/auth/permissions";
 import { prisma } from "@/server/db";
 import { userNames } from "@/server/user-names";
-import { isiNamaIg } from "@/server/meta-inbox";
+import { isiNamaIg, tarikDmIg } from "@/server/meta-inbox";
 import { cached, muatInbox, type Baris, type Sumber, type Warna } from "@/server/inbox-satu";
 import { chatMessages } from "@/server/actions/marketplace-chat";
 import { statusLabel } from "@/lib/channel-status";
@@ -45,7 +45,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const ctx = await requireMenu("inbox", "view");
   const sp = await searchParams;
   await isiNamaIg(); // chat IG lama yang belum punya nama
-  const { sumber, baris, errors } = await muatInbox(ctx.userId);
+  if (!sp.s || sp.s === "IG") tarikDmIg(); // riwayat DM IG lama (jalan di belakang, maks tiap 30 menit)
+  const { sumber, baris, errors } = await muatInbox(ctx.userId, sp.s);
   const now = sekarang();
   const src = new Map(sumber.map((s) => [s.id, s]));
   const warna = (b: { src: string }) => W[src.get(b.src)?.warna ?? "emerald"];
