@@ -3,7 +3,7 @@ import { requireOnlineSales } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
 
-type Item = { name: string; qty: number };
+type Item = { name: string; qty: number; sku?: string | null };
 type Ch = "online" | "offline";
 type SP = { semua?: string; tanggal?: string; cabang?: string };
 
@@ -30,13 +30,32 @@ export default async function RiwayatPenjualanPage({ searchParams }: { searchPar
       where: { channel: ch, approvedAt, ...(ch === "offline" && cabang ? { branchId: cabang } : {}) },
       orderBy: { approvedAt: "desc" },
       take: semua === ch ? ALL_CAP : semua ? 0 : 5,
-      select: { id: true, soldAt: true, customer: true, branchName: true, grandTotal: true, items: true, approvedAt: true, approvedById: true },
+      select: { id: true, soldAt: true, customer: true, branchName: true, grandTotal: true, items: true, approvedAt: true, approvedById: true, notaNo: true, salesman: true, salesUserId: true, employee: true, payments: true, productPhotoKeys: true },
     });
   const [online, offline] = await Promise.all([load("online"), load("offline")]);
 
-  const ids = [...new Set([...online, ...offline].map((r) => r.approvedById).filter((x): x is string => !!x))];
+  const semuaBaris = [...online, ...offline];
+  const ids = [...new Set(semuaBaris.flatMap((r) => [r.approvedById, r.salesUserId]).filter((x): x is string => !!x))];
+  // Foto produk: foto yang diunggah sales, kalau tidak ada → foto varian Produk Master dari SKU barang (POS).
+  const skuBarang = (it: Item) => it.sku ?? it.name.match(/\(([^()]+)\)$/)?.[1] ?? null;
+  const skus = [...new Set(semuaBaris.flatMap((r) => ((Array.isArray(r.items) ? r.items : []) as Item[]).map(skuBarang)).filter((x): x is string => !!x))];
+  const fotoSku = new Map<string, string>();
+  for (const m of skus.length ? await prisma.marketplaceItem.findMany({ where: { OR: [{ sku: { in: skus } }, { localSku: { in: skus } }], image: { not: null }, deletedAt: null }, select: { sku: true, localSku: true, image: true } }) : []) {
+    for (const k of [m.localSku, m.sku]) if (k && !fotoSku.has(k)) fotoSku.set(k, m.image!);
+  }
+  // Online: marketplace dari no. pesanan (MarketplaceOrder) atau teks pembayaran.
+  const sns = online.map((r) => r.notaNo).filter((x): x is string => !!x);
+  const mpOrder = new Map((sns.length ? await prisma.marketplaceOrder.findMany({ where: { orderSn: { in: sns } }, select: { orderSn: true, platform: true } }) : []).map((o) => [o.orderSn, o.platform]));
+  const LABEL_MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
+  const marketplace = (r: (typeof online)[number]) => {
+    const p = r.notaNo ? mpOrder.get(r.notaNo) : undefined;
+    if (p) return LABEL_MP[p] ?? p;
+    const t = `${JSON.stringify(r.payments)} ${r.notaNo ?? ""}`;
+    return /shopee/i.test(t) ? "Shopee" : /tokopedia|tokped|tiktok/i.test(t) ? "Tokopedia" : /tirtonic\.com|website|\bweb\b/i.test(t) ? "Website" : /lazada/i.test(t) ? "Lazada" : /blibli/i.test(t) ? "Blibli" : "Online";
+  };
   const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, fullName: true } });
   const nameOf = new Map(users.map((u) => [u.id, u.fullName]));
+  const sales = (r: (typeof online)[number]) => r.salesman || (r.salesUserId && nameOf.get(r.salesUserId)) || r.employee || "-";
 
   const qs = (extra: Record<string, string>) => {
     const p = new URLSearchParams({ ...(tanggal && { tanggal }), ...(cabang && { cabang }), ...extra });
@@ -59,20 +78,35 @@ export default async function RiwayatPenjualanPage({ searchParams }: { searchPar
                 {ch === "offline" && <th className="p-2">Cabang</th>}
                 <th className="p-2">Pelanggan</th>
                 <th className="p-2">Barang</th>
+                <th className="p-2">{ch === "online" ? "Marketplace" : "Sales"}</th>
                 <th className="p-2 text-right">Total</th>
-                <th className="p-2">Oleh</th>
+                <th className="p-2">Disetujui oleh</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => {
                 const items = (Array.isArray(r.items) ? r.items : []) as Item[];
+                const foto = r.productPhotoKeys[0] ? `/api/file?key=${encodeURIComponent(r.productPhotoKeys[0])}` : items.map((it) => fotoSku.get(skuBarang(it) ?? "")).find(Boolean);
                 return (
                   <tr key={r.id} className="border-b align-top last:border-b-0">
                     <td className="p-2 whitespace-nowrap">{r.approvedAt ? fmtWIB(r.approvedAt) : "-"}</td>
                     <td className="p-2 whitespace-nowrap">{fmtWIB(r.soldAt)}</td>
                     {ch === "offline" && <td className="p-2">{r.branchName || "-"}</td>}
                     <td className="p-2">{r.customer || "-"}</td>
-                    <td className="p-2">{items.map((it) => `${it.qty || 1}× ${it.name}`).join(", ") || "-"}</td>
+                    <td className="p-2">
+                      <div className="flex items-start gap-2">
+                        {foto ? (
+                          <a href={foto} target="_blank" rel="noopener" className="shrink-0">
+                            {/* eslint-disable-next-line @next/next/no-img-element -- foto produk storage / CDN marketplace */}
+                            <img src={foto} alt="" loading="lazy" className="size-12 rounded-md border object-cover" />
+                          </a>
+                        ) : (
+                          <span className="size-12 shrink-0 rounded-md border bg-muted" />
+                        )}
+                        <span>{items.map((it) => `${it.qty || 1}× ${it.name.replace(/\s*\([^()]+\)$/, "")}`).join(", ") || "-"}</span>
+                      </div>
+                    </td>
+                    <td className="p-2 whitespace-nowrap">{ch === "online" ? marketplace(r) : sales(r)}</td>
                     <td className="p-2 text-right tabular-nums">{rupiah(r.grandTotal)}</td>
                     <td className="p-2">{(r.approvedById && nameOf.get(r.approvedById)) || "-"}</td>
                   </tr>
