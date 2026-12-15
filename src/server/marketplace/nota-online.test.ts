@@ -11,6 +11,10 @@ test("cocokCabang", () => {
   assert.strictEqual(cocokCabang("tirtonic", B), null); // lebih dari satu
   assert.strictEqual(cocokCabang("ok siap kak dikirim", B), null);
   assert.strictEqual(cocokCabang("jk", B), null);
+  assert.strictEqual(cocokCabang("dari jogja", B)?.name, "Tirtonic Jogja");
+  assert.strictEqual(cocokCabang("Solo ya kak", B)?.name, "Tirtonic Solo");
+  assert.strictEqual(cocokCabang("jogja solo", B), null);
+  assert.strictEqual(cocokCabang("jogjaa", B), null);
   assert.strictEqual(cocokCabang("yogya", [{ name: "Tirtonic Yogyakarta" }])?.name, "Tirtonic Yogyakarta");
   assert.strictEqual(cocokCabang("jogja", [{ name: "Tirtonic Yogyakarta" }])?.name, "Tirtonic Yogyakarta");
 });
