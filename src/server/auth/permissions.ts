@@ -19,6 +19,7 @@ const WMS_ROLES: RoleCode[] = ["BOSS", "ADMIN", "WMS", "STOCK_ROOM"]; // WMS: gu
 const AK_FINANCE_ROLES: RoleCode[] = ["BOSS", "ADMIN", "FINANCE", "FINANCE_UJI"]; // samakan dengan src/lib/roles.ts
 const AK_GUDANG_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "WMS_UJI"];
 const AK_KASIR_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "KASIR_UJI"];
+const PAYROLL_ROLES: RoleCode[] = ["BOSS", "ADMIN", "PAYROLL"]; // samakan dengan src/lib/roles.ts
 const REPORT_ROLES: RoleCode[] = ["BOSS", "ADMIN"]; // nerima laporan error/pertanyaan dari karyawan
 
 /** Izin murni (tanpa DB/next) — bisa diuji langsung. */
@@ -46,6 +47,7 @@ export const can = {
   akFinance: (role: RoleCode) => AK_FINANCE_ROLES.includes(role),
   akGudang: (role: RoleCode) => AK_GUDANG_ROLES.includes(role),
   akKasir: (role: RoleCode) => AK_KASIR_ROLES.includes(role),
+  managePayroll: (role: RoleCode) => PAYROLL_ROLES.includes(role),
 
   /** Atur role tertentu di akun targetUserId. Anti-eskalasi (PRD §3). */
   assignRole(

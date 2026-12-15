@@ -45,6 +45,13 @@ export async function requireHr(): Promise<AuthContext> {
   return ctx;
 }
 
+/** Payroll (gaji): role Payroll + Boss/Admin. */
+export async function requirePayroll(): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  assert(ctx.allRoles.some(can.managePayroll));
+  return ctx;
+}
+
 /** Finance/Boss: scan nota + produk mentah. */
 export async function requireFinance(): Promise<AuthContext> {
   const ctx = await requireAuth();

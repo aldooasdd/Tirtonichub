@@ -27,6 +27,7 @@ enum RoleCode {
   FINANCE_UJI // uji coba akuntansi pengganti Accurate (label kuning)
   WMS_UJI // uji coba: gudang (penerimaan barang → persediaan & utang)
   KASIR_UJI // uji coba: kasir/toko (penjualan → jurnal)
+  PAYROLL // gaji karyawan (data sensitif, terpisah dari HR)
 }
 
 enum AttendanceStatus {
@@ -111,6 +112,9 @@ model User {
   shifts            Shift[]
   cashouts          Cashout[]          @relation("CashoutCreator")
   reports           Report[]           @relation("ReportCreator")
+  gajiProfil        GajiProfil?
+  gajiSlip          GajiSlip[]
+  kasbon            Kasbon[]
 
   @@index([branchId])
 }
@@ -1983,4 +1987,67 @@ model CounterMesin {
 
   @@unique([asetId, tanggal])
   @@index([branchId, tanggal])
+}
+
+/// Payroll (HR): komponen gaji per karyawan. Hanya karyawan yang punya profil (gaji pokok > 0) ikut dihitung.
+model GajiProfil {
+  userId    String   @id
+  gajiPokok Int      @default(0)
+  tunjangan Json     @default("[]") // [{nama, nominal, perHari?}] — perHari = dikali hari hadir
+  ptkp      String   @default("TK/0") // status PTKP untuk PPh 21 TER
+  npwp      String?
+  bpjsKes   Boolean  @default(true)
+  bpjsTk    Boolean  @default(true)
+  bank      String?
+  noRek     String?
+  atasNama  String?
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Satu periode gajian ("2026-12") atau THR. DRAFT → FINAL (kasbon terpotong) → DIBAYAR.
+model GajiPeriode {
+  id        String   @id @default(cuid())
+  bulan     String // "YYYY-MM"
+  jenis     String   @default("GAJI") // GAJI | THR
+  mulai     DateTime @db.Date
+  sampai    DateTime @db.Date
+  status    String   @default("DRAFT") // DRAFT | FINAL | DIBAYAR
+  createdAt DateTime @default(now())
+
+  slip GajiSlip[]
+
+  @@unique([bulan, jenis])
+}
+
+model GajiSlip {
+  id        String    @id @default(cuid())
+  periodeId String
+  userId    String
+  input     Json // payroll.Input (absen + lembur + baris manual + kasbon)
+  rincian   Json // payroll.Hasil
+  neto      Int
+  kirimAt   DateTime? // slip terkirim ke WA karyawan
+
+  periode GajiPeriode @relation(fields: [periodeId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([periodeId, userId])
+}
+
+/// Kasbon karyawan: dicicil potong gaji tiap periode FINAL sampai sisa 0.
+model Kasbon {
+  id      String   @id @default(cuid())
+  userId  String
+  tanggal DateTime @default(now())
+  jumlah  Int
+  cicilan Int
+  sisa    Int
+  ket     String?
+  oleh    String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

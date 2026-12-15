@@ -13,6 +13,7 @@ export const ROLE_CODES = [
   "FINANCE_UJI", // uji coba akuntansi pengganti Accurate: nama sama, label kuning
   "WMS_UJI",
   "KASIR_UJI",
+  "PAYROLL",
 ] as const;
 
 /** Role yang bisa ditugaskan (CHANNEL lama tidak). */
@@ -35,6 +36,7 @@ export const ROLE_LABELS: Record<RoleCode, string> = {
   FINANCE_UJI: "Finance",
   WMS_UJI: "WMS",
   KASIR_UJI: "Kasir",
+  PAYROLL: "Payroll",
 };
 
 /** Role uji coba akuntansi (pengganti Accurate): nama sama dengan role asli, tampil kuning. */
@@ -50,6 +52,8 @@ export const AK_KASIR_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "KASIR_UJI"];
 // Admin = super user (akses penuh seperti BOSS) → ikut di semua modul.
 /** Role yang punya modul HR (kelola karyawan, rekap, approval, dll). */
 export const HR_ROLES: RoleCode[] = ["BOSS", "ADMIN", "HR"];
+/** Payroll: gaji, THR, kasbon, slip. Terpisah dari HR karena data gaji sensitif. */
+export const PAYROLL_ROLES: RoleCode[] = ["BOSS", "ADMIN", "PAYROLL"];
 /** Finance: scan nota + produk mentah. */
 export const FINANCE_ROLES: RoleCode[] = ["BOSS", "ADMIN", "FINANCE"];
 /** Stock Room: QC + stok. */
