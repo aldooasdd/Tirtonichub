@@ -10,6 +10,7 @@ export async function simpanBot(fd: FormData) {
   await requireMenu("inbox");
   await simpanAturBot({
     ai: fd.get("ai") === "claude" ? "claude" : "openai",
+    openaiModel: String(fd.get("openaiModel") ?? "").trim().slice(0, 80),
     aktif: fd.get("aktif") === "1",
     mulai: jam(fd.get("mulai"), "21:00"),
     selesai: jam(fd.get("selesai"), "09:00"),

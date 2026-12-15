@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMenu } from "@/server/auth/akses";
-import { aturBot } from "@/server/bot-malam";
+import { aturBot, daftarModelOpenai } from "@/server/bot-malam";
 import { simpanBot } from "@/server/actions/bot-malam";
 import { LatihBot, UjiBot } from "@/components/inbox/bot-client";
 
@@ -11,7 +11,7 @@ const JAM = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, "0")}:
 /** Inbox → Bot malam: balas WA / IG / Messenger otomatis saat Order Specialist tidak jaga. */
 export default async function BotMalamPage() {
   await requireMenu("inbox", "view");
-  const a = await aturBot();
+  const [a, models] = await Promise.all([aturBot(), daftarModelOpenai().catch(() => [] as string[])]);
   return (
     <div className="max-w-3xl space-y-6">
       <div>
@@ -50,6 +50,13 @@ export default async function BotMalamPage() {
             <select name="ai" defaultValue={a.ai} className="h-9 rounded-md border bg-background px-2 text-14">
               <option value="openai">OpenAI</option>
               <option value="claude">Claude</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-12 text-muted-foreground">
+            Model OpenAI
+            <select name="openaiModel" defaultValue={a.openaiModel ?? ""} className="h-9 rounded-md border bg-background px-2 text-14">
+              <option value="">Otomatis (terbaru)</option>
+              {[...new Set([...(a.openaiModel ? [a.openaiModel] : []), ...models])].map((m) => <option key={m}>{m}</option>)}
             </select>
           </label>
         </div>
