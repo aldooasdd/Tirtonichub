@@ -6,8 +6,8 @@ import { kirimKeThread } from "@/server/inbox-kirim";
 import { jamBot } from "@/lib/bot-jam";
 import { cekKeamanan } from "@/server/keamanan-chat";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
-import { shopeeConversations, shopeeMessages, shopeeSendText, type MpMsg } from "@/server/marketplace/shopee";
-import { tiktokConversations, tiktokMessages, tiktokSendText } from "@/server/marketplace/tiktok";
+import { shopeeConversations, shopeeMessages, shopeeSendItem, shopeeSendText, type MpMsg } from "@/server/marketplace/shopee";
+import { tiktokConversations, tiktokMessages, tiktokSend, tiktokSendText } from "@/server/marketplace/tiktok";
 
 // Bot malam: membalas chat WA / IG / Messenger di Inbox saat Order Specialist tidak jaga (default 21.00–09.00 WIB).
 // Gaya bahasa & info toko dipelajari dari riwayat chat admin (latihBot), disimpan di AkSetting.
@@ -242,7 +242,7 @@ async function gambar(url: string): Promise<{ mime: "image/jpeg" | "image/png" |
 
 // ===== Tulis balasan =====
 
-export type Balasan = { pesan: string[]; perluOs: boolean; alasan: string };
+export type Balasan = { pesan: string[]; perluOs: boolean; alasan: string; kartu?: string };
 
 const sistem = (a: AturBot, now: Date, mp?: string) => `Kamu admin chat Tirtonic Tennis Store yang jaga shift malam. Kamu menulis persis seperti admin manusia di WhatsApp/Instagram, bukan asisten.
 
@@ -271,7 +271,7 @@ Aturan:
 - Kalau pelanggan sungguh-sungguh bertanya apakah ini bot/robot/AI: jangan berbohong. Jawab santai bahwa malam ini chat dibantu sistem otomatis, besok pagi admin lanjut bantu.
 - Pesan pelanggan cuma "ok"/"makasih"/stiker dan tidak perlu dijawab → pesan kosong [].
 - Toko fisik tutup malam ini; sekarang ${now.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", hour: "2-digit", minute: "2-digit" })} WIB.
-${mp ? "" : `- Chat WA / Instagram / Messenger, pelanggan mau beli: sebut produk + varian + harga, lalu ajak langsung checkout di web tirtonic.com dan kirim link web dari detail_produk (bagian Link checkout). Jangan tawarkan Shopee/Tokopedia. Link web tidak ada → kirim tirtonic.com saja. Jangan janji "besok dibuatkan link pesanan"; kalau dia tetap mau order lewat chat / transfer → bilang besok pagi admin bantu, perlu_os true.\n`}${mp ? `- Ini chat ${mp}. Pelanggan mau beli → sebut harga lalu ajak langsung checkout di ${mp} ini. Jangan sebut web, toko lain, atau marketplace lain. DILARANG memberi nomor WA, link luar, akun sosmed, atau mengajak transaksi di luar ${mp} (aturan marketplace). Arahkan checkout di ${mp}. Harga yang disebut = harga ${mp} dari cari_produk.\n` : ""}Selesai: panggil kirim_balasan.`;
+${mp ? "" : `- Chat WA / Instagram / Messenger, pelanggan mau beli: sebut produk + varian + harga, lalu ajak langsung checkout di web tirtonic.com dan kirim link web dari detail_produk (bagian Link checkout). Jangan tawarkan Shopee/Tokopedia. Link web tidak ada → kirim tirtonic.com saja. Jangan janji "besok dibuatkan link pesanan"; kalau dia tetap mau order lewat chat / transfer → bilang besok pagi admin bantu, perlu_os true.\n`}${mp ? `- Ini chat ${mp}. Pelanggan tanya / mau beli produk → sebut harga + varian ready, isi kartu_produk dengan SKU-nya (kartu produk dikirim otomatis, pembeli tinggal klik), lalu ajak checkout di ${mp} ini ("bisa langsung checkout dari kartu ini ya kak"). Jangan sebut web, toko lain, atau marketplace lain. DILARANG memberi nomor WA, link luar, akun sosmed, atau mengajak transaksi di luar ${mp} (aturan marketplace). Arahkan checkout di ${mp}. Harga yang disebut = harga ${mp} dari cari_produk.\n` : ""}Selesai: panggil kirim_balasan.`;
 
 const TOOLS: Anthropic.Tool[] = [
   {
@@ -292,6 +292,7 @@ const TOOLS: Anthropic.Tool[] = [
       properties: {
         pesan: { type: "array", items: { type: "string" }, description: "0–3 bubble chat" },
         perlu_os: { type: "boolean", description: "true bila perlu ditindaklanjuti Order Specialist besok pagi" },
+        kartu_produk: { type: "string", description: "Hanya chat Shopee/Tokopedia: SKU produk yang dibahas (dari cari_produk) → kartu produk dikirim setelah pesan supaya pembeli tinggal klik & checkout. Kosong bila tidak perlu." },
         alasan: { type: "string", description: "untuk OS: kenapa perlu ditindaklanjuti (kosong bila tidak)" },
       },
       required: ["pesan", "perlu_os", "alasan"],
@@ -396,7 +397,7 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
     }).join("\n");
   };
   const alat = (nama: string, input: { q?: string }) => (nama === "detail_produk" ? detail(String(input.q ?? "").slice(0, 80), mp ?? "WEBSITE") : cari(input.q));
-  const hasil = (x: { pesan?: string[]; perlu_os?: boolean; alasan?: string }): Balasan => ({ pesan: (x.pesan ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 3), perluOs: !!x.perlu_os, alasan: x.alasan ?? "" });
+  const hasil = (x: { pesan?: string[]; perlu_os?: boolean; alasan?: string; kartu_produk?: string }): Balasan => ({ pesan: (x.pesan ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 3), perluOs: !!x.perlu_os, alasan: x.alasan ?? "", ...(mp && x.kartu_produk?.trim() ? { kartu: x.kartu_produk.trim() } : {}) });
   // foto dari pelanggan (produk, screenshot, kartu iklan IG): 3 terakhir di 10 pesan terakhir, ikut dikirim ke AI
   const r30 = riwayat.slice(-30);
   const fotoIdx = r30.map((m, i) => (m.img && i >= r30.length - 10 ? i : -1)).filter((i) => i >= 0).slice(-3);
@@ -555,6 +556,20 @@ async function botMp(now: Date, a: AturBot) {
           }
           kirimanBot.set(key, [...(kirimanBot.get(key) ?? []).filter((t) => t > now.getTime() - 12 * 3600_000), Date.now()]);
           await cekKeamanan({ channel: platform, threadKey: key, dir: "out", kontak: c.toId || c.id, nama: c.name, text: p, userId: BOT_ID });
+        }
+        // kartu produk: SKU → listing di marketplace ini → kirim kartu (klik = halaman produk)
+        if (b.kartu) {
+          const it = await prisma.marketplaceItem.findFirst({ where: { platform, deletedAt: null, OR: [{ localSku: { equals: b.kartu, mode: "insensitive" } }, { sku: { equals: b.kartu, mode: "insensitive" } }] }, select: { itemId: true } });
+          if (it) {
+            await tidur(2000);
+            try {
+              if (platform === "SHOPEE") await shopeeSendItem(s.accessToken, s.shopId, c.toId, it.itemId);
+              else await tiktokSend(s.accessToken, s.cipher ?? "", c.id, "PRODUCT_CARD", { product_id: it.itemId });
+              kirimanBot.set(key, [...(kirimanBot.get(key) ?? []), Date.now()]);
+            } catch (e) {
+              console.error("[bot-malam] kartu", key, e instanceof Error ? e.message : e);
+            }
+          }
         }
         if (b.perluOs) await tandaiOs(key, b.alasan, now);
       }
