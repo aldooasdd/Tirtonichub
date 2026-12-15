@@ -18,14 +18,14 @@ export default async function BotMalamPage() {
         <Link href="/channel/inbox/otomatis" className="text-14 text-muted-foreground">← Template & Auto DM</Link>
         <h1 className="text-24 font-semibold">Bot malam</h1>
         <p className="text-14 text-muted-foreground">
-          Membalas chat WhatsApp, Instagram, dan Messenger di jam jaga bot dengan gaya admin Tirtonic. Komplain, retur, nego harga, dan hal yang tidak pasti ditandai &quot;perlu OS&quot; di catatan chat. Balasan bot berlabel &quot;Bot malam&quot; di Inbox.
+          Membalas chat WhatsApp, Instagram, Messenger, Shopee, dan Tokopedia di jam jaga bot (marketplace: tanpa nomor WA / link luar) dengan gaya admin Tirtonic. Komplain, retur, nego harga, dan hal yang tidak pasti ditandai &quot;perlu OS&quot; di catatan chat. Balasan bot berlabel &quot;Bot malam&quot; di Inbox.
         </p>
       </div>
 
       <section className="space-y-3 rounded-lg border bg-card p-4">
         <h2 className="text-16 font-semibold">1. Latih dari riwayat chat</h2>
         <p className="text-12 text-muted-foreground">
-          {a.dilatih ? `Terakhir dilatih ${new Date(a.dilatih).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })} WIB dari ${a.jumlahChat} chat.` : "Belum pernah dilatih."} Mempelajari gaya bahasa admin, info toko, dan contoh percakapan dari chat WA / IG / Messenger yang sudah dibalas admin. Hasilnya bisa diedit di bawah.
+          {a.dilatih ? `Terakhir dilatih ${new Date(a.dilatih).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })} WIB dari ${a.jumlahChat} chat.` : "Belum pernah dilatih."} Mempelajari gaya bahasa admin, info toko, dan contoh percakapan dari chat WA / IG / Messenger + chat Shopee &amp; Tokopedia terbaru yang sudah dibalas admin. Hasilnya bisa diedit di bawah.
         </p>
         <LatihBot />
       </section>
