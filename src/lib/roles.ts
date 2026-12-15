@@ -50,6 +50,8 @@ export const AK_KASIR_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "KASIR_UJI"];
 // Admin = super user (akses penuh seperti BOSS) → ikut di semua modul.
 /** Role yang punya modul HR (kelola karyawan, rekap, approval, dll). */
 export const HR_ROLES: RoleCode[] = ["BOSS", "ADMIN", "HR"];
+/** Payroll: gaji, THR, kasbon, slip — data sensitif, hanya Boss & Admin. */
+export const PAYROLL_ROLES: RoleCode[] = ["BOSS", "ADMIN"];
 /** Finance: scan nota + produk mentah. */
 export const FINANCE_ROLES: RoleCode[] = ["BOSS", "ADMIN", "FINANCE"];
 /** Stock Room: QC + stok. */

@@ -40,8 +40,11 @@ import {
   type LucideIcon,
   CircleDashed,
   Wrench,
+  Banknote,
+  HandCoins,
+  SlidersHorizontal,
 } from "lucide-react";
-import { AK_FINANCE_ROLES, AK_GUDANG_ROLES, AK_KASIR_ROLES, HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
+import { PAYROLL_ROLES, AK_FINANCE_ROLES, AK_GUDANG_ROLES, AK_KASIR_ROLES, HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
 import { ABSEN_ON } from "./flags";
 import { MENU, type Level } from "./akses";
 
@@ -66,6 +69,7 @@ export type NavGroup = {
 /** Warna ikon header grup (biar tak hitam-putih). Dipakai sidebar & menu HP. */
 export const GROUP_COLOR: Record<string, string> = {
   HR: "text-pink-500",
+  Payroll: "text-green-600",
   Finance: "text-blue-500",
   Sales: "text-emerald-500",
   "Order Specialist": "text-violet-500",
@@ -118,6 +122,19 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Report Penjualan", href: "/hr/report-penjualan", icon: AlertCircle },
         { label: "Log Aktivitas", href: "/hr/log", icon: ScrollText },
         { label: "Sesi Aktif", href: "/hr/sesi", icon: MonitorSmartphone },
+      ],
+    });
+  }
+
+  if (PAYROLL_ROLES.includes(role)) {
+    groups.push({
+      title: "Payroll",
+      icon: Banknote,
+      items: [
+        { label: "Gaji & THR", href: "/payroll", icon: Banknote },
+        { label: "Data Gaji Karyawan", href: "/payroll/karyawan", icon: Users },
+        { label: "Kasbon", href: "/payroll/kasbon", icon: HandCoins },
+        { label: "Aturan Gaji", href: "/payroll/aturan", icon: SlidersHorizontal },
       ],
     });
   }

@@ -1556,6 +1556,51 @@ exports.Prisma.CounterMesinScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.GajiProfilScalarFieldEnum = {
+  userId: 'userId',
+  gajiPokok: 'gajiPokok',
+  tunjangan: 'tunjangan',
+  ptkp: 'ptkp',
+  npwp: 'npwp',
+  bpjsKes: 'bpjsKes',
+  bpjsTk: 'bpjsTk',
+  bank: 'bank',
+  noRek: 'noRek',
+  atasNama: 'atasNama',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.GajiPeriodeScalarFieldEnum = {
+  id: 'id',
+  bulan: 'bulan',
+  jenis: 'jenis',
+  mulai: 'mulai',
+  sampai: 'sampai',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.GajiSlipScalarFieldEnum = {
+  id: 'id',
+  periodeId: 'periodeId',
+  userId: 'userId',
+  input: 'input',
+  rincian: 'rincian',
+  neto: 'neto',
+  kirimAt: 'kirimAt'
+};
+
+exports.Prisma.KasbonScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tanggal: 'tanggal',
+  jumlah: 'jumlah',
+  cicilan: 'cicilan',
+  sisa: 'sisa',
+  ket: 'ket',
+  oleh: 'oleh'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1769,7 +1814,11 @@ exports.Prisma.ModelName = {
   StatusMateri: 'StatusMateri',
   Aset: 'Aset',
   AsetPindah: 'AsetPindah',
-  CounterMesin: 'CounterMesin'
+  CounterMesin: 'CounterMesin',
+  GajiProfil: 'GajiProfil',
+  GajiPeriode: 'GajiPeriode',
+  GajiSlip: 'GajiSlip',
+  Kasbon: 'Kasbon'
 };
 
 /**

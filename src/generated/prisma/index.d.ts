@@ -614,6 +614,26 @@ export type AsetPindah = $Result.DefaultSelection<Prisma.$AsetPindahPayload>
  * Bacaan counter mesin senar saat buka kasir (1 per mesin per hari). Counter akhir hari D = bacaan hari D+1.
  */
 export type CounterMesin = $Result.DefaultSelection<Prisma.$CounterMesinPayload>
+/**
+ * Model GajiProfil
+ * Payroll (HR): komponen gaji per karyawan. Hanya karyawan yang punya profil (gaji pokok > 0) ikut dihitung.
+ */
+export type GajiProfil = $Result.DefaultSelection<Prisma.$GajiProfilPayload>
+/**
+ * Model GajiPeriode
+ * Satu periode gajian ("2026-12") atau THR. DRAFT → FINAL (kasbon terpotong) → DIBAYAR.
+ */
+export type GajiPeriode = $Result.DefaultSelection<Prisma.$GajiPeriodePayload>
+/**
+ * Model GajiSlip
+ * 
+ */
+export type GajiSlip = $Result.DefaultSelection<Prisma.$GajiSlipPayload>
+/**
+ * Model Kasbon
+ * Kasbon karyawan: dicicil potong gaji tiap periode FINAL sampai sisa 0.
+ */
+export type Kasbon = $Result.DefaultSelection<Prisma.$KasbonPayload>
 
 /**
  * Enums
@@ -2039,6 +2059,46 @@ export class PrismaClient<
     * ```
     */
   get counterMesin(): Prisma.CounterMesinDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.gajiProfil`: Exposes CRUD operations for the **GajiProfil** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GajiProfils
+    * const gajiProfils = await prisma.gajiProfil.findMany()
+    * ```
+    */
+  get gajiProfil(): Prisma.GajiProfilDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.gajiPeriode`: Exposes CRUD operations for the **GajiPeriode** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GajiPeriodes
+    * const gajiPeriodes = await prisma.gajiPeriode.findMany()
+    * ```
+    */
+  get gajiPeriode(): Prisma.GajiPeriodeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.gajiSlip`: Exposes CRUD operations for the **GajiSlip** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more GajiSlips
+    * const gajiSlips = await prisma.gajiSlip.findMany()
+    * ```
+    */
+  get gajiSlip(): Prisma.GajiSlipDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.kasbon`: Exposes CRUD operations for the **Kasbon** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Kasbons
+    * const kasbons = await prisma.kasbon.findMany()
+    * ```
+    */
+  get kasbon(): Prisma.KasbonDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2597,7 +2657,11 @@ export namespace Prisma {
     StatusMateri: 'StatusMateri',
     Aset: 'Aset',
     AsetPindah: 'AsetPindah',
-    CounterMesin: 'CounterMesin'
+    CounterMesin: 'CounterMesin',
+    GajiProfil: 'GajiProfil',
+    GajiPeriode: 'GajiPeriode',
+    GajiSlip: 'GajiSlip',
+    Kasbon: 'Kasbon'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2616,7 +2680,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -11352,6 +11416,302 @@ export namespace Prisma {
           }
         }
       }
+      GajiProfil: {
+        payload: Prisma.$GajiProfilPayload<ExtArgs>
+        fields: Prisma.GajiProfilFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GajiProfilFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GajiProfilFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>
+          }
+          findFirst: {
+            args: Prisma.GajiProfilFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GajiProfilFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>
+          }
+          findMany: {
+            args: Prisma.GajiProfilFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>[]
+          }
+          create: {
+            args: Prisma.GajiProfilCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>
+          }
+          createMany: {
+            args: Prisma.GajiProfilCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GajiProfilCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>[]
+          }
+          delete: {
+            args: Prisma.GajiProfilDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>
+          }
+          update: {
+            args: Prisma.GajiProfilUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>
+          }
+          deleteMany: {
+            args: Prisma.GajiProfilDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GajiProfilUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GajiProfilUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>[]
+          }
+          upsert: {
+            args: Prisma.GajiProfilUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiProfilPayload>
+          }
+          aggregate: {
+            args: Prisma.GajiProfilAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGajiProfil>
+          }
+          groupBy: {
+            args: Prisma.GajiProfilGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GajiProfilGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GajiProfilCountArgs<ExtArgs>
+            result: $Utils.Optional<GajiProfilCountAggregateOutputType> | number
+          }
+        }
+      }
+      GajiPeriode: {
+        payload: Prisma.$GajiPeriodePayload<ExtArgs>
+        fields: Prisma.GajiPeriodeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GajiPeriodeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GajiPeriodeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>
+          }
+          findFirst: {
+            args: Prisma.GajiPeriodeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GajiPeriodeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>
+          }
+          findMany: {
+            args: Prisma.GajiPeriodeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>[]
+          }
+          create: {
+            args: Prisma.GajiPeriodeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>
+          }
+          createMany: {
+            args: Prisma.GajiPeriodeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GajiPeriodeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>[]
+          }
+          delete: {
+            args: Prisma.GajiPeriodeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>
+          }
+          update: {
+            args: Prisma.GajiPeriodeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>
+          }
+          deleteMany: {
+            args: Prisma.GajiPeriodeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GajiPeriodeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GajiPeriodeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>[]
+          }
+          upsert: {
+            args: Prisma.GajiPeriodeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiPeriodePayload>
+          }
+          aggregate: {
+            args: Prisma.GajiPeriodeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGajiPeriode>
+          }
+          groupBy: {
+            args: Prisma.GajiPeriodeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GajiPeriodeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GajiPeriodeCountArgs<ExtArgs>
+            result: $Utils.Optional<GajiPeriodeCountAggregateOutputType> | number
+          }
+        }
+      }
+      GajiSlip: {
+        payload: Prisma.$GajiSlipPayload<ExtArgs>
+        fields: Prisma.GajiSlipFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.GajiSlipFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.GajiSlipFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>
+          }
+          findFirst: {
+            args: Prisma.GajiSlipFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.GajiSlipFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>
+          }
+          findMany: {
+            args: Prisma.GajiSlipFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>[]
+          }
+          create: {
+            args: Prisma.GajiSlipCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>
+          }
+          createMany: {
+            args: Prisma.GajiSlipCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.GajiSlipCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>[]
+          }
+          delete: {
+            args: Prisma.GajiSlipDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>
+          }
+          update: {
+            args: Prisma.GajiSlipUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>
+          }
+          deleteMany: {
+            args: Prisma.GajiSlipDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.GajiSlipUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.GajiSlipUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>[]
+          }
+          upsert: {
+            args: Prisma.GajiSlipUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GajiSlipPayload>
+          }
+          aggregate: {
+            args: Prisma.GajiSlipAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGajiSlip>
+          }
+          groupBy: {
+            args: Prisma.GajiSlipGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GajiSlipGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.GajiSlipCountArgs<ExtArgs>
+            result: $Utils.Optional<GajiSlipCountAggregateOutputType> | number
+          }
+        }
+      }
+      Kasbon: {
+        payload: Prisma.$KasbonPayload<ExtArgs>
+        fields: Prisma.KasbonFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.KasbonFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.KasbonFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>
+          }
+          findFirst: {
+            args: Prisma.KasbonFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.KasbonFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>
+          }
+          findMany: {
+            args: Prisma.KasbonFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>[]
+          }
+          create: {
+            args: Prisma.KasbonCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>
+          }
+          createMany: {
+            args: Prisma.KasbonCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.KasbonCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>[]
+          }
+          delete: {
+            args: Prisma.KasbonDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>
+          }
+          update: {
+            args: Prisma.KasbonUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>
+          }
+          deleteMany: {
+            args: Prisma.KasbonDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.KasbonUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.KasbonUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>[]
+          }
+          upsert: {
+            args: Prisma.KasbonUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KasbonPayload>
+          }
+          aggregate: {
+            args: Prisma.KasbonAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateKasbon>
+          }
+          groupBy: {
+            args: Prisma.KasbonGroupByArgs<ExtArgs>
+            result: $Utils.Optional<KasbonGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.KasbonCountArgs<ExtArgs>
+            result: $Utils.Optional<KasbonCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -11566,6 +11926,10 @@ export namespace Prisma {
     aset?: AsetOmit
     asetPindah?: AsetPindahOmit
     counterMesin?: CounterMesinOmit
+    gajiProfil?: GajiProfilOmit
+    gajiPeriode?: GajiPeriodeOmit
+    gajiSlip?: GajiSlipOmit
+    kasbon?: KasbonOmit
   }
 
   /* Types for Logging */
@@ -11667,6 +12031,8 @@ export namespace Prisma {
     shifts: number
     cashouts: number
     reports: number
+    gajiSlip: number
+    kasbon: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11691,6 +12057,8 @@ export namespace Prisma {
     shifts?: boolean | UserCountOutputTypeCountShiftsArgs
     cashouts?: boolean | UserCountOutputTypeCountCashoutsArgs
     reports?: boolean | UserCountOutputTypeCountReportsArgs
+    gajiSlip?: boolean | UserCountOutputTypeCountGajiSlipArgs
+    kasbon?: boolean | UserCountOutputTypeCountKasbonArgs
   }
 
   // Custom InputTypes
@@ -11849,6 +12217,20 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ReportWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountGajiSlipArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GajiSlipWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountKasbonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: KasbonWhereInput
   }
 
 
@@ -12372,6 +12754,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type GajiPeriodeCountOutputType
+   */
+
+  export type GajiPeriodeCountOutputType = {
+    slip: number
+  }
+
+  export type GajiPeriodeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    slip?: boolean | GajiPeriodeCountOutputTypeCountSlipArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * GajiPeriodeCountOutputType without action
+   */
+  export type GajiPeriodeCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriodeCountOutputType
+     */
+    select?: GajiPeriodeCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * GajiPeriodeCountOutputType without action
+   */
+  export type GajiPeriodeCountOutputTypeCountSlipArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GajiSlipWhereInput
+  }
+
+
+  /**
    * Models
    */
 
@@ -12701,6 +13114,9 @@ export namespace Prisma {
     shifts?: boolean | User$shiftsArgs<ExtArgs>
     cashouts?: boolean | User$cashoutsArgs<ExtArgs>
     reports?: boolean | User$reportsArgs<ExtArgs>
+    gajiProfil?: boolean | User$gajiProfilArgs<ExtArgs>
+    gajiSlip?: boolean | User$gajiSlipArgs<ExtArgs>
+    kasbon?: boolean | User$kasbonArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -12795,6 +13211,9 @@ export namespace Prisma {
     shifts?: boolean | User$shiftsArgs<ExtArgs>
     cashouts?: boolean | User$cashoutsArgs<ExtArgs>
     reports?: boolean | User$reportsArgs<ExtArgs>
+    gajiProfil?: boolean | User$gajiProfilArgs<ExtArgs>
+    gajiSlip?: boolean | User$gajiSlipArgs<ExtArgs>
+    kasbon?: boolean | User$kasbonArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12831,6 +13250,9 @@ export namespace Prisma {
       shifts: Prisma.$ShiftPayload<ExtArgs>[]
       cashouts: Prisma.$CashoutPayload<ExtArgs>[]
       reports: Prisma.$ReportPayload<ExtArgs>[]
+      gajiProfil: Prisma.$GajiProfilPayload<ExtArgs> | null
+      gajiSlip: Prisma.$GajiSlipPayload<ExtArgs>[]
+      kasbon: Prisma.$KasbonPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -13269,6 +13691,9 @@ export namespace Prisma {
     shifts<T extends User$shiftsArgs<ExtArgs> = {}>(args?: Subset<T, User$shiftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     cashouts<T extends User$cashoutsArgs<ExtArgs> = {}>(args?: Subset<T, User$cashoutsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CashoutPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     reports<T extends User$reportsArgs<ExtArgs> = {}>(args?: Subset<T, User$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    gajiProfil<T extends User$gajiProfilArgs<ExtArgs> = {}>(args?: Subset<T, User$gajiProfilArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    gajiSlip<T extends User$gajiSlipArgs<ExtArgs> = {}>(args?: Subset<T, User$gajiSlipArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    kasbon<T extends User$kasbonArgs<ExtArgs> = {}>(args?: Subset<T, User$kasbonArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14270,6 +14695,73 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ReportScalarFieldEnum | ReportScalarFieldEnum[]
+  }
+
+  /**
+   * User.gajiProfil
+   */
+  export type User$gajiProfilArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    where?: GajiProfilWhereInput
+  }
+
+  /**
+   * User.gajiSlip
+   */
+  export type User$gajiSlipArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    where?: GajiSlipWhereInput
+    orderBy?: GajiSlipOrderByWithRelationInput | GajiSlipOrderByWithRelationInput[]
+    cursor?: GajiSlipWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GajiSlipScalarFieldEnum | GajiSlipScalarFieldEnum[]
+  }
+
+  /**
+   * User.kasbon
+   */
+  export type User$kasbonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    where?: KasbonWhereInput
+    orderBy?: KasbonOrderByWithRelationInput | KasbonOrderByWithRelationInput[]
+    cursor?: KasbonWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: KasbonScalarFieldEnum | KasbonScalarFieldEnum[]
   }
 
   /**
@@ -142273,6 +142765,4525 @@ export namespace Prisma {
 
 
   /**
+   * Model GajiProfil
+   */
+
+  export type AggregateGajiProfil = {
+    _count: GajiProfilCountAggregateOutputType | null
+    _avg: GajiProfilAvgAggregateOutputType | null
+    _sum: GajiProfilSumAggregateOutputType | null
+    _min: GajiProfilMinAggregateOutputType | null
+    _max: GajiProfilMaxAggregateOutputType | null
+  }
+
+  export type GajiProfilAvgAggregateOutputType = {
+    gajiPokok: number | null
+  }
+
+  export type GajiProfilSumAggregateOutputType = {
+    gajiPokok: number | null
+  }
+
+  export type GajiProfilMinAggregateOutputType = {
+    userId: string | null
+    gajiPokok: number | null
+    ptkp: string | null
+    npwp: string | null
+    bpjsKes: boolean | null
+    bpjsTk: boolean | null
+    bank: string | null
+    noRek: string | null
+    atasNama: string | null
+    updatedAt: Date | null
+  }
+
+  export type GajiProfilMaxAggregateOutputType = {
+    userId: string | null
+    gajiPokok: number | null
+    ptkp: string | null
+    npwp: string | null
+    bpjsKes: boolean | null
+    bpjsTk: boolean | null
+    bank: string | null
+    noRek: string | null
+    atasNama: string | null
+    updatedAt: Date | null
+  }
+
+  export type GajiProfilCountAggregateOutputType = {
+    userId: number
+    gajiPokok: number
+    tunjangan: number
+    ptkp: number
+    npwp: number
+    bpjsKes: number
+    bpjsTk: number
+    bank: number
+    noRek: number
+    atasNama: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type GajiProfilAvgAggregateInputType = {
+    gajiPokok?: true
+  }
+
+  export type GajiProfilSumAggregateInputType = {
+    gajiPokok?: true
+  }
+
+  export type GajiProfilMinAggregateInputType = {
+    userId?: true
+    gajiPokok?: true
+    ptkp?: true
+    npwp?: true
+    bpjsKes?: true
+    bpjsTk?: true
+    bank?: true
+    noRek?: true
+    atasNama?: true
+    updatedAt?: true
+  }
+
+  export type GajiProfilMaxAggregateInputType = {
+    userId?: true
+    gajiPokok?: true
+    ptkp?: true
+    npwp?: true
+    bpjsKes?: true
+    bpjsTk?: true
+    bank?: true
+    noRek?: true
+    atasNama?: true
+    updatedAt?: true
+  }
+
+  export type GajiProfilCountAggregateInputType = {
+    userId?: true
+    gajiPokok?: true
+    tunjangan?: true
+    ptkp?: true
+    npwp?: true
+    bpjsKes?: true
+    bpjsTk?: true
+    bank?: true
+    noRek?: true
+    atasNama?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type GajiProfilAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GajiProfil to aggregate.
+     */
+    where?: GajiProfilWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiProfils to fetch.
+     */
+    orderBy?: GajiProfilOrderByWithRelationInput | GajiProfilOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GajiProfilWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiProfils from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiProfils.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GajiProfils
+    **/
+    _count?: true | GajiProfilCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: GajiProfilAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: GajiProfilSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GajiProfilMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GajiProfilMaxAggregateInputType
+  }
+
+  export type GetGajiProfilAggregateType<T extends GajiProfilAggregateArgs> = {
+        [P in keyof T & keyof AggregateGajiProfil]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGajiProfil[P]>
+      : GetScalarType<T[P], AggregateGajiProfil[P]>
+  }
+
+
+
+
+  export type GajiProfilGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GajiProfilWhereInput
+    orderBy?: GajiProfilOrderByWithAggregationInput | GajiProfilOrderByWithAggregationInput[]
+    by: GajiProfilScalarFieldEnum[] | GajiProfilScalarFieldEnum
+    having?: GajiProfilScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GajiProfilCountAggregateInputType | true
+    _avg?: GajiProfilAvgAggregateInputType
+    _sum?: GajiProfilSumAggregateInputType
+    _min?: GajiProfilMinAggregateInputType
+    _max?: GajiProfilMaxAggregateInputType
+  }
+
+  export type GajiProfilGroupByOutputType = {
+    userId: string
+    gajiPokok: number
+    tunjangan: JsonValue
+    ptkp: string
+    npwp: string | null
+    bpjsKes: boolean
+    bpjsTk: boolean
+    bank: string | null
+    noRek: string | null
+    atasNama: string | null
+    updatedAt: Date
+    _count: GajiProfilCountAggregateOutputType | null
+    _avg: GajiProfilAvgAggregateOutputType | null
+    _sum: GajiProfilSumAggregateOutputType | null
+    _min: GajiProfilMinAggregateOutputType | null
+    _max: GajiProfilMaxAggregateOutputType | null
+  }
+
+  type GetGajiProfilGroupByPayload<T extends GajiProfilGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GajiProfilGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GajiProfilGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GajiProfilGroupByOutputType[P]>
+            : GetScalarType<T[P], GajiProfilGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GajiProfilSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    gajiPokok?: boolean
+    tunjangan?: boolean
+    ptkp?: boolean
+    npwp?: boolean
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: boolean
+    noRek?: boolean
+    atasNama?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gajiProfil"]>
+
+  export type GajiProfilSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    gajiPokok?: boolean
+    tunjangan?: boolean
+    ptkp?: boolean
+    npwp?: boolean
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: boolean
+    noRek?: boolean
+    atasNama?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gajiProfil"]>
+
+  export type GajiProfilSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    gajiPokok?: boolean
+    tunjangan?: boolean
+    ptkp?: boolean
+    npwp?: boolean
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: boolean
+    noRek?: boolean
+    atasNama?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gajiProfil"]>
+
+  export type GajiProfilSelectScalar = {
+    userId?: boolean
+    gajiPokok?: boolean
+    tunjangan?: boolean
+    ptkp?: boolean
+    npwp?: boolean
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: boolean
+    noRek?: boolean
+    atasNama?: boolean
+    updatedAt?: boolean
+  }
+
+  export type GajiProfilOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "gajiPokok" | "tunjangan" | "ptkp" | "npwp" | "bpjsKes" | "bpjsTk" | "bank" | "noRek" | "atasNama" | "updatedAt", ExtArgs["result"]["gajiProfil"]>
+  export type GajiProfilInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GajiProfilIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GajiProfilIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $GajiProfilPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GajiProfil"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      userId: string
+      gajiPokok: number
+      tunjangan: Prisma.JsonValue
+      ptkp: string
+      npwp: string | null
+      bpjsKes: boolean
+      bpjsTk: boolean
+      bank: string | null
+      noRek: string | null
+      atasNama: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["gajiProfil"]>
+    composites: {}
+  }
+
+  type GajiProfilGetPayload<S extends boolean | null | undefined | GajiProfilDefaultArgs> = $Result.GetResult<Prisma.$GajiProfilPayload, S>
+
+  type GajiProfilCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GajiProfilFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GajiProfilCountAggregateInputType | true
+    }
+
+  export interface GajiProfilDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GajiProfil'], meta: { name: 'GajiProfil' } }
+    /**
+     * Find zero or one GajiProfil that matches the filter.
+     * @param {GajiProfilFindUniqueArgs} args - Arguments to find a GajiProfil
+     * @example
+     * // Get one GajiProfil
+     * const gajiProfil = await prisma.gajiProfil.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GajiProfilFindUniqueArgs>(args: SelectSubset<T, GajiProfilFindUniqueArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GajiProfil that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GajiProfilFindUniqueOrThrowArgs} args - Arguments to find a GajiProfil
+     * @example
+     * // Get one GajiProfil
+     * const gajiProfil = await prisma.gajiProfil.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GajiProfilFindUniqueOrThrowArgs>(args: SelectSubset<T, GajiProfilFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GajiProfil that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiProfilFindFirstArgs} args - Arguments to find a GajiProfil
+     * @example
+     * // Get one GajiProfil
+     * const gajiProfil = await prisma.gajiProfil.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GajiProfilFindFirstArgs>(args?: SelectSubset<T, GajiProfilFindFirstArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GajiProfil that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiProfilFindFirstOrThrowArgs} args - Arguments to find a GajiProfil
+     * @example
+     * // Get one GajiProfil
+     * const gajiProfil = await prisma.gajiProfil.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GajiProfilFindFirstOrThrowArgs>(args?: SelectSubset<T, GajiProfilFindFirstOrThrowArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GajiProfils that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiProfilFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GajiProfils
+     * const gajiProfils = await prisma.gajiProfil.findMany()
+     * 
+     * // Get first 10 GajiProfils
+     * const gajiProfils = await prisma.gajiProfil.findMany({ take: 10 })
+     * 
+     * // Only select the `userId`
+     * const gajiProfilWithUserIdOnly = await prisma.gajiProfil.findMany({ select: { userId: true } })
+     * 
+     */
+    findMany<T extends GajiProfilFindManyArgs>(args?: SelectSubset<T, GajiProfilFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GajiProfil.
+     * @param {GajiProfilCreateArgs} args - Arguments to create a GajiProfil.
+     * @example
+     * // Create one GajiProfil
+     * const GajiProfil = await prisma.gajiProfil.create({
+     *   data: {
+     *     // ... data to create a GajiProfil
+     *   }
+     * })
+     * 
+     */
+    create<T extends GajiProfilCreateArgs>(args: SelectSubset<T, GajiProfilCreateArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GajiProfils.
+     * @param {GajiProfilCreateManyArgs} args - Arguments to create many GajiProfils.
+     * @example
+     * // Create many GajiProfils
+     * const gajiProfil = await prisma.gajiProfil.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GajiProfilCreateManyArgs>(args?: SelectSubset<T, GajiProfilCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GajiProfils and returns the data saved in the database.
+     * @param {GajiProfilCreateManyAndReturnArgs} args - Arguments to create many GajiProfils.
+     * @example
+     * // Create many GajiProfils
+     * const gajiProfil = await prisma.gajiProfil.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GajiProfils and only return the `userId`
+     * const gajiProfilWithUserIdOnly = await prisma.gajiProfil.createManyAndReturn({
+     *   select: { userId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GajiProfilCreateManyAndReturnArgs>(args?: SelectSubset<T, GajiProfilCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GajiProfil.
+     * @param {GajiProfilDeleteArgs} args - Arguments to delete one GajiProfil.
+     * @example
+     * // Delete one GajiProfil
+     * const GajiProfil = await prisma.gajiProfil.delete({
+     *   where: {
+     *     // ... filter to delete one GajiProfil
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GajiProfilDeleteArgs>(args: SelectSubset<T, GajiProfilDeleteArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GajiProfil.
+     * @param {GajiProfilUpdateArgs} args - Arguments to update one GajiProfil.
+     * @example
+     * // Update one GajiProfil
+     * const gajiProfil = await prisma.gajiProfil.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GajiProfilUpdateArgs>(args: SelectSubset<T, GajiProfilUpdateArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GajiProfils.
+     * @param {GajiProfilDeleteManyArgs} args - Arguments to filter GajiProfils to delete.
+     * @example
+     * // Delete a few GajiProfils
+     * const { count } = await prisma.gajiProfil.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GajiProfilDeleteManyArgs>(args?: SelectSubset<T, GajiProfilDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GajiProfils.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiProfilUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GajiProfils
+     * const gajiProfil = await prisma.gajiProfil.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GajiProfilUpdateManyArgs>(args: SelectSubset<T, GajiProfilUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GajiProfils and returns the data updated in the database.
+     * @param {GajiProfilUpdateManyAndReturnArgs} args - Arguments to update many GajiProfils.
+     * @example
+     * // Update many GajiProfils
+     * const gajiProfil = await prisma.gajiProfil.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GajiProfils and only return the `userId`
+     * const gajiProfilWithUserIdOnly = await prisma.gajiProfil.updateManyAndReturn({
+     *   select: { userId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GajiProfilUpdateManyAndReturnArgs>(args: SelectSubset<T, GajiProfilUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GajiProfil.
+     * @param {GajiProfilUpsertArgs} args - Arguments to update or create a GajiProfil.
+     * @example
+     * // Update or create a GajiProfil
+     * const gajiProfil = await prisma.gajiProfil.upsert({
+     *   create: {
+     *     // ... data to create a GajiProfil
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GajiProfil we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GajiProfilUpsertArgs>(args: SelectSubset<T, GajiProfilUpsertArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GajiProfils.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiProfilCountArgs} args - Arguments to filter GajiProfils to count.
+     * @example
+     * // Count the number of GajiProfils
+     * const count = await prisma.gajiProfil.count({
+     *   where: {
+     *     // ... the filter for the GajiProfils we want to count
+     *   }
+     * })
+    **/
+    count<T extends GajiProfilCountArgs>(
+      args?: Subset<T, GajiProfilCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GajiProfilCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GajiProfil.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiProfilAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GajiProfilAggregateArgs>(args: Subset<T, GajiProfilAggregateArgs>): Prisma.PrismaPromise<GetGajiProfilAggregateType<T>>
+
+    /**
+     * Group by GajiProfil.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiProfilGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GajiProfilGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GajiProfilGroupByArgs['orderBy'] }
+        : { orderBy?: GajiProfilGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GajiProfilGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGajiProfilGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GajiProfil model
+   */
+  readonly fields: GajiProfilFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GajiProfil.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GajiProfilClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GajiProfil model
+   */
+  interface GajiProfilFieldRefs {
+    readonly userId: FieldRef<"GajiProfil", 'String'>
+    readonly gajiPokok: FieldRef<"GajiProfil", 'Int'>
+    readonly tunjangan: FieldRef<"GajiProfil", 'Json'>
+    readonly ptkp: FieldRef<"GajiProfil", 'String'>
+    readonly npwp: FieldRef<"GajiProfil", 'String'>
+    readonly bpjsKes: FieldRef<"GajiProfil", 'Boolean'>
+    readonly bpjsTk: FieldRef<"GajiProfil", 'Boolean'>
+    readonly bank: FieldRef<"GajiProfil", 'String'>
+    readonly noRek: FieldRef<"GajiProfil", 'String'>
+    readonly atasNama: FieldRef<"GajiProfil", 'String'>
+    readonly updatedAt: FieldRef<"GajiProfil", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GajiProfil findUnique
+   */
+  export type GajiProfilFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiProfil to fetch.
+     */
+    where: GajiProfilWhereUniqueInput
+  }
+
+  /**
+   * GajiProfil findUniqueOrThrow
+   */
+  export type GajiProfilFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiProfil to fetch.
+     */
+    where: GajiProfilWhereUniqueInput
+  }
+
+  /**
+   * GajiProfil findFirst
+   */
+  export type GajiProfilFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiProfil to fetch.
+     */
+    where?: GajiProfilWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiProfils to fetch.
+     */
+    orderBy?: GajiProfilOrderByWithRelationInput | GajiProfilOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GajiProfils.
+     */
+    cursor?: GajiProfilWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiProfils from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiProfils.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GajiProfils.
+     */
+    distinct?: GajiProfilScalarFieldEnum | GajiProfilScalarFieldEnum[]
+  }
+
+  /**
+   * GajiProfil findFirstOrThrow
+   */
+  export type GajiProfilFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiProfil to fetch.
+     */
+    where?: GajiProfilWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiProfils to fetch.
+     */
+    orderBy?: GajiProfilOrderByWithRelationInput | GajiProfilOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GajiProfils.
+     */
+    cursor?: GajiProfilWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiProfils from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiProfils.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GajiProfils.
+     */
+    distinct?: GajiProfilScalarFieldEnum | GajiProfilScalarFieldEnum[]
+  }
+
+  /**
+   * GajiProfil findMany
+   */
+  export type GajiProfilFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiProfils to fetch.
+     */
+    where?: GajiProfilWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiProfils to fetch.
+     */
+    orderBy?: GajiProfilOrderByWithRelationInput | GajiProfilOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GajiProfils.
+     */
+    cursor?: GajiProfilWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiProfils from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiProfils.
+     */
+    skip?: number
+    distinct?: GajiProfilScalarFieldEnum | GajiProfilScalarFieldEnum[]
+  }
+
+  /**
+   * GajiProfil create
+   */
+  export type GajiProfilCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GajiProfil.
+     */
+    data: XOR<GajiProfilCreateInput, GajiProfilUncheckedCreateInput>
+  }
+
+  /**
+   * GajiProfil createMany
+   */
+  export type GajiProfilCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GajiProfils.
+     */
+    data: GajiProfilCreateManyInput | GajiProfilCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GajiProfil createManyAndReturn
+   */
+  export type GajiProfilCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * The data used to create many GajiProfils.
+     */
+    data: GajiProfilCreateManyInput | GajiProfilCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GajiProfil update
+   */
+  export type GajiProfilUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GajiProfil.
+     */
+    data: XOR<GajiProfilUpdateInput, GajiProfilUncheckedUpdateInput>
+    /**
+     * Choose, which GajiProfil to update.
+     */
+    where: GajiProfilWhereUniqueInput
+  }
+
+  /**
+   * GajiProfil updateMany
+   */
+  export type GajiProfilUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GajiProfils.
+     */
+    data: XOR<GajiProfilUpdateManyMutationInput, GajiProfilUncheckedUpdateManyInput>
+    /**
+     * Filter which GajiProfils to update
+     */
+    where?: GajiProfilWhereInput
+    /**
+     * Limit how many GajiProfils to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GajiProfil updateManyAndReturn
+   */
+  export type GajiProfilUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * The data used to update GajiProfils.
+     */
+    data: XOR<GajiProfilUpdateManyMutationInput, GajiProfilUncheckedUpdateManyInput>
+    /**
+     * Filter which GajiProfils to update
+     */
+    where?: GajiProfilWhereInput
+    /**
+     * Limit how many GajiProfils to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GajiProfil upsert
+   */
+  export type GajiProfilUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GajiProfil to update in case it exists.
+     */
+    where: GajiProfilWhereUniqueInput
+    /**
+     * In case the GajiProfil found by the `where` argument doesn't exist, create a new GajiProfil with this data.
+     */
+    create: XOR<GajiProfilCreateInput, GajiProfilUncheckedCreateInput>
+    /**
+     * In case the GajiProfil was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GajiProfilUpdateInput, GajiProfilUncheckedUpdateInput>
+  }
+
+  /**
+   * GajiProfil delete
+   */
+  export type GajiProfilDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+    /**
+     * Filter which GajiProfil to delete.
+     */
+    where: GajiProfilWhereUniqueInput
+  }
+
+  /**
+   * GajiProfil deleteMany
+   */
+  export type GajiProfilDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GajiProfils to delete
+     */
+    where?: GajiProfilWhereInput
+    /**
+     * Limit how many GajiProfils to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GajiProfil without action
+   */
+  export type GajiProfilDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiProfil
+     */
+    select?: GajiProfilSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiProfil
+     */
+    omit?: GajiProfilOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiProfilInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GajiPeriode
+   */
+
+  export type AggregateGajiPeriode = {
+    _count: GajiPeriodeCountAggregateOutputType | null
+    _min: GajiPeriodeMinAggregateOutputType | null
+    _max: GajiPeriodeMaxAggregateOutputType | null
+  }
+
+  export type GajiPeriodeMinAggregateOutputType = {
+    id: string | null
+    bulan: string | null
+    jenis: string | null
+    mulai: Date | null
+    sampai: Date | null
+    status: string | null
+    createdAt: Date | null
+  }
+
+  export type GajiPeriodeMaxAggregateOutputType = {
+    id: string | null
+    bulan: string | null
+    jenis: string | null
+    mulai: Date | null
+    sampai: Date | null
+    status: string | null
+    createdAt: Date | null
+  }
+
+  export type GajiPeriodeCountAggregateOutputType = {
+    id: number
+    bulan: number
+    jenis: number
+    mulai: number
+    sampai: number
+    status: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type GajiPeriodeMinAggregateInputType = {
+    id?: true
+    bulan?: true
+    jenis?: true
+    mulai?: true
+    sampai?: true
+    status?: true
+    createdAt?: true
+  }
+
+  export type GajiPeriodeMaxAggregateInputType = {
+    id?: true
+    bulan?: true
+    jenis?: true
+    mulai?: true
+    sampai?: true
+    status?: true
+    createdAt?: true
+  }
+
+  export type GajiPeriodeCountAggregateInputType = {
+    id?: true
+    bulan?: true
+    jenis?: true
+    mulai?: true
+    sampai?: true
+    status?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type GajiPeriodeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GajiPeriode to aggregate.
+     */
+    where?: GajiPeriodeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiPeriodes to fetch.
+     */
+    orderBy?: GajiPeriodeOrderByWithRelationInput | GajiPeriodeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GajiPeriodeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiPeriodes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiPeriodes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GajiPeriodes
+    **/
+    _count?: true | GajiPeriodeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GajiPeriodeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GajiPeriodeMaxAggregateInputType
+  }
+
+  export type GetGajiPeriodeAggregateType<T extends GajiPeriodeAggregateArgs> = {
+        [P in keyof T & keyof AggregateGajiPeriode]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGajiPeriode[P]>
+      : GetScalarType<T[P], AggregateGajiPeriode[P]>
+  }
+
+
+
+
+  export type GajiPeriodeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GajiPeriodeWhereInput
+    orderBy?: GajiPeriodeOrderByWithAggregationInput | GajiPeriodeOrderByWithAggregationInput[]
+    by: GajiPeriodeScalarFieldEnum[] | GajiPeriodeScalarFieldEnum
+    having?: GajiPeriodeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GajiPeriodeCountAggregateInputType | true
+    _min?: GajiPeriodeMinAggregateInputType
+    _max?: GajiPeriodeMaxAggregateInputType
+  }
+
+  export type GajiPeriodeGroupByOutputType = {
+    id: string
+    bulan: string
+    jenis: string
+    mulai: Date
+    sampai: Date
+    status: string
+    createdAt: Date
+    _count: GajiPeriodeCountAggregateOutputType | null
+    _min: GajiPeriodeMinAggregateOutputType | null
+    _max: GajiPeriodeMaxAggregateOutputType | null
+  }
+
+  type GetGajiPeriodeGroupByPayload<T extends GajiPeriodeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GajiPeriodeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GajiPeriodeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GajiPeriodeGroupByOutputType[P]>
+            : GetScalarType<T[P], GajiPeriodeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GajiPeriodeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    bulan?: boolean
+    jenis?: boolean
+    mulai?: boolean
+    sampai?: boolean
+    status?: boolean
+    createdAt?: boolean
+    slip?: boolean | GajiPeriode$slipArgs<ExtArgs>
+    _count?: boolean | GajiPeriodeCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gajiPeriode"]>
+
+  export type GajiPeriodeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    bulan?: boolean
+    jenis?: boolean
+    mulai?: boolean
+    sampai?: boolean
+    status?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["gajiPeriode"]>
+
+  export type GajiPeriodeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    bulan?: boolean
+    jenis?: boolean
+    mulai?: boolean
+    sampai?: boolean
+    status?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["gajiPeriode"]>
+
+  export type GajiPeriodeSelectScalar = {
+    id?: boolean
+    bulan?: boolean
+    jenis?: boolean
+    mulai?: boolean
+    sampai?: boolean
+    status?: boolean
+    createdAt?: boolean
+  }
+
+  export type GajiPeriodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "bulan" | "jenis" | "mulai" | "sampai" | "status" | "createdAt", ExtArgs["result"]["gajiPeriode"]>
+  export type GajiPeriodeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    slip?: boolean | GajiPeriode$slipArgs<ExtArgs>
+    _count?: boolean | GajiPeriodeCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type GajiPeriodeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type GajiPeriodeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $GajiPeriodePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GajiPeriode"
+    objects: {
+      slip: Prisma.$GajiSlipPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      bulan: string
+      jenis: string
+      mulai: Date
+      sampai: Date
+      status: string
+      createdAt: Date
+    }, ExtArgs["result"]["gajiPeriode"]>
+    composites: {}
+  }
+
+  type GajiPeriodeGetPayload<S extends boolean | null | undefined | GajiPeriodeDefaultArgs> = $Result.GetResult<Prisma.$GajiPeriodePayload, S>
+
+  type GajiPeriodeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GajiPeriodeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GajiPeriodeCountAggregateInputType | true
+    }
+
+  export interface GajiPeriodeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GajiPeriode'], meta: { name: 'GajiPeriode' } }
+    /**
+     * Find zero or one GajiPeriode that matches the filter.
+     * @param {GajiPeriodeFindUniqueArgs} args - Arguments to find a GajiPeriode
+     * @example
+     * // Get one GajiPeriode
+     * const gajiPeriode = await prisma.gajiPeriode.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GajiPeriodeFindUniqueArgs>(args: SelectSubset<T, GajiPeriodeFindUniqueArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GajiPeriode that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GajiPeriodeFindUniqueOrThrowArgs} args - Arguments to find a GajiPeriode
+     * @example
+     * // Get one GajiPeriode
+     * const gajiPeriode = await prisma.gajiPeriode.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GajiPeriodeFindUniqueOrThrowArgs>(args: SelectSubset<T, GajiPeriodeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GajiPeriode that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiPeriodeFindFirstArgs} args - Arguments to find a GajiPeriode
+     * @example
+     * // Get one GajiPeriode
+     * const gajiPeriode = await prisma.gajiPeriode.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GajiPeriodeFindFirstArgs>(args?: SelectSubset<T, GajiPeriodeFindFirstArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GajiPeriode that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiPeriodeFindFirstOrThrowArgs} args - Arguments to find a GajiPeriode
+     * @example
+     * // Get one GajiPeriode
+     * const gajiPeriode = await prisma.gajiPeriode.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GajiPeriodeFindFirstOrThrowArgs>(args?: SelectSubset<T, GajiPeriodeFindFirstOrThrowArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GajiPeriodes that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiPeriodeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GajiPeriodes
+     * const gajiPeriodes = await prisma.gajiPeriode.findMany()
+     * 
+     * // Get first 10 GajiPeriodes
+     * const gajiPeriodes = await prisma.gajiPeriode.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const gajiPeriodeWithIdOnly = await prisma.gajiPeriode.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GajiPeriodeFindManyArgs>(args?: SelectSubset<T, GajiPeriodeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GajiPeriode.
+     * @param {GajiPeriodeCreateArgs} args - Arguments to create a GajiPeriode.
+     * @example
+     * // Create one GajiPeriode
+     * const GajiPeriode = await prisma.gajiPeriode.create({
+     *   data: {
+     *     // ... data to create a GajiPeriode
+     *   }
+     * })
+     * 
+     */
+    create<T extends GajiPeriodeCreateArgs>(args: SelectSubset<T, GajiPeriodeCreateArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GajiPeriodes.
+     * @param {GajiPeriodeCreateManyArgs} args - Arguments to create many GajiPeriodes.
+     * @example
+     * // Create many GajiPeriodes
+     * const gajiPeriode = await prisma.gajiPeriode.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GajiPeriodeCreateManyArgs>(args?: SelectSubset<T, GajiPeriodeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GajiPeriodes and returns the data saved in the database.
+     * @param {GajiPeriodeCreateManyAndReturnArgs} args - Arguments to create many GajiPeriodes.
+     * @example
+     * // Create many GajiPeriodes
+     * const gajiPeriode = await prisma.gajiPeriode.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GajiPeriodes and only return the `id`
+     * const gajiPeriodeWithIdOnly = await prisma.gajiPeriode.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GajiPeriodeCreateManyAndReturnArgs>(args?: SelectSubset<T, GajiPeriodeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GajiPeriode.
+     * @param {GajiPeriodeDeleteArgs} args - Arguments to delete one GajiPeriode.
+     * @example
+     * // Delete one GajiPeriode
+     * const GajiPeriode = await prisma.gajiPeriode.delete({
+     *   where: {
+     *     // ... filter to delete one GajiPeriode
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GajiPeriodeDeleteArgs>(args: SelectSubset<T, GajiPeriodeDeleteArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GajiPeriode.
+     * @param {GajiPeriodeUpdateArgs} args - Arguments to update one GajiPeriode.
+     * @example
+     * // Update one GajiPeriode
+     * const gajiPeriode = await prisma.gajiPeriode.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GajiPeriodeUpdateArgs>(args: SelectSubset<T, GajiPeriodeUpdateArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GajiPeriodes.
+     * @param {GajiPeriodeDeleteManyArgs} args - Arguments to filter GajiPeriodes to delete.
+     * @example
+     * // Delete a few GajiPeriodes
+     * const { count } = await prisma.gajiPeriode.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GajiPeriodeDeleteManyArgs>(args?: SelectSubset<T, GajiPeriodeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GajiPeriodes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiPeriodeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GajiPeriodes
+     * const gajiPeriode = await prisma.gajiPeriode.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GajiPeriodeUpdateManyArgs>(args: SelectSubset<T, GajiPeriodeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GajiPeriodes and returns the data updated in the database.
+     * @param {GajiPeriodeUpdateManyAndReturnArgs} args - Arguments to update many GajiPeriodes.
+     * @example
+     * // Update many GajiPeriodes
+     * const gajiPeriode = await prisma.gajiPeriode.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GajiPeriodes and only return the `id`
+     * const gajiPeriodeWithIdOnly = await prisma.gajiPeriode.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GajiPeriodeUpdateManyAndReturnArgs>(args: SelectSubset<T, GajiPeriodeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GajiPeriode.
+     * @param {GajiPeriodeUpsertArgs} args - Arguments to update or create a GajiPeriode.
+     * @example
+     * // Update or create a GajiPeriode
+     * const gajiPeriode = await prisma.gajiPeriode.upsert({
+     *   create: {
+     *     // ... data to create a GajiPeriode
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GajiPeriode we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GajiPeriodeUpsertArgs>(args: SelectSubset<T, GajiPeriodeUpsertArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GajiPeriodes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiPeriodeCountArgs} args - Arguments to filter GajiPeriodes to count.
+     * @example
+     * // Count the number of GajiPeriodes
+     * const count = await prisma.gajiPeriode.count({
+     *   where: {
+     *     // ... the filter for the GajiPeriodes we want to count
+     *   }
+     * })
+    **/
+    count<T extends GajiPeriodeCountArgs>(
+      args?: Subset<T, GajiPeriodeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GajiPeriodeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GajiPeriode.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiPeriodeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GajiPeriodeAggregateArgs>(args: Subset<T, GajiPeriodeAggregateArgs>): Prisma.PrismaPromise<GetGajiPeriodeAggregateType<T>>
+
+    /**
+     * Group by GajiPeriode.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiPeriodeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GajiPeriodeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GajiPeriodeGroupByArgs['orderBy'] }
+        : { orderBy?: GajiPeriodeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GajiPeriodeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGajiPeriodeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GajiPeriode model
+   */
+  readonly fields: GajiPeriodeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GajiPeriode.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GajiPeriodeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    slip<T extends GajiPeriode$slipArgs<ExtArgs> = {}>(args?: Subset<T, GajiPeriode$slipArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GajiPeriode model
+   */
+  interface GajiPeriodeFieldRefs {
+    readonly id: FieldRef<"GajiPeriode", 'String'>
+    readonly bulan: FieldRef<"GajiPeriode", 'String'>
+    readonly jenis: FieldRef<"GajiPeriode", 'String'>
+    readonly mulai: FieldRef<"GajiPeriode", 'DateTime'>
+    readonly sampai: FieldRef<"GajiPeriode", 'DateTime'>
+    readonly status: FieldRef<"GajiPeriode", 'String'>
+    readonly createdAt: FieldRef<"GajiPeriode", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GajiPeriode findUnique
+   */
+  export type GajiPeriodeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiPeriode to fetch.
+     */
+    where: GajiPeriodeWhereUniqueInput
+  }
+
+  /**
+   * GajiPeriode findUniqueOrThrow
+   */
+  export type GajiPeriodeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiPeriode to fetch.
+     */
+    where: GajiPeriodeWhereUniqueInput
+  }
+
+  /**
+   * GajiPeriode findFirst
+   */
+  export type GajiPeriodeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiPeriode to fetch.
+     */
+    where?: GajiPeriodeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiPeriodes to fetch.
+     */
+    orderBy?: GajiPeriodeOrderByWithRelationInput | GajiPeriodeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GajiPeriodes.
+     */
+    cursor?: GajiPeriodeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiPeriodes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiPeriodes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GajiPeriodes.
+     */
+    distinct?: GajiPeriodeScalarFieldEnum | GajiPeriodeScalarFieldEnum[]
+  }
+
+  /**
+   * GajiPeriode findFirstOrThrow
+   */
+  export type GajiPeriodeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiPeriode to fetch.
+     */
+    where?: GajiPeriodeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiPeriodes to fetch.
+     */
+    orderBy?: GajiPeriodeOrderByWithRelationInput | GajiPeriodeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GajiPeriodes.
+     */
+    cursor?: GajiPeriodeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiPeriodes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiPeriodes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GajiPeriodes.
+     */
+    distinct?: GajiPeriodeScalarFieldEnum | GajiPeriodeScalarFieldEnum[]
+  }
+
+  /**
+   * GajiPeriode findMany
+   */
+  export type GajiPeriodeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiPeriodes to fetch.
+     */
+    where?: GajiPeriodeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiPeriodes to fetch.
+     */
+    orderBy?: GajiPeriodeOrderByWithRelationInput | GajiPeriodeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GajiPeriodes.
+     */
+    cursor?: GajiPeriodeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiPeriodes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiPeriodes.
+     */
+    skip?: number
+    distinct?: GajiPeriodeScalarFieldEnum | GajiPeriodeScalarFieldEnum[]
+  }
+
+  /**
+   * GajiPeriode create
+   */
+  export type GajiPeriodeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GajiPeriode.
+     */
+    data: XOR<GajiPeriodeCreateInput, GajiPeriodeUncheckedCreateInput>
+  }
+
+  /**
+   * GajiPeriode createMany
+   */
+  export type GajiPeriodeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GajiPeriodes.
+     */
+    data: GajiPeriodeCreateManyInput | GajiPeriodeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GajiPeriode createManyAndReturn
+   */
+  export type GajiPeriodeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * The data used to create many GajiPeriodes.
+     */
+    data: GajiPeriodeCreateManyInput | GajiPeriodeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GajiPeriode update
+   */
+  export type GajiPeriodeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GajiPeriode.
+     */
+    data: XOR<GajiPeriodeUpdateInput, GajiPeriodeUncheckedUpdateInput>
+    /**
+     * Choose, which GajiPeriode to update.
+     */
+    where: GajiPeriodeWhereUniqueInput
+  }
+
+  /**
+   * GajiPeriode updateMany
+   */
+  export type GajiPeriodeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GajiPeriodes.
+     */
+    data: XOR<GajiPeriodeUpdateManyMutationInput, GajiPeriodeUncheckedUpdateManyInput>
+    /**
+     * Filter which GajiPeriodes to update
+     */
+    where?: GajiPeriodeWhereInput
+    /**
+     * Limit how many GajiPeriodes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GajiPeriode updateManyAndReturn
+   */
+  export type GajiPeriodeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * The data used to update GajiPeriodes.
+     */
+    data: XOR<GajiPeriodeUpdateManyMutationInput, GajiPeriodeUncheckedUpdateManyInput>
+    /**
+     * Filter which GajiPeriodes to update
+     */
+    where?: GajiPeriodeWhereInput
+    /**
+     * Limit how many GajiPeriodes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GajiPeriode upsert
+   */
+  export type GajiPeriodeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GajiPeriode to update in case it exists.
+     */
+    where: GajiPeriodeWhereUniqueInput
+    /**
+     * In case the GajiPeriode found by the `where` argument doesn't exist, create a new GajiPeriode with this data.
+     */
+    create: XOR<GajiPeriodeCreateInput, GajiPeriodeUncheckedCreateInput>
+    /**
+     * In case the GajiPeriode was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GajiPeriodeUpdateInput, GajiPeriodeUncheckedUpdateInput>
+  }
+
+  /**
+   * GajiPeriode delete
+   */
+  export type GajiPeriodeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+    /**
+     * Filter which GajiPeriode to delete.
+     */
+    where: GajiPeriodeWhereUniqueInput
+  }
+
+  /**
+   * GajiPeriode deleteMany
+   */
+  export type GajiPeriodeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GajiPeriodes to delete
+     */
+    where?: GajiPeriodeWhereInput
+    /**
+     * Limit how many GajiPeriodes to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GajiPeriode.slip
+   */
+  export type GajiPeriode$slipArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    where?: GajiSlipWhereInput
+    orderBy?: GajiSlipOrderByWithRelationInput | GajiSlipOrderByWithRelationInput[]
+    cursor?: GajiSlipWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: GajiSlipScalarFieldEnum | GajiSlipScalarFieldEnum[]
+  }
+
+  /**
+   * GajiPeriode without action
+   */
+  export type GajiPeriodeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiPeriode
+     */
+    select?: GajiPeriodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiPeriode
+     */
+    omit?: GajiPeriodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiPeriodeInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model GajiSlip
+   */
+
+  export type AggregateGajiSlip = {
+    _count: GajiSlipCountAggregateOutputType | null
+    _avg: GajiSlipAvgAggregateOutputType | null
+    _sum: GajiSlipSumAggregateOutputType | null
+    _min: GajiSlipMinAggregateOutputType | null
+    _max: GajiSlipMaxAggregateOutputType | null
+  }
+
+  export type GajiSlipAvgAggregateOutputType = {
+    neto: number | null
+  }
+
+  export type GajiSlipSumAggregateOutputType = {
+    neto: number | null
+  }
+
+  export type GajiSlipMinAggregateOutputType = {
+    id: string | null
+    periodeId: string | null
+    userId: string | null
+    neto: number | null
+    kirimAt: Date | null
+  }
+
+  export type GajiSlipMaxAggregateOutputType = {
+    id: string | null
+    periodeId: string | null
+    userId: string | null
+    neto: number | null
+    kirimAt: Date | null
+  }
+
+  export type GajiSlipCountAggregateOutputType = {
+    id: number
+    periodeId: number
+    userId: number
+    input: number
+    rincian: number
+    neto: number
+    kirimAt: number
+    _all: number
+  }
+
+
+  export type GajiSlipAvgAggregateInputType = {
+    neto?: true
+  }
+
+  export type GajiSlipSumAggregateInputType = {
+    neto?: true
+  }
+
+  export type GajiSlipMinAggregateInputType = {
+    id?: true
+    periodeId?: true
+    userId?: true
+    neto?: true
+    kirimAt?: true
+  }
+
+  export type GajiSlipMaxAggregateInputType = {
+    id?: true
+    periodeId?: true
+    userId?: true
+    neto?: true
+    kirimAt?: true
+  }
+
+  export type GajiSlipCountAggregateInputType = {
+    id?: true
+    periodeId?: true
+    userId?: true
+    input?: true
+    rincian?: true
+    neto?: true
+    kirimAt?: true
+    _all?: true
+  }
+
+  export type GajiSlipAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GajiSlip to aggregate.
+     */
+    where?: GajiSlipWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiSlips to fetch.
+     */
+    orderBy?: GajiSlipOrderByWithRelationInput | GajiSlipOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: GajiSlipWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiSlips from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiSlips.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned GajiSlips
+    **/
+    _count?: true | GajiSlipCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: GajiSlipAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: GajiSlipSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: GajiSlipMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: GajiSlipMaxAggregateInputType
+  }
+
+  export type GetGajiSlipAggregateType<T extends GajiSlipAggregateArgs> = {
+        [P in keyof T & keyof AggregateGajiSlip]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateGajiSlip[P]>
+      : GetScalarType<T[P], AggregateGajiSlip[P]>
+  }
+
+
+
+
+  export type GajiSlipGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GajiSlipWhereInput
+    orderBy?: GajiSlipOrderByWithAggregationInput | GajiSlipOrderByWithAggregationInput[]
+    by: GajiSlipScalarFieldEnum[] | GajiSlipScalarFieldEnum
+    having?: GajiSlipScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: GajiSlipCountAggregateInputType | true
+    _avg?: GajiSlipAvgAggregateInputType
+    _sum?: GajiSlipSumAggregateInputType
+    _min?: GajiSlipMinAggregateInputType
+    _max?: GajiSlipMaxAggregateInputType
+  }
+
+  export type GajiSlipGroupByOutputType = {
+    id: string
+    periodeId: string
+    userId: string
+    input: JsonValue
+    rincian: JsonValue
+    neto: number
+    kirimAt: Date | null
+    _count: GajiSlipCountAggregateOutputType | null
+    _avg: GajiSlipAvgAggregateOutputType | null
+    _sum: GajiSlipSumAggregateOutputType | null
+    _min: GajiSlipMinAggregateOutputType | null
+    _max: GajiSlipMaxAggregateOutputType | null
+  }
+
+  type GetGajiSlipGroupByPayload<T extends GajiSlipGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<GajiSlipGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof GajiSlipGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], GajiSlipGroupByOutputType[P]>
+            : GetScalarType<T[P], GajiSlipGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type GajiSlipSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodeId?: boolean
+    userId?: boolean
+    input?: boolean
+    rincian?: boolean
+    neto?: boolean
+    kirimAt?: boolean
+    periode?: boolean | GajiPeriodeDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gajiSlip"]>
+
+  export type GajiSlipSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodeId?: boolean
+    userId?: boolean
+    input?: boolean
+    rincian?: boolean
+    neto?: boolean
+    kirimAt?: boolean
+    periode?: boolean | GajiPeriodeDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gajiSlip"]>
+
+  export type GajiSlipSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodeId?: boolean
+    userId?: boolean
+    input?: boolean
+    rincian?: boolean
+    neto?: boolean
+    kirimAt?: boolean
+    periode?: boolean | GajiPeriodeDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gajiSlip"]>
+
+  export type GajiSlipSelectScalar = {
+    id?: boolean
+    periodeId?: boolean
+    userId?: boolean
+    input?: boolean
+    rincian?: boolean
+    neto?: boolean
+    kirimAt?: boolean
+  }
+
+  export type GajiSlipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "periodeId" | "userId" | "input" | "rincian" | "neto" | "kirimAt", ExtArgs["result"]["gajiSlip"]>
+  export type GajiSlipInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    periode?: boolean | GajiPeriodeDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GajiSlipIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    periode?: boolean | GajiPeriodeDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type GajiSlipIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    periode?: boolean | GajiPeriodeDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $GajiSlipPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GajiSlip"
+    objects: {
+      periode: Prisma.$GajiPeriodePayload<ExtArgs>
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      periodeId: string
+      userId: string
+      input: Prisma.JsonValue
+      rincian: Prisma.JsonValue
+      neto: number
+      kirimAt: Date | null
+    }, ExtArgs["result"]["gajiSlip"]>
+    composites: {}
+  }
+
+  type GajiSlipGetPayload<S extends boolean | null | undefined | GajiSlipDefaultArgs> = $Result.GetResult<Prisma.$GajiSlipPayload, S>
+
+  type GajiSlipCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GajiSlipFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GajiSlipCountAggregateInputType | true
+    }
+
+  export interface GajiSlipDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GajiSlip'], meta: { name: 'GajiSlip' } }
+    /**
+     * Find zero or one GajiSlip that matches the filter.
+     * @param {GajiSlipFindUniqueArgs} args - Arguments to find a GajiSlip
+     * @example
+     * // Get one GajiSlip
+     * const gajiSlip = await prisma.gajiSlip.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GajiSlipFindUniqueArgs>(args: SelectSubset<T, GajiSlipFindUniqueArgs<ExtArgs>>): Prisma__GajiSlipClient<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GajiSlip that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GajiSlipFindUniqueOrThrowArgs} args - Arguments to find a GajiSlip
+     * @example
+     * // Get one GajiSlip
+     * const gajiSlip = await prisma.gajiSlip.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GajiSlipFindUniqueOrThrowArgs>(args: SelectSubset<T, GajiSlipFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GajiSlipClient<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GajiSlip that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiSlipFindFirstArgs} args - Arguments to find a GajiSlip
+     * @example
+     * // Get one GajiSlip
+     * const gajiSlip = await prisma.gajiSlip.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GajiSlipFindFirstArgs>(args?: SelectSubset<T, GajiSlipFindFirstArgs<ExtArgs>>): Prisma__GajiSlipClient<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GajiSlip that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiSlipFindFirstOrThrowArgs} args - Arguments to find a GajiSlip
+     * @example
+     * // Get one GajiSlip
+     * const gajiSlip = await prisma.gajiSlip.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GajiSlipFindFirstOrThrowArgs>(args?: SelectSubset<T, GajiSlipFindFirstOrThrowArgs<ExtArgs>>): Prisma__GajiSlipClient<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GajiSlips that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiSlipFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GajiSlips
+     * const gajiSlips = await prisma.gajiSlip.findMany()
+     * 
+     * // Get first 10 GajiSlips
+     * const gajiSlips = await prisma.gajiSlip.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const gajiSlipWithIdOnly = await prisma.gajiSlip.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GajiSlipFindManyArgs>(args?: SelectSubset<T, GajiSlipFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GajiSlip.
+     * @param {GajiSlipCreateArgs} args - Arguments to create a GajiSlip.
+     * @example
+     * // Create one GajiSlip
+     * const GajiSlip = await prisma.gajiSlip.create({
+     *   data: {
+     *     // ... data to create a GajiSlip
+     *   }
+     * })
+     * 
+     */
+    create<T extends GajiSlipCreateArgs>(args: SelectSubset<T, GajiSlipCreateArgs<ExtArgs>>): Prisma__GajiSlipClient<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GajiSlips.
+     * @param {GajiSlipCreateManyArgs} args - Arguments to create many GajiSlips.
+     * @example
+     * // Create many GajiSlips
+     * const gajiSlip = await prisma.gajiSlip.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GajiSlipCreateManyArgs>(args?: SelectSubset<T, GajiSlipCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GajiSlips and returns the data saved in the database.
+     * @param {GajiSlipCreateManyAndReturnArgs} args - Arguments to create many GajiSlips.
+     * @example
+     * // Create many GajiSlips
+     * const gajiSlip = await prisma.gajiSlip.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GajiSlips and only return the `id`
+     * const gajiSlipWithIdOnly = await prisma.gajiSlip.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GajiSlipCreateManyAndReturnArgs>(args?: SelectSubset<T, GajiSlipCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GajiSlip.
+     * @param {GajiSlipDeleteArgs} args - Arguments to delete one GajiSlip.
+     * @example
+     * // Delete one GajiSlip
+     * const GajiSlip = await prisma.gajiSlip.delete({
+     *   where: {
+     *     // ... filter to delete one GajiSlip
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GajiSlipDeleteArgs>(args: SelectSubset<T, GajiSlipDeleteArgs<ExtArgs>>): Prisma__GajiSlipClient<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GajiSlip.
+     * @param {GajiSlipUpdateArgs} args - Arguments to update one GajiSlip.
+     * @example
+     * // Update one GajiSlip
+     * const gajiSlip = await prisma.gajiSlip.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GajiSlipUpdateArgs>(args: SelectSubset<T, GajiSlipUpdateArgs<ExtArgs>>): Prisma__GajiSlipClient<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GajiSlips.
+     * @param {GajiSlipDeleteManyArgs} args - Arguments to filter GajiSlips to delete.
+     * @example
+     * // Delete a few GajiSlips
+     * const { count } = await prisma.gajiSlip.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GajiSlipDeleteManyArgs>(args?: SelectSubset<T, GajiSlipDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GajiSlips.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiSlipUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GajiSlips
+     * const gajiSlip = await prisma.gajiSlip.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GajiSlipUpdateManyArgs>(args: SelectSubset<T, GajiSlipUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GajiSlips and returns the data updated in the database.
+     * @param {GajiSlipUpdateManyAndReturnArgs} args - Arguments to update many GajiSlips.
+     * @example
+     * // Update many GajiSlips
+     * const gajiSlip = await prisma.gajiSlip.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GajiSlips and only return the `id`
+     * const gajiSlipWithIdOnly = await prisma.gajiSlip.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GajiSlipUpdateManyAndReturnArgs>(args: SelectSubset<T, GajiSlipUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GajiSlip.
+     * @param {GajiSlipUpsertArgs} args - Arguments to update or create a GajiSlip.
+     * @example
+     * // Update or create a GajiSlip
+     * const gajiSlip = await prisma.gajiSlip.upsert({
+     *   create: {
+     *     // ... data to create a GajiSlip
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GajiSlip we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GajiSlipUpsertArgs>(args: SelectSubset<T, GajiSlipUpsertArgs<ExtArgs>>): Prisma__GajiSlipClient<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GajiSlips.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiSlipCountArgs} args - Arguments to filter GajiSlips to count.
+     * @example
+     * // Count the number of GajiSlips
+     * const count = await prisma.gajiSlip.count({
+     *   where: {
+     *     // ... the filter for the GajiSlips we want to count
+     *   }
+     * })
+    **/
+    count<T extends GajiSlipCountArgs>(
+      args?: Subset<T, GajiSlipCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GajiSlipCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GajiSlip.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiSlipAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GajiSlipAggregateArgs>(args: Subset<T, GajiSlipAggregateArgs>): Prisma.PrismaPromise<GetGajiSlipAggregateType<T>>
+
+    /**
+     * Group by GajiSlip.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GajiSlipGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GajiSlipGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GajiSlipGroupByArgs['orderBy'] }
+        : { orderBy?: GajiSlipGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GajiSlipGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGajiSlipGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GajiSlip model
+   */
+  readonly fields: GajiSlipFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GajiSlip.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GajiSlipClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    periode<T extends GajiPeriodeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GajiPeriodeDefaultArgs<ExtArgs>>): Prisma__GajiPeriodeClient<$Result.GetResult<Prisma.$GajiPeriodePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GajiSlip model
+   */
+  interface GajiSlipFieldRefs {
+    readonly id: FieldRef<"GajiSlip", 'String'>
+    readonly periodeId: FieldRef<"GajiSlip", 'String'>
+    readonly userId: FieldRef<"GajiSlip", 'String'>
+    readonly input: FieldRef<"GajiSlip", 'Json'>
+    readonly rincian: FieldRef<"GajiSlip", 'Json'>
+    readonly neto: FieldRef<"GajiSlip", 'Int'>
+    readonly kirimAt: FieldRef<"GajiSlip", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GajiSlip findUnique
+   */
+  export type GajiSlipFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiSlip to fetch.
+     */
+    where: GajiSlipWhereUniqueInput
+  }
+
+  /**
+   * GajiSlip findUniqueOrThrow
+   */
+  export type GajiSlipFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiSlip to fetch.
+     */
+    where: GajiSlipWhereUniqueInput
+  }
+
+  /**
+   * GajiSlip findFirst
+   */
+  export type GajiSlipFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiSlip to fetch.
+     */
+    where?: GajiSlipWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiSlips to fetch.
+     */
+    orderBy?: GajiSlipOrderByWithRelationInput | GajiSlipOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GajiSlips.
+     */
+    cursor?: GajiSlipWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiSlips from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiSlips.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GajiSlips.
+     */
+    distinct?: GajiSlipScalarFieldEnum | GajiSlipScalarFieldEnum[]
+  }
+
+  /**
+   * GajiSlip findFirstOrThrow
+   */
+  export type GajiSlipFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiSlip to fetch.
+     */
+    where?: GajiSlipWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiSlips to fetch.
+     */
+    orderBy?: GajiSlipOrderByWithRelationInput | GajiSlipOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GajiSlips.
+     */
+    cursor?: GajiSlipWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiSlips from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiSlips.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GajiSlips.
+     */
+    distinct?: GajiSlipScalarFieldEnum | GajiSlipScalarFieldEnum[]
+  }
+
+  /**
+   * GajiSlip findMany
+   */
+  export type GajiSlipFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * Filter, which GajiSlips to fetch.
+     */
+    where?: GajiSlipWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GajiSlips to fetch.
+     */
+    orderBy?: GajiSlipOrderByWithRelationInput | GajiSlipOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GajiSlips.
+     */
+    cursor?: GajiSlipWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GajiSlips from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GajiSlips.
+     */
+    skip?: number
+    distinct?: GajiSlipScalarFieldEnum | GajiSlipScalarFieldEnum[]
+  }
+
+  /**
+   * GajiSlip create
+   */
+  export type GajiSlipCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GajiSlip.
+     */
+    data: XOR<GajiSlipCreateInput, GajiSlipUncheckedCreateInput>
+  }
+
+  /**
+   * GajiSlip createMany
+   */
+  export type GajiSlipCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GajiSlips.
+     */
+    data: GajiSlipCreateManyInput | GajiSlipCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * GajiSlip createManyAndReturn
+   */
+  export type GajiSlipCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * The data used to create many GajiSlips.
+     */
+    data: GajiSlipCreateManyInput | GajiSlipCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GajiSlip update
+   */
+  export type GajiSlipUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GajiSlip.
+     */
+    data: XOR<GajiSlipUpdateInput, GajiSlipUncheckedUpdateInput>
+    /**
+     * Choose, which GajiSlip to update.
+     */
+    where: GajiSlipWhereUniqueInput
+  }
+
+  /**
+   * GajiSlip updateMany
+   */
+  export type GajiSlipUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GajiSlips.
+     */
+    data: XOR<GajiSlipUpdateManyMutationInput, GajiSlipUncheckedUpdateManyInput>
+    /**
+     * Filter which GajiSlips to update
+     */
+    where?: GajiSlipWhereInput
+    /**
+     * Limit how many GajiSlips to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GajiSlip updateManyAndReturn
+   */
+  export type GajiSlipUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * The data used to update GajiSlips.
+     */
+    data: XOR<GajiSlipUpdateManyMutationInput, GajiSlipUncheckedUpdateManyInput>
+    /**
+     * Filter which GajiSlips to update
+     */
+    where?: GajiSlipWhereInput
+    /**
+     * Limit how many GajiSlips to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * GajiSlip upsert
+   */
+  export type GajiSlipUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GajiSlip to update in case it exists.
+     */
+    where: GajiSlipWhereUniqueInput
+    /**
+     * In case the GajiSlip found by the `where` argument doesn't exist, create a new GajiSlip with this data.
+     */
+    create: XOR<GajiSlipCreateInput, GajiSlipUncheckedCreateInput>
+    /**
+     * In case the GajiSlip was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GajiSlipUpdateInput, GajiSlipUncheckedUpdateInput>
+  }
+
+  /**
+   * GajiSlip delete
+   */
+  export type GajiSlipDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+    /**
+     * Filter which GajiSlip to delete.
+     */
+    where: GajiSlipWhereUniqueInput
+  }
+
+  /**
+   * GajiSlip deleteMany
+   */
+  export type GajiSlipDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GajiSlips to delete
+     */
+    where?: GajiSlipWhereInput
+    /**
+     * Limit how many GajiSlips to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GajiSlip without action
+   */
+  export type GajiSlipDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GajiSlip
+     */
+    select?: GajiSlipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GajiSlip
+     */
+    omit?: GajiSlipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GajiSlipInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Kasbon
+   */
+
+  export type AggregateKasbon = {
+    _count: KasbonCountAggregateOutputType | null
+    _avg: KasbonAvgAggregateOutputType | null
+    _sum: KasbonSumAggregateOutputType | null
+    _min: KasbonMinAggregateOutputType | null
+    _max: KasbonMaxAggregateOutputType | null
+  }
+
+  export type KasbonAvgAggregateOutputType = {
+    jumlah: number | null
+    cicilan: number | null
+    sisa: number | null
+  }
+
+  export type KasbonSumAggregateOutputType = {
+    jumlah: number | null
+    cicilan: number | null
+    sisa: number | null
+  }
+
+  export type KasbonMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    tanggal: Date | null
+    jumlah: number | null
+    cicilan: number | null
+    sisa: number | null
+    ket: string | null
+    oleh: string | null
+  }
+
+  export type KasbonMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    tanggal: Date | null
+    jumlah: number | null
+    cicilan: number | null
+    sisa: number | null
+    ket: string | null
+    oleh: string | null
+  }
+
+  export type KasbonCountAggregateOutputType = {
+    id: number
+    userId: number
+    tanggal: number
+    jumlah: number
+    cicilan: number
+    sisa: number
+    ket: number
+    oleh: number
+    _all: number
+  }
+
+
+  export type KasbonAvgAggregateInputType = {
+    jumlah?: true
+    cicilan?: true
+    sisa?: true
+  }
+
+  export type KasbonSumAggregateInputType = {
+    jumlah?: true
+    cicilan?: true
+    sisa?: true
+  }
+
+  export type KasbonMinAggregateInputType = {
+    id?: true
+    userId?: true
+    tanggal?: true
+    jumlah?: true
+    cicilan?: true
+    sisa?: true
+    ket?: true
+    oleh?: true
+  }
+
+  export type KasbonMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    tanggal?: true
+    jumlah?: true
+    cicilan?: true
+    sisa?: true
+    ket?: true
+    oleh?: true
+  }
+
+  export type KasbonCountAggregateInputType = {
+    id?: true
+    userId?: true
+    tanggal?: true
+    jumlah?: true
+    cicilan?: true
+    sisa?: true
+    ket?: true
+    oleh?: true
+    _all?: true
+  }
+
+  export type KasbonAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Kasbon to aggregate.
+     */
+    where?: KasbonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Kasbons to fetch.
+     */
+    orderBy?: KasbonOrderByWithRelationInput | KasbonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: KasbonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Kasbons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Kasbons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Kasbons
+    **/
+    _count?: true | KasbonCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: KasbonAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: KasbonSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: KasbonMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: KasbonMaxAggregateInputType
+  }
+
+  export type GetKasbonAggregateType<T extends KasbonAggregateArgs> = {
+        [P in keyof T & keyof AggregateKasbon]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateKasbon[P]>
+      : GetScalarType<T[P], AggregateKasbon[P]>
+  }
+
+
+
+
+  export type KasbonGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: KasbonWhereInput
+    orderBy?: KasbonOrderByWithAggregationInput | KasbonOrderByWithAggregationInput[]
+    by: KasbonScalarFieldEnum[] | KasbonScalarFieldEnum
+    having?: KasbonScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: KasbonCountAggregateInputType | true
+    _avg?: KasbonAvgAggregateInputType
+    _sum?: KasbonSumAggregateInputType
+    _min?: KasbonMinAggregateInputType
+    _max?: KasbonMaxAggregateInputType
+  }
+
+  export type KasbonGroupByOutputType = {
+    id: string
+    userId: string
+    tanggal: Date
+    jumlah: number
+    cicilan: number
+    sisa: number
+    ket: string | null
+    oleh: string | null
+    _count: KasbonCountAggregateOutputType | null
+    _avg: KasbonAvgAggregateOutputType | null
+    _sum: KasbonSumAggregateOutputType | null
+    _min: KasbonMinAggregateOutputType | null
+    _max: KasbonMaxAggregateOutputType | null
+  }
+
+  type GetKasbonGroupByPayload<T extends KasbonGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<KasbonGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof KasbonGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], KasbonGroupByOutputType[P]>
+            : GetScalarType<T[P], KasbonGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type KasbonSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    tanggal?: boolean
+    jumlah?: boolean
+    cicilan?: boolean
+    sisa?: boolean
+    ket?: boolean
+    oleh?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["kasbon"]>
+
+  export type KasbonSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    tanggal?: boolean
+    jumlah?: boolean
+    cicilan?: boolean
+    sisa?: boolean
+    ket?: boolean
+    oleh?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["kasbon"]>
+
+  export type KasbonSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    tanggal?: boolean
+    jumlah?: boolean
+    cicilan?: boolean
+    sisa?: boolean
+    ket?: boolean
+    oleh?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["kasbon"]>
+
+  export type KasbonSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    tanggal?: boolean
+    jumlah?: boolean
+    cicilan?: boolean
+    sisa?: boolean
+    ket?: boolean
+    oleh?: boolean
+  }
+
+  export type KasbonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "tanggal" | "jumlah" | "cicilan" | "sisa" | "ket" | "oleh", ExtArgs["result"]["kasbon"]>
+  export type KasbonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type KasbonIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type KasbonIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $KasbonPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Kasbon"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      tanggal: Date
+      jumlah: number
+      cicilan: number
+      sisa: number
+      ket: string | null
+      oleh: string | null
+    }, ExtArgs["result"]["kasbon"]>
+    composites: {}
+  }
+
+  type KasbonGetPayload<S extends boolean | null | undefined | KasbonDefaultArgs> = $Result.GetResult<Prisma.$KasbonPayload, S>
+
+  type KasbonCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<KasbonFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: KasbonCountAggregateInputType | true
+    }
+
+  export interface KasbonDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Kasbon'], meta: { name: 'Kasbon' } }
+    /**
+     * Find zero or one Kasbon that matches the filter.
+     * @param {KasbonFindUniqueArgs} args - Arguments to find a Kasbon
+     * @example
+     * // Get one Kasbon
+     * const kasbon = await prisma.kasbon.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends KasbonFindUniqueArgs>(args: SelectSubset<T, KasbonFindUniqueArgs<ExtArgs>>): Prisma__KasbonClient<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Kasbon that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {KasbonFindUniqueOrThrowArgs} args - Arguments to find a Kasbon
+     * @example
+     * // Get one Kasbon
+     * const kasbon = await prisma.kasbon.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends KasbonFindUniqueOrThrowArgs>(args: SelectSubset<T, KasbonFindUniqueOrThrowArgs<ExtArgs>>): Prisma__KasbonClient<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Kasbon that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KasbonFindFirstArgs} args - Arguments to find a Kasbon
+     * @example
+     * // Get one Kasbon
+     * const kasbon = await prisma.kasbon.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends KasbonFindFirstArgs>(args?: SelectSubset<T, KasbonFindFirstArgs<ExtArgs>>): Prisma__KasbonClient<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Kasbon that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KasbonFindFirstOrThrowArgs} args - Arguments to find a Kasbon
+     * @example
+     * // Get one Kasbon
+     * const kasbon = await prisma.kasbon.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends KasbonFindFirstOrThrowArgs>(args?: SelectSubset<T, KasbonFindFirstOrThrowArgs<ExtArgs>>): Prisma__KasbonClient<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Kasbons that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KasbonFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Kasbons
+     * const kasbons = await prisma.kasbon.findMany()
+     * 
+     * // Get first 10 Kasbons
+     * const kasbons = await prisma.kasbon.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const kasbonWithIdOnly = await prisma.kasbon.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends KasbonFindManyArgs>(args?: SelectSubset<T, KasbonFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Kasbon.
+     * @param {KasbonCreateArgs} args - Arguments to create a Kasbon.
+     * @example
+     * // Create one Kasbon
+     * const Kasbon = await prisma.kasbon.create({
+     *   data: {
+     *     // ... data to create a Kasbon
+     *   }
+     * })
+     * 
+     */
+    create<T extends KasbonCreateArgs>(args: SelectSubset<T, KasbonCreateArgs<ExtArgs>>): Prisma__KasbonClient<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Kasbons.
+     * @param {KasbonCreateManyArgs} args - Arguments to create many Kasbons.
+     * @example
+     * // Create many Kasbons
+     * const kasbon = await prisma.kasbon.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends KasbonCreateManyArgs>(args?: SelectSubset<T, KasbonCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Kasbons and returns the data saved in the database.
+     * @param {KasbonCreateManyAndReturnArgs} args - Arguments to create many Kasbons.
+     * @example
+     * // Create many Kasbons
+     * const kasbon = await prisma.kasbon.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Kasbons and only return the `id`
+     * const kasbonWithIdOnly = await prisma.kasbon.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends KasbonCreateManyAndReturnArgs>(args?: SelectSubset<T, KasbonCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Kasbon.
+     * @param {KasbonDeleteArgs} args - Arguments to delete one Kasbon.
+     * @example
+     * // Delete one Kasbon
+     * const Kasbon = await prisma.kasbon.delete({
+     *   where: {
+     *     // ... filter to delete one Kasbon
+     *   }
+     * })
+     * 
+     */
+    delete<T extends KasbonDeleteArgs>(args: SelectSubset<T, KasbonDeleteArgs<ExtArgs>>): Prisma__KasbonClient<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Kasbon.
+     * @param {KasbonUpdateArgs} args - Arguments to update one Kasbon.
+     * @example
+     * // Update one Kasbon
+     * const kasbon = await prisma.kasbon.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends KasbonUpdateArgs>(args: SelectSubset<T, KasbonUpdateArgs<ExtArgs>>): Prisma__KasbonClient<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Kasbons.
+     * @param {KasbonDeleteManyArgs} args - Arguments to filter Kasbons to delete.
+     * @example
+     * // Delete a few Kasbons
+     * const { count } = await prisma.kasbon.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends KasbonDeleteManyArgs>(args?: SelectSubset<T, KasbonDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Kasbons.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KasbonUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Kasbons
+     * const kasbon = await prisma.kasbon.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends KasbonUpdateManyArgs>(args: SelectSubset<T, KasbonUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Kasbons and returns the data updated in the database.
+     * @param {KasbonUpdateManyAndReturnArgs} args - Arguments to update many Kasbons.
+     * @example
+     * // Update many Kasbons
+     * const kasbon = await prisma.kasbon.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Kasbons and only return the `id`
+     * const kasbonWithIdOnly = await prisma.kasbon.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends KasbonUpdateManyAndReturnArgs>(args: SelectSubset<T, KasbonUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Kasbon.
+     * @param {KasbonUpsertArgs} args - Arguments to update or create a Kasbon.
+     * @example
+     * // Update or create a Kasbon
+     * const kasbon = await prisma.kasbon.upsert({
+     *   create: {
+     *     // ... data to create a Kasbon
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Kasbon we want to update
+     *   }
+     * })
+     */
+    upsert<T extends KasbonUpsertArgs>(args: SelectSubset<T, KasbonUpsertArgs<ExtArgs>>): Prisma__KasbonClient<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Kasbons.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KasbonCountArgs} args - Arguments to filter Kasbons to count.
+     * @example
+     * // Count the number of Kasbons
+     * const count = await prisma.kasbon.count({
+     *   where: {
+     *     // ... the filter for the Kasbons we want to count
+     *   }
+     * })
+    **/
+    count<T extends KasbonCountArgs>(
+      args?: Subset<T, KasbonCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], KasbonCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Kasbon.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KasbonAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends KasbonAggregateArgs>(args: Subset<T, KasbonAggregateArgs>): Prisma.PrismaPromise<GetKasbonAggregateType<T>>
+
+    /**
+     * Group by Kasbon.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KasbonGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends KasbonGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: KasbonGroupByArgs['orderBy'] }
+        : { orderBy?: KasbonGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, KasbonGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetKasbonGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Kasbon model
+   */
+  readonly fields: KasbonFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Kasbon.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__KasbonClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Kasbon model
+   */
+  interface KasbonFieldRefs {
+    readonly id: FieldRef<"Kasbon", 'String'>
+    readonly userId: FieldRef<"Kasbon", 'String'>
+    readonly tanggal: FieldRef<"Kasbon", 'DateTime'>
+    readonly jumlah: FieldRef<"Kasbon", 'Int'>
+    readonly cicilan: FieldRef<"Kasbon", 'Int'>
+    readonly sisa: FieldRef<"Kasbon", 'Int'>
+    readonly ket: FieldRef<"Kasbon", 'String'>
+    readonly oleh: FieldRef<"Kasbon", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Kasbon findUnique
+   */
+  export type KasbonFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * Filter, which Kasbon to fetch.
+     */
+    where: KasbonWhereUniqueInput
+  }
+
+  /**
+   * Kasbon findUniqueOrThrow
+   */
+  export type KasbonFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * Filter, which Kasbon to fetch.
+     */
+    where: KasbonWhereUniqueInput
+  }
+
+  /**
+   * Kasbon findFirst
+   */
+  export type KasbonFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * Filter, which Kasbon to fetch.
+     */
+    where?: KasbonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Kasbons to fetch.
+     */
+    orderBy?: KasbonOrderByWithRelationInput | KasbonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Kasbons.
+     */
+    cursor?: KasbonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Kasbons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Kasbons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Kasbons.
+     */
+    distinct?: KasbonScalarFieldEnum | KasbonScalarFieldEnum[]
+  }
+
+  /**
+   * Kasbon findFirstOrThrow
+   */
+  export type KasbonFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * Filter, which Kasbon to fetch.
+     */
+    where?: KasbonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Kasbons to fetch.
+     */
+    orderBy?: KasbonOrderByWithRelationInput | KasbonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Kasbons.
+     */
+    cursor?: KasbonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Kasbons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Kasbons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Kasbons.
+     */
+    distinct?: KasbonScalarFieldEnum | KasbonScalarFieldEnum[]
+  }
+
+  /**
+   * Kasbon findMany
+   */
+  export type KasbonFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * Filter, which Kasbons to fetch.
+     */
+    where?: KasbonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Kasbons to fetch.
+     */
+    orderBy?: KasbonOrderByWithRelationInput | KasbonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Kasbons.
+     */
+    cursor?: KasbonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Kasbons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Kasbons.
+     */
+    skip?: number
+    distinct?: KasbonScalarFieldEnum | KasbonScalarFieldEnum[]
+  }
+
+  /**
+   * Kasbon create
+   */
+  export type KasbonCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Kasbon.
+     */
+    data: XOR<KasbonCreateInput, KasbonUncheckedCreateInput>
+  }
+
+  /**
+   * Kasbon createMany
+   */
+  export type KasbonCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Kasbons.
+     */
+    data: KasbonCreateManyInput | KasbonCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Kasbon createManyAndReturn
+   */
+  export type KasbonCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * The data used to create many Kasbons.
+     */
+    data: KasbonCreateManyInput | KasbonCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Kasbon update
+   */
+  export type KasbonUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Kasbon.
+     */
+    data: XOR<KasbonUpdateInput, KasbonUncheckedUpdateInput>
+    /**
+     * Choose, which Kasbon to update.
+     */
+    where: KasbonWhereUniqueInput
+  }
+
+  /**
+   * Kasbon updateMany
+   */
+  export type KasbonUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Kasbons.
+     */
+    data: XOR<KasbonUpdateManyMutationInput, KasbonUncheckedUpdateManyInput>
+    /**
+     * Filter which Kasbons to update
+     */
+    where?: KasbonWhereInput
+    /**
+     * Limit how many Kasbons to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Kasbon updateManyAndReturn
+   */
+  export type KasbonUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * The data used to update Kasbons.
+     */
+    data: XOR<KasbonUpdateManyMutationInput, KasbonUncheckedUpdateManyInput>
+    /**
+     * Filter which Kasbons to update
+     */
+    where?: KasbonWhereInput
+    /**
+     * Limit how many Kasbons to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Kasbon upsert
+   */
+  export type KasbonUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Kasbon to update in case it exists.
+     */
+    where: KasbonWhereUniqueInput
+    /**
+     * In case the Kasbon found by the `where` argument doesn't exist, create a new Kasbon with this data.
+     */
+    create: XOR<KasbonCreateInput, KasbonUncheckedCreateInput>
+    /**
+     * In case the Kasbon was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<KasbonUpdateInput, KasbonUncheckedUpdateInput>
+  }
+
+  /**
+   * Kasbon delete
+   */
+  export type KasbonDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+    /**
+     * Filter which Kasbon to delete.
+     */
+    where: KasbonWhereUniqueInput
+  }
+
+  /**
+   * Kasbon deleteMany
+   */
+  export type KasbonDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Kasbons to delete
+     */
+    where?: KasbonWhereInput
+    /**
+     * Limit how many Kasbons to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Kasbon without action
+   */
+  export type KasbonDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Kasbon
+     */
+    select?: KasbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Kasbon
+     */
+    omit?: KasbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KasbonInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -144075,6 +149086,63 @@ export namespace Prisma {
   export type CounterMesinScalarFieldEnum = (typeof CounterMesinScalarFieldEnum)[keyof typeof CounterMesinScalarFieldEnum]
 
 
+  export const GajiProfilScalarFieldEnum: {
+    userId: 'userId',
+    gajiPokok: 'gajiPokok',
+    tunjangan: 'tunjangan',
+    ptkp: 'ptkp',
+    npwp: 'npwp',
+    bpjsKes: 'bpjsKes',
+    bpjsTk: 'bpjsTk',
+    bank: 'bank',
+    noRek: 'noRek',
+    atasNama: 'atasNama',
+    updatedAt: 'updatedAt'
+  };
+
+  export type GajiProfilScalarFieldEnum = (typeof GajiProfilScalarFieldEnum)[keyof typeof GajiProfilScalarFieldEnum]
+
+
+  export const GajiPeriodeScalarFieldEnum: {
+    id: 'id',
+    bulan: 'bulan',
+    jenis: 'jenis',
+    mulai: 'mulai',
+    sampai: 'sampai',
+    status: 'status',
+    createdAt: 'createdAt'
+  };
+
+  export type GajiPeriodeScalarFieldEnum = (typeof GajiPeriodeScalarFieldEnum)[keyof typeof GajiPeriodeScalarFieldEnum]
+
+
+  export const GajiSlipScalarFieldEnum: {
+    id: 'id',
+    periodeId: 'periodeId',
+    userId: 'userId',
+    input: 'input',
+    rincian: 'rincian',
+    neto: 'neto',
+    kirimAt: 'kirimAt'
+  };
+
+  export type GajiSlipScalarFieldEnum = (typeof GajiSlipScalarFieldEnum)[keyof typeof GajiSlipScalarFieldEnum]
+
+
+  export const KasbonScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    tanggal: 'tanggal',
+    jumlah: 'jumlah',
+    cicilan: 'cicilan',
+    sisa: 'sisa',
+    ket: 'ket',
+    oleh: 'oleh'
+  };
+
+  export type KasbonScalarFieldEnum = (typeof KasbonScalarFieldEnum)[keyof typeof KasbonScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -144380,6 +149448,9 @@ export namespace Prisma {
     shifts?: ShiftListRelationFilter
     cashouts?: CashoutListRelationFilter
     reports?: ReportListRelationFilter
+    gajiProfil?: XOR<GajiProfilNullableScalarRelationFilter, GajiProfilWhereInput> | null
+    gajiSlip?: GajiSlipListRelationFilter
+    kasbon?: KasbonListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -144425,6 +149496,9 @@ export namespace Prisma {
     shifts?: ShiftOrderByRelationAggregateInput
     cashouts?: CashoutOrderByRelationAggregateInput
     reports?: ReportOrderByRelationAggregateInput
+    gajiProfil?: GajiProfilOrderByWithRelationInput
+    gajiSlip?: GajiSlipOrderByRelationAggregateInput
+    kasbon?: KasbonOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -144473,6 +149547,9 @@ export namespace Prisma {
     shifts?: ShiftListRelationFilter
     cashouts?: CashoutListRelationFilter
     reports?: ReportListRelationFilter
+    gajiProfil?: XOR<GajiProfilNullableScalarRelationFilter, GajiProfilWhereInput> | null
+    gajiSlip?: GajiSlipListRelationFilter
+    kasbon?: KasbonListRelationFilter
   }, "id" | "email" | "waNumber">
 
   export type UserOrderByWithAggregationInput = {
@@ -153321,6 +158398,302 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"CounterMesin"> | Date | string
   }
 
+  export type GajiProfilWhereInput = {
+    AND?: GajiProfilWhereInput | GajiProfilWhereInput[]
+    OR?: GajiProfilWhereInput[]
+    NOT?: GajiProfilWhereInput | GajiProfilWhereInput[]
+    userId?: StringFilter<"GajiProfil"> | string
+    gajiPokok?: IntFilter<"GajiProfil"> | number
+    tunjangan?: JsonFilter<"GajiProfil">
+    ptkp?: StringFilter<"GajiProfil"> | string
+    npwp?: StringNullableFilter<"GajiProfil"> | string | null
+    bpjsKes?: BoolFilter<"GajiProfil"> | boolean
+    bpjsTk?: BoolFilter<"GajiProfil"> | boolean
+    bank?: StringNullableFilter<"GajiProfil"> | string | null
+    noRek?: StringNullableFilter<"GajiProfil"> | string | null
+    atasNama?: StringNullableFilter<"GajiProfil"> | string | null
+    updatedAt?: DateTimeFilter<"GajiProfil"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type GajiProfilOrderByWithRelationInput = {
+    userId?: SortOrder
+    gajiPokok?: SortOrder
+    tunjangan?: SortOrder
+    ptkp?: SortOrder
+    npwp?: SortOrderInput | SortOrder
+    bpjsKes?: SortOrder
+    bpjsTk?: SortOrder
+    bank?: SortOrderInput | SortOrder
+    noRek?: SortOrderInput | SortOrder
+    atasNama?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type GajiProfilWhereUniqueInput = Prisma.AtLeast<{
+    userId?: string
+    AND?: GajiProfilWhereInput | GajiProfilWhereInput[]
+    OR?: GajiProfilWhereInput[]
+    NOT?: GajiProfilWhereInput | GajiProfilWhereInput[]
+    gajiPokok?: IntFilter<"GajiProfil"> | number
+    tunjangan?: JsonFilter<"GajiProfil">
+    ptkp?: StringFilter<"GajiProfil"> | string
+    npwp?: StringNullableFilter<"GajiProfil"> | string | null
+    bpjsKes?: BoolFilter<"GajiProfil"> | boolean
+    bpjsTk?: BoolFilter<"GajiProfil"> | boolean
+    bank?: StringNullableFilter<"GajiProfil"> | string | null
+    noRek?: StringNullableFilter<"GajiProfil"> | string | null
+    atasNama?: StringNullableFilter<"GajiProfil"> | string | null
+    updatedAt?: DateTimeFilter<"GajiProfil"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "userId">
+
+  export type GajiProfilOrderByWithAggregationInput = {
+    userId?: SortOrder
+    gajiPokok?: SortOrder
+    tunjangan?: SortOrder
+    ptkp?: SortOrder
+    npwp?: SortOrderInput | SortOrder
+    bpjsKes?: SortOrder
+    bpjsTk?: SortOrder
+    bank?: SortOrderInput | SortOrder
+    noRek?: SortOrderInput | SortOrder
+    atasNama?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+    _count?: GajiProfilCountOrderByAggregateInput
+    _avg?: GajiProfilAvgOrderByAggregateInput
+    _max?: GajiProfilMaxOrderByAggregateInput
+    _min?: GajiProfilMinOrderByAggregateInput
+    _sum?: GajiProfilSumOrderByAggregateInput
+  }
+
+  export type GajiProfilScalarWhereWithAggregatesInput = {
+    AND?: GajiProfilScalarWhereWithAggregatesInput | GajiProfilScalarWhereWithAggregatesInput[]
+    OR?: GajiProfilScalarWhereWithAggregatesInput[]
+    NOT?: GajiProfilScalarWhereWithAggregatesInput | GajiProfilScalarWhereWithAggregatesInput[]
+    userId?: StringWithAggregatesFilter<"GajiProfil"> | string
+    gajiPokok?: IntWithAggregatesFilter<"GajiProfil"> | number
+    tunjangan?: JsonWithAggregatesFilter<"GajiProfil">
+    ptkp?: StringWithAggregatesFilter<"GajiProfil"> | string
+    npwp?: StringNullableWithAggregatesFilter<"GajiProfil"> | string | null
+    bpjsKes?: BoolWithAggregatesFilter<"GajiProfil"> | boolean
+    bpjsTk?: BoolWithAggregatesFilter<"GajiProfil"> | boolean
+    bank?: StringNullableWithAggregatesFilter<"GajiProfil"> | string | null
+    noRek?: StringNullableWithAggregatesFilter<"GajiProfil"> | string | null
+    atasNama?: StringNullableWithAggregatesFilter<"GajiProfil"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"GajiProfil"> | Date | string
+  }
+
+  export type GajiPeriodeWhereInput = {
+    AND?: GajiPeriodeWhereInput | GajiPeriodeWhereInput[]
+    OR?: GajiPeriodeWhereInput[]
+    NOT?: GajiPeriodeWhereInput | GajiPeriodeWhereInput[]
+    id?: StringFilter<"GajiPeriode"> | string
+    bulan?: StringFilter<"GajiPeriode"> | string
+    jenis?: StringFilter<"GajiPeriode"> | string
+    mulai?: DateTimeFilter<"GajiPeriode"> | Date | string
+    sampai?: DateTimeFilter<"GajiPeriode"> | Date | string
+    status?: StringFilter<"GajiPeriode"> | string
+    createdAt?: DateTimeFilter<"GajiPeriode"> | Date | string
+    slip?: GajiSlipListRelationFilter
+  }
+
+  export type GajiPeriodeOrderByWithRelationInput = {
+    id?: SortOrder
+    bulan?: SortOrder
+    jenis?: SortOrder
+    mulai?: SortOrder
+    sampai?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    slip?: GajiSlipOrderByRelationAggregateInput
+  }
+
+  export type GajiPeriodeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    bulan_jenis?: GajiPeriodeBulanJenisCompoundUniqueInput
+    AND?: GajiPeriodeWhereInput | GajiPeriodeWhereInput[]
+    OR?: GajiPeriodeWhereInput[]
+    NOT?: GajiPeriodeWhereInput | GajiPeriodeWhereInput[]
+    bulan?: StringFilter<"GajiPeriode"> | string
+    jenis?: StringFilter<"GajiPeriode"> | string
+    mulai?: DateTimeFilter<"GajiPeriode"> | Date | string
+    sampai?: DateTimeFilter<"GajiPeriode"> | Date | string
+    status?: StringFilter<"GajiPeriode"> | string
+    createdAt?: DateTimeFilter<"GajiPeriode"> | Date | string
+    slip?: GajiSlipListRelationFilter
+  }, "id" | "bulan_jenis">
+
+  export type GajiPeriodeOrderByWithAggregationInput = {
+    id?: SortOrder
+    bulan?: SortOrder
+    jenis?: SortOrder
+    mulai?: SortOrder
+    sampai?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    _count?: GajiPeriodeCountOrderByAggregateInput
+    _max?: GajiPeriodeMaxOrderByAggregateInput
+    _min?: GajiPeriodeMinOrderByAggregateInput
+  }
+
+  export type GajiPeriodeScalarWhereWithAggregatesInput = {
+    AND?: GajiPeriodeScalarWhereWithAggregatesInput | GajiPeriodeScalarWhereWithAggregatesInput[]
+    OR?: GajiPeriodeScalarWhereWithAggregatesInput[]
+    NOT?: GajiPeriodeScalarWhereWithAggregatesInput | GajiPeriodeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GajiPeriode"> | string
+    bulan?: StringWithAggregatesFilter<"GajiPeriode"> | string
+    jenis?: StringWithAggregatesFilter<"GajiPeriode"> | string
+    mulai?: DateTimeWithAggregatesFilter<"GajiPeriode"> | Date | string
+    sampai?: DateTimeWithAggregatesFilter<"GajiPeriode"> | Date | string
+    status?: StringWithAggregatesFilter<"GajiPeriode"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"GajiPeriode"> | Date | string
+  }
+
+  export type GajiSlipWhereInput = {
+    AND?: GajiSlipWhereInput | GajiSlipWhereInput[]
+    OR?: GajiSlipWhereInput[]
+    NOT?: GajiSlipWhereInput | GajiSlipWhereInput[]
+    id?: StringFilter<"GajiSlip"> | string
+    periodeId?: StringFilter<"GajiSlip"> | string
+    userId?: StringFilter<"GajiSlip"> | string
+    input?: JsonFilter<"GajiSlip">
+    rincian?: JsonFilter<"GajiSlip">
+    neto?: IntFilter<"GajiSlip"> | number
+    kirimAt?: DateTimeNullableFilter<"GajiSlip"> | Date | string | null
+    periode?: XOR<GajiPeriodeScalarRelationFilter, GajiPeriodeWhereInput>
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type GajiSlipOrderByWithRelationInput = {
+    id?: SortOrder
+    periodeId?: SortOrder
+    userId?: SortOrder
+    input?: SortOrder
+    rincian?: SortOrder
+    neto?: SortOrder
+    kirimAt?: SortOrderInput | SortOrder
+    periode?: GajiPeriodeOrderByWithRelationInput
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type GajiSlipWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    periodeId_userId?: GajiSlipPeriodeIdUserIdCompoundUniqueInput
+    AND?: GajiSlipWhereInput | GajiSlipWhereInput[]
+    OR?: GajiSlipWhereInput[]
+    NOT?: GajiSlipWhereInput | GajiSlipWhereInput[]
+    periodeId?: StringFilter<"GajiSlip"> | string
+    userId?: StringFilter<"GajiSlip"> | string
+    input?: JsonFilter<"GajiSlip">
+    rincian?: JsonFilter<"GajiSlip">
+    neto?: IntFilter<"GajiSlip"> | number
+    kirimAt?: DateTimeNullableFilter<"GajiSlip"> | Date | string | null
+    periode?: XOR<GajiPeriodeScalarRelationFilter, GajiPeriodeWhereInput>
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "periodeId_userId">
+
+  export type GajiSlipOrderByWithAggregationInput = {
+    id?: SortOrder
+    periodeId?: SortOrder
+    userId?: SortOrder
+    input?: SortOrder
+    rincian?: SortOrder
+    neto?: SortOrder
+    kirimAt?: SortOrderInput | SortOrder
+    _count?: GajiSlipCountOrderByAggregateInput
+    _avg?: GajiSlipAvgOrderByAggregateInput
+    _max?: GajiSlipMaxOrderByAggregateInput
+    _min?: GajiSlipMinOrderByAggregateInput
+    _sum?: GajiSlipSumOrderByAggregateInput
+  }
+
+  export type GajiSlipScalarWhereWithAggregatesInput = {
+    AND?: GajiSlipScalarWhereWithAggregatesInput | GajiSlipScalarWhereWithAggregatesInput[]
+    OR?: GajiSlipScalarWhereWithAggregatesInput[]
+    NOT?: GajiSlipScalarWhereWithAggregatesInput | GajiSlipScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GajiSlip"> | string
+    periodeId?: StringWithAggregatesFilter<"GajiSlip"> | string
+    userId?: StringWithAggregatesFilter<"GajiSlip"> | string
+    input?: JsonWithAggregatesFilter<"GajiSlip">
+    rincian?: JsonWithAggregatesFilter<"GajiSlip">
+    neto?: IntWithAggregatesFilter<"GajiSlip"> | number
+    kirimAt?: DateTimeNullableWithAggregatesFilter<"GajiSlip"> | Date | string | null
+  }
+
+  export type KasbonWhereInput = {
+    AND?: KasbonWhereInput | KasbonWhereInput[]
+    OR?: KasbonWhereInput[]
+    NOT?: KasbonWhereInput | KasbonWhereInput[]
+    id?: StringFilter<"Kasbon"> | string
+    userId?: StringFilter<"Kasbon"> | string
+    tanggal?: DateTimeFilter<"Kasbon"> | Date | string
+    jumlah?: IntFilter<"Kasbon"> | number
+    cicilan?: IntFilter<"Kasbon"> | number
+    sisa?: IntFilter<"Kasbon"> | number
+    ket?: StringNullableFilter<"Kasbon"> | string | null
+    oleh?: StringNullableFilter<"Kasbon"> | string | null
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type KasbonOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    cicilan?: SortOrder
+    sisa?: SortOrder
+    ket?: SortOrderInput | SortOrder
+    oleh?: SortOrderInput | SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type KasbonWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: KasbonWhereInput | KasbonWhereInput[]
+    OR?: KasbonWhereInput[]
+    NOT?: KasbonWhereInput | KasbonWhereInput[]
+    userId?: StringFilter<"Kasbon"> | string
+    tanggal?: DateTimeFilter<"Kasbon"> | Date | string
+    jumlah?: IntFilter<"Kasbon"> | number
+    cicilan?: IntFilter<"Kasbon"> | number
+    sisa?: IntFilter<"Kasbon"> | number
+    ket?: StringNullableFilter<"Kasbon"> | string | null
+    oleh?: StringNullableFilter<"Kasbon"> | string | null
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type KasbonOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    cicilan?: SortOrder
+    sisa?: SortOrder
+    ket?: SortOrderInput | SortOrder
+    oleh?: SortOrderInput | SortOrder
+    _count?: KasbonCountOrderByAggregateInput
+    _avg?: KasbonAvgOrderByAggregateInput
+    _max?: KasbonMaxOrderByAggregateInput
+    _min?: KasbonMinOrderByAggregateInput
+    _sum?: KasbonSumOrderByAggregateInput
+  }
+
+  export type KasbonScalarWhereWithAggregatesInput = {
+    AND?: KasbonScalarWhereWithAggregatesInput | KasbonScalarWhereWithAggregatesInput[]
+    OR?: KasbonScalarWhereWithAggregatesInput[]
+    NOT?: KasbonScalarWhereWithAggregatesInput | KasbonScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Kasbon"> | string
+    userId?: StringWithAggregatesFilter<"Kasbon"> | string
+    tanggal?: DateTimeWithAggregatesFilter<"Kasbon"> | Date | string
+    jumlah?: IntWithAggregatesFilter<"Kasbon"> | number
+    cicilan?: IntWithAggregatesFilter<"Kasbon"> | number
+    sisa?: IntWithAggregatesFilter<"Kasbon"> | number
+    ket?: StringNullableWithAggregatesFilter<"Kasbon"> | string | null
+    oleh?: StringNullableWithAggregatesFilter<"Kasbon"> | string | null
+  }
+
   export type UserCreateInput = {
     id?: string
     fullName: string
@@ -153363,6 +158736,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -153407,6 +158783,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -153451,6 +158830,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -153495,6 +158877,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -163498,6 +168883,321 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type GajiProfilCreateInput = {
+    gajiPokok?: number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: string
+    npwp?: string | null
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: string | null
+    noRek?: string | null
+    atasNama?: string | null
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutGajiProfilInput
+  }
+
+  export type GajiProfilUncheckedCreateInput = {
+    userId: string
+    gajiPokok?: number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: string
+    npwp?: string | null
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: string | null
+    noRek?: string | null
+    atasNama?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type GajiProfilUpdateInput = {
+    gajiPokok?: IntFieldUpdateOperationsInput | number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: StringFieldUpdateOperationsInput | string
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+    bpjsKes?: BoolFieldUpdateOperationsInput | boolean
+    bpjsTk?: BoolFieldUpdateOperationsInput | boolean
+    bank?: NullableStringFieldUpdateOperationsInput | string | null
+    noRek?: NullableStringFieldUpdateOperationsInput | string | null
+    atasNama?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutGajiProfilNestedInput
+  }
+
+  export type GajiProfilUncheckedUpdateInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    gajiPokok?: IntFieldUpdateOperationsInput | number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: StringFieldUpdateOperationsInput | string
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+    bpjsKes?: BoolFieldUpdateOperationsInput | boolean
+    bpjsTk?: BoolFieldUpdateOperationsInput | boolean
+    bank?: NullableStringFieldUpdateOperationsInput | string | null
+    noRek?: NullableStringFieldUpdateOperationsInput | string | null
+    atasNama?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GajiProfilCreateManyInput = {
+    userId: string
+    gajiPokok?: number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: string
+    npwp?: string | null
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: string | null
+    noRek?: string | null
+    atasNama?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type GajiProfilUpdateManyMutationInput = {
+    gajiPokok?: IntFieldUpdateOperationsInput | number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: StringFieldUpdateOperationsInput | string
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+    bpjsKes?: BoolFieldUpdateOperationsInput | boolean
+    bpjsTk?: BoolFieldUpdateOperationsInput | boolean
+    bank?: NullableStringFieldUpdateOperationsInput | string | null
+    noRek?: NullableStringFieldUpdateOperationsInput | string | null
+    atasNama?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GajiProfilUncheckedUpdateManyInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    gajiPokok?: IntFieldUpdateOperationsInput | number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: StringFieldUpdateOperationsInput | string
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+    bpjsKes?: BoolFieldUpdateOperationsInput | boolean
+    bpjsTk?: BoolFieldUpdateOperationsInput | boolean
+    bank?: NullableStringFieldUpdateOperationsInput | string | null
+    noRek?: NullableStringFieldUpdateOperationsInput | string | null
+    atasNama?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GajiPeriodeCreateInput = {
+    id?: string
+    bulan: string
+    jenis?: string
+    mulai: Date | string
+    sampai: Date | string
+    status?: string
+    createdAt?: Date | string
+    slip?: GajiSlipCreateNestedManyWithoutPeriodeInput
+  }
+
+  export type GajiPeriodeUncheckedCreateInput = {
+    id?: string
+    bulan: string
+    jenis?: string
+    mulai: Date | string
+    sampai: Date | string
+    status?: string
+    createdAt?: Date | string
+    slip?: GajiSlipUncheckedCreateNestedManyWithoutPeriodeInput
+  }
+
+  export type GajiPeriodeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bulan?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    sampai?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    slip?: GajiSlipUpdateManyWithoutPeriodeNestedInput
+  }
+
+  export type GajiPeriodeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bulan?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    sampai?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    slip?: GajiSlipUncheckedUpdateManyWithoutPeriodeNestedInput
+  }
+
+  export type GajiPeriodeCreateManyInput = {
+    id?: string
+    bulan: string
+    jenis?: string
+    mulai: Date | string
+    sampai: Date | string
+    status?: string
+    createdAt?: Date | string
+  }
+
+  export type GajiPeriodeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bulan?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    sampai?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GajiPeriodeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bulan?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    sampai?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GajiSlipCreateInput = {
+    id?: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+    periode: GajiPeriodeCreateNestedOneWithoutSlipInput
+    user: UserCreateNestedOneWithoutGajiSlipInput
+  }
+
+  export type GajiSlipUncheckedCreateInput = {
+    id?: string
+    periodeId: string
+    userId: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+  }
+
+  export type GajiSlipUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    periode?: GajiPeriodeUpdateOneRequiredWithoutSlipNestedInput
+    user?: UserUpdateOneRequiredWithoutGajiSlipNestedInput
+  }
+
+  export type GajiSlipUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodeId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type GajiSlipCreateManyInput = {
+    id?: string
+    periodeId: string
+    userId: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+  }
+
+  export type GajiSlipUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type GajiSlipUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodeId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type KasbonCreateInput = {
+    id?: string
+    tanggal?: Date | string
+    jumlah: number
+    cicilan: number
+    sisa: number
+    ket?: string | null
+    oleh?: string | null
+    user: UserCreateNestedOneWithoutKasbonInput
+  }
+
+  export type KasbonUncheckedCreateInput = {
+    id?: string
+    userId: string
+    tanggal?: Date | string
+    jumlah: number
+    cicilan: number
+    sisa: number
+    ket?: string | null
+    oleh?: string | null
+  }
+
+  export type KasbonUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    cicilan?: IntFieldUpdateOperationsInput | number
+    sisa?: IntFieldUpdateOperationsInput | number
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    oleh?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: UserUpdateOneRequiredWithoutKasbonNestedInput
+  }
+
+  export type KasbonUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    cicilan?: IntFieldUpdateOperationsInput | number
+    sisa?: IntFieldUpdateOperationsInput | number
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    oleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type KasbonCreateManyInput = {
+    id?: string
+    userId: string
+    tanggal?: Date | string
+    jumlah: number
+    cicilan: number
+    sisa: number
+    ket?: string | null
+    oleh?: string | null
+  }
+
+  export type KasbonUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    cicilan?: IntFieldUpdateOperationsInput | number
+    sisa?: IntFieldUpdateOperationsInput | number
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    oleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type KasbonUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    cicilan?: IntFieldUpdateOperationsInput | number
+    sisa?: IntFieldUpdateOperationsInput | number
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    oleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -163689,6 +169389,23 @@ export namespace Prisma {
     none?: ReportWhereInput
   }
 
+  export type GajiProfilNullableScalarRelationFilter = {
+    is?: GajiProfilWhereInput | null
+    isNot?: GajiProfilWhereInput | null
+  }
+
+  export type GajiSlipListRelationFilter = {
+    every?: GajiSlipWhereInput
+    some?: GajiSlipWhereInput
+    none?: GajiSlipWhereInput
+  }
+
+  export type KasbonListRelationFilter = {
+    every?: KasbonWhereInput
+    some?: KasbonWhereInput
+    none?: KasbonWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -163763,6 +169480,14 @@ export namespace Prisma {
   }
 
   export type ReportOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type GajiSlipOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type KasbonOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -169371,6 +175096,178 @@ export namespace Prisma {
     nilaiAi?: SortOrder
   }
 
+  export type GajiProfilCountOrderByAggregateInput = {
+    userId?: SortOrder
+    gajiPokok?: SortOrder
+    tunjangan?: SortOrder
+    ptkp?: SortOrder
+    npwp?: SortOrder
+    bpjsKes?: SortOrder
+    bpjsTk?: SortOrder
+    bank?: SortOrder
+    noRek?: SortOrder
+    atasNama?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GajiProfilAvgOrderByAggregateInput = {
+    gajiPokok?: SortOrder
+  }
+
+  export type GajiProfilMaxOrderByAggregateInput = {
+    userId?: SortOrder
+    gajiPokok?: SortOrder
+    ptkp?: SortOrder
+    npwp?: SortOrder
+    bpjsKes?: SortOrder
+    bpjsTk?: SortOrder
+    bank?: SortOrder
+    noRek?: SortOrder
+    atasNama?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GajiProfilMinOrderByAggregateInput = {
+    userId?: SortOrder
+    gajiPokok?: SortOrder
+    ptkp?: SortOrder
+    npwp?: SortOrder
+    bpjsKes?: SortOrder
+    bpjsTk?: SortOrder
+    bank?: SortOrder
+    noRek?: SortOrder
+    atasNama?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type GajiProfilSumOrderByAggregateInput = {
+    gajiPokok?: SortOrder
+  }
+
+  export type GajiPeriodeBulanJenisCompoundUniqueInput = {
+    bulan: string
+    jenis: string
+  }
+
+  export type GajiPeriodeCountOrderByAggregateInput = {
+    id?: SortOrder
+    bulan?: SortOrder
+    jenis?: SortOrder
+    mulai?: SortOrder
+    sampai?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type GajiPeriodeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    bulan?: SortOrder
+    jenis?: SortOrder
+    mulai?: SortOrder
+    sampai?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type GajiPeriodeMinOrderByAggregateInput = {
+    id?: SortOrder
+    bulan?: SortOrder
+    jenis?: SortOrder
+    mulai?: SortOrder
+    sampai?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type GajiPeriodeScalarRelationFilter = {
+    is?: GajiPeriodeWhereInput
+    isNot?: GajiPeriodeWhereInput
+  }
+
+  export type GajiSlipPeriodeIdUserIdCompoundUniqueInput = {
+    periodeId: string
+    userId: string
+  }
+
+  export type GajiSlipCountOrderByAggregateInput = {
+    id?: SortOrder
+    periodeId?: SortOrder
+    userId?: SortOrder
+    input?: SortOrder
+    rincian?: SortOrder
+    neto?: SortOrder
+    kirimAt?: SortOrder
+  }
+
+  export type GajiSlipAvgOrderByAggregateInput = {
+    neto?: SortOrder
+  }
+
+  export type GajiSlipMaxOrderByAggregateInput = {
+    id?: SortOrder
+    periodeId?: SortOrder
+    userId?: SortOrder
+    neto?: SortOrder
+    kirimAt?: SortOrder
+  }
+
+  export type GajiSlipMinOrderByAggregateInput = {
+    id?: SortOrder
+    periodeId?: SortOrder
+    userId?: SortOrder
+    neto?: SortOrder
+    kirimAt?: SortOrder
+  }
+
+  export type GajiSlipSumOrderByAggregateInput = {
+    neto?: SortOrder
+  }
+
+  export type KasbonCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    cicilan?: SortOrder
+    sisa?: SortOrder
+    ket?: SortOrder
+    oleh?: SortOrder
+  }
+
+  export type KasbonAvgOrderByAggregateInput = {
+    jumlah?: SortOrder
+    cicilan?: SortOrder
+    sisa?: SortOrder
+  }
+
+  export type KasbonMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    cicilan?: SortOrder
+    sisa?: SortOrder
+    ket?: SortOrder
+    oleh?: SortOrder
+  }
+
+  export type KasbonMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    tanggal?: SortOrder
+    jumlah?: SortOrder
+    cicilan?: SortOrder
+    sisa?: SortOrder
+    ket?: SortOrder
+    oleh?: SortOrder
+  }
+
+  export type KasbonSumOrderByAggregateInput = {
+    jumlah?: SortOrder
+    cicilan?: SortOrder
+    sisa?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -169536,6 +175433,26 @@ export namespace Prisma {
     connect?: ReportWhereUniqueInput | ReportWhereUniqueInput[]
   }
 
+  export type GajiProfilCreateNestedOneWithoutUserInput = {
+    create?: XOR<GajiProfilCreateWithoutUserInput, GajiProfilUncheckedCreateWithoutUserInput>
+    connectOrCreate?: GajiProfilCreateOrConnectWithoutUserInput
+    connect?: GajiProfilWhereUniqueInput
+  }
+
+  export type GajiSlipCreateNestedManyWithoutUserInput = {
+    create?: XOR<GajiSlipCreateWithoutUserInput, GajiSlipUncheckedCreateWithoutUserInput> | GajiSlipCreateWithoutUserInput[] | GajiSlipUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GajiSlipCreateOrConnectWithoutUserInput | GajiSlipCreateOrConnectWithoutUserInput[]
+    createMany?: GajiSlipCreateManyUserInputEnvelope
+    connect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+  }
+
+  export type KasbonCreateNestedManyWithoutUserInput = {
+    create?: XOR<KasbonCreateWithoutUserInput, KasbonUncheckedCreateWithoutUserInput> | KasbonCreateWithoutUserInput[] | KasbonUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: KasbonCreateOrConnectWithoutUserInput | KasbonCreateOrConnectWithoutUserInput[]
+    createMany?: KasbonCreateManyUserInputEnvelope
+    connect?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+  }
+
   export type UserRoleUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<UserRoleCreateWithoutUserInput, UserRoleUncheckedCreateWithoutUserInput> | UserRoleCreateWithoutUserInput[] | UserRoleUncheckedCreateWithoutUserInput[]
     connectOrCreate?: UserRoleCreateOrConnectWithoutUserInput | UserRoleCreateOrConnectWithoutUserInput[]
@@ -169693,6 +175610,26 @@ export namespace Prisma {
     connectOrCreate?: ReportCreateOrConnectWithoutCreatedByInput | ReportCreateOrConnectWithoutCreatedByInput[]
     createMany?: ReportCreateManyCreatedByInputEnvelope
     connect?: ReportWhereUniqueInput | ReportWhereUniqueInput[]
+  }
+
+  export type GajiProfilUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<GajiProfilCreateWithoutUserInput, GajiProfilUncheckedCreateWithoutUserInput>
+    connectOrCreate?: GajiProfilCreateOrConnectWithoutUserInput
+    connect?: GajiProfilWhereUniqueInput
+  }
+
+  export type GajiSlipUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<GajiSlipCreateWithoutUserInput, GajiSlipUncheckedCreateWithoutUserInput> | GajiSlipCreateWithoutUserInput[] | GajiSlipUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GajiSlipCreateOrConnectWithoutUserInput | GajiSlipCreateOrConnectWithoutUserInput[]
+    createMany?: GajiSlipCreateManyUserInputEnvelope
+    connect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+  }
+
+  export type KasbonUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<KasbonCreateWithoutUserInput, KasbonUncheckedCreateWithoutUserInput> | KasbonCreateWithoutUserInput[] | KasbonUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: KasbonCreateOrConnectWithoutUserInput | KasbonCreateOrConnectWithoutUserInput[]
+    createMany?: KasbonCreateManyUserInputEnvelope
+    connect?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -170047,6 +175984,44 @@ export namespace Prisma {
     deleteMany?: ReportScalarWhereInput | ReportScalarWhereInput[]
   }
 
+  export type GajiProfilUpdateOneWithoutUserNestedInput = {
+    create?: XOR<GajiProfilCreateWithoutUserInput, GajiProfilUncheckedCreateWithoutUserInput>
+    connectOrCreate?: GajiProfilCreateOrConnectWithoutUserInput
+    upsert?: GajiProfilUpsertWithoutUserInput
+    disconnect?: GajiProfilWhereInput | boolean
+    delete?: GajiProfilWhereInput | boolean
+    connect?: GajiProfilWhereUniqueInput
+    update?: XOR<XOR<GajiProfilUpdateToOneWithWhereWithoutUserInput, GajiProfilUpdateWithoutUserInput>, GajiProfilUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GajiSlipUpdateManyWithoutUserNestedInput = {
+    create?: XOR<GajiSlipCreateWithoutUserInput, GajiSlipUncheckedCreateWithoutUserInput> | GajiSlipCreateWithoutUserInput[] | GajiSlipUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GajiSlipCreateOrConnectWithoutUserInput | GajiSlipCreateOrConnectWithoutUserInput[]
+    upsert?: GajiSlipUpsertWithWhereUniqueWithoutUserInput | GajiSlipUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: GajiSlipCreateManyUserInputEnvelope
+    set?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    disconnect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    delete?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    connect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    update?: GajiSlipUpdateWithWhereUniqueWithoutUserInput | GajiSlipUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: GajiSlipUpdateManyWithWhereWithoutUserInput | GajiSlipUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: GajiSlipScalarWhereInput | GajiSlipScalarWhereInput[]
+  }
+
+  export type KasbonUpdateManyWithoutUserNestedInput = {
+    create?: XOR<KasbonCreateWithoutUserInput, KasbonUncheckedCreateWithoutUserInput> | KasbonCreateWithoutUserInput[] | KasbonUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: KasbonCreateOrConnectWithoutUserInput | KasbonCreateOrConnectWithoutUserInput[]
+    upsert?: KasbonUpsertWithWhereUniqueWithoutUserInput | KasbonUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: KasbonCreateManyUserInputEnvelope
+    set?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+    disconnect?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+    delete?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+    connect?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+    update?: KasbonUpdateWithWhereUniqueWithoutUserInput | KasbonUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: KasbonUpdateManyWithWhereWithoutUserInput | KasbonUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: KasbonScalarWhereInput | KasbonScalarWhereInput[]
+  }
+
   export type UserRoleUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<UserRoleCreateWithoutUserInput, UserRoleUncheckedCreateWithoutUserInput> | UserRoleCreateWithoutUserInput[] | UserRoleUncheckedCreateWithoutUserInput[]
     connectOrCreate?: UserRoleCreateOrConnectWithoutUserInput | UserRoleCreateOrConnectWithoutUserInput[]
@@ -170359,6 +176334,44 @@ export namespace Prisma {
     update?: ReportUpdateWithWhereUniqueWithoutCreatedByInput | ReportUpdateWithWhereUniqueWithoutCreatedByInput[]
     updateMany?: ReportUpdateManyWithWhereWithoutCreatedByInput | ReportUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: ReportScalarWhereInput | ReportScalarWhereInput[]
+  }
+
+  export type GajiProfilUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<GajiProfilCreateWithoutUserInput, GajiProfilUncheckedCreateWithoutUserInput>
+    connectOrCreate?: GajiProfilCreateOrConnectWithoutUserInput
+    upsert?: GajiProfilUpsertWithoutUserInput
+    disconnect?: GajiProfilWhereInput | boolean
+    delete?: GajiProfilWhereInput | boolean
+    connect?: GajiProfilWhereUniqueInput
+    update?: XOR<XOR<GajiProfilUpdateToOneWithWhereWithoutUserInput, GajiProfilUpdateWithoutUserInput>, GajiProfilUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GajiSlipUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<GajiSlipCreateWithoutUserInput, GajiSlipUncheckedCreateWithoutUserInput> | GajiSlipCreateWithoutUserInput[] | GajiSlipUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: GajiSlipCreateOrConnectWithoutUserInput | GajiSlipCreateOrConnectWithoutUserInput[]
+    upsert?: GajiSlipUpsertWithWhereUniqueWithoutUserInput | GajiSlipUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: GajiSlipCreateManyUserInputEnvelope
+    set?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    disconnect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    delete?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    connect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    update?: GajiSlipUpdateWithWhereUniqueWithoutUserInput | GajiSlipUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: GajiSlipUpdateManyWithWhereWithoutUserInput | GajiSlipUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: GajiSlipScalarWhereInput | GajiSlipScalarWhereInput[]
+  }
+
+  export type KasbonUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<KasbonCreateWithoutUserInput, KasbonUncheckedCreateWithoutUserInput> | KasbonCreateWithoutUserInput[] | KasbonUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: KasbonCreateOrConnectWithoutUserInput | KasbonCreateOrConnectWithoutUserInput[]
+    upsert?: KasbonUpsertWithWhereUniqueWithoutUserInput | KasbonUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: KasbonCreateManyUserInputEnvelope
+    set?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+    disconnect?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+    delete?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+    connect?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+    update?: KasbonUpdateWithWhereUniqueWithoutUserInput | KasbonUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: KasbonUpdateManyWithWhereWithoutUserInput | KasbonUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: KasbonScalarWhereInput | KasbonScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutReportsInput = {
@@ -172018,6 +178031,104 @@ export namespace Prisma {
     update?: XOR<XOR<StatusPaketUpdateToOneWithWhereWithoutItemsInput, StatusPaketUpdateWithoutItemsInput>, StatusPaketUncheckedUpdateWithoutItemsInput>
   }
 
+  export type UserCreateNestedOneWithoutGajiProfilInput = {
+    create?: XOR<UserCreateWithoutGajiProfilInput, UserUncheckedCreateWithoutGajiProfilInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGajiProfilInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutGajiProfilNestedInput = {
+    create?: XOR<UserCreateWithoutGajiProfilInput, UserUncheckedCreateWithoutGajiProfilInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGajiProfilInput
+    upsert?: UserUpsertWithoutGajiProfilInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutGajiProfilInput, UserUpdateWithoutGajiProfilInput>, UserUncheckedUpdateWithoutGajiProfilInput>
+  }
+
+  export type GajiSlipCreateNestedManyWithoutPeriodeInput = {
+    create?: XOR<GajiSlipCreateWithoutPeriodeInput, GajiSlipUncheckedCreateWithoutPeriodeInput> | GajiSlipCreateWithoutPeriodeInput[] | GajiSlipUncheckedCreateWithoutPeriodeInput[]
+    connectOrCreate?: GajiSlipCreateOrConnectWithoutPeriodeInput | GajiSlipCreateOrConnectWithoutPeriodeInput[]
+    createMany?: GajiSlipCreateManyPeriodeInputEnvelope
+    connect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+  }
+
+  export type GajiSlipUncheckedCreateNestedManyWithoutPeriodeInput = {
+    create?: XOR<GajiSlipCreateWithoutPeriodeInput, GajiSlipUncheckedCreateWithoutPeriodeInput> | GajiSlipCreateWithoutPeriodeInput[] | GajiSlipUncheckedCreateWithoutPeriodeInput[]
+    connectOrCreate?: GajiSlipCreateOrConnectWithoutPeriodeInput | GajiSlipCreateOrConnectWithoutPeriodeInput[]
+    createMany?: GajiSlipCreateManyPeriodeInputEnvelope
+    connect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+  }
+
+  export type GajiSlipUpdateManyWithoutPeriodeNestedInput = {
+    create?: XOR<GajiSlipCreateWithoutPeriodeInput, GajiSlipUncheckedCreateWithoutPeriodeInput> | GajiSlipCreateWithoutPeriodeInput[] | GajiSlipUncheckedCreateWithoutPeriodeInput[]
+    connectOrCreate?: GajiSlipCreateOrConnectWithoutPeriodeInput | GajiSlipCreateOrConnectWithoutPeriodeInput[]
+    upsert?: GajiSlipUpsertWithWhereUniqueWithoutPeriodeInput | GajiSlipUpsertWithWhereUniqueWithoutPeriodeInput[]
+    createMany?: GajiSlipCreateManyPeriodeInputEnvelope
+    set?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    disconnect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    delete?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    connect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    update?: GajiSlipUpdateWithWhereUniqueWithoutPeriodeInput | GajiSlipUpdateWithWhereUniqueWithoutPeriodeInput[]
+    updateMany?: GajiSlipUpdateManyWithWhereWithoutPeriodeInput | GajiSlipUpdateManyWithWhereWithoutPeriodeInput[]
+    deleteMany?: GajiSlipScalarWhereInput | GajiSlipScalarWhereInput[]
+  }
+
+  export type GajiSlipUncheckedUpdateManyWithoutPeriodeNestedInput = {
+    create?: XOR<GajiSlipCreateWithoutPeriodeInput, GajiSlipUncheckedCreateWithoutPeriodeInput> | GajiSlipCreateWithoutPeriodeInput[] | GajiSlipUncheckedCreateWithoutPeriodeInput[]
+    connectOrCreate?: GajiSlipCreateOrConnectWithoutPeriodeInput | GajiSlipCreateOrConnectWithoutPeriodeInput[]
+    upsert?: GajiSlipUpsertWithWhereUniqueWithoutPeriodeInput | GajiSlipUpsertWithWhereUniqueWithoutPeriodeInput[]
+    createMany?: GajiSlipCreateManyPeriodeInputEnvelope
+    set?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    disconnect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    delete?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    connect?: GajiSlipWhereUniqueInput | GajiSlipWhereUniqueInput[]
+    update?: GajiSlipUpdateWithWhereUniqueWithoutPeriodeInput | GajiSlipUpdateWithWhereUniqueWithoutPeriodeInput[]
+    updateMany?: GajiSlipUpdateManyWithWhereWithoutPeriodeInput | GajiSlipUpdateManyWithWhereWithoutPeriodeInput[]
+    deleteMany?: GajiSlipScalarWhereInput | GajiSlipScalarWhereInput[]
+  }
+
+  export type GajiPeriodeCreateNestedOneWithoutSlipInput = {
+    create?: XOR<GajiPeriodeCreateWithoutSlipInput, GajiPeriodeUncheckedCreateWithoutSlipInput>
+    connectOrCreate?: GajiPeriodeCreateOrConnectWithoutSlipInput
+    connect?: GajiPeriodeWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutGajiSlipInput = {
+    create?: XOR<UserCreateWithoutGajiSlipInput, UserUncheckedCreateWithoutGajiSlipInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGajiSlipInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type GajiPeriodeUpdateOneRequiredWithoutSlipNestedInput = {
+    create?: XOR<GajiPeriodeCreateWithoutSlipInput, GajiPeriodeUncheckedCreateWithoutSlipInput>
+    connectOrCreate?: GajiPeriodeCreateOrConnectWithoutSlipInput
+    upsert?: GajiPeriodeUpsertWithoutSlipInput
+    connect?: GajiPeriodeWhereUniqueInput
+    update?: XOR<XOR<GajiPeriodeUpdateToOneWithWhereWithoutSlipInput, GajiPeriodeUpdateWithoutSlipInput>, GajiPeriodeUncheckedUpdateWithoutSlipInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutGajiSlipNestedInput = {
+    create?: XOR<UserCreateWithoutGajiSlipInput, UserUncheckedCreateWithoutGajiSlipInput>
+    connectOrCreate?: UserCreateOrConnectWithoutGajiSlipInput
+    upsert?: UserUpsertWithoutGajiSlipInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutGajiSlipInput, UserUpdateWithoutGajiSlipInput>, UserUncheckedUpdateWithoutGajiSlipInput>
+  }
+
+  export type UserCreateNestedOneWithoutKasbonInput = {
+    create?: XOR<UserCreateWithoutKasbonInput, UserUncheckedCreateWithoutKasbonInput>
+    connectOrCreate?: UserCreateOrConnectWithoutKasbonInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutKasbonNestedInput = {
+    create?: XOR<UserCreateWithoutKasbonInput, UserUncheckedCreateWithoutKasbonInput>
+    connectOrCreate?: UserCreateOrConnectWithoutKasbonInput
+    upsert?: UserUpsertWithoutKasbonInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutKasbonInput, UserUpdateWithoutKasbonInput>, UserUncheckedUpdateWithoutKasbonInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -173398,6 +179509,95 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type GajiProfilCreateWithoutUserInput = {
+    gajiPokok?: number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: string
+    npwp?: string | null
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: string | null
+    noRek?: string | null
+    atasNama?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type GajiProfilUncheckedCreateWithoutUserInput = {
+    gajiPokok?: number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: string
+    npwp?: string | null
+    bpjsKes?: boolean
+    bpjsTk?: boolean
+    bank?: string | null
+    noRek?: string | null
+    atasNama?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type GajiProfilCreateOrConnectWithoutUserInput = {
+    where: GajiProfilWhereUniqueInput
+    create: XOR<GajiProfilCreateWithoutUserInput, GajiProfilUncheckedCreateWithoutUserInput>
+  }
+
+  export type GajiSlipCreateWithoutUserInput = {
+    id?: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+    periode: GajiPeriodeCreateNestedOneWithoutSlipInput
+  }
+
+  export type GajiSlipUncheckedCreateWithoutUserInput = {
+    id?: string
+    periodeId: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+  }
+
+  export type GajiSlipCreateOrConnectWithoutUserInput = {
+    where: GajiSlipWhereUniqueInput
+    create: XOR<GajiSlipCreateWithoutUserInput, GajiSlipUncheckedCreateWithoutUserInput>
+  }
+
+  export type GajiSlipCreateManyUserInputEnvelope = {
+    data: GajiSlipCreateManyUserInput | GajiSlipCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type KasbonCreateWithoutUserInput = {
+    id?: string
+    tanggal?: Date | string
+    jumlah: number
+    cicilan: number
+    sisa: number
+    ket?: string | null
+    oleh?: string | null
+  }
+
+  export type KasbonUncheckedCreateWithoutUserInput = {
+    id?: string
+    tanggal?: Date | string
+    jumlah: number
+    cicilan: number
+    sisa: number
+    ket?: string | null
+    oleh?: string | null
+  }
+
+  export type KasbonCreateOrConnectWithoutUserInput = {
+    where: KasbonWhereUniqueInput
+    create: XOR<KasbonCreateWithoutUserInput, KasbonUncheckedCreateWithoutUserInput>
+  }
+
+  export type KasbonCreateManyUserInputEnvelope = {
+    data: KasbonCreateManyUserInput | KasbonCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchUpsertWithoutUsersInput = {
     update: XOR<BranchUpdateWithoutUsersInput, BranchUncheckedUpdateWithoutUsersInput>
     create: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
@@ -174151,6 +180351,102 @@ export namespace Prisma {
     resolvedById?: StringNullableFilter<"Report"> | string | null
   }
 
+  export type GajiProfilUpsertWithoutUserInput = {
+    update: XOR<GajiProfilUpdateWithoutUserInput, GajiProfilUncheckedUpdateWithoutUserInput>
+    create: XOR<GajiProfilCreateWithoutUserInput, GajiProfilUncheckedCreateWithoutUserInput>
+    where?: GajiProfilWhereInput
+  }
+
+  export type GajiProfilUpdateToOneWithWhereWithoutUserInput = {
+    where?: GajiProfilWhereInput
+    data: XOR<GajiProfilUpdateWithoutUserInput, GajiProfilUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GajiProfilUpdateWithoutUserInput = {
+    gajiPokok?: IntFieldUpdateOperationsInput | number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: StringFieldUpdateOperationsInput | string
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+    bpjsKes?: BoolFieldUpdateOperationsInput | boolean
+    bpjsTk?: BoolFieldUpdateOperationsInput | boolean
+    bank?: NullableStringFieldUpdateOperationsInput | string | null
+    noRek?: NullableStringFieldUpdateOperationsInput | string | null
+    atasNama?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GajiProfilUncheckedUpdateWithoutUserInput = {
+    gajiPokok?: IntFieldUpdateOperationsInput | number
+    tunjangan?: JsonNullValueInput | InputJsonValue
+    ptkp?: StringFieldUpdateOperationsInput | string
+    npwp?: NullableStringFieldUpdateOperationsInput | string | null
+    bpjsKes?: BoolFieldUpdateOperationsInput | boolean
+    bpjsTk?: BoolFieldUpdateOperationsInput | boolean
+    bank?: NullableStringFieldUpdateOperationsInput | string | null
+    noRek?: NullableStringFieldUpdateOperationsInput | string | null
+    atasNama?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GajiSlipUpsertWithWhereUniqueWithoutUserInput = {
+    where: GajiSlipWhereUniqueInput
+    update: XOR<GajiSlipUpdateWithoutUserInput, GajiSlipUncheckedUpdateWithoutUserInput>
+    create: XOR<GajiSlipCreateWithoutUserInput, GajiSlipUncheckedCreateWithoutUserInput>
+  }
+
+  export type GajiSlipUpdateWithWhereUniqueWithoutUserInput = {
+    where: GajiSlipWhereUniqueInput
+    data: XOR<GajiSlipUpdateWithoutUserInput, GajiSlipUncheckedUpdateWithoutUserInput>
+  }
+
+  export type GajiSlipUpdateManyWithWhereWithoutUserInput = {
+    where: GajiSlipScalarWhereInput
+    data: XOR<GajiSlipUpdateManyMutationInput, GajiSlipUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type GajiSlipScalarWhereInput = {
+    AND?: GajiSlipScalarWhereInput | GajiSlipScalarWhereInput[]
+    OR?: GajiSlipScalarWhereInput[]
+    NOT?: GajiSlipScalarWhereInput | GajiSlipScalarWhereInput[]
+    id?: StringFilter<"GajiSlip"> | string
+    periodeId?: StringFilter<"GajiSlip"> | string
+    userId?: StringFilter<"GajiSlip"> | string
+    input?: JsonFilter<"GajiSlip">
+    rincian?: JsonFilter<"GajiSlip">
+    neto?: IntFilter<"GajiSlip"> | number
+    kirimAt?: DateTimeNullableFilter<"GajiSlip"> | Date | string | null
+  }
+
+  export type KasbonUpsertWithWhereUniqueWithoutUserInput = {
+    where: KasbonWhereUniqueInput
+    update: XOR<KasbonUpdateWithoutUserInput, KasbonUncheckedUpdateWithoutUserInput>
+    create: XOR<KasbonCreateWithoutUserInput, KasbonUncheckedCreateWithoutUserInput>
+  }
+
+  export type KasbonUpdateWithWhereUniqueWithoutUserInput = {
+    where: KasbonWhereUniqueInput
+    data: XOR<KasbonUpdateWithoutUserInput, KasbonUncheckedUpdateWithoutUserInput>
+  }
+
+  export type KasbonUpdateManyWithWhereWithoutUserInput = {
+    where: KasbonScalarWhereInput
+    data: XOR<KasbonUpdateManyMutationInput, KasbonUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type KasbonScalarWhereInput = {
+    AND?: KasbonScalarWhereInput | KasbonScalarWhereInput[]
+    OR?: KasbonScalarWhereInput[]
+    NOT?: KasbonScalarWhereInput | KasbonScalarWhereInput[]
+    id?: StringFilter<"Kasbon"> | string
+    userId?: StringFilter<"Kasbon"> | string
+    tanggal?: DateTimeFilter<"Kasbon"> | Date | string
+    jumlah?: IntFilter<"Kasbon"> | number
+    cicilan?: IntFilter<"Kasbon"> | number
+    sisa?: IntFilter<"Kasbon"> | number
+    ket?: StringNullableFilter<"Kasbon"> | string | null
+    oleh?: StringNullableFilter<"Kasbon"> | string | null
+  }
+
   export type UserCreateWithoutReportsInput = {
     id?: string
     fullName: string
@@ -174192,6 +180488,9 @@ export namespace Prisma {
     salesReports?: SalesReportCreateNestedManyWithoutCreatedByInput
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutReportsInput = {
@@ -174235,6 +180534,9 @@ export namespace Prisma {
     salesReports?: SalesReportUncheckedCreateNestedManyWithoutCreatedByInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutReportsInput = {
@@ -174294,6 +180596,9 @@ export namespace Prisma {
     salesReports?: SalesReportUpdateManyWithoutCreatedByNestedInput
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReportsInput = {
@@ -174337,6 +180642,9 @@ export namespace Prisma {
     salesReports?: SalesReportUncheckedUpdateManyWithoutCreatedByNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutShiftsInput = {
@@ -174380,6 +180688,9 @@ export namespace Prisma {
     salesReports?: SalesReportCreateNestedManyWithoutCreatedByInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutShiftsInput = {
@@ -174423,6 +180734,9 @@ export namespace Prisma {
     salesReports?: SalesReportUncheckedCreateNestedManyWithoutCreatedByInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutShiftsInput = {
@@ -174482,6 +180796,9 @@ export namespace Prisma {
     salesReports?: SalesReportUpdateManyWithoutCreatedByNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutShiftsInput = {
@@ -174525,6 +180842,9 @@ export namespace Prisma {
     salesReports?: SalesReportUncheckedUpdateManyWithoutCreatedByNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutCashoutsInput = {
@@ -174568,6 +180888,9 @@ export namespace Prisma {
     salesReports?: SalesReportCreateNestedManyWithoutCreatedByInput
     shifts?: ShiftCreateNestedManyWithoutUserInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCashoutsInput = {
@@ -174611,6 +180934,9 @@ export namespace Prisma {
     salesReports?: SalesReportUncheckedCreateNestedManyWithoutCreatedByInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCashoutsInput = {
@@ -174670,6 +180996,9 @@ export namespace Prisma {
     salesReports?: SalesReportUpdateManyWithoutCreatedByNestedInput
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCashoutsInput = {
@@ -174713,6 +181042,9 @@ export namespace Prisma {
     salesReports?: SalesReportUncheckedUpdateManyWithoutCreatedByNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSalesReportsInput = {
@@ -174756,6 +181088,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSalesReportsInput = {
@@ -174799,6 +181134,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSalesReportsInput = {
@@ -174858,6 +181196,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSalesReportsInput = {
@@ -174901,6 +181242,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserRoleCreateWithoutRoleInput = {
@@ -174982,6 +181326,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRolesInput = {
@@ -175025,6 +181372,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRolesInput = {
@@ -175090,6 +181440,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAssignedRolesInput = {
@@ -175133,6 +181486,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAssignedRolesInput = {
@@ -175192,6 +181548,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRolesInput = {
@@ -175235,6 +181594,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -175312,6 +181674,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAssignedRolesInput = {
@@ -175355,6 +181720,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSessionsInput = {
@@ -175398,6 +181766,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSessionsInput = {
@@ -175441,6 +181812,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSessionsInput = {
@@ -175500,6 +181874,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -175543,6 +181920,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutBranchInput = {
@@ -175586,6 +181966,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutBranchInput = {
@@ -175629,6 +182012,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutBranchInput = {
@@ -175967,6 +182353,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSchedulesInput = {
@@ -176010,6 +182399,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSchedulesInput = {
@@ -176092,6 +182484,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSchedulesInput = {
@@ -176135,6 +182530,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type WorkScheduleUpsertWithoutUsersInput = {
@@ -176207,6 +182605,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAttendancesInput = {
@@ -176250,6 +182651,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAttendancesInput = {
@@ -176338,6 +182742,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAttendancesInput = {
@@ -176381,6 +182788,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type BranchUpsertWithoutAttendancesInput = {
@@ -176459,6 +182869,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRequestsInput = {
@@ -176502,6 +182915,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRequestsInput = {
@@ -176550,6 +182966,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutReviewedInput = {
@@ -176593,6 +183012,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutReviewedInput = {
@@ -176652,6 +183074,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRequestsInput = {
@@ -176695,6 +183120,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutReviewedInput = {
@@ -176749,6 +183177,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReviewedInput = {
@@ -176792,6 +183223,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutNotificationsInput = {
@@ -176835,6 +183269,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -176878,6 +183315,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -176937,6 +183377,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -176980,6 +183423,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutActivityLogsInput = {
@@ -177023,6 +183469,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutActivityLogsInput = {
@@ -177066,6 +183515,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutActivityLogsInput = {
@@ -177125,6 +183577,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutActivityLogsInput = {
@@ -177168,6 +183623,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ChatMemberCreateWithoutRoomInput = {
@@ -177318,6 +183776,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutChatMembersInput = {
@@ -177361,6 +183822,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutChatMembersInput = {
@@ -177449,6 +183913,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutChatMembersInput = {
@@ -177492,6 +183959,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ChatRoomCreateWithoutMessagesInput = {
@@ -177558,6 +184028,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutChatMessagesInput = {
@@ -177601,6 +184074,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutChatMessagesInput = {
@@ -177689,6 +184165,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutChatMessagesInput = {
@@ -177732,6 +184211,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutCalendarEventsInput = {
@@ -177775,6 +184257,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCalendarEventsInput = {
@@ -177818,6 +184303,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCalendarEventsInput = {
@@ -177877,6 +184365,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCalendarEventsInput = {
@@ -177920,6 +184411,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutRawCreatedInput = {
@@ -177963,6 +184457,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRawCreatedInput = {
@@ -178006,6 +184503,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRawCreatedInput = {
@@ -178054,6 +184554,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRawQcInput = {
@@ -178097,6 +184600,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRawQcInput = {
@@ -178156,6 +184662,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRawCreatedInput = {
@@ -178199,6 +184708,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutRawQcInput = {
@@ -178253,6 +184765,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRawQcInput = {
@@ -178296,6 +184811,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutMediaMemberInput = {
@@ -178339,6 +184857,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMediaMemberInput = {
@@ -178382,6 +184903,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMediaMemberInput = {
@@ -178441,6 +184965,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMediaMemberInput = {
@@ -178484,6 +185011,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutMediaItemsInput = {
@@ -178527,6 +185057,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMediaItemsInput = {
@@ -178570,6 +185103,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMediaItemsInput = {
@@ -178751,6 +185287,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMediaItemsInput = {
@@ -178794,6 +185333,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type MediaTaskUpsertWithWhereUniqueWithoutItemInput = {
@@ -179136,6 +185678,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPersonalCalEventsInput = {
@@ -179179,6 +185724,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPersonalCalEventsInput = {
@@ -179238,6 +185786,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPersonalCalEventsInput = {
@@ -179281,6 +185832,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutMediaPcalInput = {
@@ -179324,6 +185878,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMediaPcalInput = {
@@ -179367,6 +185924,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMediaPcalInput = {
@@ -179426,6 +185986,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMediaPcalInput = {
@@ -179469,6 +186032,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutPushSubsInput = {
@@ -179512,6 +186078,9 @@ export namespace Prisma {
     shifts?: ShiftCreateNestedManyWithoutUserInput
     cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
     reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPushSubsInput = {
@@ -179555,6 +186124,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
     cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPushSubsInput = {
@@ -179614,6 +186186,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPushSubsInput = {
@@ -179657,6 +186232,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AutomationWorkflowVersionCreateWithoutWorkflowInput = {
@@ -181228,6 +187806,706 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type UserCreateWithoutGajiProfilInput = {
+    id?: string
+    fullName: string
+    nickname?: string | null
+    email: string
+    waNumber: string
+    passwordHash?: string | null
+    resetCodeHash?: string | null
+    resetExpiresAt?: Date | string | null
+    resetAttempts?: number
+    avatarKey?: string | null
+    bio?: string | null
+    joinedAt?: Date | string | null
+    birthDate?: Date | string | null
+    isActive?: boolean
+    themePref?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    roles?: UserRoleCreateNestedManyWithoutUserInput
+    assignedRoles?: UserRoleCreateNestedManyWithoutAssignedByInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    schedules?: UserScheduleCreateNestedManyWithoutUserInput
+    attendances?: AttendanceCreateNestedManyWithoutUserInput
+    requests?: RequestCreateNestedManyWithoutUserInput
+    reviewed?: RequestCreateNestedManyWithoutReviewedByInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubs?: PushSubscriptionCreateNestedManyWithoutUserInput
+    activityLogs?: ActivityLogCreateNestedManyWithoutActorInput
+    chatMembers?: ChatMemberCreateNestedManyWithoutUserInput
+    chatMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    rawCreated?: RawProductCreateNestedManyWithoutCreatedByInput
+    rawQc?: RawProductCreateNestedManyWithoutQcByInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutCreatedByInput
+    mediaMember?: MediaMemberCreateNestedOneWithoutUserInput
+    mediaItems?: MediaItemCreateNestedManyWithoutCreatedByInput
+    personalCalEvents?: PersonalCalEventCreateNestedManyWithoutUserInput
+    mediaPcal?: MediaPcalCreateNestedOneWithoutUserInput
+    salesReports?: SalesReportCreateNestedManyWithoutCreatedByInput
+    shifts?: ShiftCreateNestedManyWithoutUserInput
+    cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
+    reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutGajiProfilInput = {
+    id?: string
+    fullName: string
+    nickname?: string | null
+    email: string
+    waNumber: string
+    passwordHash?: string | null
+    resetCodeHash?: string | null
+    resetExpiresAt?: Date | string | null
+    resetAttempts?: number
+    avatarKey?: string | null
+    bio?: string | null
+    branchId?: string | null
+    joinedAt?: Date | string | null
+    birthDate?: Date | string | null
+    isActive?: boolean
+    themePref?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    roles?: UserRoleUncheckedCreateNestedManyWithoutUserInput
+    assignedRoles?: UserRoleUncheckedCreateNestedManyWithoutAssignedByInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    schedules?: UserScheduleUncheckedCreateNestedManyWithoutUserInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    requests?: RequestUncheckedCreateNestedManyWithoutUserInput
+    reviewed?: RequestUncheckedCreateNestedManyWithoutReviewedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubs?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    activityLogs?: ActivityLogUncheckedCreateNestedManyWithoutActorInput
+    chatMembers?: ChatMemberUncheckedCreateNestedManyWithoutUserInput
+    chatMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    rawCreated?: RawProductUncheckedCreateNestedManyWithoutCreatedByInput
+    rawQc?: RawProductUncheckedCreateNestedManyWithoutQcByInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaMember?: MediaMemberUncheckedCreateNestedOneWithoutUserInput
+    mediaItems?: MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+    personalCalEvents?: PersonalCalEventUncheckedCreateNestedManyWithoutUserInput
+    mediaPcal?: MediaPcalUncheckedCreateNestedOneWithoutUserInput
+    salesReports?: SalesReportUncheckedCreateNestedManyWithoutCreatedByInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
+    cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
+    reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutGajiProfilInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutGajiProfilInput, UserUncheckedCreateWithoutGajiProfilInput>
+  }
+
+  export type UserUpsertWithoutGajiProfilInput = {
+    update: XOR<UserUpdateWithoutGajiProfilInput, UserUncheckedUpdateWithoutGajiProfilInput>
+    create: XOR<UserCreateWithoutGajiProfilInput, UserUncheckedCreateWithoutGajiProfilInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutGajiProfilInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutGajiProfilInput, UserUncheckedUpdateWithoutGajiProfilInput>
+  }
+
+  export type UserUpdateWithoutGajiProfilInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    nickname?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetCodeHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resetAttempts?: IntFieldUpdateOperationsInput | number
+    avatarKey?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    themePref?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    roles?: UserRoleUpdateManyWithoutUserNestedInput
+    assignedRoles?: UserRoleUpdateManyWithoutAssignedByNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    schedules?: UserScheduleUpdateManyWithoutUserNestedInput
+    attendances?: AttendanceUpdateManyWithoutUserNestedInput
+    requests?: RequestUpdateManyWithoutUserNestedInput
+    reviewed?: RequestUpdateManyWithoutReviewedByNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubs?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    activityLogs?: ActivityLogUpdateManyWithoutActorNestedInput
+    chatMembers?: ChatMemberUpdateManyWithoutUserNestedInput
+    chatMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    rawCreated?: RawProductUpdateManyWithoutCreatedByNestedInput
+    rawQc?: RawProductUpdateManyWithoutQcByNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutCreatedByNestedInput
+    mediaMember?: MediaMemberUpdateOneWithoutUserNestedInput
+    mediaItems?: MediaItemUpdateManyWithoutCreatedByNestedInput
+    personalCalEvents?: PersonalCalEventUpdateManyWithoutUserNestedInput
+    mediaPcal?: MediaPcalUpdateOneWithoutUserNestedInput
+    salesReports?: SalesReportUpdateManyWithoutCreatedByNestedInput
+    shifts?: ShiftUpdateManyWithoutUserNestedInput
+    cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
+    reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutGajiProfilInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    nickname?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetCodeHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resetAttempts?: IntFieldUpdateOperationsInput | number
+    avatarKey?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    themePref?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roles?: UserRoleUncheckedUpdateManyWithoutUserNestedInput
+    assignedRoles?: UserRoleUncheckedUpdateManyWithoutAssignedByNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    schedules?: UserScheduleUncheckedUpdateManyWithoutUserNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    requests?: RequestUncheckedUpdateManyWithoutUserNestedInput
+    reviewed?: RequestUncheckedUpdateManyWithoutReviewedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubs?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    activityLogs?: ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+    chatMembers?: ChatMemberUncheckedUpdateManyWithoutUserNestedInput
+    chatMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    rawCreated?: RawProductUncheckedUpdateManyWithoutCreatedByNestedInput
+    rawQc?: RawProductUncheckedUpdateManyWithoutQcByNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaMember?: MediaMemberUncheckedUpdateOneWithoutUserNestedInput
+    mediaItems?: MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+    personalCalEvents?: PersonalCalEventUncheckedUpdateManyWithoutUserNestedInput
+    mediaPcal?: MediaPcalUncheckedUpdateOneWithoutUserNestedInput
+    salesReports?: SalesReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
+    cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
+    reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type GajiSlipCreateWithoutPeriodeInput = {
+    id?: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+    user: UserCreateNestedOneWithoutGajiSlipInput
+  }
+
+  export type GajiSlipUncheckedCreateWithoutPeriodeInput = {
+    id?: string
+    userId: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+  }
+
+  export type GajiSlipCreateOrConnectWithoutPeriodeInput = {
+    where: GajiSlipWhereUniqueInput
+    create: XOR<GajiSlipCreateWithoutPeriodeInput, GajiSlipUncheckedCreateWithoutPeriodeInput>
+  }
+
+  export type GajiSlipCreateManyPeriodeInputEnvelope = {
+    data: GajiSlipCreateManyPeriodeInput | GajiSlipCreateManyPeriodeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type GajiSlipUpsertWithWhereUniqueWithoutPeriodeInput = {
+    where: GajiSlipWhereUniqueInput
+    update: XOR<GajiSlipUpdateWithoutPeriodeInput, GajiSlipUncheckedUpdateWithoutPeriodeInput>
+    create: XOR<GajiSlipCreateWithoutPeriodeInput, GajiSlipUncheckedCreateWithoutPeriodeInput>
+  }
+
+  export type GajiSlipUpdateWithWhereUniqueWithoutPeriodeInput = {
+    where: GajiSlipWhereUniqueInput
+    data: XOR<GajiSlipUpdateWithoutPeriodeInput, GajiSlipUncheckedUpdateWithoutPeriodeInput>
+  }
+
+  export type GajiSlipUpdateManyWithWhereWithoutPeriodeInput = {
+    where: GajiSlipScalarWhereInput
+    data: XOR<GajiSlipUpdateManyMutationInput, GajiSlipUncheckedUpdateManyWithoutPeriodeInput>
+  }
+
+  export type GajiPeriodeCreateWithoutSlipInput = {
+    id?: string
+    bulan: string
+    jenis?: string
+    mulai: Date | string
+    sampai: Date | string
+    status?: string
+    createdAt?: Date | string
+  }
+
+  export type GajiPeriodeUncheckedCreateWithoutSlipInput = {
+    id?: string
+    bulan: string
+    jenis?: string
+    mulai: Date | string
+    sampai: Date | string
+    status?: string
+    createdAt?: Date | string
+  }
+
+  export type GajiPeriodeCreateOrConnectWithoutSlipInput = {
+    where: GajiPeriodeWhereUniqueInput
+    create: XOR<GajiPeriodeCreateWithoutSlipInput, GajiPeriodeUncheckedCreateWithoutSlipInput>
+  }
+
+  export type UserCreateWithoutGajiSlipInput = {
+    id?: string
+    fullName: string
+    nickname?: string | null
+    email: string
+    waNumber: string
+    passwordHash?: string | null
+    resetCodeHash?: string | null
+    resetExpiresAt?: Date | string | null
+    resetAttempts?: number
+    avatarKey?: string | null
+    bio?: string | null
+    joinedAt?: Date | string | null
+    birthDate?: Date | string | null
+    isActive?: boolean
+    themePref?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    roles?: UserRoleCreateNestedManyWithoutUserInput
+    assignedRoles?: UserRoleCreateNestedManyWithoutAssignedByInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    schedules?: UserScheduleCreateNestedManyWithoutUserInput
+    attendances?: AttendanceCreateNestedManyWithoutUserInput
+    requests?: RequestCreateNestedManyWithoutUserInput
+    reviewed?: RequestCreateNestedManyWithoutReviewedByInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubs?: PushSubscriptionCreateNestedManyWithoutUserInput
+    activityLogs?: ActivityLogCreateNestedManyWithoutActorInput
+    chatMembers?: ChatMemberCreateNestedManyWithoutUserInput
+    chatMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    rawCreated?: RawProductCreateNestedManyWithoutCreatedByInput
+    rawQc?: RawProductCreateNestedManyWithoutQcByInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutCreatedByInput
+    mediaMember?: MediaMemberCreateNestedOneWithoutUserInput
+    mediaItems?: MediaItemCreateNestedManyWithoutCreatedByInput
+    personalCalEvents?: PersonalCalEventCreateNestedManyWithoutUserInput
+    mediaPcal?: MediaPcalCreateNestedOneWithoutUserInput
+    salesReports?: SalesReportCreateNestedManyWithoutCreatedByInput
+    shifts?: ShiftCreateNestedManyWithoutUserInput
+    cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
+    reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutGajiSlipInput = {
+    id?: string
+    fullName: string
+    nickname?: string | null
+    email: string
+    waNumber: string
+    passwordHash?: string | null
+    resetCodeHash?: string | null
+    resetExpiresAt?: Date | string | null
+    resetAttempts?: number
+    avatarKey?: string | null
+    bio?: string | null
+    branchId?: string | null
+    joinedAt?: Date | string | null
+    birthDate?: Date | string | null
+    isActive?: boolean
+    themePref?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    roles?: UserRoleUncheckedCreateNestedManyWithoutUserInput
+    assignedRoles?: UserRoleUncheckedCreateNestedManyWithoutAssignedByInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    schedules?: UserScheduleUncheckedCreateNestedManyWithoutUserInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    requests?: RequestUncheckedCreateNestedManyWithoutUserInput
+    reviewed?: RequestUncheckedCreateNestedManyWithoutReviewedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubs?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    activityLogs?: ActivityLogUncheckedCreateNestedManyWithoutActorInput
+    chatMembers?: ChatMemberUncheckedCreateNestedManyWithoutUserInput
+    chatMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    rawCreated?: RawProductUncheckedCreateNestedManyWithoutCreatedByInput
+    rawQc?: RawProductUncheckedCreateNestedManyWithoutQcByInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaMember?: MediaMemberUncheckedCreateNestedOneWithoutUserInput
+    mediaItems?: MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+    personalCalEvents?: PersonalCalEventUncheckedCreateNestedManyWithoutUserInput
+    mediaPcal?: MediaPcalUncheckedCreateNestedOneWithoutUserInput
+    salesReports?: SalesReportUncheckedCreateNestedManyWithoutCreatedByInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
+    cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
+    reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutGajiSlipInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutGajiSlipInput, UserUncheckedCreateWithoutGajiSlipInput>
+  }
+
+  export type GajiPeriodeUpsertWithoutSlipInput = {
+    update: XOR<GajiPeriodeUpdateWithoutSlipInput, GajiPeriodeUncheckedUpdateWithoutSlipInput>
+    create: XOR<GajiPeriodeCreateWithoutSlipInput, GajiPeriodeUncheckedCreateWithoutSlipInput>
+    where?: GajiPeriodeWhereInput
+  }
+
+  export type GajiPeriodeUpdateToOneWithWhereWithoutSlipInput = {
+    where?: GajiPeriodeWhereInput
+    data: XOR<GajiPeriodeUpdateWithoutSlipInput, GajiPeriodeUncheckedUpdateWithoutSlipInput>
+  }
+
+  export type GajiPeriodeUpdateWithoutSlipInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bulan?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    sampai?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GajiPeriodeUncheckedUpdateWithoutSlipInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    bulan?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    sampai?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserUpsertWithoutGajiSlipInput = {
+    update: XOR<UserUpdateWithoutGajiSlipInput, UserUncheckedUpdateWithoutGajiSlipInput>
+    create: XOR<UserCreateWithoutGajiSlipInput, UserUncheckedCreateWithoutGajiSlipInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutGajiSlipInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutGajiSlipInput, UserUncheckedUpdateWithoutGajiSlipInput>
+  }
+
+  export type UserUpdateWithoutGajiSlipInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    nickname?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetCodeHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resetAttempts?: IntFieldUpdateOperationsInput | number
+    avatarKey?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    themePref?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    roles?: UserRoleUpdateManyWithoutUserNestedInput
+    assignedRoles?: UserRoleUpdateManyWithoutAssignedByNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    schedules?: UserScheduleUpdateManyWithoutUserNestedInput
+    attendances?: AttendanceUpdateManyWithoutUserNestedInput
+    requests?: RequestUpdateManyWithoutUserNestedInput
+    reviewed?: RequestUpdateManyWithoutReviewedByNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubs?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    activityLogs?: ActivityLogUpdateManyWithoutActorNestedInput
+    chatMembers?: ChatMemberUpdateManyWithoutUserNestedInput
+    chatMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    rawCreated?: RawProductUpdateManyWithoutCreatedByNestedInput
+    rawQc?: RawProductUpdateManyWithoutQcByNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutCreatedByNestedInput
+    mediaMember?: MediaMemberUpdateOneWithoutUserNestedInput
+    mediaItems?: MediaItemUpdateManyWithoutCreatedByNestedInput
+    personalCalEvents?: PersonalCalEventUpdateManyWithoutUserNestedInput
+    mediaPcal?: MediaPcalUpdateOneWithoutUserNestedInput
+    salesReports?: SalesReportUpdateManyWithoutCreatedByNestedInput
+    shifts?: ShiftUpdateManyWithoutUserNestedInput
+    cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
+    reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutGajiSlipInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    nickname?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetCodeHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resetAttempts?: IntFieldUpdateOperationsInput | number
+    avatarKey?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    themePref?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roles?: UserRoleUncheckedUpdateManyWithoutUserNestedInput
+    assignedRoles?: UserRoleUncheckedUpdateManyWithoutAssignedByNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    schedules?: UserScheduleUncheckedUpdateManyWithoutUserNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    requests?: RequestUncheckedUpdateManyWithoutUserNestedInput
+    reviewed?: RequestUncheckedUpdateManyWithoutReviewedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubs?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    activityLogs?: ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+    chatMembers?: ChatMemberUncheckedUpdateManyWithoutUserNestedInput
+    chatMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    rawCreated?: RawProductUncheckedUpdateManyWithoutCreatedByNestedInput
+    rawQc?: RawProductUncheckedUpdateManyWithoutQcByNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaMember?: MediaMemberUncheckedUpdateOneWithoutUserNestedInput
+    mediaItems?: MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+    personalCalEvents?: PersonalCalEventUncheckedUpdateManyWithoutUserNestedInput
+    mediaPcal?: MediaPcalUncheckedUpdateOneWithoutUserNestedInput
+    salesReports?: SalesReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
+    cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
+    reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutKasbonInput = {
+    id?: string
+    fullName: string
+    nickname?: string | null
+    email: string
+    waNumber: string
+    passwordHash?: string | null
+    resetCodeHash?: string | null
+    resetExpiresAt?: Date | string | null
+    resetAttempts?: number
+    avatarKey?: string | null
+    bio?: string | null
+    joinedAt?: Date | string | null
+    birthDate?: Date | string | null
+    isActive?: boolean
+    themePref?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    roles?: UserRoleCreateNestedManyWithoutUserInput
+    assignedRoles?: UserRoleCreateNestedManyWithoutAssignedByInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    schedules?: UserScheduleCreateNestedManyWithoutUserInput
+    attendances?: AttendanceCreateNestedManyWithoutUserInput
+    requests?: RequestCreateNestedManyWithoutUserInput
+    reviewed?: RequestCreateNestedManyWithoutReviewedByInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubs?: PushSubscriptionCreateNestedManyWithoutUserInput
+    activityLogs?: ActivityLogCreateNestedManyWithoutActorInput
+    chatMembers?: ChatMemberCreateNestedManyWithoutUserInput
+    chatMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    rawCreated?: RawProductCreateNestedManyWithoutCreatedByInput
+    rawQc?: RawProductCreateNestedManyWithoutQcByInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutCreatedByInput
+    mediaMember?: MediaMemberCreateNestedOneWithoutUserInput
+    mediaItems?: MediaItemCreateNestedManyWithoutCreatedByInput
+    personalCalEvents?: PersonalCalEventCreateNestedManyWithoutUserInput
+    mediaPcal?: MediaPcalCreateNestedOneWithoutUserInput
+    salesReports?: SalesReportCreateNestedManyWithoutCreatedByInput
+    shifts?: ShiftCreateNestedManyWithoutUserInput
+    cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
+    reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutKasbonInput = {
+    id?: string
+    fullName: string
+    nickname?: string | null
+    email: string
+    waNumber: string
+    passwordHash?: string | null
+    resetCodeHash?: string | null
+    resetExpiresAt?: Date | string | null
+    resetAttempts?: number
+    avatarKey?: string | null
+    bio?: string | null
+    branchId?: string | null
+    joinedAt?: Date | string | null
+    birthDate?: Date | string | null
+    isActive?: boolean
+    themePref?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    roles?: UserRoleUncheckedCreateNestedManyWithoutUserInput
+    assignedRoles?: UserRoleUncheckedCreateNestedManyWithoutAssignedByInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    schedules?: UserScheduleUncheckedCreateNestedManyWithoutUserInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    requests?: RequestUncheckedCreateNestedManyWithoutUserInput
+    reviewed?: RequestUncheckedCreateNestedManyWithoutReviewedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubs?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    activityLogs?: ActivityLogUncheckedCreateNestedManyWithoutActorInput
+    chatMembers?: ChatMemberUncheckedCreateNestedManyWithoutUserInput
+    chatMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    rawCreated?: RawProductUncheckedCreateNestedManyWithoutCreatedByInput
+    rawQc?: RawProductUncheckedCreateNestedManyWithoutQcByInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaMember?: MediaMemberUncheckedCreateNestedOneWithoutUserInput
+    mediaItems?: MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+    personalCalEvents?: PersonalCalEventUncheckedCreateNestedManyWithoutUserInput
+    mediaPcal?: MediaPcalUncheckedCreateNestedOneWithoutUserInput
+    salesReports?: SalesReportUncheckedCreateNestedManyWithoutCreatedByInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
+    cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
+    reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutKasbonInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutKasbonInput, UserUncheckedCreateWithoutKasbonInput>
+  }
+
+  export type UserUpsertWithoutKasbonInput = {
+    update: XOR<UserUpdateWithoutKasbonInput, UserUncheckedUpdateWithoutKasbonInput>
+    create: XOR<UserCreateWithoutKasbonInput, UserUncheckedCreateWithoutKasbonInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutKasbonInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutKasbonInput, UserUncheckedUpdateWithoutKasbonInput>
+  }
+
+  export type UserUpdateWithoutKasbonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    nickname?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetCodeHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resetAttempts?: IntFieldUpdateOperationsInput | number
+    avatarKey?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    themePref?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    roles?: UserRoleUpdateManyWithoutUserNestedInput
+    assignedRoles?: UserRoleUpdateManyWithoutAssignedByNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    schedules?: UserScheduleUpdateManyWithoutUserNestedInput
+    attendances?: AttendanceUpdateManyWithoutUserNestedInput
+    requests?: RequestUpdateManyWithoutUserNestedInput
+    reviewed?: RequestUpdateManyWithoutReviewedByNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubs?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    activityLogs?: ActivityLogUpdateManyWithoutActorNestedInput
+    chatMembers?: ChatMemberUpdateManyWithoutUserNestedInput
+    chatMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    rawCreated?: RawProductUpdateManyWithoutCreatedByNestedInput
+    rawQc?: RawProductUpdateManyWithoutQcByNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutCreatedByNestedInput
+    mediaMember?: MediaMemberUpdateOneWithoutUserNestedInput
+    mediaItems?: MediaItemUpdateManyWithoutCreatedByNestedInput
+    personalCalEvents?: PersonalCalEventUpdateManyWithoutUserNestedInput
+    mediaPcal?: MediaPcalUpdateOneWithoutUserNestedInput
+    salesReports?: SalesReportUpdateManyWithoutCreatedByNestedInput
+    shifts?: ShiftUpdateManyWithoutUserNestedInput
+    cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
+    reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutKasbonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    nickname?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetCodeHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resetAttempts?: IntFieldUpdateOperationsInput | number
+    avatarKey?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    themePref?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roles?: UserRoleUncheckedUpdateManyWithoutUserNestedInput
+    assignedRoles?: UserRoleUncheckedUpdateManyWithoutAssignedByNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    schedules?: UserScheduleUncheckedUpdateManyWithoutUserNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    requests?: RequestUncheckedUpdateManyWithoutUserNestedInput
+    reviewed?: RequestUncheckedUpdateManyWithoutReviewedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubs?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    activityLogs?: ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+    chatMembers?: ChatMemberUncheckedUpdateManyWithoutUserNestedInput
+    chatMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    rawCreated?: RawProductUncheckedUpdateManyWithoutCreatedByNestedInput
+    rawQc?: RawProductUncheckedUpdateManyWithoutQcByNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaMember?: MediaMemberUncheckedUpdateOneWithoutUserNestedInput
+    mediaItems?: MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+    personalCalEvents?: PersonalCalEventUncheckedUpdateManyWithoutUserNestedInput
+    mediaPcal?: MediaPcalUncheckedUpdateOneWithoutUserNestedInput
+    salesReports?: SalesReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
+    cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
+    reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+  }
+
   export type UserRoleCreateManyUserInput = {
     roleId: string
     assignedById?: string | null
@@ -181518,6 +188796,25 @@ export namespace Prisma {
     createdAt?: Date | string
     resolvedAt?: Date | string | null
     resolvedById?: string | null
+  }
+
+  export type GajiSlipCreateManyUserInput = {
+    id?: string
+    periodeId: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+  }
+
+  export type KasbonCreateManyUserInput = {
+    id?: string
+    tanggal?: Date | string
+    jumlah: number
+    cicilan: number
+    sisa: number
+    ket?: string | null
+    oleh?: string | null
   }
 
   export type UserRoleUpdateWithoutUserInput = {
@@ -182400,6 +189697,63 @@ export namespace Prisma {
     resolvedById?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type GajiSlipUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    periode?: GajiPeriodeUpdateOneRequiredWithoutSlipNestedInput
+  }
+
+  export type GajiSlipUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodeId?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type GajiSlipUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodeId?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type KasbonUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    cicilan?: IntFieldUpdateOperationsInput | number
+    sisa?: IntFieldUpdateOperationsInput | number
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    oleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type KasbonUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    cicilan?: IntFieldUpdateOperationsInput | number
+    sisa?: IntFieldUpdateOperationsInput | number
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    oleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type KasbonUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jumlah?: IntFieldUpdateOperationsInput | number
+    cicilan?: IntFieldUpdateOperationsInput | number
+    sisa?: IntFieldUpdateOperationsInput | number
+    ket?: NullableStringFieldUpdateOperationsInput | string | null
+    oleh?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type UserRoleCreateManyRoleInput = {
     userId: string
     assignedById?: string | null
@@ -182520,6 +189874,9 @@ export namespace Prisma {
     shifts?: ShiftUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBranchInput = {
@@ -182563,6 +189920,9 @@ export namespace Prisma {
     shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
     cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutBranchInput = {
@@ -183456,6 +190816,42 @@ export namespace Prisma {
     hargaCoret?: NullableStringFieldUpdateOperationsInput | string | null
     foto?: NullableStringFieldUpdateOperationsInput | string | null
     caption?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type GajiSlipCreateManyPeriodeInput = {
+    id?: string
+    userId: string
+    input: JsonNullValueInput | InputJsonValue
+    rincian: JsonNullValueInput | InputJsonValue
+    neto: number
+    kirimAt?: Date | string | null
+  }
+
+  export type GajiSlipUpdateWithoutPeriodeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    user?: UserUpdateOneRequiredWithoutGajiSlipNestedInput
+  }
+
+  export type GajiSlipUncheckedUpdateWithoutPeriodeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type GajiSlipUncheckedUpdateManyWithoutPeriodeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    input?: JsonNullValueInput | InputJsonValue
+    rincian?: JsonNullValueInput | InputJsonValue
+    neto?: IntFieldUpdateOperationsInput | number
+    kirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
 
