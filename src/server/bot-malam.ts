@@ -260,6 +260,7 @@ Aturan:
 - Harga & stok HANYA dari tool cari_produk. Cari dulu dengan 2–3 kata kunci berbeda (merek saja, merek + tipe, merek + jenis barang).
 - Produk tidak ada di hasil, atau stoknya 0 → jawab sold / kosong kak dengan santai, lalu tawarkan yang mirip dari hasil cari yang stoknya ada (perlu_os false). Jangan bilang "dicek manual dulu" untuk stok.
 - Ukuran / warna yang ditanya tidak ada di hasil → bilang ukuran / warna itu sold, sebut yang masih ada.
+- Setiap baris hasil cari_produk = 1 varian (ukuran/warna). Hanya baris bertanda READY yang boleh disebut ready. Ukuran yang tidak muncul sebagai baris READY = sold. Jangan menebak ukuran.
 - Sepatu: selalu sebut size yang ready (mis. "ready size 40, 41, 43 kak"), jangan cuma "ready".
 - Kosong / sold → tawarkan alternatif yang stoknya ada, urutan: (1) warna / varian lain produk yang sama, (2) tipe lain dari merek yang sama di kategori yang sama, (3) produk kategori sama merek lain. Cari dulu pakai cari_produk (mis. "k-swiss tas", lalu "tas" / "backpack"). Sebut 1–2 pilihan saja + harga, singkat.
 - Jangan janji diskon, gratis ongkir, tanggal kirim, atau apa pun yang tidak ada di info. Jangan kirim nomor rekening atau minta transfer.
@@ -318,8 +319,19 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
   cekKunci(atur.ai);
   const sys = sistem(atur, now, mp && (mp === "SHOPEE" ? "Shopee" : "Tokopedia"));
   const cari = async (q: unknown) => {
-    const hasil = await cariLonggar(String(q ?? "").slice(0, 80), mp ?? "WEBSITE");
-    return hasil.length ? hasil.slice(0, 12).map((p) => `${p.name} | Rp${p.price.toLocaleString("id-ID")} | ${p.stok}`).join("\n") : "tidak ada hasil";
+    const hasil = (await cariLonggar(String(q ?? "").slice(0, 80), mp ?? "WEBSITE")).slice(0, 25);
+    if (!hasil.length) return "tidak ada hasil";
+    // stok: chat WA/IG/FB ikut stok tirtonic.com (listing WEBSITE) kalau ada, marketplace ikut listing marketplace itu; selain itu stok cabang
+    const skus = hasil.map((p) => p.key).filter((k) => !k.startsWith("id:"));
+    const plat = mp ?? "WEBSITE";
+    const listing = skus.length ? await prisma.marketplaceItem.findMany({ where: { platform: plat, deletedAt: null, OR: [{ localSku: { in: skus, mode: "insensitive" } }, { sku: { in: skus, mode: "insensitive" } }] }, select: { sku: true, localSku: true, stock: true } }) : [];
+    const stokListing = new Map<string, number>();
+    for (const l of listing) for (const k of [l.localSku, l.sku]) if (k) stokListing.set(k.toLowerCase(), Math.max(stokListing.get(k.toLowerCase()) ?? 0, l.stock));
+    return hasil.map((p) => {
+      const n = stokListing.get(p.key);
+      const ready = n != null ? n > 0 : !/^Stok 0$/.test(p.stok);
+      return `${p.name} | Rp${p.price.toLocaleString("id-ID")} | ${ready ? `READY ${n != null ? n : p.stok}` : "SOLD (stok 0)"}`;
+    }).join("\n");
   };
   const hasil = (x: { pesan?: string[]; perlu_os?: boolean; alasan?: string }): Balasan => ({ pesan: (x.pesan ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 3), perluOs: !!x.perlu_os, alasan: x.alasan ?? "" });
   // foto dari pelanggan (produk, screenshot, kartu iklan IG): 3 terakhir di 10 pesan terakhir, ikut dikirim ke AI

@@ -139,7 +139,11 @@ type Item = { platform: string; itemId: string; modelId: string; shopId: string;
 const SEL = { platform: true, itemId: true, modelId: true, shopId: true, name: true, localName: true, variant: true, sku: true, localSku: true, price: true, stock: true, image: true } as const;
 const RANK: Record<string, number> = { WEBSITE: 0, TOKOPEDIA: 1, SHOPEE: 2 };
 const keyOf = (it: Item) => (it.localSku ?? it.sku ?? "").trim().toLowerCase() || `id:${it.platform}:${it.itemId}:${it.modelId}`;
-const nameOf = (it: Item) => (it.localName ? `${it.localName}${it.variant ? ` - ${it.variant}` : ""}` : it.name);
+// nama + varian (ukuran/warna) supaya varian bisa dibedakan; nama marketplace kadang sudah memuat varian
+const nameOf = (it: Item) => {
+  const n = it.localName ?? it.name;
+  return it.variant && !n.toLowerCase().includes(it.variant.toLowerCase()) ? `${n} - ${it.variant}` : n;
+};
 
 /** Harga sesuai kanal: chat Shopee → harga Shopee, Tokopedia → harga Tokopedia, WA/IG/FB → harga web/toko. */
 function pilih(v: Item[], kanal: string) {
