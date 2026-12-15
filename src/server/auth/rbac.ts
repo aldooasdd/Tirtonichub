@@ -45,7 +45,7 @@ export async function requireHr(): Promise<AuthContext> {
   return ctx;
 }
 
-/** Payroll (gaji): Boss & Admin saja. */
+/** Payroll (gaji): Boss, Admin, HR. */
 export async function requirePayroll(): Promise<AuthContext> {
   const ctx = await requireAuth();
   assert(ctx.allRoles.some(can.managePayroll));
