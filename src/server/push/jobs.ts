@@ -81,13 +81,19 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runKatalogMeta, runRekamChat, runAkuntansi, runStatusWa]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runKatalogMeta, runRekamChat, runAkuntansi, runStatusWa, runBotMalam]) {
     try {
       await job(now);
     } catch (e) {
       console.error("[push]", job.name, e);
     }
   }
+}
+
+/** Bot malam: balas chat WA/IG/Messenger di jam jaga bot. Tidak ditunggu (ada jeda mengetik antar pesan). */
+async function runBotMalam(now: Date) {
+  const { botTick } = await import("@/server/bot-malam");
+  void botTick(now).catch((e) => console.error("[bot-malam]", e));
 }
 
 /** Pesanan dari chat: pesan otomatis ke Inbox per status + WA cek transfer ke Direksi Yupi. */
