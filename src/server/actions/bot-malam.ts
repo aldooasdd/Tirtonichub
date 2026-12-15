@@ -33,10 +33,10 @@ export async function latihBotAksi(): Promise<{ ok: boolean; message: string }> 
 }
 
 /** Uji coba: tulis balasan untuk percakapan percobaan, tidak dikirim ke siapa pun. */
-export async function ujiBot(riwayat: { dir: "in" | "out"; text: string }[]): Promise<Balasan | { error: string }> {
+export async function ujiBot(riwayat: { dir: "in" | "out"; text: string; img?: string | null }[]): Promise<Balasan | { error: string }> {
   await requireMenu("inbox");
   try {
-    return await tulisBalasan(riwayat.slice(-30).map((m) => ({ dir: m.dir === "out" ? "out" : "in", text: String(m.text).slice(0, 1000) })));
+    return await tulisBalasan(riwayat.slice(-30).map((m) => ({ dir: m.dir === "out" ? "out" : "in", text: String(m.text).slice(0, 1000), img: m.dir !== "out" && typeof m.img === "string" && m.img.startsWith("data:image/") ? m.img : null })));
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Gagal." };
   }
