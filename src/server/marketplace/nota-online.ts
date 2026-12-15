@@ -26,17 +26,18 @@ export function parseReplyGrup(p: Any): { chat: string; rep: string; text: strin
   return rep && text ? { chat, rep: String(rep), text, ...(id ? { id: String(id) } : {}) } : null;
 }
 
-/** "jogja" → cabang yang namanya memuat kata itu (tepat satu). */
+/** Balasan admin ("jogja", "dari jogja", "Jogja ya") → cabang yang kata kuncinya ada di teks (tepat satu). */
 export function cocokCabang<B extends { name: string }>(text: string, branches: B[]): B | null {
-  const norm = (t: string) => t.toLowerCase().replace(/yogyakarta|jogjakarta|yogya|jogya/g, "jogja");
-  const k = norm(text).replace(/[^a-z ]/g, "").trim();
-  if (k.length < 3 || k.split(" ").length > 2) return null;
-  const hit = branches.filter((b) => norm(b.name).includes(k));
+  const norm = (t: string) => t.toLowerCase().replace(/yogyakarta|jogjakarta|yogya|jogya/g, "jogja").replace(/[^a-z ]/g, " ");
+  const kata = norm(text).split(/\s+/).filter(Boolean);
+  if (!kata.length || kata.length > 5) return null;
+  const kunci = (n: string) => norm(n).replace(/\b(tirtonic|tennis|store|cabang)\b/g, " ").split(/\s+/).filter(Boolean);
+  const hit = branches.filter((b) => { const k = kunci(b.name); return k.length > 0 && k.every((w) => kata.includes(w)); });
   return hit.length === 1 ? hit[0] : null;
 }
 
 // ponytail: cabang yang belum ikut nota online; hapus dari regex saat Semarang siap.
-const NONAKTIF = /semarang/i;
+const NONAKTIF = /semarang|office|kantor|gudang/i; // office/gudang bukan toko
 const NAMA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
 
 /** Reply admin di grup → tetapkan cabang pesanan. true = ditangani. */
@@ -51,7 +52,7 @@ export async function balasanGrup(p: Any): Promise<boolean> {
   const cabang = cocokCabang(r.text, branches);
   if (!cabang) {
     // reply ke notifikasi pesanan tapi cabang tidak dikenal (mis. Semarang belum ada di Hub) → beri tahu pilihan yang ada
-    await gowaText(r.chat, `Cabang "${r.text.slice(0, 30)}" belum ada di Hub. Reply dengan salah satu: ${branches.map((b) => b.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").toLowerCase()).join(" / ")}`, r.id).catch(() => null);
+    await gowaText(r.chat, `Cabang tidak dikenali. Untuk cetak nota, reply notifikasi pesanan dengan nama cabang: ${branches.map((b) => b.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").toLowerCase()).join(" / ")}`, r.id).catch(() => null);
     return true;
   }
   const n = await prisma.marketplaceOrder.updateMany({ where: { platform, orderSn }, data: { branchId: cabang.id, notaAt: null } });
