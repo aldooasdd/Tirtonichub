@@ -218,6 +218,8 @@ async function openai(body: Record<string, unknown>): Promise<Oa> {
 /** Foto chat → base64 (URL CDN, URL /api/file Hub, atau kunci storage). Gagal / bukan gambar / > 5 MB → null. */
 async function gambar(url: string): Promise<{ mime: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; b64: string } | null> {
   try {
+    const data = url.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/); // foto dari Uji coba
+    if (data) return data[2].length <= 7_000_000 ? { mime: data[1] as "image/jpeg", b64: data[2] } : null;
     const key = url.match(/\/api\/file\?key=([^&]+)/)?.[1];
     let buf: Buffer, type: string;
     if (key || !/^https?:\/\//.test(url)) {
