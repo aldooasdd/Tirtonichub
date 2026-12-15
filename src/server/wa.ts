@@ -76,14 +76,14 @@ async function idPesan(res: Response | null): Promise<string | null> {
   return j?.results?.message_id ?? j?.results?.id ?? "ok";
 }
 
-/** replyTo = id pesan yang dikutip (balasan). */
-export async function gowaText(to: string, message: string, replyTo?: string): Promise<string | null> {
+/** replyTo = id pesan yang dikutip (balasan). mentions = nomor yang di-tag (teks juga memuat "@62…"). */
+export async function gowaText(to: string, message: string, replyTo?: string, mentions?: string[]): Promise<string | null> {
   const base = gowaBase();
   if (!base) return null;
   const res = await fetch(`${base}/send/message`, {
     method: "POST",
     headers: { "content-type": "application/json", ...gowaAuth(process.env.GOWA_BASIC_AUTH) },
-    body: JSON.stringify({ phone: tujuan(to), message, ...(replyTo ? { reply_message_id: replyTo } : {}) }),
+    body: JSON.stringify({ phone: tujuan(to), message, ...(replyTo ? { reply_message_id: replyTo } : {}), ...(mentions?.length ? { mentions } : {}) }),
     signal: AbortSignal.timeout(15000),
   }).catch(() => null);
   return idPesan(res);

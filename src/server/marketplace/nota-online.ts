@@ -3,7 +3,8 @@
 // → MarketplaceOrder.branchId diisi → tombol "Nota online" di POS cabang itu.
 // Pesan grup ↔ pesanan dicatat di PushLog: "grupmsg:<id pesan GOWA>:<platform>:<orderSn>".
 import { prisma } from "@/server/db";
-import { gowaText } from "@/server/wa";
+import { gowaText, toJid } from "@/server/wa";
+import { SHIFTS, isShiftCode } from "@/lib/shift";
 
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- payload webhook GOWA (beda antar versi)
 
@@ -36,6 +37,24 @@ export function cocokCabang<B extends { name: string }>(text: string, branches: 
   return hit.length === 1 ? hit[0] : null;
 }
 
+/** Yang di-tag: shift kerja yang jamnya mencakup `jam` ("HH:MM"); tidak ada → semua yang masuk hari itu. */
+export function pilihShift<T extends { code: string }>(rows: T[], jam: string): T[] {
+  const kerja = rows.filter((r) => isShiftCode(r.code) && SHIFTS[r.code].working);
+  const kini = kerja.filter((r) => { const d = SHIFTS[r.code as keyof typeof SHIFTS]; return d.start! <= jam && jam < d.end!; });
+  return kini.length ? kini : kerja;
+}
+
+/** Nomor WA (62…) karyawan cabang yang sedang shift sekarang. */
+async function nomorShift(branchId: string): Promise<string[]> {
+  const now = new Date();
+  const tgl = now.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const jam = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+  const users = await prisma.user.findMany({ where: { branchId, isActive: true }, select: { id: true, fullName: true, waNumber: true } });
+  const { effectiveShiftCode } = await import("@/server/attendance/shift-schedule"); // jadwal tersimpan ?? pola bawaan
+  const rows = await Promise.all(users.map(async (user) => ({ code: await effectiveShiftCode(user, new Date(`${tgl}T00:00:00Z`)), user })));
+  return [...new Set(pilihShift(rows, jam).map((r) => toJid(r.user.waNumber).split("@")[0]))];
+}
+
 // ponytail: cabang yang belum ikut nota online; hapus dari regex saat Semarang siap.
 const NONAKTIF = /semarang|office|kantor|gudang/i; // office/gudang bukan toko
 const NAMA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
@@ -56,7 +75,9 @@ export async function balasanGrup(p: Any): Promise<boolean> {
     return true;
   }
   const n = await prisma.marketplaceOrder.updateMany({ where: { platform, orderSn }, data: { branchId: cabang.id, notaAt: null } });
-  if (n.count)
-    await gowaText(r.chat, `✅ ${NAMA[platform] ?? platform} ${orderSn} disiapkan *${cabang.name}*.\nSilakan cetak nota di POS ${cabang.name} (tombol *Nota online*).`, r.id).catch(() => null);
+  if (n.count) {
+    const tag = await nomorShift(cabang.id).catch(() => []);
+    await gowaText(r.chat, `✅ ${NAMA[platform] ?? platform} ${orderSn} disiapkan *${cabang.name}*.\nSilakan cetak nota di POS ${cabang.name} (tombol *Nota online*).${tag.length ? "\n" + tag.map((t) => "@" + t).join(" ") : ""}`, r.id, tag).catch(() => null);
+  }
   return n.count > 0;
 }
