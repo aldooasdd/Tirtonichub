@@ -16,12 +16,33 @@ import { tiktokConversations, tiktokMessages, tiktokSendText } from "@/server/ma
 export const BOT_ID = "bot"; // InboxMessage.userId untuk balasan bot
 const MODEL = "claude-sonnet-5-5";
 const MODEL_LATIH = "claude-opus-5-5";
-// OpenAI: model diatur lewat OPENAI_MODEL di .env server (default gpt-5)
-const OPENAI_MODEL = () => process.env.OPENAI_MODEL || "gpt-5";
+// OpenAI: model dipilih di pengaturan (openaiModel); kosong = OPENAI_MODEL di .env, atau model GPT terbaru di akun.
+let modelTerbaru: { at: number; id: string } | null = null;
+/** Model chat GPT di akun OpenAI, terbaru dulu (tanpa mini/nano/audio/realtime/gambar/suara). */
+export async function daftarModelOpenai(): Promise<string[]> {
+  if (!process.env.OPENAI_API_KEY) return [];
+  const r = await fetch("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, signal: AbortSignal.timeout(15000) });
+  const j = (await r.json().catch(() => ({}))) as { data?: { id: string; created: number }[] };
+  return (j.data ?? [])
+    .filter((m) => /^(gpt-\d|o\d|chatgpt)/.test(m.id) && !/audio|realtime|image|tts|transcribe|search|instruct|codex|embedding|moderation/.test(m.id))
+    .sort((a, b) => b.created - a.created)
+    .map((m) => m.id);
+}
+async function modelOpenai(dipilih?: string) {
+  if (dipilih) return dipilih;
+  if (process.env.OPENAI_MODEL) return process.env.OPENAI_MODEL;
+  if (!modelTerbaru || Date.now() - modelTerbaru.at > 86400_000) {
+    const semua = await daftarModelOpenai();
+    const id = semua.find((m) => /^gpt-\d/.test(m) && !/mini|nano/.test(m)) ?? semua[0];
+    if (!id) throw new Error("OpenAI: tidak ada model GPT yang bisa dipakai di akun ini");
+    modelTerbaru = { at: Date.now(), id };
+  }
+  return modelTerbaru.id;
+}
 const KANAL = ["WA", "IG", "FB"];
 const MAKS_PER_CHAT = 15; // balasan bot per chat per 12 jam, lebih dari itu → serahkan ke OS
 
-export type AturBot = { ai: "openai" | "claude"; aktif: boolean; mulai: string; selesai: string; gaya: string; info: string; contoh: string; dilatih?: string; jumlahChat?: number };
+export type AturBot = { ai: "openai" | "claude"; openaiModel?: string; aktif: boolean; mulai: string; selesai: string; gaya: string; info: string; contoh: string; dilatih?: string; jumlahChat?: number };
 // Isi bawaan (dipakai kalau kolom di pengaturan kosong). Latihan otomatis menyempurnakannya dari chat asli.
 const GAYA_AWAL = `- Panggil pelanggan "kak". Sebut diri "aku", jangan "saya" yang kaku.
 - Pesan pendek, 1 kalimat per bubble. Maksimal 3 bubble sekali balas.
@@ -186,7 +207,7 @@ async function openai(body: Record<string, unknown>): Promise<Oa> {
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ model: OPENAI_MODEL(), ...body }),
+    body: JSON.stringify({ model: await modelOpenai((await aturBot()).openaiModel), ...body }),
     signal: AbortSignal.timeout(300_000),
   });
   const j = (await r.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message: Oa }[] };
