@@ -348,7 +348,7 @@ export async function shopeeSetPrice(token: string, shopId: string, itemId: stri
 // --- Seller chat (butuh izin Chat API dari Shopee) ---
 export type MpConv = { id: string; name: string; avatar: string | null; last: string; at: number; unread: number; toId: string };
 // system = pesan otomatis/robot/sistem marketplace (bukan ketikan toko maupun pembeli).
-export type MpMsg = { id: string; mine: boolean; text: string; image: string | null; at: number; system?: boolean; bot?: boolean; card?: { title: string; body: string } | null };
+export type MpMsg = { id: string; mine: boolean; text: string; image: string | null; at: number; system?: boolean; bot?: boolean; card?: { title: string; body: string } | null; itemId?: string };
 
 /** Shopee campur detik / milidetik / nanodetik → milidetik. */
 const toMs = (t: unknown) => {
@@ -375,14 +375,16 @@ export async function shopeeConversations(token: string, shopId: string): Promis
 
 export async function shopeeMessages(token: string, shopId: string, convId: string): Promise<MpMsg[]> {
   const j = await call<{
-    response?: { messages?: { message_id: string; from_shop_id?: number; message_type: string; content?: { text?: string; url?: string }; created_timestamp: number }[] };
+    response?: { messages?: { message_id: string; from_shop_id?: number; message_type: string; content?: { text?: string; url?: string; item_id?: number | string; order_sn?: string }; created_timestamp: number }[] };
   }>("/api/v2/sellerchat/get_message", { token, shopId, query: { conversation_id: convId, page_size: 50 } });
   return (j.response?.messages ?? [])
     .map((m) => ({
       id: m.message_id,
       mine: String(m.from_shop_id ?? "") === shopId,
-      text: m.content?.text ?? (m.message_type === "image" ? "" : `[${m.message_type}]`),
+      // kartu produk / pesanan: item_id dicocokkan ke Produk Master di Inbox (foto, nama, harga)
+      text: m.content?.text ?? (m.message_type === "image" || m.message_type === "item" ? "" : m.message_type === "order" && m.content?.order_sn ? `Pesanan ${m.content.order_sn}` : `[${m.message_type}]`),
       image: m.message_type === "image" ? m.content?.url ?? null : null,
+      ...(m.message_type === "item" && m.content?.item_id ? { itemId: String(m.content.item_id), card: { title: "Produk", body: "" } } : {}),
       at: toMs(m.created_timestamp),
     }))
     .sort((a, b) => a.at - b.at);
