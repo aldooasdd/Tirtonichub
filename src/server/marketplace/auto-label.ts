@@ -44,8 +44,10 @@ async function aturShopee(c: { token: string; shopId: string }, sn: string) {
     if (!a) throw new Error("alamat pickup Shopee tidak ada");
     const slot = a.slots.find((s) => s.recommended) ?? a.slots[0];
     await lg.shipOrder(c, sn, { mode: "pickup", addressId: a.id, timeId: slot?.id });
-  } else if (p.needed.dropoff.length) await lg.shipOrder(c, sn, { mode: "dropoff", branchId: p.branches[0]?.id });
-  else throw new Error("kurir tidak terintegrasi (perlu resi manual)");
+  } else if (!p.needed.nonIntegrated.length) {
+    // info_needed dropoff kosong / tak ada (mis. JNE Reguler) = antar ke counter tanpa isian; Shopee yang menolak kalau tidak boleh.
+    await lg.shipOrder(c, sn, { mode: "dropoff", branchId: p.branches[0]?.id });
+  } else throw new Error(`kurir tidak terintegrasi, perlu resi manual (${p.needed.nonIntegrated.join(", ")})`);
 }
 
 // ponytail: endpoint Ship Package TikTok 202309 (handover_time_slots + ship). Belum diuji dgn pesanan asli.
