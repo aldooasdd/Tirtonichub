@@ -271,7 +271,7 @@ Aturan:
 - Kalau pelanggan sungguh-sungguh bertanya apakah ini bot/robot/AI: jangan berbohong. Jawab santai bahwa malam ini chat dibantu sistem otomatis, besok pagi admin lanjut bantu.
 - Pesan pelanggan cuma "ok"/"makasih"/stiker dan tidak perlu dijawab → pesan kosong [].
 - Toko fisik tutup malam ini; sekarang ${now.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", hour: "2-digit", minute: "2-digit" })} WIB.
-${mp ? `- Ini chat ${mp}. DILARANG memberi nomor WA, link luar, akun sosmed, atau mengajak transaksi di luar ${mp} (aturan marketplace). Arahkan checkout di ${mp}. Harga yang disebut = harga ${mp} dari cari_produk.\n` : ""}Selesai: panggil kirim_balasan.`;
+${mp ? "" : `- Pelanggan mau beli: sebut produk + varian + harga, lalu tanya mau checkout di mana: web tirtonic.com, Shopee, atau Tokopedia. Malam begini sarankan checkout sendiri sekarang supaya besok pagi langsung diproses. Setelah dia pilih, kirim link dari detail_produk (bagian Link checkout) untuk toko itu saja. Link toko itu tidak ada → arahkan ke toko lain yang ada linknya. Jangan janji "besok dibuatkan link pesanan"; kalau dia tetap mau order lewat chat / transfer → bilang besok pagi admin bantu, perlu_os true.\n`}${mp ? `- Ini chat ${mp}. Pelanggan mau beli → sebut harga lalu ajak langsung checkout di ${mp} ini. Jangan sebut web, toko lain, atau marketplace lain. DILARANG memberi nomor WA, link luar, akun sosmed, atau mengajak transaksi di luar ${mp} (aturan marketplace). Arahkan checkout di ${mp}. Harga yang disebut = harga ${mp} dari cari_produk.\n` : ""}Selesai: panggil kirim_balasan.`;
 
 const TOOLS: Anthropic.Tool[] = [
   {
@@ -321,6 +321,15 @@ async function cariLonggar(q: string, kanal: string) {
 
 const polos = (html: string) => html.replace(/<br\s*\/?>|<\/p>|<\/li>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim();
 
+/** Link produk per toko: web tirtonic.com/product/<id>, Shopee, Tokopedia (detailUrl). */
+function link(p: { platform: string; itemId: string; shopId: string }, lain: { platform: string; itemId: string; shopId: string }[], prod: { platform: string; productId: string; detailUrl: string | null }[]) {
+  const semua = [p, ...lain];
+  const web = semua.find((x) => x.platform === "WEBSITE");
+  const shp = semua.find((x) => x.platform === "SHOPEE");
+  const tok = prod.find((x) => x.platform === "TOKOPEDIA" && x.detailUrl)?.detailUrl;
+  return [web && `web: https://tirtonic.com/product/${web.itemId}`, shp && `shopee: https://shopee.co.id/product/${shp.shopId}/${shp.itemId}`, tok && `tokopedia: ${tok}`].filter((x): x is string => !!x);
+}
+
 /** Semua data Produk Master untuk 1 produk (cari pakai SKU dulu, lalu nama). */
 async function detail(q: string, kanal: string): Promise<string> {
   const k = q.trim();
@@ -337,7 +346,7 @@ async function detail(q: string, kanal: string): Promise<string> {
   // listing yang sama (semua varian) + listing produk ini di platform lain lewat SKU varian
   const varian = await prisma.marketplaceItem.findMany({ where: { platform: pilih.platform, itemId: pilih.itemId, deletedAt: null }, orderBy: { variant: "asc" } });
   const skus = varian.map((v) => v.localSku ?? v.sku).filter((x): x is string => !!x);
-  const lain = skus.length ? await prisma.marketplaceItem.findMany({ where: { deletedAt: null, OR: [{ localSku: { in: skus, mode: "insensitive" } }, { sku: { in: skus, mode: "insensitive" } }] }, select: { platform: true, itemId: true, sku: true, localSku: true, price: true, stock: true } }) : [];
+  const lain = skus.length ? await prisma.marketplaceItem.findMany({ where: { deletedAt: null, OR: [{ localSku: { in: skus, mode: "insensitive" } }, { sku: { in: skus, mode: "insensitive" } }] }, select: { platform: true, itemId: true, shopId: true, sku: true, localSku: true, price: true, stock: true } }) : [];
   const per = (sku: string | null) => lain.filter((l) => sku && [l.localSku, l.sku].some((x) => x?.toLowerCase() === sku.toLowerCase()));
   const prod = await prisma.marketplaceProduct.findMany({ where: { OR: [{ platform: pilih.platform, productId: pilih.itemId }, ...[...new Set(lain.map((l) => `${l.platform}:${l.itemId}`))].map((x) => ({ platform: x.split(":")[0], productId: x.split(":")[1] }))] } });
   const utama = prod.find((p) => p.platform === pilih!.platform && p.productId === pilih!.itemId) ?? prod[0];
@@ -361,6 +370,7 @@ async function detail(q: string, kanal: string): Promise<string> {
     attr.length && `Spesifikasi:\n${attr.slice(0, 30).join("\n")}`,
     desk && `Deskripsi:\n${polos(desk).slice(0, 2500)}`,
     `Varian:\n${baris.join("\n")}`,
+    `Link checkout:\n${link(pilih, lain, prod).join("\n") || "(tidak ada)"}`,
   ].filter(Boolean).join("\n");
 }
 
