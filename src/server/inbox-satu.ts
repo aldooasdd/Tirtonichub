@@ -151,7 +151,7 @@ function pilih(v: Item[], kanal: string) {
   return { top, price: (v.find((x) => x.platform === kanal) ?? top).price };
 }
 
-async function stokCabang(key: string, total: number) {
+export async function stokCabang(key: string, total: number) {
   const cat = await cached("katalog", 120_000, () => buildCatalog(null));
   const c = cat.items.find((x) => x.key === key);
   const s = c?.stocks.filter((x) => x.stock > 0).map((x) => `${x.label} ${x.stock}`).join(" · ");

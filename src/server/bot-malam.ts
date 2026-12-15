@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { prisma } from "@/server/db";
-import { cariProduk } from "@/server/inbox-satu";
+import { cariProduk, stokCabang } from "@/server/inbox-satu";
 import { kirimKeThread } from "@/server/inbox-kirim";
 import { jamBot } from "@/lib/bot-jam";
 import { cekKeamanan } from "@/server/keamanan-chat";
@@ -257,7 +257,8 @@ ${a.contoh || "(belum ada)"}
 
 Aturan:
 - 1–3 bubble pendek seperti orang mengetik di HP. Tanpa poin-poin, tanpa markdown/bold, tanpa salam pembuka panjang. Jangan ulangi pertanyaan pelanggan. Tidak perlu sapa ulang di tengah percakapan.
-- Harga & stok HANYA dari tool cari_produk. Cari dulu dengan 2–3 kata kunci berbeda (merek saja, merek + tipe, merek + jenis barang).
+- Pertanyaan spek, bahan, berat, ukuran, fitur, cocok untuk siapa → pakai detail_produk dan jawab dari datanya saja (singkat, bahasa chat, bukan copy deskripsi). Tidak ada di data → bilang aku cek dulu.
+- Harga & stok HANYA dari tool cari_produk / detail_produk. Cari dulu dengan 2–3 kata kunci berbeda (merek saja, merek + tipe, merek + jenis barang).
 - Produk tidak ada di hasil, atau stoknya 0 → jawab sold / kosong kak dengan santai, lalu tawarkan yang mirip dari hasil cari yang stoknya ada (perlu_os false). Jangan bilang "dicek manual dulu" untuk stok.
 - Ukuran / warna yang ditanya tidak ada di hasil → bilang ukuran / warna itu sold, sebut yang masih ada.
 - Setiap baris hasil cari_produk = 1 varian (ukuran/warna). Hanya baris bertanda READY yang boleh disebut ready. Ukuran yang tidak muncul sebagai baris READY = sold. Jangan menebak ukuran.
@@ -275,8 +276,13 @@ ${mp ? `- Ini chat ${mp}. DILARANG memberi nomor WA, link luar, akun sosmed, ata
 const TOOLS: Anthropic.Tool[] = [
   {
     name: "cari_produk",
-    description: "Cari produk Tirtonic (nama/merek/tipe/SKU). Hasil: nama, harga, stok per cabang. Pakai kata kunci pendek, mis. \"asics gel resolution\" atau \"senar luxilon\".",
+    description: "Cari produk Tirtonic (nama/merek/tipe/SKU). Hasil: 1 baris per varian (ukuran/warna) dengan SKU, harga, READY/SOLD, stok per cabang. Pakai kata kunci pendek, mis. \"asics gel resolution\" atau \"senar luxilon\".",
     input_schema: { type: "object", properties: { q: { type: "string" } }, required: ["q"] },
+  },
+  {
+    name: "detail_produk",
+    description: "Detail lengkap 1 produk dari Produk Master: merek, kategori, deskripsi, spesifikasi/atribut, berat, dimensi, semua varian + harga + stok web/marketplace/cabang. Pakai SKU dari cari_produk (paling tepat) atau nama produk. Untuk pertanyaan spek, bahan, berat, ukuran grip, cocok untuk siapa, dll.",
+    input_schema: { type: "object", properties: { q: { type: "string", description: "SKU atau nama produk" } }, required: ["q"] },
   },
   {
     name: "kirim_balasan",
@@ -313,6 +319,51 @@ async function cariLonggar(q: string, kanal: string) {
   return [];
 }
 
+const polos = (html: string) => html.replace(/<br\s*\/?>|<\/p>|<\/li>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim();
+
+/** Semua data Produk Master untuk 1 produk (cari pakai SKU dulu, lalu nama). */
+async function detail(q: string, kanal: string): Promise<string> {
+  const k = q.trim();
+  if (!k) return "tidak ada hasil";
+  let pilih = await prisma.marketplaceItem.findFirst({ where: { deletedAt: null, OR: [{ localSku: { equals: k, mode: "insensitive" } }, { sku: { equals: k, mode: "insensitive" } }] }, orderBy: { platform: "desc" } });
+  if (!pilih) {
+    const c = (await cariLonggar(k, kanal))[0];
+    if (!c) return "tidak ada hasil";
+    pilih = c.key.startsWith("id:")
+      ? await prisma.marketplaceItem.findFirst({ where: { platform: c.key.split(":")[1], itemId: c.key.split(":")[2] } })
+      : await prisma.marketplaceItem.findFirst({ where: { deletedAt: null, OR: [{ localSku: { equals: c.key, mode: "insensitive" } }, { sku: { equals: c.key, mode: "insensitive" } }] } });
+    if (!pilih) return "tidak ada hasil";
+  }
+  // listing yang sama (semua varian) + listing produk ini di platform lain lewat SKU varian
+  const varian = await prisma.marketplaceItem.findMany({ where: { platform: pilih.platform, itemId: pilih.itemId, deletedAt: null }, orderBy: { variant: "asc" } });
+  const skus = varian.map((v) => v.localSku ?? v.sku).filter((x): x is string => !!x);
+  const lain = skus.length ? await prisma.marketplaceItem.findMany({ where: { deletedAt: null, OR: [{ localSku: { in: skus, mode: "insensitive" } }, { sku: { in: skus, mode: "insensitive" } }] }, select: { platform: true, itemId: true, sku: true, localSku: true, price: true, stock: true } }) : [];
+  const per = (sku: string | null) => lain.filter((l) => sku && [l.localSku, l.sku].some((x) => x?.toLowerCase() === sku.toLowerCase()));
+  const prod = await prisma.marketplaceProduct.findMany({ where: { OR: [{ platform: pilih.platform, productId: pilih.itemId }, ...[...new Set(lain.map((l) => `${l.platform}:${l.itemId}`))].map((x) => ({ platform: x.split(":")[0], productId: x.split(":")[1] }))] } });
+  const utama = prod.find((p) => p.platform === pilih!.platform && p.productId === pilih!.itemId) ?? prod[0];
+  const desk = prod.map((p) => p.description).find((d) => d && d.length > 30);
+  const attr = ((utama?.attributes as { name: string; value: string }[] | null) ?? []).filter((a) => a?.name && a?.value).map((a) => `${a.name}: ${a.value}`);
+  const baris = await Promise.all(varian.map(async (v) => {
+    const sku = v.localSku ?? v.sku;
+    const ls = per(sku);
+    const harga = (ls.find((l) => l.platform === kanal) ?? v).price;
+    const web = ls.find((l) => l.platform === kanal)?.stock;
+    const cab = sku ? await stokCabang(sku.toLowerCase(), v.stock) : `Stok ${v.stock}`;
+    const ready = web != null ? web > 0 : !/^Stok 0$/.test(cab);
+    return `- ${v.variant || "(tanpa varian)"} | SKU ${sku ?? "-"} | Rp${harga.toLocaleString("id-ID")} | ${ready ? "READY" : "SOLD"}${web != null ? ` ${kanal === "WEBSITE" ? "web" : kanal.toLowerCase()} ${web}` : ""} · cabang: ${cab} | ada di: ${[...new Set(ls.map((l) => l.platform.toLowerCase()))].join(", ") || pilih!.platform.toLowerCase()}`;
+  }));
+  return [
+    `Produk: ${pilih.localName ?? pilih.name}`,
+    utama?.brand && `Merek: ${utama.brand}`,
+    utama?.category && `Kategori: ${utama.category}`,
+    utama?.weight && `Berat: ${utama.weight}`,
+    utama?.dimensions && `Dimensi: ${utama.dimensions}`,
+    attr.length && `Spesifikasi:\n${attr.slice(0, 30).join("\n")}`,
+    desk && `Deskripsi:\n${polos(desk).slice(0, 2500)}`,
+    `Varian:\n${baris.join("\n")}`,
+  ].filter(Boolean).join("\n");
+}
+
 /** riwayat: lama → baru. Kembalikan balasan (belum dikirim). */
 export async function tulisBalasan(riwayat: { dir: string; text: string; img?: string | null }[], now = new Date(), a?: AturBot, mp?: "SHOPEE" | "TOKOPEDIA"): Promise<Balasan> {
   const atur = a ?? (await aturBot());
@@ -330,9 +381,11 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
     return hasil.map((p) => {
       const n = stokListing.get(p.key);
       const ready = n != null ? n > 0 : !/^Stok 0$/.test(p.stok);
-      return `${p.name} | Rp${p.price.toLocaleString("id-ID")} | ${ready ? `READY ${n != null ? n : p.stok}` : "SOLD (stok 0)"}`;
+      const cabang = /^Stok \d+$/.test(p.stok) ? "" : ` · cabang: ${p.stok}`;
+      return `${p.name} | SKU ${p.key.startsWith("id:") ? "-" : p.key.toUpperCase()} | Rp${p.price.toLocaleString("id-ID")} | ${ready ? `READY ${n != null ? `${n} (${plat === "WEBSITE" ? "web" : plat.toLowerCase()})` : p.stok}${n != null ? cabang : ""}` : "SOLD (stok 0)"}`;
     }).join("\n");
   };
+  const alat = (nama: string, input: { q?: string }) => (nama === "detail_produk" ? detail(String(input.q ?? "").slice(0, 80), mp ?? "WEBSITE") : cari(input.q));
   const hasil = (x: { pesan?: string[]; perlu_os?: boolean; alasan?: string }): Balasan => ({ pesan: (x.pesan ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 3), perluOs: !!x.perlu_os, alasan: x.alasan ?? "" });
   // foto dari pelanggan (produk, screenshot, kartu iklan IG): 3 terakhir di 10 pesan terakhir, ikut dikirim ke AI
   const r30 = riwayat.slice(-30);
@@ -349,7 +402,7 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
       if (selesai) return hasil(JSON.parse(selesai.function.arguments || "{}"));
       if (!calls.length) break;
       msgs.push(m);
-      for (const c of calls) msgs.push({ role: "tool", tool_call_id: c.id, content: await cari((JSON.parse(c.function.arguments || "{}") as { q?: string }).q) });
+      for (const c of calls) msgs.push({ role: "tool", tool_call_id: c.id, content: await alat(c.function.name, JSON.parse(c.function.arguments || "{}") as { q?: string }) });
     }
     return { pesan: [], perluOs: true, alasan: "Bot tidak berhasil menyusun balasan." };
   }
@@ -370,7 +423,7 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
     msgs.push({ role: "assistant", content: r.content });
     msgs.push({
       role: "user",
-      content: await Promise.all(pakai.map(async (b) => ({ type: "tool_result" as const, tool_use_id: b.id, content: await cari((b.input as { q?: string }).q) }))),
+      content: await Promise.all(pakai.map(async (b) => ({ type: "tool_result" as const, tool_use_id: b.id, content: await alat(b.name, b.input as { q?: string }) }))),
     });
   }
   return { pesan: [], perluOs: true, alasan: "Bot tidak berhasil menyusun balasan." };
