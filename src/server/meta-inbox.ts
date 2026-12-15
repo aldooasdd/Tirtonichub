@@ -231,13 +231,17 @@ export function tarikDmIg(): void {
   if (!token || Date.now() - tarikTerakhir < 30 * 60_000) return;
   tarikTerakhir = Date.now();
   void (async () => {
-    type Msg = { id: string; message?: string; created_time: string; from?: { id: string; username?: string }; attachments?: { data?: { image_data?: { url?: string } }[] } };
+    type Msg = {
+      id: string; message?: string; created_time: string; from?: { id: string; username?: string };
+      attachments?: { data?: { image_data?: { url?: string; preview_url?: string }; video_data?: { url?: string }; file_url?: string }[] };
+      shares?: { data?: { link?: string }[] }; story?: { mention?: { link?: string }; reply_to?: { link?: string } };
+    };
     type Conv = { participants?: { data?: { id: string; username?: string }[] }; messages?: { data?: Msg[] } };
     const get = async <T,>(url: string) => (await (await fetch(url, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20_000) })).json()) as T & { error?: { message?: string } };
     const akun = await get<{ instagram_business_account?: { id: string } }>(`${GRAPH}/me?fields=instagram_business_account`);
     const kita = akun.instagram_business_account?.id;
     if (!kita) return console.error("[dm-ig] akun IG tidak ketemu", akun.error?.message ?? "");
-    let url: string | undefined = `${GRAPH}/me/conversations?platform=instagram&limit=25&fields=participants,messages.limit(25){id,message,created_time,from,attachments}`;
+    let url: string | undefined = `${GRAPH}/me/conversations?platform=instagram&limit=25&fields=participants,messages.limit(25){id,message,created_time,from,attachments{image_data,video_data,file_url},shares{link},story}`;
     let n = 0;
     let baru = 0;
     for (let hal = 0; url && hal < 20; hal++) {
@@ -248,13 +252,18 @@ export function tarikDmIg(): void {
         if (!dia) continue;
         n++;
         const ev: MetaEvent[] = (c.messages?.data ?? []).map((m) => {
-          const foto = m.attachments?.data?.find((a) => a.image_data?.url)?.image_data?.url;
+          const a = m.attachments?.data?.[0];
+          const foto = a?.image_data?.url ?? a?.image_data?.preview_url;
+          const link = a?.video_data?.url ?? a?.file_url ?? m.shares?.data?.[0]?.link ?? m.story?.mention?.link ?? m.story?.reply_to?.link;
+          const jenis = a?.video_data ? "[Video]" : m.shares ? "[Postingan dibagikan]" : m.story ? "[Story]" : "[Lampiran]";
           return {
             channel: "IG", accountId: kita, contactId: dia.id, dir: m.from?.id === kita ? "out" : "in",
-            text: m.message || (foto ? "[Foto]" : "[lampiran]"), metaId: m.id, at: new Date(m.created_time.replace(/\+0000$/, "Z")), riwayat: true, ...(foto ? { mediaUrl: foto } : {}),
+            text: m.message || (foto ? "[Foto]" : link ? `${jenis} ${link}` : jenis), metaId: m.id, at: new Date(m.created_time.replace(/\+0000$/, "Z")), riwayat: true, ...(foto ? { mediaUrl: foto } : {}),
           };
         });
         baru += (await simpanPesan(ev)).length;
+        // tarikan sebelumnya menyimpan "[lampiran]" tanpa foto → perbarui
+        for (const e of ev) if (e.text !== "[Lampiran]") await prisma.inboxMessage.updateMany({ where: { metaId: e.metaId, text: "[lampiran]" }, data: { text: e.text, mediaUrl: e.mediaUrl ?? null } });
         // nama dari peserta hanya untuk chat yang belum bernama (jangan timpa "Nama (@user)" dari webhook)
         if (dia.username) await prisma.inboxThread.updateMany({ where: { channel: "IG", accountId: kita, contactId: dia.id, OR: [{ name: null }, { name: "" }] }, data: { name: `@${dia.username}` } });
       }
