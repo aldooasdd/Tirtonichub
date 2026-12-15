@@ -27,7 +27,6 @@ enum RoleCode {
   FINANCE_UJI // uji coba akuntansi pengganti Accurate (label kuning)
   WMS_UJI // uji coba: gudang (penerimaan barang → persediaan & utang)
   KASIR_UJI // uji coba: kasir/toko (penjualan → jurnal)
-  PAYROLL // gaji karyawan (data sensitif, terpisah dari HR)
 }
 
 enum AttendanceStatus {

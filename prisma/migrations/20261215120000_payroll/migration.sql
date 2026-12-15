@@ -1,5 +1,3 @@
-INSERT INTO "Role" ("id", "code", "name") VALUES ('role_payroll', 'PAYROLL', 'Payroll') ON CONFLICT ("code") DO NOTHING;
-
 
 -- CreateTable
 CREATE TABLE "GajiProfil" (

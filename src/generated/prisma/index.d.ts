@@ -653,8 +653,7 @@ export namespace $Enums {
   WMS: 'WMS',
   FINANCE_UJI: 'FINANCE_UJI',
   WMS_UJI: 'WMS_UJI',
-  KASIR_UJI: 'KASIR_UJI',
-  PAYROLL: 'PAYROLL'
+  KASIR_UJI: 'KASIR_UJI'
 };
 
 export type RoleCode = (typeof RoleCode)[keyof typeof RoleCode]

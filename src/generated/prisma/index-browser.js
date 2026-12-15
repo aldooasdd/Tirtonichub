@@ -1644,8 +1644,7 @@ exports.RoleCode = exports.$Enums.RoleCode = {
   WMS: 'WMS',
   FINANCE_UJI: 'FINANCE_UJI',
   WMS_UJI: 'WMS_UJI',
-  KASIR_UJI: 'KASIR_UJI',
-  PAYROLL: 'PAYROLL'
+  KASIR_UJI: 'KASIR_UJI'
 };
 
 exports.AttendanceStatus = exports.$Enums.AttendanceStatus = {
