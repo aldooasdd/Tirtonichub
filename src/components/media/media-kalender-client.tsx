@@ -1,5 +1,6 @@
 "use client";
 
+import { JamInput } from "@/components/ui/jam-input";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -149,7 +150,7 @@ export function MediaKalenderClient({ data, today }: { data: CalData; today: str
               </label>
               <label className="block space-y-1">
                 <span className="text-12 text-muted-foreground">Jam (opsional)</span>
-                <Input type="time" defaultValue={edit.time ?? ""} onChange={(e) => (edit.time = e.target.value)} />
+                <JamInput opsional value={edit.time ?? ""} onChange={(time) => setEdit({ ...edit, time })} />
               </label>
             </div>
             <div className="space-y-1">

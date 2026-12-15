@@ -1,5 +1,6 @@
 "use client";
 
+import { JamInput } from "@/components/ui/jam-input";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -194,11 +195,11 @@ function JadwalDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label>Jam masuk</Label>
-              <Input type="time" value={startTime} onChange={(e) => setStart(e.target.value)} />
+              <JamInput value={startTime} onChange={setStart} />
             </div>
             <div className="space-y-2">
               <Label>Jam pulang</Label>
-              <Input type="time" value={endTime} onChange={(e) => setEnd(e.target.value)} />
+              <JamInput value={endTime} onChange={setEnd} />
             </div>
           </div>
           <div className="space-y-2">
