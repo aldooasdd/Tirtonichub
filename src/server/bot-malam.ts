@@ -158,7 +158,7 @@ ${atur.info}
 ${transkrip.join("\n\n---\n\n")}`;
   let teks: string;
   if (atur.ai === "openai") {
-    teks = (await openai({ messages: [{ role: "user", content: isi }], response_format: { type: "json_schema", json_schema: { name: "latih", strict: true, schema: SKEMA_LATIH } } })).content ?? "";
+    teks = String((await openai({ messages: [{ role: "user", content: isi }], response_format: { type: "json_schema", json_schema: { name: "latih", strict: true, schema: SKEMA_LATIH } } })).content ?? "");
   } else {
     const r = await new Anthropic().messages.create({
       model: MODEL_LATIH,
@@ -180,7 +180,7 @@ function cekKunci(ai: AturBot["ai"]) {
   const k = ai === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY";
   if (!process.env[k]) throw new Error(`${k} kosong di .env server`);
 }
-type Oa = { role: string; content?: string | null; tool_call_id?: string; tool_calls?: { id: string; type: string; function: { name: string; arguments: string } }[] };
+type Oa = { role: string; content?: unknown; tool_call_id?: string; tool_calls?: { id: string; type: string; function: { name: string; arguments: string } }[] };
 /** OpenAI Chat Completions (fetch, tanpa SDK). Kembalikan pesan assistant. */
 async function openai(body: Record<string, unknown>): Promise<Oa> {
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -192,6 +192,29 @@ async function openai(body: Record<string, unknown>): Promise<Oa> {
   const j = (await r.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message: Oa }[] };
   if (!r.ok || !j.choices?.[0]) throw new Error(`OpenAI: ${j.error?.message ?? `HTTP ${r.status}`}`);
   return j.choices[0].message;
+}
+
+/** Foto chat → base64 (URL CDN, URL /api/file Hub, atau kunci storage). Gagal / bukan gambar / > 5 MB → null. */
+async function gambar(url: string): Promise<{ mime: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; b64: string } | null> {
+  try {
+    const key = url.match(/\/api\/file\?key=([^&]+)/)?.[1];
+    let buf: Buffer, type: string;
+    if (key || !/^https?:\/\//.test(url)) {
+      const { getObject } = await import("@/server/storage");
+      const k = key ? decodeURIComponent(key) : url;
+      buf = await getObject(k);
+      type = /\.png$/i.test(k) ? "image/png" : /\.webp$/i.test(k) ? "image/webp" : "image/jpeg";
+    } else {
+      const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      type = (r.headers.get("content-type") ?? "").split(";")[0];
+      if (!r.ok || !type.startsWith("image/")) return null;
+      buf = Buffer.from(await r.arrayBuffer());
+    }
+    const mime = (["image/png", "image/webp", "image/gif"].includes(type) ? type : "image/jpeg") as "image/jpeg";
+    return buf.length && buf.length <= 5_000_000 ? { mime, b64: buf.toString("base64") } : null;
+  } catch {
+    return null;
+  }
 }
 
 // ===== Tulis balasan =====
@@ -243,7 +266,7 @@ const TOOLS: Anthropic.Tool[] = [
 ];
 
 /** riwayat: lama → baru. Kembalikan balasan (belum dikirim). */
-export async function tulisBalasan(riwayat: { dir: string; text: string }[], now = new Date(), a?: AturBot, mp?: "SHOPEE" | "TOKOPEDIA"): Promise<Balasan> {
+export async function tulisBalasan(riwayat: { dir: string; text: string; img?: string | null }[], now = new Date(), a?: AturBot, mp?: "SHOPEE" | "TOKOPEDIA"): Promise<Balasan> {
   const atur = a ?? (await aturBot());
   cekKunci(atur.ai);
   const sys = sistem(atur, now, mp && (mp === "SHOPEE" ? "Shopee" : "Tokopedia"));
@@ -252,9 +275,13 @@ export async function tulisBalasan(riwayat: { dir: string; text: string }[], now
     return hasil.length ? hasil.slice(0, 12).map((p) => `${p.name} | Rp${p.price.toLocaleString("id-ID")} | ${p.stok}`).join("\n") : "tidak ada hasil";
   };
   const hasil = (x: { pesan?: string[]; perlu_os?: boolean; alasan?: string }): Balasan => ({ pesan: (x.pesan ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 3), perluOs: !!x.perlu_os, alasan: x.alasan ?? "" });
-  const tanya = `Riwayat chat (lama → baru):\n${riwayat.slice(-30).map((m) => `${m.dir === "in" ? "Pelanggan" : "Admin"}: ${m.text.slice(0, 1000)}`).join("\n")}\n\nTulis balasan admin untuk pesan pelanggan terakhir.`;
+  // foto dari pelanggan (produk, screenshot, kartu iklan IG): 3 terakhir di 10 pesan terakhir, ikut dikirim ke AI
+  const r30 = riwayat.slice(-30);
+  const fotoIdx = r30.map((m, i) => (m.img && i >= r30.length - 10 ? i : -1)).filter((i) => i >= 0).slice(-3);
+  const fotos = (await Promise.all(fotoIdx.map((i) => gambar(r30[i].img!)))).map((f, k) => (f ? { ...f, no: k + 1, i: fotoIdx[k] } : null)).filter((f): f is NonNullable<typeof f> => !!f);
+  const tanya = `Riwayat chat (lama → baru):\n${r30.map((m, i) => { const f = fotos.find((x) => x.i === i); return `${m.dir === "in" ? "Pelanggan" : "Admin"}: ${m.text.slice(0, 1000)}${f ? ` (lihat foto ${f.no})` : ""}`; }).join("\n")}\n\nTulis balasan admin untuk pesan pelanggan terakhir.${fotos.length ? " Foto terlampir: kenali produknya (merek, tipe, warna) lalu cari_produk; jangan bilang tidak bisa melihat foto." : ""}`;
   if (atur.ai === "openai") {
-    const msgs: Oa[] = [{ role: "system", content: sys }, { role: "user", content: tanya }];
+    const msgs: Oa[] = [{ role: "system", content: sys }, { role: "user", content: fotos.length ? [{ type: "text", text: tanya }, ...fotos.map((f) => ({ type: "image_url", image_url: { url: `data:${f.mime};base64,${f.b64}` } }))] : tanya }];
     const tools = TOOLS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } }));
     for (let i = 0; i < 5; i++) {
       const m = await openai({ messages: msgs, tools });
@@ -268,7 +295,7 @@ export async function tulisBalasan(riwayat: { dir: string; text: string }[], now
     return { pesan: [], perluOs: true, alasan: "Bot tidak berhasil menyusun balasan." };
   }
   const ai = new Anthropic();
-  const msgs: Anthropic.MessageParam[] = [{ role: "user", content: tanya }];
+  const msgs: Anthropic.MessageParam[] = [{ role: "user", content: [...fotos.map((f) => ({ type: "image" as const, source: { type: "base64" as const, media_type: f.mime, data: f.b64 } })), { type: "text" as const, text: tanya }] }];
   for (let i = 0; i < 5; i++) {
     const r = await ai.messages.create({
       model: MODEL,
@@ -319,7 +346,7 @@ export async function botTick(now: Date) {
     let n = 0;
     for (const t of threads) {
       if (n >= 5) break;
-      const riwayat = (await prisma.inboxMessage.findMany({ where: { threadId: t.id }, orderBy: { at: "desc" }, take: 40, select: { id: true, dir: true, text: true, at: true, userId: true } })).reverse();
+      const riwayat = (await prisma.inboxMessage.findMany({ where: { threadId: t.id }, orderBy: { at: "desc" }, take: 40, select: { id: true, dir: true, text: true, at: true, userId: true, mediaUrl: true } })).reverse();
       const akhir = riwayat.at(-1);
       if (!akhir || akhir.dir !== "in") continue;
       // OS masih aktif di chat ini (balas ≤15 menit lalu) → jangan ikut campur
@@ -329,7 +356,7 @@ export async function botTick(now: Date) {
       await prisma.pushLog.create({ data: { key } });
       n++;
       const sudah = riwayat.filter((m) => m.userId === BOT_ID && m.at.getTime() > now.getTime() - 12 * 3600_000).length;
-      const b: Balasan = sudah >= MAKS_PER_CHAT ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." } : await tulisBalasan(riwayat, now, a).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: "Bot error." }));
+      const b: Balasan = sudah >= MAKS_PER_CHAT ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." } : await tulisBalasan(riwayat.map((m) => ({ ...m, img: m.dir === "in" ? m.mediaUrl : null })), now, a).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: "Bot error." }));
       for (const p of b.pesan) {
         await tidur(Math.min(9000, 1500 + p.length * 70)); // jeda "mengetik"
         const r = await kirimKeThread(BOT_ID, t, p, null);
@@ -391,7 +418,7 @@ async function botMp(now: Date, a: AturBot) {
         // nama produk di kartu Shopee (item_id → Produk Master)
         const ids = ms.map((m) => m.itemId).filter((x): x is string => !!x);
         const nama = new Map((ids.length ? await prisma.marketplaceItem.findMany({ where: { platform, itemId: { in: ids } }, select: { itemId: true, name: true } }) : []).map((p) => [p.itemId, p.name]));
-        const riwayat = ms.map((m) => ({ dir: m.mine ? "out" : "in", text: m.itemId && nama.get(m.itemId) ? `[Produk] ${nama.get(m.itemId)}` : teksMp(m) }));
+        const riwayat = ms.map((m) => ({ dir: m.mine ? "out" : "in", text: m.itemId && nama.get(m.itemId) ? `[Produk] ${nama.get(m.itemId)}` : teksMp(m), img: m.mine ? null : m.image }));
         const b: Balasan = bot.filter((t) => t > now.getTime() - 12 * 3600_000).length >= MAKS_PER_CHAT
           ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." }
           : await tulisBalasan(riwayat, now, a, platform).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: "Bot error." }));
