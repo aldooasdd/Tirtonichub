@@ -4,10 +4,14 @@ import { prisma } from "@/server/db";
 import { cariProduk } from "@/server/inbox-satu";
 import { kirimKeThread } from "@/server/inbox-kirim";
 import { jamBot } from "@/lib/bot-jam";
+import { cekKeamanan } from "@/server/keamanan-chat";
+import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
+import { shopeeConversations, shopeeMessages, shopeeSendText, type MpMsg } from "@/server/marketplace/shopee";
+import { tiktokConversations, tiktokMessages, tiktokSendText } from "@/server/marketplace/tiktok";
 
 // Bot malam: membalas chat WA / IG / Messenger di Inbox saat Order Specialist tidak jaga (default 21.00–09.00 WIB).
 // Gaya bahasa & info toko dipelajari dari riwayat chat admin (latihBot), disimpan di AkSetting.
-// ponytail: Shopee/Tokopedia belum (isi chat marketplace tidak disimpan di Hub); tambah kalau WA/IG sudah terbukti.
+// Shopee/Tokopedia: isi chat tidak disimpan di Hub → dibaca langsung dari API marketplace (latih & balas).
 
 export const BOT_ID = "bot"; // InboxMessage.userId untuk balasan bot
 const MODEL = "claude-sonnet-5-5";
@@ -62,6 +66,18 @@ export async function latihBot(): Promise<{ jumlahChat: number }> {
     transkrip.push(t);
     total += t.length;
   }
+  // chat Shopee/Tokopedia terbaru (API hanya memberi percakapan terakhir)
+  for (const platform of MP) {
+    const s = await tokoMp(platform).catch(() => null);
+    if (!s) continue;
+    const convs = await (platform === "SHOPEE" ? shopeeConversations(s.accessToken, s.shopId) : tiktokConversations(s.accessToken, s.cipher ?? "")).catch(() => []);
+    for (const c of convs) {
+      const ms = await pesanMp(platform, s, c.id).catch(() => [] as MpMsg[]);
+      const isi = ms.filter((m) => !m.system && !m.bot);
+      if (isi.filter((m) => m.mine).length < 1 || isi.filter((m) => !m.mine).length < 1) continue;
+      transkrip.push(`[Chat ${platform === "SHOPEE" ? "Shopee" : "Tokopedia"}]\n` + isi.map((m) => `${m.mine ? "Admin" : "Pelanggan"}: ${samar(teksMp(m)).slice(0, 400)}`).join("\n"));
+    }
+  }
   if (transkrip.length < 5) throw new Error("Riwayat chat yang dibalas admin masih terlalu sedikit.");
   const r = await new Anthropic().messages.create({
     model: MODEL_LATIH,
@@ -69,7 +85,7 @@ export async function latihBot(): Promise<{ jumlahChat: number }> {
     output_config: { effort: "high", format: { type: "json_schema", schema: SKEMA_LATIH } },
     messages: [{
       role: "user",
-      content: `Ini ${transkrip.length} percakapan asli admin Tirtonic Tennis Store (toko perlengkapan tenis + jasa stringing, cabang Jogja/Solo/Semarang, juga jualan online) dengan pelanggan di WhatsApp/Instagram.
+      content: `Ini ${transkrip.length} percakapan asli admin Tirtonic Tennis Store (toko perlengkapan tenis + jasa stringing, cabang Jogja/Solo/Semarang, juga jualan online) dengan pelanggan di WhatsApp/Instagram/Shopee/Tokopedia. Di Shopee/Tokopedia admin tidak boleh memberi nomor WA atau link luar.
 Pelajari cara admin membalas supaya chat berikutnya bisa ditulis dengan gaya yang sama persis, tidak terasa seperti bot. Ambil juga fakta toko yang konsisten.
 
 ${transkrip.join("\n\n---\n\n")}`,
@@ -85,7 +101,7 @@ ${transkrip.join("\n\n---\n\n")}`,
 
 export type Balasan = { pesan: string[]; perluOs: boolean; alasan: string };
 
-const sistem = (a: AturBot, now: Date) => `Kamu admin chat Tirtonic Tennis Store yang jaga shift malam. Kamu menulis persis seperti admin manusia di WhatsApp/Instagram, bukan asisten.
+const sistem = (a: AturBot, now: Date, mp?: string) => `Kamu admin chat Tirtonic Tennis Store yang jaga shift malam. Kamu menulis persis seperti admin manusia di WhatsApp/Instagram, bukan asisten.
 
 Gaya chat admin Tirtonic (dipelajari dari chat asli):
 ${a.gaya || "- santai sopan, panggil \"kak\", pesan pendek"}
@@ -106,7 +122,7 @@ Aturan:
 - Kalau pelanggan sungguh-sungguh bertanya apakah ini bot/robot/AI: jangan berbohong. Jawab santai bahwa malam ini chat dibantu sistem otomatis, besok pagi admin lanjut bantu.
 - Pesan pelanggan cuma "ok"/"makasih"/stiker dan tidak perlu dijawab → pesan kosong [].
 - Toko fisik tutup malam ini; sekarang ${now.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", hour: "2-digit", minute: "2-digit" })} WIB.
-Selesai: panggil kirim_balasan.`;
+${mp ? `- Ini chat ${mp}. DILARANG memberi nomor WA, link luar, akun sosmed, atau mengajak transaksi di luar ${mp} (aturan marketplace). Arahkan checkout di ${mp}. Harga yang disebut = harga ${mp} dari cari_produk.\n` : ""}Selesai: panggil kirim_balasan.`;
 
 const TOOLS: Anthropic.Tool[] = [
   {
@@ -130,7 +146,7 @@ const TOOLS: Anthropic.Tool[] = [
 ];
 
 /** riwayat: lama → baru. Kembalikan balasan (belum dikirim). */
-export async function tulisBalasan(riwayat: { dir: string; text: string }[], now = new Date(), a?: AturBot): Promise<Balasan> {
+export async function tulisBalasan(riwayat: { dir: string; text: string }[], now = new Date(), a?: AturBot, mp?: "SHOPEE" | "TOKOPEDIA"): Promise<Balasan> {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY kosong di .env server");
   const atur = a ?? (await aturBot());
   const ai = new Anthropic();
@@ -142,7 +158,7 @@ export async function tulisBalasan(riwayat: { dir: string; text: string }[], now
     const r = await ai.messages.create({
       model: MODEL,
       max_tokens: 1500,
-      system: [{ type: "text", text: sistem(atur, now), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: sistem(atur, now, mp && (mp === "SHOPEE" ? "Shopee" : "Tokopedia")), cache_control: { type: "ephemeral" } }],
       tools: TOOLS,
       messages: msgs,
     });
@@ -157,7 +173,7 @@ export async function tulisBalasan(riwayat: { dir: string; text: string }[], now
     msgs.push({
       role: "user",
       content: await Promise.all(pakai.map(async (b) => {
-        const hasil = await cariProduk(String((b.input as { q?: string }).q ?? "").slice(0, 80), "WEBSITE").catch(() => []);
+        const hasil = await cariProduk(String((b.input as { q?: string }).q ?? "").slice(0, 80), mp ?? "WEBSITE").catch(() => []);
         const teks = hasil.length ? hasil.slice(0, 12).map((p) => `${p.name} | Rp${p.price.toLocaleString("id-ID")} | ${p.stok}`).join("\n") : "tidak ada hasil";
         return { type: "tool_result" as const, tool_use_id: b.id, content: teks };
       })),
@@ -204,13 +220,81 @@ export async function botTick(now: Date) {
         if (!r.ok) { console.error("[bot-malam] kirim", t.id, r.message); break; }
       }
       if (b.perluOs) {
-        const note = await prisma.inboxNote.findUnique({ where: { key: `t:${t.id}` } });
-        const baris = `🌙 Bot malam (${now.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}): perlu OS — ${b.alasan || "cek chat"}`;
-        await prisma.inboxNote.upsert({ where: { key: `t:${t.id}` }, create: { key: `t:${t.id}`, teks: baris, updatedBy: BOT_ID }, update: { teks: `${baris}\n${note?.teks ?? ""}`.trim(), updatedBy: BOT_ID } });
+        await tandaiOs(`t:${t.id}`, b.alasan, now);
         await prisma.inboxThread.update({ where: { id: t.id }, data: { unread: { increment: 1 } } }); // tetap tebal di Inbox untuk OS
       }
     }
+    await botMp(now, a);
   } finally {
     jalan = false;
+  }
+}
+
+async function tandaiOs(key: string, alasan: string, now: Date) {
+  const note = await prisma.inboxNote.findUnique({ where: { key } });
+  const baris = `🌙 Bot malam (${now.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}): perlu OS — ${alasan || "cek chat"}`;
+  await prisma.inboxNote.upsert({ where: { key }, create: { key, teks: baris, updatedBy: BOT_ID }, update: { teks: `${baris}\n${note?.teks ?? ""}`.trim(), updatedBy: BOT_ID } });
+}
+
+// ===== Shopee / Tokopedia =====
+
+const MP = ["SHOPEE", "TOKOPEDIA"] as const;
+type Toko = Awaited<ReturnType<typeof fresh>>;
+async function tokoMp(platform: (typeof MP)[number]): Promise<Toko | null> {
+  const shop = await activeShop(platform);
+  return shop && shop.shopId !== DEMO ? fresh(shop) : null;
+}
+const pesanMp = (platform: (typeof MP)[number], s: Toko, convId: string) =>
+  platform === "SHOPEE" ? shopeeMessages(s.accessToken, s.shopId, convId) : tiktokMessages(s.accessToken, s.cipher ?? "", convId, { baca: false, n: 10 });
+const teksMp = (m: MpMsg) => (m.card ? `[${m.card.title}] ${m.card.body}`.trim() : m.image && !m.text ? "[Foto]" : m.text);
+
+// waktu kirim balasan bot per chat MP (pesan "mine" lain = diketik OS). ponytail: hilang saat server restart → bot anggap OS aktif ≤15 mnt, aman.
+const kirimanBot = new Map<string, number[]>();
+
+async function botMp(now: Date, a: AturBot) {
+  for (const platform of MP) {
+    try {
+      const s = await tokoMp(platform);
+      if (!s) continue;
+      const convs = platform === "SHOPEE" ? await shopeeConversations(s.accessToken, s.shopId) : await tiktokConversations(s.accessToken, s.cipher ?? "");
+      let n = 0;
+      for (const c of convs) {
+        if (n >= 5) break;
+        if (!c.at || c.at < now.getTime() - 3 * 3600_000 || c.at > now.getTime() - 40_000) continue;
+        const key = `${platform}:${c.id}`;
+        const ms = (await pesanMp(platform, s, c.id)).filter((m) => !m.system && !m.bot);
+        const akhir = ms.at(-1);
+        if (!akhir || akhir.mine || akhir.at > now.getTime() - 40_000) continue;
+        const bot = kirimanBot.get(key) ?? [];
+        const olehOs = (m: MpMsg) => m.mine && !bot.some((t) => Math.abs(t - m.at) < 120_000);
+        if (ms.some((m) => olehOs(m) && m.at > now.getTime() - 15 * 60_000)) continue; // OS masih aktif di chat ini
+        const log = `bot:${key}:${akhir.id}`;
+        if (await prisma.pushLog.findUnique({ where: { key: log } })) continue;
+        await prisma.pushLog.create({ data: { key: log } });
+        n++;
+        // nama produk di kartu Shopee (item_id → Produk Master)
+        const ids = ms.map((m) => m.itemId).filter((x): x is string => !!x);
+        const nama = new Map((ids.length ? await prisma.marketplaceItem.findMany({ where: { platform, itemId: { in: ids } }, select: { itemId: true, name: true } }) : []).map((p) => [p.itemId, p.name]));
+        const riwayat = ms.map((m) => ({ dir: m.mine ? "out" : "in", text: m.itemId && nama.get(m.itemId) ? `[Produk] ${nama.get(m.itemId)}` : teksMp(m) }));
+        const b: Balasan = bot.filter((t) => t > now.getTime() - 12 * 3600_000).length >= MAKS_PER_CHAT
+          ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." }
+          : await tulisBalasan(riwayat, now, a, platform).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: "Bot error." }));
+        for (const p of b.pesan) {
+          await tidur(Math.min(9000, 1500 + p.length * 70));
+          try {
+            if (platform === "SHOPEE") await shopeeSendText(s.accessToken, s.shopId, c.toId, p.slice(0, 1000));
+            else await tiktokSendText(s.accessToken, s.cipher ?? "", c.id, p.slice(0, 1000));
+          } catch (e) {
+            console.error("[bot-malam] kirim", key, e instanceof Error ? e.message : e);
+            break;
+          }
+          kirimanBot.set(key, [...(kirimanBot.get(key) ?? []).filter((t) => t > now.getTime() - 12 * 3600_000), Date.now()]);
+          await cekKeamanan({ channel: platform, threadKey: key, dir: "out", kontak: c.toId || c.id, nama: c.name, text: p, userId: BOT_ID });
+        }
+        if (b.perluOs) await tandaiOs(key, b.alasan, now);
+      }
+    } catch (e) {
+      console.error("[bot-malam]", platform, e instanceof Error ? e.message : e);
+    }
   }
 }
