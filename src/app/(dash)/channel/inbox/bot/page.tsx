@@ -45,6 +45,13 @@ export default async function BotMalamPage() {
             <select name="selesai" defaultValue={a.selesai} className="h-9 rounded-md border bg-background px-2 text-14">{JAM.map((j) => <option key={j}>{j}</option>)}</select>
           </label>
           <span className="pb-2 text-12 text-muted-foreground">WIB</span>
+          <label className="flex flex-col gap-1 text-12 text-muted-foreground">
+            AI
+            <select name="ai" defaultValue={a.ai} className="h-9 rounded-md border bg-background px-2 text-14">
+              <option value="openai">OpenAI</option>
+              <option value="claude">Claude</option>
+            </select>
+          </label>
         </div>
         <label className="block space-y-1 text-12 text-muted-foreground">
           Gaya chat
