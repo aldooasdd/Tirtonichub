@@ -16,11 +16,13 @@ import { tiktokConversations, tiktokMessages, tiktokSendText } from "@/server/ma
 export const BOT_ID = "bot"; // InboxMessage.userId untuk balasan bot
 const MODEL = "claude-sonnet-5-5";
 const MODEL_LATIH = "claude-opus-5-5";
+// OpenAI: model diatur lewat OPENAI_MODEL di .env server (default gpt-5)
+const OPENAI_MODEL = () => process.env.OPENAI_MODEL || "gpt-5";
 const KANAL = ["WA", "IG", "FB"];
 const MAKS_PER_CHAT = 15; // balasan bot per chat per 12 jam, lebih dari itu → serahkan ke OS
 
-export type AturBot = { aktif: boolean; mulai: string; selesai: string; gaya: string; info: string; contoh: string; dilatih?: string; jumlahChat?: number };
-const AWAL: AturBot = { aktif: false, mulai: "21:00", selesai: "09:00", gaya: "", info: "", contoh: "" };
+export type AturBot = { ai: "openai" | "claude"; aktif: boolean; mulai: string; selesai: string; gaya: string; info: string; contoh: string; dilatih?: string; jumlahChat?: number };
+const AWAL: AturBot = { ai: "openai", aktif: false, mulai: "21:00", selesai: "09:00", gaya: "", info: "", contoh: "" };
 
 export async function aturBot(): Promise<AturBot> {
   const s = await prisma.akSetting.findUnique({ where: { key: "bot:malam" } });
@@ -48,7 +50,8 @@ const SKEMA_LATIH = {
 
 /** Pelajari gaya & info toko dari riwayat chat WA/IG/Messenger yang dibalas admin. */
 export async function latihBot(): Promise<{ jumlahChat: number }> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY kosong di .env server");
+  const atur = await aturBot();
+  cekKunci(atur.ai);
   const msgs = await prisma.inboxMessage.findMany({
     where: { thread: { channel: { in: KANAL } }, NOT: [{ userId: BOT_ID }, { text: { startsWith: "[Otomatis]" } }, { text: { startsWith: "[Auto DM]" } }] },
     orderBy: { at: "desc" },
@@ -79,22 +82,46 @@ export async function latihBot(): Promise<{ jumlahChat: number }> {
     }
   }
   if (transkrip.length < 5) throw new Error("Riwayat chat yang dibalas admin masih terlalu sedikit.");
-  const r = await new Anthropic().messages.create({
-    model: MODEL_LATIH,
-    max_tokens: 16000,
-    output_config: { effort: "high", format: { type: "json_schema", schema: SKEMA_LATIH } },
-    messages: [{
-      role: "user",
-      content: `Ini ${transkrip.length} percakapan asli admin Tirtonic Tennis Store (toko perlengkapan tenis + jasa stringing, cabang Jogja/Solo/Semarang, juga jualan online) dengan pelanggan di WhatsApp/Instagram/Shopee/Tokopedia. Di Shopee/Tokopedia admin tidak boleh memberi nomor WA atau link luar.
+  const isi = `Ini ${transkrip.length} percakapan asli admin Tirtonic Tennis Store (toko perlengkapan tenis + jasa stringing, cabang Jogja/Solo/Semarang, juga jualan online) dengan pelanggan di WhatsApp/Instagram/Shopee/Tokopedia. Di Shopee/Tokopedia admin tidak boleh memberi nomor WA atau link luar.
 Pelajari cara admin membalas supaya chat berikutnya bisa ditulis dengan gaya yang sama persis, tidak terasa seperti bot. Ambil juga fakta toko yang konsisten.
 
-${transkrip.join("\n\n---\n\n")}`,
-    }],
-  });
-  if (r.stop_reason === "refusal" || r.stop_reason === "max_tokens") throw new Error("Latihan gagal, coba lagi.");
-  const j = JSON.parse(r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("")) as { gaya: string; info: string; contoh: string };
+${transkrip.join("\n\n---\n\n")}`;
+  let teks: string;
+  if (atur.ai === "openai") {
+    teks = (await openai({ messages: [{ role: "user", content: isi }], response_format: { type: "json_schema", json_schema: { name: "latih", strict: true, schema: SKEMA_LATIH } } })).content ?? "";
+  } else {
+    const r = await new Anthropic().messages.create({
+      model: MODEL_LATIH,
+      max_tokens: 16000,
+      output_config: { effort: "high", format: { type: "json_schema", schema: SKEMA_LATIH } },
+      messages: [{ role: "user", content: isi }],
+    });
+    if (r.stop_reason === "refusal" || r.stop_reason === "max_tokens") throw new Error("Latihan gagal, coba lagi.");
+    teks = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+  }
+  const j = JSON.parse(teks) as { gaya: string; info: string; contoh: string };
   await simpanAturBot({ ...j, dilatih: new Date().toISOString(), jumlahChat: transkrip.length });
   return { jumlahChat: transkrip.length };
+}
+
+// ===== Penyedia AI =====
+
+function cekKunci(ai: AturBot["ai"]) {
+  const k = ai === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY";
+  if (!process.env[k]) throw new Error(`${k} kosong di .env server`);
+}
+type Oa = { role: string; content?: string | null; tool_call_id?: string; tool_calls?: { id: string; type: string; function: { name: string; arguments: string } }[] };
+/** OpenAI Chat Completions (fetch, tanpa SDK). Kembalikan pesan assistant. */
+async function openai(body: Record<string, unknown>): Promise<Oa> {
+  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ model: OPENAI_MODEL(), ...body }),
+    signal: AbortSignal.timeout(300_000),
+  });
+  const j = (await r.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message: Oa }[] };
+  if (!r.ok || !j.choices?.[0]) throw new Error(`OpenAI: ${j.error?.message ?? `HTTP ${r.status}`}`);
+  return j.choices[0].message;
 }
 
 // ===== Tulis balasan =====
@@ -147,36 +174,47 @@ const TOOLS: Anthropic.Tool[] = [
 
 /** riwayat: lama → baru. Kembalikan balasan (belum dikirim). */
 export async function tulisBalasan(riwayat: { dir: string; text: string }[], now = new Date(), a?: AturBot, mp?: "SHOPEE" | "TOKOPEDIA"): Promise<Balasan> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY kosong di .env server");
   const atur = a ?? (await aturBot());
+  cekKunci(atur.ai);
+  const sys = sistem(atur, now, mp && (mp === "SHOPEE" ? "Shopee" : "Tokopedia"));
+  const cari = async (q: unknown) => {
+    const hasil = await cariProduk(String(q ?? "").slice(0, 80), mp ?? "WEBSITE").catch(() => []);
+    return hasil.length ? hasil.slice(0, 12).map((p) => `${p.name} | Rp${p.price.toLocaleString("id-ID")} | ${p.stok}`).join("\n") : "tidak ada hasil";
+  };
+  const hasil = (x: { pesan?: string[]; perlu_os?: boolean; alasan?: string }): Balasan => ({ pesan: (x.pesan ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 3), perluOs: !!x.perlu_os, alasan: x.alasan ?? "" });
+  const tanya = `Riwayat chat (lama → baru):\n${riwayat.slice(-30).map((m) => `${m.dir === "in" ? "Pelanggan" : "Admin"}: ${m.text.slice(0, 1000)}`).join("\n")}\n\nTulis balasan admin untuk pesan pelanggan terakhir.`;
+  if (atur.ai === "openai") {
+    const msgs: Oa[] = [{ role: "system", content: sys }, { role: "user", content: tanya }];
+    const tools = TOOLS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } }));
+    for (let i = 0; i < 5; i++) {
+      const m = await openai({ messages: msgs, tools });
+      const calls = m.tool_calls ?? [];
+      const selesai = calls.find((c) => c.function.name === "kirim_balasan");
+      if (selesai) return hasil(JSON.parse(selesai.function.arguments || "{}"));
+      if (!calls.length) break;
+      msgs.push(m);
+      for (const c of calls) msgs.push({ role: "tool", tool_call_id: c.id, content: await cari((JSON.parse(c.function.arguments || "{}") as { q?: string }).q) });
+    }
+    return { pesan: [], perluOs: true, alasan: "Bot tidak berhasil menyusun balasan." };
+  }
   const ai = new Anthropic();
-  const msgs: Anthropic.MessageParam[] = [{
-    role: "user",
-    content: `Riwayat chat (lama → baru):\n${riwayat.slice(-30).map((m) => `${m.dir === "in" ? "Pelanggan" : "Admin"}: ${m.text.slice(0, 1000)}`).join("\n")}\n\nTulis balasan admin untuk pesan pelanggan terakhir.`,
-  }];
+  const msgs: Anthropic.MessageParam[] = [{ role: "user", content: tanya }];
   for (let i = 0; i < 5; i++) {
     const r = await ai.messages.create({
       model: MODEL,
       max_tokens: 1500,
-      system: [{ type: "text", text: sistem(atur, now, mp && (mp === "SHOPEE" ? "Shopee" : "Tokopedia")), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }],
       tools: TOOLS,
       messages: msgs,
     });
     const pakai = r.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
     const selesai = pakai.find((b) => b.name === "kirim_balasan");
-    if (selesai) {
-      const x = selesai.input as { pesan?: string[]; perlu_os?: boolean; alasan?: string };
-      return { pesan: (x.pesan ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 3), perluOs: !!x.perlu_os, alasan: x.alasan ?? "" };
-    }
+    if (selesai) return hasil(selesai.input as { pesan?: string[] });
     if (!pakai.length) break;
     msgs.push({ role: "assistant", content: r.content });
     msgs.push({
       role: "user",
-      content: await Promise.all(pakai.map(async (b) => {
-        const hasil = await cariProduk(String((b.input as { q?: string }).q ?? "").slice(0, 80), mp ?? "WEBSITE").catch(() => []);
-        const teks = hasil.length ? hasil.slice(0, 12).map((p) => `${p.name} | Rp${p.price.toLocaleString("id-ID")} | ${p.stok}`).join("\n") : "tidak ada hasil";
-        return { type: "tool_result" as const, tool_use_id: b.id, content: teks };
-      })),
+      content: await Promise.all(pakai.map(async (b) => ({ type: "tool_result" as const, tool_use_id: b.id, content: await cari((b.input as { q?: string }).q) }))),
     });
   }
   return { pesan: [], perluOs: true, alasan: "Bot tidak berhasil menyusun balasan." };
@@ -191,7 +229,7 @@ let jalan = false;
 export async function botTick(now: Date) {
   if (jalan) return;
   const a = await aturBot();
-  if (!a.aktif || !jamBot(now, a.mulai, a.selesai) || !process.env.ANTHROPIC_API_KEY) return;
+  if (!a.aktif || !jamBot(now, a.mulai, a.selesai) || !process.env[a.ai === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]) return;
   jalan = true;
   try {
     const threads = await prisma.inboxThread.findMany({

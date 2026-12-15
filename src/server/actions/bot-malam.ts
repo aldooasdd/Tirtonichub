@@ -9,6 +9,7 @@ const jam = (v: FormDataEntryValue | null, d: string) => (/^\d{2}:\d{2}$/.test(S
 export async function simpanBot(fd: FormData) {
   await requireMenu("inbox");
   await simpanAturBot({
+    ai: fd.get("ai") === "claude" ? "claude" : "openai",
     aktif: fd.get("aktif") === "1",
     mulai: jam(fd.get("mulai"), "21:00"),
     selesai: jam(fd.get("selesai"), "09:00"),
