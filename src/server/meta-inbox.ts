@@ -190,24 +190,35 @@ export async function namaIg(igsid: string, fb = false): Promise<string | null> 
   }
 }
 
-/** @username dari komentar IG orang yang sama (DM balasan komentar: Meta menolak profil sebelum dia membalas DM). */
-async function namaKomentar(contactId: string): Promise<string> {
+/** @username cadangan saat Meta menolak profil (mis. DM dari balasan komentar / template, orangnya belum DM):
+ *  thread komentar orang yang sama, lalu peserta percakapan IG (Conversations API). "" = tidak ketemu. */
+async function namaCadangan(contactId: string): Promise<string> {
   const k = await prisma.inboxThread.findFirst({ where: { channel: "IGK", contactId, name: { not: null } }, select: { name: true } });
-  return k?.name ?? "";
+  if (k?.name) return k.name;
+  const token = process.env.META_IG_TOKEN;
+  if (!token) return "";
+  try {
+    const r = await fetch(`${GRAPH}/me/conversations?platform=instagram&user_id=${contactId}&fields=participants`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+    const j = (await r.json().catch(() => null)) as { data?: { participants?: { data?: { id: string; username?: string }[] } }[] } | null;
+    const u = j?.data?.[0]?.participants?.data?.find((x) => x.id === contactId)?.username;
+    return u ? `@${u}` : "";
+  } catch {
+    return "";
+  }
 }
 
 /** Isi nama chat IG yang masih kosong (dipanggil setelah webhook & saat Inbox dibuka).
- *  Meta menolak → pakai @username dari komentar; "" = tidak dicoba lagi sampai orangnya mengirim DM. */
+ *  Meta menolak profil → @username cadangan; "" = tidak ketemu (dicoba lagi saat orangnya DM / Inbox dibuka). */
 export async function isiNamaIg(limit = 10): Promise<void> {
   const ts = await prisma.inboxThread.findMany({ where: { channel: { in: ["IG", "FB"] }, name: null }, select: { id: true, contactId: true, channel: true }, take: limit, orderBy: { lastAt: "desc" } });
   for (const t of ts) {
     let n = await namaIg(t.contactId, t.channel === "FB");
-    if (n === "" && t.channel === "IG") n = await namaKomentar(t.contactId);
+    if (n === "" && t.channel === "IG") n = await namaCadangan(t.contactId);
     if (n !== null) await prisma.inboxThread.update({ where: { id: t.id }, data: { name: n } });
   }
-  // chat lama yang terlanjur tanpa nama: ambil dari komentar kalau ada
-  for (const t of await prisma.inboxThread.findMany({ where: { channel: "IG", name: "" }, select: { id: true, contactId: true }, take: 50 })) {
-    const n = await namaKomentar(t.contactId);
+  // chat yang masih tanpa nama (""): coba cadangan lagi, terbaru dulu
+  for (const t of await prisma.inboxThread.findMany({ where: { channel: "IG", name: "" }, select: { id: true, contactId: true }, take: limit, orderBy: { lastAt: "desc" } })) {
+    const n = await namaCadangan(t.contactId);
     if (n) await prisma.inboxThread.update({ where: { id: t.id }, data: { name: n } });
   }
 }
