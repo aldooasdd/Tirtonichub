@@ -126,7 +126,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         text: m.text === "[Foto]" && m.mediaUrl ? "" : m.text,
         img: m.mediaUrl,
         at: m.at.getTime(),
-        by: m.userId ? names(m.userId) : m.dir === "out" ? (/^\[(Auto DM|Otomatis)\]/.test(m.text) ? "Otomatis" : "HP") : null,
+        by: m.userId === "bot" ? "Bot malam" : m.userId ? names(m.userId) : m.dir === "out" ? (/^\[(Auto DM|Otomatis)\]/.test(m.text) ? "Otomatis" : "HP") : null,
         error: m.error,
         };
       });

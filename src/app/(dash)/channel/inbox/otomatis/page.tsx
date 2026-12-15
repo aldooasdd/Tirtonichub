@@ -15,6 +15,7 @@ export default async function InboxOtomatisPage() {
       <div>
         <Link href="/channel/inbox" className="text-14 text-muted-foreground">← Inbox</Link>
         <h1 className="text-24 font-semibold">Template & Auto DM</h1>
+        <Link href="/channel/inbox/bot" className="text-14 text-primary underline">Bot malam (balas otomatis saat OS tidak jaga) →</Link>
       </div>
 
       <section className="space-y-3 rounded-lg border bg-card p-4">
