@@ -252,7 +252,15 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                           {m.quoteImg && <img src={m.quoteImg} alt="" className="size-11 shrink-0 rounded object-cover" />}
                         </span>
                       )}
-                      {m.text}
+                      {m.text.split(/(https?:\/\/\S+)/).map((x, i) =>
+                        i % 2 ? (
+                          <a key={i} href={x} target="_blank" rel="noreferrer" className="underline">
+                            {/lookaside|fbsbx|cdninstagram|fbcdn/.test(x) ? "Buka" : x.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40) + (x.length > 48 ? "…" : "")}
+                          </a>
+                        ) : (
+                          x
+                        ),
+                      )}
                       {m.aksi && <AksiPesan id={m.id} text={m.text || "[Foto]"} balas={m.aksi === "wa" && !m.error} kiri={m.dir === "in"} />}
                       <span className={`mt-0.5 block text-right text-[11px] ${m.dir === "out" && !m.error ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                         {m.by ? `${m.by} · ` : ""}{jam(m.at)}

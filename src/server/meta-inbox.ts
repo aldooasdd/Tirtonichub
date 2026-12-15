@@ -258,12 +258,16 @@ export function tarikDmIg(): void {
           const jenis = a?.video_data ? "[Video]" : m.shares ? "[Postingan dibagikan]" : m.story ? "[Story]" : "[Lampiran]";
           return {
             channel: "IG", accountId: kita, contactId: dia.id, dir: m.from?.id === kita ? "out" : "in",
-            text: m.message || (foto ? "[Foto]" : link ? `${jenis} ${link}` : jenis), metaId: m.id, at: new Date(m.created_time.replace(/\+0000$/, "Z")), riwayat: true, ...(foto ? { mediaUrl: foto } : {}),
+            // story / postingan / foto = gambar di CDN Meta → tampil sebagai foto; video = link (tombol Buka di Inbox)
+            text: m.message || (foto ? "[Foto]" : a?.video_data && link ? `[Video] ${link}` : jenis), metaId: m.id, at: new Date(m.created_time.replace(/\+0000$/, "Z")), riwayat: true,
+            ...(foto || (link && !a?.video_data) ? { mediaUrl: foto ?? link } : {}),
           };
         });
         baru += (await simpanPesan(ev)).length;
-        // tarikan sebelumnya menyimpan "[lampiran]" tanpa foto → perbarui
-        for (const e of ev) if (e.text !== "[Lampiran]") await prisma.inboxMessage.updateMany({ where: { metaId: e.metaId, text: "[lampiran]" }, data: { text: e.text, mediaUrl: e.mediaUrl ?? null } });
+        // tarikan sebelumnya menyimpan "[lampiran]" / "[Story] https://…" → perbarui jadi foto
+        for (const e of ev)
+          if (e.mediaUrl || e.text !== "[Lampiran]")
+            await prisma.inboxMessage.updateMany({ where: { metaId: e.metaId, OR: [{ text: "[lampiran]" }, { text: { startsWith: "[Story] http" } }, { text: { startsWith: "[Postingan dibagikan] http" } }, { text: { startsWith: "[Lampiran] http" } }] }, data: { text: e.text, mediaUrl: e.mediaUrl ?? null } });
         // nama dari peserta hanya untuk chat yang belum bernama (jangan timpa "Nama (@user)" dari webhook)
         if (dia.username) await prisma.inboxThread.updateMany({ where: { channel: "IG", accountId: kita, contactId: dia.id, OR: [{ name: null }, { name: "" }] }, data: { name: `@${dia.username}` } });
       }
