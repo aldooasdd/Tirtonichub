@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { prisma } from "@/server/db";
 import { cariProduk, stokCabang } from "@/server/inbox-satu";
+import { websiteSlugs } from "@/server/marketplace/website";
 import { kirimKeThread } from "@/server/inbox-kirim";
 import { jamBot } from "@/lib/bot-jam";
 import { cekKeamanan } from "@/server/keamanan-chat";
@@ -322,13 +323,20 @@ async function cariLonggar(q: string, kanal: string) {
 
 const polos = (html: string) => html.replace(/<br\s*\/?>|<\/p>|<\/li>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim();
 
+// id produk web → slug (link /product/<nama-produk>), disimpan 30 menit
+let slugWeb: { at: number; m: Map<string, string> } | null = null;
+async function urlWeb(id: string) {
+  if (!slugWeb || Date.now() - slugWeb.at > 30 * 60_000) slugWeb = { at: Date.now(), m: await websiteSlugs().catch(() => slugWeb?.m ?? new Map<string, string>()) };
+  return `https://tirtonic.com/product/${slugWeb.m.get(id) ?? id}`;
+}
+
 /** Link produk per toko: web tirtonic.com/product/<id>, Shopee, Tokopedia (detailUrl). */
-function link(p: { platform: string; itemId: string; shopId: string }, lain: { platform: string; itemId: string; shopId: string }[], prod: { platform: string; productId: string; detailUrl: string | null }[]) {
+async function link(p: { platform: string; itemId: string; shopId: string }, lain: { platform: string; itemId: string; shopId: string }[], prod: { platform: string; productId: string; detailUrl: string | null }[]) {
   const semua = [p, ...lain];
   const web = semua.find((x) => x.platform === "WEBSITE");
   const shp = semua.find((x) => x.platform === "SHOPEE");
   const tok = prod.find((x) => x.platform === "TOKOPEDIA" && x.detailUrl)?.detailUrl;
-  return [web && `web: https://tirtonic.com/product/${web.itemId}`, shp && `shopee: https://shopee.co.id/product/${shp.shopId}/${shp.itemId}`, tok && `tokopedia: ${tok}`].filter((x): x is string => !!x);
+  return [web && `web: ${await urlWeb(web.itemId)}`, shp && `shopee: https://shopee.co.id/product/${shp.shopId}/${shp.itemId}`, tok && `tokopedia: ${tok}`].filter((x): x is string => !!x);
 }
 
 /** Semua data Produk Master untuk 1 produk (cari pakai SKU dulu, lalu nama). */
@@ -371,7 +379,7 @@ async function detail(q: string, kanal: string): Promise<string> {
     attr.length && `Spesifikasi:\n${attr.slice(0, 30).join("\n")}`,
     desk && `Deskripsi:\n${polos(desk).slice(0, 2500)}`,
     `Varian:\n${baris.join("\n")}`,
-    `Link checkout:\n${link(pilih, lain, prod).join("\n") || "(tidak ada)"}`,
+    `Link checkout:\n${(await link(pilih, lain, prod)).join("\n") || "(tidak ada)"}`,
   ].filter(Boolean).join("\n");
 }
 
@@ -390,11 +398,12 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
     const stokListing = new Map<string, number>();
     const webId = new Map<string, string>(); // SKU → id produk tirtonic.com (link detail)
     for (const l of listing) for (const k of [l.localSku, l.sku]) if (k) { stokListing.set(k.toLowerCase(), Math.max(stokListing.get(k.toLowerCase()) ?? 0, l.stock)); webId.set(k.toLowerCase(), l.itemId); }
+    const urls = new Map(await Promise.all([...new Set(webId.values())].map(async (id) => [id, await urlWeb(id)] as const)));
     return hasil.map((p) => {
       const n = stokListing.get(p.key);
       const ready = n != null ? n > 0 : !/^Stok 0$/.test(p.stok);
       const cabang = /^Stok \d+$/.test(p.stok) ? "" : ` · cabang: ${p.stok}`;
-      return `${p.name} | SKU ${p.key.startsWith("id:") ? "-" : p.key.toUpperCase()} | Rp${p.price.toLocaleString("id-ID")} | ${ready ? `READY ${n != null ? `${n} (${plat === "WEBSITE" ? "web" : plat.toLowerCase()})` : p.stok}${n != null ? cabang : ""}` : "SOLD (stok 0)"}${plat === "WEBSITE" && webId.get(p.key) ? ` | link https://tirtonic.com/product/${webId.get(p.key)}` : ""}`;
+      return `${p.name} | SKU ${p.key.startsWith("id:") ? "-" : p.key.toUpperCase()} | Rp${p.price.toLocaleString("id-ID")} | ${ready ? `READY ${n != null ? `${n} (${plat === "WEBSITE" ? "web" : plat.toLowerCase()})` : p.stok}${n != null ? cabang : ""}` : "SOLD (stok 0)"}${plat === "WEBSITE" && webId.get(p.key) ? ` | link ${urls.get(webId.get(p.key)!)}` : ""}`;
     }).join("\n");
   };
   const alat = (nama: string, input: { q?: string }) => (nama === "detail_produk" ? detail(String(input.q ?? "").slice(0, 80), mp ?? "WEBSITE") : cari(input.q));
