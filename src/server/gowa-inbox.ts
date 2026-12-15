@@ -3,7 +3,7 @@
 //      GOWA_WEBHOOK_SECRET = sama dengan WHATSAPP_WEBHOOK_SECRET di GOWA (tanda tangan X-Hub-Signature-256).
 // Webhook GOWA instance ke-n → /api/gowa/webhook?akun=n  (accountId thread = "gowa:n").
 // ponytail: GOWA tidak resmi (risiko blokir WhatsApp); jalur resmi Meta tetap ada di meta-inbox.ts.
-import type { MetaEvent } from "@/server/meta-inbox";
+import { iklan, type MetaEvent } from "@/server/meta-inbox";
 
 export type GowaAkun = { n: string; label: string; base: string; auth?: string };
 
@@ -30,7 +30,9 @@ export function parseGowa(p: Any, akun: string): MetaEvent | null {
   const fromMe = !!(x.from_me ?? x.is_from_me ?? x.message?.is_from_me ?? x.info?.IsFromMe);
   const media = MEDIA.find((k) => x[k]);
   const cap = media && typeof x[media] === "object" ? x[media].caption : undefined;
-  const text = x.message?.text || x.body || (typeof x.text === "string" ? x.text : "") || (media ? `[${LABEL[media]}]${cap ? ` ${cap}` : ""}` : "");
+  const ik = fromMe ? null : iklan(x); // chat dari iklan Instagram/Facebook (Click-to-WhatsApp)
+  const isiPesan = x.message?.text || x.body || (typeof x.text === "string" ? x.text : "") || (media ? `[${LABEL[media]}]${cap ? ` ${cap}` : ""}` : "");
+  const text = ik ? `${ik.teks}${isiPesan ? `\n\n${isiPesan}` : ""}` : isiPesan;
   if (!text) return null;
   const t = Date.parse(x.timestamp ?? "");
   // foto/stiker: GOWA auto-download → path file di GOWA (format: string, {media_path}, {path} atau {url}); diunduh di webhook
@@ -40,7 +42,7 @@ export function parseGowa(p: Any, akun: string): MetaEvent | null {
   const rep = x.message?.replied_id ?? x.replied_id ?? x.replied_to_id ?? x.quoted_message_id ?? x.context?.quoted_message_id;
   return {
     ...(rep ? { replyTo: `gowa:${rep}` } : {}),
-    ...(mediaPath ? { mediaUrl: mediaPath } : {}),
+    ...(mediaPath ? { mediaUrl: mediaPath } : ik?.img ? { mediaUrl: ik.img } : {}),
     channel: "WA",
     accountId: `gowa:${akun}`,
     contactId: chat.split("@")[0].split(":")[0].replace(/\D/g, ""),

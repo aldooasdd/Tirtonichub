@@ -33,6 +33,29 @@ function isi(m: Any): string {
   return `[${label[t] ?? t ?? "Pesan"}]${cap ? ` ${cap}` : ""}`;
 }
 
+/** Chat dari iklan Click-to-WhatsApp: kartu iklan (judul, isi, link, gambar). Meta Cloud API = `referral`;
+ *  GOWA (whatsmeow) = ExternalAdReply di context info — nama field beda antar versi, dicari di seluruh payload. */
+export function iklan(p: Any): { teks: string; img?: string } | null {
+  let ad: Any = p?.referral;
+  const cari = (o: Any, d: number): void => {
+    if (ad || !o || typeof o !== "object" || d > 7) return;
+    for (const [k, v] of Object.entries(o)) {
+      if (/^(external_?ad_?reply|ad_?reply|referral)$/i.test(k) && v && typeof v === "object") return void (ad = v);
+      cari(v, d + 1);
+    }
+  };
+  cari(p, 0);
+  if (!ad) return null;
+  const f = (...k: string[]) => k.map((x) => ad[x]).find((v) => typeof v === "string" && v.trim()) as string | undefined;
+  const sumber = /instagram/i.test(JSON.stringify(ad)) ? "Instagram" : /facebook|fb\./i.test(JSON.stringify(ad)) ? "Facebook" : "Meta";
+  const judul = f("headline", "title", "Title");
+  const isiIklan = f("body", "Body");
+  const link = f("source_url", "sourceURL", "sourceUrl", "SourceURL");
+  const img = f("image_url", "thumbnail_url", "thumbnailURL", "ThumbnailURL", "media_url", "mediaURL", "originalImageURL");
+  const teks = [`📣 Dari iklan ${sumber}${judul ? `: ${judul}` : ""}`, isiIklan, link].filter(Boolean).join("\n");
+  return { teks, ...(img?.startsWith("http") ? { img } : {}) };
+}
+
 /** Timestamp Meta: detik / milidetik, angka atau teks. */
 const waktu = (t: unknown) => {
   const n = Number(t);
@@ -49,7 +72,10 @@ export function parseMeta(p: Any): MetaEvent[] {
         const acc = v.metadata?.phone_number_id;
         if (!acc) continue;
         const nama = new Map<string, string>((v.contacts ?? []).map((x: Any) => [x.wa_id, x.profile?.name]));
-        for (const m of v.messages ?? []) out.push({ channel: "WA", accountId: acc, contactId: m.from, name: nama.get(m.from), dir: "in", text: isi(m), metaId: m.id, at: waktu(m.timestamp), ...(m.context?.id ? { replyTo: m.context.id } : {}) });
+        for (const m of v.messages ?? []) {
+          const ik = iklan(m);
+          out.push({ channel: "WA", accountId: acc, contactId: m.from, name: nama.get(m.from), dir: "in", text: ik ? `${ik.teks}\n\n${isi(m)}` : isi(m), metaId: m.id, at: waktu(m.timestamp), ...(m.context?.id ? { replyTo: m.context.id } : {}), ...(ik?.img ? { mediaUrl: ik.img } : {}) });
+        }
         for (const m of v.message_echoes ?? []) out.push({ channel: "WA", accountId: acc, contactId: m.to, dir: "out", text: isi(m), metaId: m.id, at: waktu(m.timestamp) });
         // sinkron riwayat chat lama (field "history"): thread.id = nomor pelanggan
         for (const h of v.history ?? [])

@@ -32,3 +32,11 @@ test("parseGowa: pesan yang membalas (kutip) → replyTo", () => {
   const e = parseGowa({ from: "6281234@s.whatsapp.net", message: { id: "B2", text: "iya kak", replied_id: "A1" } }, "1");
   assert.equal(e?.replyTo, "gowa:A1");
 });
+
+test("chat dari iklan Instagram (Click-to-WhatsApp)", () => {
+  const g = parseGowa({ event: "message", payload: { id: "A1", chat_id: "6281@s.whatsapp.net", body: "Halo Tirtonic! Saya lihat iklan", context_info: { external_ad_reply: { title: "Sepatu Asics", body: "Diskon akhir tahun", source_url: "https://www.instagram.com/p/xyz", thumbnail_url: "https://cdn.example/t.jpg" } } } }, "1");
+  assert.equal(g?.text, "📣 Dari iklan Instagram: Sepatu Asics\nDiskon akhir tahun\nhttps://www.instagram.com/p/xyz\n\nHalo Tirtonic! Saya lihat iklan");
+  assert.equal(g?.mediaUrl, "https://cdn.example/t.jpg");
+  const tanpa = parseGowa({ event: "message", payload: { id: "A2", chat_id: "6281@s.whatsapp.net", body: "halo" } }, "1");
+  assert.equal(tanpa?.text, "halo");
+});
