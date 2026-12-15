@@ -1,3 +1,4 @@
+import type { OrderFinance } from "@/server/marketplace/tiktok";
 // Shopee Open Platform v2 — toko Tirtonic sendiri. Env: SHOPEE_PARTNER_ID, SHOPEE_PARTNER_KEY, (SHOPEE_HOST untuk sandbox).
 // ponytail: endpoint sesuai dokumen v2 publik; belum dites ke API asli (nunggu app Shopee disetujui).
 import { shopeeSign } from "./sign";
@@ -182,31 +183,56 @@ export async function shopeeOrders(token: string, shopId: string, from: Date): P
   return out;
 }
 
-/** Rincian dana cair 1 order: penjualan, potongan, uang bersih. */
-export async function shopeeEscrow(token: string, shopId: string, orderSn: string): Promise<{ revenue: number; fee: number; amount: number }> {
-  const j = await call<{ response: { order_income: { escrow_amount: number; original_price?: number; buyer_total_amount?: number } } }>("/api/v2/payment/get_escrow_detail", {
-    token,
-    shopId,
-    query: { order_sn: orderSn },
-  });
-  const inc = j.response.order_income;
+type Income = Record<string, unknown> & { escrow_amount: number; original_price?: number; buyer_total_amount?: number };
+export type ShopeeEscrow = { revenue: number; fee: number; amount: number; finance: OrderFinance };
+
+// Komponen potongan order_income (get_escrow_detail) → label. Sisa selisih masuk "Diskon & penyesuaian lain".
+const POTONG: Record<string, string> = {
+  commission_fee: "Biaya administrasi",
+  service_fee: "Biaya layanan",
+  seller_transaction_fee: "Biaya transaksi",
+  credit_card_transaction_fee: "Biaya transaksi kartu kredit",
+  campaign_fee: "Biaya kampanye",
+  order_ams_commission_fee: "Komisi affiliate (AMS)",
+  voucher_from_seller: "Voucher toko",
+  seller_coin_cash_back: "Cashback koin dari penjual",
+  escrow_tax: "Pajak",
+  seller_return_refund: "Pengembalian dana",
+  reverse_shipping_fee: "Ongkir retur",
+};
+
+/** order_income Shopee → penjualan, potongan, uang bersih + rincian per komponen (format sama dengan Tokopedia). */
+export function shopeeIncome(inc: Income): ShopeeEscrow {
   const revenue = n(inc.original_price ?? inc.buyer_total_amount);
   const amount = n(inc.escrow_amount);
-  return { revenue, fee: Math.max(0, revenue - amount), amount };
+  const lines: OrderFinance["lines"] = [];
+  for (const [key, label] of Object.entries(POTONG)) {
+    const v = Math.abs(n(inc[key]));
+    if (v) lines.push({ group: "potongan", key, label, amount: -v });
+  }
+  const ongkir = n(inc.final_shipping_fee); // ongkir yang ditanggung penjual (negatif / 0)
+  const sisa = amount - revenue - ongkir - lines.reduce((t, l) => t + l.amount, 0);
+  if (sisa) lines.push({ group: "potongan", key: "lain", label: "Diskon & penyesuaian lain", amount: sisa });
+  return {
+    revenue,
+    fee: Math.max(0, revenue - amount),
+    amount,
+    finance: { revenue, shipping: ongkir, feeTax: amount - revenue - ongkir, settlement: amount, lines, skus: [] },
+  };
+}
+
+/** Rincian dana cair 1 order: penjualan, potongan, uang bersih. */
+export async function shopeeEscrow(token: string, shopId: string, orderSn: string): Promise<ShopeeEscrow> {
+  const j = await call<{ response: { order_income: Income } }>("/api/v2/payment/get_escrow_detail", { token, shopId, query: { order_sn: orderSn } });
+  return shopeeIncome(j.response.order_income);
 }
 
 /** Rincian dana cair banyak order sekaligus (maks 50, disarankan ≤20). */
-export async function shopeeEscrowBatch(token: string, shopId: string, orderSns: string[]): Promise<Map<string, { revenue: number; fee: number; amount: number }>> {
-  type R = { escrow_detail?: { order_sn: string; order_income: { escrow_amount: number; original_price?: number; buyer_total_amount?: number } } };
+export async function shopeeEscrowBatch(token: string, shopId: string, orderSns: string[]): Promise<Map<string, ShopeeEscrow>> {
+  type R = { escrow_detail?: { order_sn: string; order_income: Income } };
   const j = await call<{ response?: R[] }>("/api/v2/payment/get_escrow_detail_batch", { method: "POST", token, shopId, body: { order_sn_list: orderSns } });
-  const out = new Map<string, { revenue: number; fee: number; amount: number }>();
-  for (const r of j.response ?? []) {
-    const d = r.escrow_detail;
-    if (!d?.order_income) continue;
-    const revenue = n(d.order_income.original_price ?? d.order_income.buyer_total_amount);
-    const amount = n(d.order_income.escrow_amount);
-    out.set(d.order_sn, { revenue, fee: Math.max(0, revenue - amount), amount });
-  }
+  const out = new Map<string, ShopeeEscrow>();
+  for (const r of j.response ?? []) if (r.escrow_detail?.order_income) out.set(r.escrow_detail.order_sn, shopeeIncome(r.escrow_detail.order_income));
   return out;
 }
 
