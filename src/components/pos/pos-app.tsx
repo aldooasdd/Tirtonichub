@@ -8,6 +8,7 @@ import { pickSource, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 import { ACE_RP, MIN_POIN, poinMaks, ALASAN_DISKON, IG_STRUK, SLOGAN_STRUK, WA_ADMIN, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, alamatPendek, bagiSplit, linkRiwayat, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
 import { keBase64, strukEscpos } from "@/lib/struk-escpos";
+import { antrian, nomorOffline, simpanAntrian, type Antrian } from "@/lib/pos-offline";
 import { DISPLAY_CHANNEL, QrisView, type DisplayMsg } from "@/components/pos/customer-display";
 import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
@@ -89,7 +90,46 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
   const set = (p: Partial<Order>) => setOrder((o) => ({ ...o, ...p }));
   const setCart = (f: (c: Line[]) => Line[]) => setOrder((o) => ({ ...o, cart: f(o.cart) }));
 
-  const promos: Promo[] = info?.promos ?? [];
+  // promo disimpan di perangkat supaya total saat offline sama dengan hitungan server
+  const promos: Promo[] = useMemo(() => {
+    if (info?.promos) {
+      try { localStorage.setItem("pos:promo", JSON.stringify(info.promos)); } catch {}
+      return info.promos;
+    }
+    try { return JSON.parse(localStorage.getItem("pos:promo") ?? "[]") as Promo[]; } catch { return []; }
+  }, [info]);
+  const cid = useRef(""); // id transaksi (dibuat saat masuk bayar): kirim ulang → server tidak bikin nota dobel
+  // Antrean transaksi offline: dikirim ulang tiap 20 detik sampai server terhubung lagi.
+  const [tunda, setTunda] = useState<Antrian<Parameters<typeof posSave>[0]>[]>([]);
+  useEffect(() => {
+    const muat = () => setTunda(antrian());
+    muat();
+    let jalan = false;
+    const kirim = async () => {
+      const list = antrian<Parameters<typeof posSave>[0]>();
+      if (jalan || !list.length) return;
+      jalan = true;
+      try {
+        for (const a of list) {
+          let r: PosSaleResult;
+          try {
+            r = await posSave(a.input);
+          } catch {
+            break; // server masih mati → coba lagi nanti
+          }
+          const sisa = antrian<Parameters<typeof posSave>[0]>();
+          simpanAntrian(r.ok ? sisa.filter((x) => x.clientId !== a.clientId) : sisa.map((x) => (x.clientId === a.clientId ? { ...x, error: r.message ?? "Gagal" } : x)));
+        }
+      } finally {
+        jalan = false;
+      }
+    };
+    window.addEventListener("pos-antrian", muat);
+    window.addEventListener("online", kirim);
+    const h = setInterval(kirim, 20_000);
+    void kirim();
+    return () => { window.removeEventListener("pos-antrian", muat); window.removeEventListener("online", kirim); clearInterval(h); };
+  }, []);
   const t = hitung(cart.map((l) => ({ sku: l.sku, price: l.price, qty: l.qty })), promos, disc?.status === "OK" ? disc.pct : 0);
   // Ace Points: kasir tanya pelanggan; dipakai = semua saldo sekaligus (maks. sebesar total).
   const poin = order.pakaiPoin && member ? poinMaks(member.balance, t.total) : 0;
@@ -245,6 +285,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
     setQris(null);
     setRows([]);
     setError(null);
+    cid.current = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     setStage("pay");
   }
 
@@ -278,17 +319,24 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
   function pay() {
     setError(null);
     const metode = PILIHAN[method] ? rek : method;
+    const input = {
+      ...cartInput(),
+      salesId: user!.id, // sales = pengguna POS yang login
+      customer,
+      phone,
+      method: metode,
+      paid,
+      splits: method === "Split" ? rows.map((x) => ({ method: x.method, amount: x.amount, qrisId: x.qris?.id ?? null })) : undefined,
+      qrisId: method === "QRIS" ? qris?.id : null,
+      clientId: cid.current,
+    };
     start(async () => {
-      const r: PosSaleResult = await posSave({
-        ...cartInput(),
-        salesId: user!.id, // sales = pengguna POS yang login
-        customer,
-        phone,
-        method: metode,
-        paid,
-        splits: method === "Split" ? rows.map((x) => ({ method: x.method, amount: x.amount, qrisId: x.qris?.id ?? null })) : undefined,
-        qrisId: method === "QRIS" ? qris?.id : null,
-      });
+      let r: PosSaleResult;
+      try {
+        r = await posSave(input);
+      } catch {
+        return simpanOffline(input, metode);
+      }
       if (!r.ok) return setError(r.message ?? "Gagal menyimpan.");
       const b = method === "Split" ? bagiSplit(rows, r.total!, OPSI_SPLIT.filter((m) => m !== "Tunai")) : null;
       const pays = b && !("error" in b) ? b.payments : [{ method: metode, amount: r.total! }];
@@ -300,6 +348,22 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       if (pays.some((p) => p.method === "Tunai")) posNative()?.bukaLaci?.();
       setStage("done");
     });
+  }
+
+  /** Server tidak bisa dihubungi: simpan transaksi di perangkat, cetak struk dengan nomor offline, kirim nanti. */
+  function simpanOffline(input: Parameters<typeof posSave>[0], metode: string) {
+    if (method === "QRIS" || method === "Split") return setError("Server tidak terhubung. Saat offline hanya bisa Tunai, Debit, Kartu Kredit, atau Transfer.");
+    if (poin > 0) return setError("Server tidak terhubung. Ace Points tidak bisa dipakai saat offline — matikan pakai poin.");
+    if (method === "Tunai" && paid < total) return setError("Uang diterima kurang dari total.");
+    const notaNo = nomorOffline(branch.name);
+    const soldAt = new Date().toISOString();
+    simpanAntrian([...antrian(), { clientId: input.clientId!, notaNo, input: { ...input, offline: { notaNo, soldAt } } }]);
+    setResult({
+      label: "OFFLINE", notaNo, soldAt, cashier: user!.name, sales: user!.name, phone, lines: cart.map((l) => ({ name: l.name, qty: l.qty, price: l.price })), sub: t.sub, potong: t.promo + t.diskon,
+      total, pays: [{ method: metode, amount: total }], paid: method === "Tunai" ? paid : total, change: method === "Tunai" ? paid - total : 0, points: 0,
+    });
+    if (metode === "Tunai") posNative()?.bukaLaci?.();
+    setStage("done");
   }
 
   function buatQris() {
@@ -329,6 +393,11 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
         {info && <span className="text-14 text-muted-foreground">Penjualan saya <b className="text-foreground">{rp(info.saya.total)}</b> · {info.saya.trx} trx</span>}
       </div>
       <div className="relative flex items-center gap-4 text-14">
+        {tunda.length > 0 && (
+          <span title={tunda.filter((a) => a.error).map((a) => `${a.notaNo}: ${a.error}`).join("\n") || "Dikirim otomatis saat server terhubung"} className={`rounded-md px-3 py-1.5 font-medium ${tunda.some((a) => a.error) ? "bg-destructive text-white" : "bg-amber-500 text-black"}`}>
+            Offline · {tunda.length} nota belum terkirim
+          </span>
+        )}
         <span className="font-medium">{user.name}</span>
         <button onClick={() => setModal("online")} className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 ${onlineBaru ? "border-primary bg-primary text-primary-foreground" : ""}`}>
           Nota online{onlineBaru > 0 && <b className="rounded-full bg-background px-1.5 text-12 text-foreground">{onlineBaru}</b>}

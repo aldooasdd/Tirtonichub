@@ -13,6 +13,7 @@ import { makeKey, putObject } from "@/server/storage";
 import { deductPosStock } from "@/server/pos-stock";
 import { best, buildCatalog, cocokSku, jasaDari, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
+import { NOTA_OFFLINE } from "@/lib/pos-offline";
 import { notifyBosses } from "@/server/notify";
 import { dateKeyWIB } from "@/server/attendance/logic";
 import { webAmbil, webSerahkan, websiteReady, type WebAmbil } from "@/server/marketplace/website";
@@ -153,6 +154,8 @@ export type PosSaleInput = PosCartInput & {
   paid: number; // uang tunai diterima (Tunai)
   splits?: BarisBayar[]; // Split: baris pembayaran (metode + nominal; QRIS + qrisId). Tunai boleh lebih → kembalian.
   qrisId?: string | null;
+  clientId?: string; // id transaksi dari perangkat: dikirim ulang (offline / koneksi putus) → nota tidak dobel
+  offline?: { notaNo: string; soldAt: string }; // transaksi saat server mati: nomor & waktu dari perangkat
 };
 export type PosSaleResult = Res & { notaNo?: string; soldAt?: string; total?: number; change?: number; points?: number; lines?: { sku: string; name: string; qty: number; price: number }[]; sub?: number; promo?: number; discount?: number; poinRp?: number };
 
@@ -211,6 +214,21 @@ async function hitungKeranjang(branchId: string, input: PosCartInput) {
 /** Simpan penjualan kasir → masuk alur penjualan offline biasa (ACC Kepala Cabang → Finance). */
 export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const branch = await requireBranch();
+  const clientId = /^[\w-]{8,64}$/.test(input.clientId ?? "") ? input.clientId! : null;
+  if (clientId) {
+    // sudah pernah tersimpan (respons sebelumnya hilang di jalan) → kembalikan nota yang ada
+    const ada = await prisma.pushLog.findFirst({ where: { key: { startsWith: `pos:${clientId}:` } } });
+    if (ada) {
+      const r = await prisma.salesReport.findFirst({ where: { branchId: branch.id, notaNo: ada.key.split(":")[2] }, select: { notaNo: true, soldAt: true, total: true, subtotal: true } });
+      if (r) return { ok: true, notaNo: r.notaNo!, soldAt: r.soldAt.toISOString(), total: r.total, change: 0, points: 0, lines: [], sub: r.subtotal };
+    }
+  }
+  const off = input.offline;
+  if (off) {
+    if (!NOTA_OFFLINE.test(off.notaNo) || !off.notaNo.startsWith(`${notaPrefix(branch.name)}-`)) return { ok: false, message: "Nomor nota offline tidak valid." };
+    if (input.method === "QRIS" || (input.splits ?? []).some((x) => x.method === "QRIS")) return { ok: false, message: "QRIS tidak bisa dipakai saat offline." };
+    input = { ...input, poin: 0 };
+  }
   const cashier = await pengguna(branch.id, input.cashierId);
   const sales = input.salesId === input.cashierId ? cashier : await pengguna(branch.id, input.salesId);
   if (!cashier) return { ok: false, message: "Pengguna kasir tidak valid — pilih ulang pengguna." };
@@ -227,9 +245,10 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   let change = 0;
   if (input.method === "Tunai") {
     const paid = int(input.paid);
-    if (paid < total) return { ok: false, message: "Uang diterima kurang dari total." };
+    // offline: uang sudah diterima dengan harga di perangkat; harga resmi berubah sejak itu → tetap dicatat
+    if (paid < total && !off) return { ok: false, message: "Uang diterima kurang dari total." };
     payments = [{ method: "Tunai", amount: total }];
-    change = paid - total;
+    change = Math.max(0, paid - total);
   } else if (input.method === "Split") {
     const b = bagiSplit(input.splits ?? [], total, [...MANUAL.filter((m) => m !== "Tunai"), "QRIS"]);
     if ("error" in b) return { ok: false, message: b.error };
@@ -252,9 +271,11 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
 
   // ponytail: nomor nota = hitung nota POS cabang + 1; dua mesin simpan di detik yang sama bisa
   // dapat nomor kembar. Pakai sequence DB bila cabang punya >1 mesin aktif.
-  const count = await prisma.salesReport.count({ where: { branchId: branch.id, photoKey: "" } });
-  const notaNo = `${notaPrefix(branch.name)}-${String(count + 1).padStart(4, "0")}`;
-  const soldAt = new Date();
+  const count = off ? 0 : await prisma.salesReport.count({ where: { branchId: branch.id, photoKey: "" } });
+  const notaNo = off ? off.notaNo : `${notaPrefix(branch.name)}-${String(count + 1).padStart(4, "0")}`;
+  const t0 = off ? Date.parse(off.soldAt) : NaN;
+  const soldAt = off && t0 > Date.now() - 14 * 86400_000 && t0 <= Date.now() ? new Date(t0) : new Date();
+  if (off && (await prisma.salesReport.findFirst({ where: { branchId: branch.id, notaNo }, select: { id: true } }))) return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change: 0, points: 0, lines: [], sub: k.sub };
 
   // Ace Points dipotong dulu di tirtonic.com (saldo resmi); nota gagal tersimpan → poin dikembalikan.
   let tukarId: string | null = null;
@@ -288,6 +309,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
     k.promo ? `Promo ${k.promoLabel.join(", ")} −${rpx(k.promo)}` : "",
     k.pct ? `Diskon ${k.pct}% · ${input.discountReason.trim().slice(0, 80)}${k.pct > DISKON_BEBAS ? " · disetujui Owner" : ""}` : "",
     k.poin ? `Ace Points ${k.poin} poin −${rpx(k.poinRp)}` : "",
+    off ? "Transaksi offline (server tidak terhubung)" : "",
   ].filter(Boolean).join(" · ") || null;
 
   const rep = await prisma.salesReport.create({
@@ -317,6 +339,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
     throw e;
   });
 
+  if (clientId) await prisma.pushLog.create({ data: { key: `pos:${clientId}:${notaNo}` } }).catch(() => null);
   const { ip } = await clientMeta();
   const role = cashier.roles[0]?.role.code;
   // Potong stok gudang marketplace di belakang (kasir tak menunggu API Tokopedia/Shopee).

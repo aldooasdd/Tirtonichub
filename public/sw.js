@@ -1,6 +1,6 @@
 // Service worker minimal: offline shell + cache-first untuk aset statis.
 // ponytail: cukup untuk PWA installable + offline dasar. Bukan strategi caching canggih.
-const CACHE = "tirtonic-v1";
+const CACHE = "tirtonic-v2";
 const ASSETS = ["/beranda", "/icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -20,14 +20,20 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   // jangan cache API/data dinamis
   if (new URL(req.url).pathname.startsWith("/api")) return;
+  // Halaman: server mati di balik Cloudflare membalas 5xx (bukan gagal jaringan) → tetap pakai salinan terakhir.
+  // Penting untuk /pos (kasir offline): halaman + JS tersimpan saat terakhir dibuka online.
+  const cadangan = () => caches.match(req).then((r) => r ?? (req.mode === "navigate" ? caches.match("/beranda") : undefined));
   e.respondWith(
     fetch(req)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        if (res.status >= 500 && req.mode === "navigate") return cadangan().then((r) => r ?? res);
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r ?? caches.match("/beranda"))),
+      .catch(() => cadangan().then((r) => r ?? Response.error())),
   );
 });
 
