@@ -56,6 +56,18 @@ export function parseGowa(p: Any, akun: string): MetaEvent | null {
 
 /** Kirim teks lewat GOWA instance nomor itu. id dikembalikan supaya echo webhook (from_me) tidak dobel. */
 export async function kirimGowa(akun: string, to: string, text: string, foto?: { buf: Buffer; name: string; type: string }, replyTo?: string): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const r = await kirimGowa1(akun, to, text, foto, replyTo);
+  // sesi WhatsApp di GOWA putus ("you are not connect to services server, please reconnect") → sambung ulang lalu coba sekali lagi
+  if (r.ok || !/not connect|reconnect|not logged/i.test(r.error)) return r;
+  const a = gowaAkun().find((x) => x.n === akun);
+  if (!a) return r;
+  await fetch(`${a.base.replace(/\/$/, "")}/app/reconnect`, { headers: a.auth ? { authorization: `Basic ${Buffer.from(a.auth).toString("base64")}` } : {}, signal: AbortSignal.timeout(20000) }).catch(() => null);
+  await new Promise((ok) => setTimeout(ok, 4000));
+  const r2 = await kirimGowa1(akun, to, text, foto, replyTo);
+  return r2.ok ? r2 : { ok: false, error: `${r2.error} — sambung ulang otomatis gagal; scan ulang QR WhatsApp di GOWA ${a.label}` };
+}
+
+async function kirimGowa1(akun: string, to: string, text: string, foto?: { buf: Buffer; name: string; type: string }, replyTo?: string): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const a = gowaAkun().find((x) => x.n === akun);
   if (!a) return { ok: false, error: `GOWA akun ${akun} belum diatur di GOWA_INBOX.` };
   const auth: Record<string, string> = a.auth ? { authorization: `Basic ${Buffer.from(a.auth).toString("base64")}` } : {};
