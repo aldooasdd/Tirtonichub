@@ -106,18 +106,28 @@ export async function autoLabelTick() {
     const os = await prisma.marketplaceOrder.findMany({
       where: { platform: { in: ["SHOPEE", "TOKOPEDIA"] }, orderedAt: { gte: since }, status: { in: [...PERLU_KIRIM, ...SIAP_LABEL] } },
       orderBy: { orderedAt: "asc" },
-      take: 30,
+      take: 500, // dulu 30: pesanan yang labelnya sudah terkirim tapi belum di-pickup memenuhi kuota → pesanan baru tidak pernah diproses
     });
     if (!os.length) return;
     const done = new Set((await prisma.pushLog.findMany({ where: { key: { in: os.flatMap((o) => [`autoship:${o.id}`, `label:${o.id}`]) } }, select: { key: true } })).map((r) => r.key));
+    let n = 0;
     const ctx: Record<string, Awaited<ReturnType<typeof ctxShop>>> = {};
     for (const o of os) {
+      if (done.has(`label:${o.id}`) || (PERLU_KIRIM.includes(o.status) && done.has(`autoship:${o.id}`))) continue;
+      if (++n > 30) break; // maks 30 pesanan diproses per menit
       const c = (ctx[o.platform] ??= await ctxShop(o.platform as "SHOPEE" | "TOKOPEDIA").catch(() => null));
       if (!c) continue;
       const nama = `${NAMA[o.platform]} ${o.orderSn}`;
 
       if (PERLU_KIRIM.includes(o.status)) {
-        if (o.platform === "TOKOPEDIA" && (o.shippingType === "SELLER" || !o.packageId)) continue; // kirim sendiri / paket belum ada
+        if (o.platform === "TOKOPEDIA" && (o.shippingType === "SELLER" || !o.packageId)) {
+          // kirim sendiri / paket belum ada: tidak bisa diatur otomatis → kabari grup sekali (paket belum ada: tunggu 1 jam dulu)
+          if ((o.shippingType === "SELLER" || Date.now() - o.orderedAt.getTime() > 3600_000) && (await kunci(`manual:${o.id}`))) {
+            const id = await gowaText(to, `📦 Pesanan ${nama}${o.courier ? ` (${o.courier})` : ""} perlu diatur manual (${o.shippingType === "SELLER" ? "kirim sendiri" : "paket belum tersedia dari Tokopedia"}).\n${isi(o)}`);
+            await catatPesanGrup(id, o.platform, o.orderSn);
+          }
+          continue;
+        }
         if (done.has(`autoship:${o.id}`) || !(await kunci(`autoship:${o.id}`))) continue;
         if (kurirInstan(o.courier)) {
           const id = await gowaText(to, `⚡ Pesanan instan masuk: *${nama}*${o.courier ? ` (${o.courier})` : ""}\n${isi(o)}\nAtur pengiriman manual di Hub kalau barang sudah siap (driver langsung dipesan). Label dikirim otomatis setelahnya.`);
@@ -152,6 +162,9 @@ export async function autoLabelTick() {
         }
       } catch (e) {
         console.error("[auto-label] label", nama, e instanceof Error ? e.message : e); // resi/label belum siap → ulang
+        // sudah 3 jam lebih label belum bisa diambil → kabari grup sekali (tetap dicoba ulang)
+        if (Date.now() - o.orderedAt.getTime() > 3 * 3600_000 && (await kunci(`labelgagal:${o.id}`)))
+          await gowaText(to, `Label ${nama} belum bisa diambil otomatis: ${e instanceof Error ? e.message : e}\nCek / cetak manual di Hub. Bot tetap mencoba lagi.`);
       }
     }
   } finally {
