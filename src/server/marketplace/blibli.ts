@@ -185,3 +185,10 @@ export async function blibliSetPrice(modelId: string, price: number, buyable: bo
   const [sku, pp] = modelId.split("|");
   await blibliFetch("PUT", `/seller/v1/products/${encodeURIComponent(sku)}`, { buyable, price: { regular: price, sale: price } }, pp ? { pickupPointCode: pp } : {});
 }
+
+/** Chat Blibli: One-Time Token iframe (berlaku 1 menit, sesi 8 jam; limit 10/jam/toko). API Blibli tidak punya baca/kirim chat. */
+export async function blibliChatUrl(): Promise<string> {
+  const r = await blibliFetch<{ content?: { token?: string } }>("POST", "/seller/v1/chats/tokens");
+  if (!r.content?.token) throw new Error("Blibli tidak memberi token chat");
+  return `https://seller.blibli.com/conversations?authToken=${encodeURIComponent(r.content.token)}&mode=iframe`;
+}
