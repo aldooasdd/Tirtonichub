@@ -33,3 +33,102 @@ export async function blibliCek() {
   const r = await blibliFetch<{ paging?: { totalRecord?: number } }>("POST", "/seller/v1/products/filter", { filter: {}, paging: { page: 0, size: 1 } });
   return r.paging?.totalRecord ?? 0;
 }
+
+// --- Produk & stok ---
+type Hal<T> = { content?: T[]; paging?: { totalPage?: number } };
+type ProdukB = { product: { sku: string; name: string; state?: string } };
+type VarianB = {
+  product: { sku: string };
+  variant: { blibliSku: string; sellerSku?: string | null; name: string };
+  pickupPoint: { code: string };
+  price?: { regular?: number; sale?: number };
+  stock?: { seller?: { available?: number } };
+  flags?: { buyable?: boolean; archived?: boolean; suspended?: boolean };
+};
+
+/** Semua varian × pickup point. itemId = SKU produk Blibli, modelId = "<blibliSku>|<pickupPoint>", warehouseId = pickup point. */
+export async function blibliItems() {
+  const produk = new Map<string, string>();
+  for (const state of [undefined, "OOS"]) {
+    for (let page = 0; page < 40; page++) {
+      const r = await blibliFetch<Hal<ProdukB>>("POST", "/seller/v1/products/filter", { filter: state ? { state } : {}, paging: { page, size: 50 } });
+      for (const c of r.content ?? []) produk.set(c.product.sku, c.product.name);
+      if (page + 1 >= (r.paging?.totalPage ?? 0)) break;
+    }
+  }
+  const out: { itemId: string; modelId: string; name: string; sku: string | null; price: number; stock: number; warehouseId: string; variant: string | null; active: boolean }[] = [];
+  for (const [psku, pname] of produk) {
+    for (let page = 0; page < 10; page++) {
+      const r = await blibliFetch<Hal<VarianB>>("POST", `/seller/v1/products/${encodeURIComponent(psku)}/variants/filter`, { filter: {}, paging: { page, size: 50 } });
+      for (const v of r.content ?? [])
+        out.push({
+          itemId: psku,
+          modelId: `${v.variant.blibliSku}|${v.pickupPoint.code}`,
+          name: pname,
+          sku: v.variant.sellerSku?.trim() || null,
+          price: Math.round(v.price?.sale || v.price?.regular || 0),
+          stock: v.stock?.seller?.available ?? 0,
+          warehouseId: v.pickupPoint.code,
+          variant: v.variant.name && v.variant.name !== pname ? v.variant.name : null,
+          active: !!v.flags?.buyable && !v.flags?.archived && !v.flags?.suspended,
+        });
+      if (page + 1 >= (r.paging?.totalPage ?? 0)) break;
+    }
+  }
+  return out;
+}
+
+/** Stok pasti 1 varian di 1 pickup point. modelId = "<blibliSku>|<pickupPoint>". */
+export async function blibliSetStock(modelId: string, stock: number) {
+  const [sku, pp] = modelId.split("|");
+  await blibliFetch("PUT", `/seller/v1/products/${encodeURIComponent(sku)}/stock`, { availableStock: Math.max(0, stock) }, pp ? { pickupPointCode: pp } : {});
+}
+
+// --- Pesanan ---
+type PaketB = {
+  packageId?: string;
+  orderItems: {
+    order: { id: string; itemStatus: string; quantity: number; customerFullName?: string; date: number; statusFPUpdatedTimestamp?: number };
+    product: { blibliSku: string; sellerSku?: string | null; itemName: string; finalPrice?: number; price?: number };
+    logistic?: { awbNumber?: string | null; productName?: string | null; shippingInstruction?: string | null };
+  }[];
+};
+// Status item Blibli → status umum Hub (tab Kelola Pesanan).
+const STATUS: Record<string, string> = { C: "AWAITING_SHIPMENT", FP: "AWAITING_SHIPMENT", PC: "PROCESSED", PU: "PROCESSED", BP: "PROCESSED", PF: "PROCESSED", CX: "IN_TRANSIT", CR: "IN_CANCEL", D: "COMPLETED", RTS: "COMPLETED", DF: "CANCELLED", X: "CANCELLED", OOS: "CANCELLED" };
+export const statusBlibli = (s: string) => STATUS[s.toUpperCase()] ?? s;
+
+/** Pesanan sejak `from` (dikelompokkan per nomor order). ponytail: maks 6 halaman × 50 paket per sinkron (limit 100 req/30 menit). */
+export async function blibliOrders(from: Date) {
+  const per = new Map<string, PaketB["orderItems"]>();
+  for (let page = 0; page < 6; page++) {
+    const r = await blibliFetch<Hal<PaketB>>("POST", "/seller/v1/orders/packages/filter", { filter: {}, sorting: { by: "statusFPUpdatedTimestamp", direction: "DESC" }, paging: { page, size: 50 } });
+    let lama = false;
+    for (const p of r.content ?? [])
+      for (const oi of p.orderItems ?? []) {
+        if (oi.order.date < from.getTime()) { lama = true; continue; }
+        (per.get(oi.order.id) ?? per.set(oi.order.id, []).get(oi.order.id)!).push(oi);
+      }
+    if (lama || page + 1 >= (r.paging?.totalPage ?? 0)) break;
+  }
+  return [...per].map(([id, ois]) => {
+    const st = ois.map((x) => statusBlibli(x.order.itemStatus));
+    // Satu order bisa beberapa item: batal hanya bila semua batal; selain itu status item pertama yang belum batal.
+    const status = st.every((s) => s === "CANCELLED") ? "CANCELLED" : st.find((s) => s !== "CANCELLED")!;
+    const o = ois[0];
+    return {
+      orderSn: id,
+      status,
+      buyer: o.order.customerFullName ?? null,
+      items: ois.map((x) => ({ name: x.product.itemName, sku: x.product.sellerSku?.trim() || null, qty: x.order.quantity, price: Math.round(x.product.finalPrice ?? x.product.price ?? 0) })),
+      total: ois.reduce((n, x) => n + Math.round(x.product.finalPrice ?? x.product.price ?? 0) * x.order.quantity, 0),
+      trackingNo: o.logistic?.awbNumber || null,
+      recipient: o.order.customerFullName ?? null,
+      phone: null,
+      address: null,
+      courier: o.logistic?.productName || null,
+      buyerNote: o.logistic?.shippingInstruction || null,
+      orderedAt: new Date(o.order.date),
+      updatedAt: new Date(Math.max(...ois.map((x) => x.order.statusFPUpdatedTimestamp ?? x.order.date))),
+    };
+  });
+}

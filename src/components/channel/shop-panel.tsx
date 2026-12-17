@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { cekBlibli, connectShop, demoOff, demoOn, disconnectShop, syncNow } from "@/server/actions/channel";
+import { connectShop, demoOff, demoOn, disconnectShop, syncNow } from "@/server/actions/channel";
 
 export type ShopCard = {
   platform: string;
@@ -104,17 +104,3 @@ export function ShopPanel({ shops, anyDemo }: { shops: ShopCard[]; anyDemo: bool
   );
 }
 
-/** Blibli (API key, tanpa login OAuth): cek koneksi dulu. */
-export function BlibliCek() {
-  const [pending, start] = useTransition();
-  const [msg, setMsg] = useState<{ ok: boolean; message?: string } | null>(null);
-  return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-14">
-      <span className="font-medium">Blibli</span>
-      <Button variant="outline" disabled={pending} onClick={() => start(async () => setMsg(await cekBlibli().catch(() => ({ ok: false, message: "Gagal." }))))}>
-        {pending ? "Mengecek…" : "Cek koneksi"}
-      </Button>
-      {msg && <span className={msg.ok ? "text-emerald-600" : "text-destructive"}>{msg.message}</span>}
-    </div>
-  );
-}
