@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { benarkanMassal, putusPasangan } from "@/server/actions/wms";
 
-type Row = { kode: string; acc: string; sku: string; hub: string; skor: number; stok: string };
+type Row = { kode: string; acc: string; sku: string; hub: string; skor: number; stok: string; img: string | null };
 
 export function CekPasangan({ rows }: { rows: Row[] }) {
   const [done, setDone] = useState<Record<string, string>>({});
@@ -33,9 +33,15 @@ export function CekPasangan({ rows }: { rows: Row[] }) {
               <p className="text-12 text-muted-foreground">Accurate · {r.kode} · {r.stok}</p>
               <p className="font-medium">{r.acc}</p>
             </div>
-            <div>
+            <div className="flex items-start gap-3">
+              <div className="size-16 shrink-0 overflow-hidden rounded-md bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- foto CDN marketplace, lazy */}
+                {r.img && <img src={r.img} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
+              </div>
+              <div>
               <p className="text-12 text-muted-foreground">Hub · <span className="font-mono">{r.sku}</span> · mirip {Math.round(r.skor * 100)}%</p>
               <p className="font-medium">{r.hub}</p>
+              </div>
             </div>
             {done[k] ? (
               <p className="text-12 text-muted-foreground md:w-56">{done[k]}</p>
