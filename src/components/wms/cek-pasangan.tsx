@@ -1,13 +1,17 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { putusPasangan } from "@/server/actions/wms";
+import { useRouter } from "next/navigation";
+import { benarkanMassal, putusPasangan } from "@/server/actions/wms";
 
 type Row = { kode: string; acc: string; sku: string; hub: string; skor: number; stok: string };
 
 export function CekPasangan({ rows }: { rows: Row[] }) {
   const [done, setDone] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
+  const router = useRouter();
+  const [msg, setMsg] = useState("");
+  const n90 = rows.filter((r) => r.skor >= 0.9).length;
   const putus = (r: Row, benar: boolean) =>
     start(async () => {
       const res = await putusPasangan(r.kode, r.sku, benar);
@@ -15,6 +19,11 @@ export function CekPasangan({ rows }: { rows: Row[] }) {
     });
   if (!rows.length) return <p className="rounded-lg border bg-card p-4 text-center text-14 text-muted-foreground">Tidak ada pasangan yang perlu dicek.</p>;
   return (
+    <div className="space-y-3">
+    <div className="flex flex-wrap items-center gap-3 text-14">
+      <button disabled={pending || !n90} onClick={() => start(async () => { setMsg((await benarkanMassal(0.9)).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Benarkan semua mirip ≥90% ({n90})</button>
+      {msg && <span className="text-muted-foreground">{msg}</span>}
+    </div>
     <div className="divide-y rounded-lg border bg-card text-14">
       {rows.map((r) => {
         const k = `${r.kode}|${r.sku}`;
@@ -39,6 +48,7 @@ export function CekPasangan({ rows }: { rows: Row[] }) {
           </div>
         );
       })}
+    </div>
     </div>
   );
 }
