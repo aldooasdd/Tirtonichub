@@ -1310,7 +1310,11 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
                 <p className="line-clamp-2 text-14 font-medium leading-snug">{g.length > 1 ? baseName(p) : p.name}</p>
                 <p className="truncate text-12 text-muted-foreground">{g.length > 1 ? `${g.length} varian · ${g.map((x) => x.variant).slice(0, 4).join(" · ")}` : p.variant ?? ""}</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-14 font-semibold">{rp(p.price)}</span>
+                  <span className="text-14 font-semibold">
+                    {rp(p.price)}
+                    {/* Harga belum dari Accurate → tandai: web / marketplace */}
+                    {p.sumber && p.sumber !== "ACCURATE" && p.sumber !== "JASA" && <span className={`ml-1 rounded px-1 text-11 font-normal ${p.sumber === "WEBSITE" ? "bg-sky-500/15 text-sky-600" : "bg-amber-500/15 text-amber-600"}`}>{p.sumber === "WEBSITE" ? "web" : "MP"}</span>}
+                  </span>
                   {!p.sku.startsWith("JASA-") && <span className={`text-12 ${stok <= 0 ? "text-destructive" : stok <= 2 ? "text-warning" : "text-muted-foreground"}`}>{stok <= 0 ? "Habis" : `${branchStock ? "Stok cabang" : "Stok online"} ${stok}`}</span>}
                 </div>
                 {g.length === 1 && stokChips(p)}

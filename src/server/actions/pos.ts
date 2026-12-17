@@ -11,7 +11,8 @@ import { rateLimit } from "@/server/rate-limit";
 import { notifyBranchHeads } from "@/server/notify";
 import { makeKey, putObject } from "@/server/storage";
 import { deductPosStock } from "@/server/pos-stock";
-import { best, buildCatalog, cocokSku, jasaDari, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
+import { best, buildCatalog, cocokSku, jasaDari, pakaiHargaToko, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
+import { hargaToko } from "@/server/pos-harga";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
 import { NOTA_OFFLINE } from "@/lib/pos-offline";
 import { notifyBosses } from "@/server/notify";
@@ -111,7 +112,7 @@ export async function posLookup(code: string): Promise<PosProduct | null> {
       OR: cocokSku(c),
     },
   });
-  return items.length ? toProduct(best(items)) : null;
+  return items.length ? pakaiHargaToko(toProduct(best(items)), (await hargaToko())?.harga) : null;
 }
 
 /** Stiker RFID → SKU barangnya (tag yang belum dipasangkan tidak ada di hasil). */
@@ -181,7 +182,8 @@ async function hargaResmi(skus: string[]) {
     const k = skuItem(it).toLowerCase();
     (g.get(k) ?? g.set(k, []).get(k)!).push(it);
   }
-  const m = new Map([...g].map(([k, v]) => [k, toProduct(best(v))]));
+  const toko = (await hargaToko())?.harga; // harga toko Accurate dulu, lalu web / marketplace
+  const m = new Map([...g].map(([k, v]) => [k, pakaiHargaToko(toProduct(best(v)), toko)]));
   for (const c of list) { const j = jasaDari(c); if (j) m.set(j.sku.toLowerCase(), j); }
   return m;
 }

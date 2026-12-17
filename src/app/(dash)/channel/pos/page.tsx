@@ -120,7 +120,8 @@ export default async function PosDashboardPage({ searchParams }: { searchParams:
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-24 font-semibold">Tirtonic POS<ModeLihat on={!kelola} /></h1>
-          <p className="text-14 text-muted-foreground">Penjualan & pengaturan mesin kasir <code>/pos</code> semua cabang. Password kasir diatur di tabel Per cabang (wajib beda tiap cabang).</p>
+          <p className="text-14 text-muted-foreground">Penjualan & pengaturan mesin kasir <code>/pos</code> semua cabang. Password kasir diatur di tabel Per cabang (wajib beda tiap cabang).{" "}
+            <Link href="/channel/pos/produk" className="text-primary underline">Produk POS (harga kasir)</Link></p>
         </div>
         <div className="flex items-center gap-2">
           {PERIODS.map((x) => (
