@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ScanInput } from "./scan-input";
 import { isEpc } from "@/lib/wms";
-import { ajukanOpname, buatOpname, opnameAsing, opnameHitung, opnameSet, putusOpname, type BarisOpname } from "@/server/actions/wms";
+import { ajukanOpname, buatOpname, imporStokAccurate, opnameAsing, opnameHitung, opnameSet, putusOpname, type BarisOpname } from "@/server/actions/wms";
 
 const rp = (n: number) => `${n < 0 ? "−" : n > 0 ? "+" : ""}Rp${Math.abs(n).toLocaleString("id-ID")}`;
 
@@ -136,5 +136,23 @@ export function OpnameHitung(p: Props) {
         {(draft || p.status === "MENUNGGU") && <button disabled={busy} onClick={() => putus("BATAL")} className="h-10 rounded-md border px-4 text-14 text-destructive disabled:opacity-50">Batalkan</button>}
       </div>
     </div>
+  );
+}
+
+/** Boss/Admin, sekali saat pindah dari Accurate: ekspor Barang & Jasa (Dengan saldo) → opname per cabang menunggu persetujuan. */
+export function ImporStokAccurate() {
+  const router = useRouter();
+  const [msg, setMsg] = useState<{ ok: boolean; message: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <form action={(fd) => start(async () => { setMsg(await imporStokAccurate(fd)); router.refresh(); })} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-14">
+      <div className="flex-1">
+        <p className="font-medium">Impor stok dari Accurate</p>
+        <p className="text-muted-foreground">Accurate → Barang &amp; Jasa → Ekspor ke Excel (Dengan saldo), pilih semua file. Dibuat 1 opname per cabang berisi barang yang selisih; stok baru berubah setelah disetujui.</p>
+      </div>
+      <input type="file" name="file" accept=".xlsx" multiple required />
+      <button disabled={pending} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Memproses…" : "Impor"}</button>
+      {msg && <p className={`w-full ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.message}</p>}
+    </form>
   );
 }

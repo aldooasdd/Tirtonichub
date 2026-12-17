@@ -1,18 +1,15 @@
 "use server";
 
-import ExcelJS from "exceljs";
+import { bacaXlsx } from "@/server/xlsx-baca";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
 import { requireMenu } from "@/server/auth/akses";
 import { clientMeta } from "@/server/request-meta";
 import { logActivity } from "@/server/activity-log";
-import { bacaDaftarBarang, petakanHarga, type Sel } from "@/lib/pos-harga";
+import { bacaDaftarBarang, petakanHarga } from "@/lib/pos-harga";
 import { skuDari } from "@/server/pos-catalog";
 import { siapkan, cocokkan } from "@/lib/akuntansi/cocok-nama";
 import { simpanHargaToko } from "@/server/pos-harga";
-
-const sel = (v: ExcelJS.CellValue): Sel =>
-  v == null ? null : v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === "object" ? ("result" in v ? ((v.result as Sel) ?? null) : "richText" in v ? v.richText.map((x) => x.text).join("") : "text" in v ? String(v.text) : null) : (v as Sel);
 
 /** Upload ekspor "Barang & Jasa" Accurate (boleh beberapa file; Accurate membatasi 1.000 barang per file) → harga toko kasir. */
 export async function imporHargaPos(form: FormData): Promise<{ ok: boolean; message: string }> {
@@ -21,17 +18,8 @@ export async function imporHargaPos(form: FormData): Promise<{ ok: boolean; mess
   if (!files.length) return { ok: false, message: "Pilih file .xlsx ekspor Barang & Jasa dari Accurate." };
   const list = [];
   for (const f of files) {
-    const wb = new ExcelJS.Workbook();
-    try {
-      await wb.xlsx.load((await f.arrayBuffer()) as ArrayBuffer);
-    } catch {
-      return { ok: false, message: `${f.name}: bukan file Excel (.xlsx).` };
-    }
-    const rows: Sel[][] = [];
-    wb.worksheets[0]?.eachRow({ includeEmpty: true }, (r) => {
-      const v = r.values as ExcelJS.CellValue[];
-      rows.push(Array.from({ length: v.length }, (_, i) => sel(v[i])));
-    });
+    const rows = await bacaXlsx(f);
+    if (!rows) return { ok: false, message: `${f.name}: bukan file Excel (.xlsx).` };
     const b = bacaDaftarBarang(rows);
     if (!b.length) return { ok: false, message: `${f.name}: kolom "Kode Barang" / "Def. Hrg. Jual Satuan #1" tidak ditemukan.` };
     list.push(...b);
