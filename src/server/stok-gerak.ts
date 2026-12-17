@@ -15,6 +15,10 @@ export const JENIS: Record<string, string> = {
   JUAL_POS: "Terjual (kasir)",
 };
 
+// Tokopedia boleh gagal (owner: "tokopedia biarin aja yang penting semuanya live"): gerak dianggap gagal hanya bila
+// tak ada listing yang berhasil, atau Shopee yang gagal.
+const isGagal = (rs: { platform: string; error?: string | null }[]) => !rs.some((r) => !r.error) || rs.some((r) => r.error && r.platform !== "TOKOPEDIA");
+
 type Dasar = { sku: string; nama?: string | null; branchId: string; jenis: string; refType?: string; refId?: string; userId?: string | null; catatan?: string | null };
 
 /** Tulis gerak saja (stok marketplace sudah diubah di tempat lain, mis. kasir). */
@@ -25,7 +29,7 @@ export async function tulisGerak(g: Dasar & { qty: number; results: Result[]; se
       sku: g.sku, nama: g.nama ?? null, branchId: g.branchId, qty: g.qty, jenis: g.jenis, refType: g.refType ?? null, refId: g.refId ?? null,
       sebelum: g.sebelum ?? ok?.before ?? null, sesudah: g.sesudah ?? ok?.after ?? null,
       sinkron: g.results.map((r) => ({ platform: r.platform, warehouse: r.warehouse, before: r.before ?? null, after: r.after ?? null, error: r.error ?? null })),
-      gagal: !g.results.length || g.results.some((r) => r.error), userId: g.userId ?? null, catatan: g.catatan ?? null,
+      gagal: isGagal(g.results), userId: g.userId ?? null, catatan: g.catatan ?? null,
     },
   });
 }
@@ -49,15 +53,36 @@ export async function ulangGerak(id: string) {
   const t = (await tokoGudang()).find((x) => x.id === g.branchId);
   if (!t?.keys.length) return { ok: false, message: "Cabang ini belum punya gudang marketplace." };
   const lama = (g.sinkron as Sinkron | null) ?? [];
-  const gagalPlat = [...new Set(lama.filter((r) => r.error).map((r) => r.platform))];
+  // Coba ulang semua platform yang belum berhasil (termasuk yang dulu tak tercatat, mis. Shopee yang belum punya gudang cabang).
+  const okPlat = new Set(lama.filter((r) => !r.error).map((r) => r.platform));
+  const gagalPlat = ["SHOPEE", "TOKOPEDIA"].filter((p) => !okPlat.has(p));
   // Hanya PENYESUAIAN (edit stok manual) yang berupa angka absolut; gerak lain (termasuk OPNAME = fisik − snapshot) delta.
   const target = g.jenis === "PENYESUAIAN" ? g.sesudah : null;
-  const res = await aturStokCabang(g.sku, t.keys, target != null ? () => target : (b) => b + g.qty, gagalPlat.length ? gagalPlat : undefined);
+  const res = gagalPlat.length ? await aturStokCabang(g.sku, t.keys, target != null ? () => target : (b) => b + g.qty, gagalPlat) : [];
   const baru: Sinkron = [
     ...lama.filter((r) => !r.error),
     ...res.map((r) => ({ platform: r.platform, warehouse: r.warehouse, before: r.before ?? null, after: r.after ?? null, error: r.error ?? null })),
   ];
-  const gagal = !baru.length || baru.some((r) => r.error);
+  // Error lama platform yang dicoba ulang tapi kini tak punya listing cabang (mis. Tokopedia) tetap dicatat.
+  for (const r of lama) if (r.error && !baru.some((x) => x.platform === r.platform)) baru.push(r);
+  const gagal = isGagal(baru);
   await prisma.stokGerak.update({ where: { id }, data: { sinkron: baru, gagal } });
   return { ok: !gagal, message: gagal ? `Masih gagal: ${baru.filter((r) => r.error).map((r) => `${r.platform} ${r.error}`).join(" · ") || "tidak ada listing dengan gudang cabang ini"}` : "Sinkron berhasil." };
 }
+
+let semuaJalan = false;
+/** Ulangi semua gerak gagal (latar belakang, satu per satu). */
+export async function ulangSemuaGagal() {
+  if (semuaJalan) return false;
+  semuaJalan = true;
+  void (async () => {
+    try {
+      for (const g of await prisma.stokGerak.findMany({ where: { gagal: true, jenis: { not: "JUAL_POS" } }, select: { id: true }, orderBy: { at: "asc" } }))
+        await ulangGerak(g.id).catch((e) => console.error("ulang semua", g.id, e));
+    } finally {
+      semuaJalan = false;
+    }
+  })();
+  return true;
+}
+export const ulangSemuaJalan = () => semuaJalan;
