@@ -53,10 +53,23 @@ export async function imporHargaPos(form: FormData): Promise<{ ok: boolean; mess
     if (c && !c.ragu) harga[sku] = c.acc.hpp;
     else if (c) ragu++;
   }
+  // Varian lain (beda ukuran) dari produk yang sama ikut harga Accurate saudaranya, asal harga saudaranya seragam.
+  const produk = new Map<string, string[]>();
+  for (const i of items) {
+    const sku = skuDari(i).trim().toLowerCase();
+    if (sku && i.itemId) (produk.get(`${i.platform}:${i.itemId}`) ?? produk.set(`${i.platform}:${i.itemId}`, []).get(`${i.platform}:${i.itemId}`)!).push(sku);
+  }
+  let saudara = 0;
+  for (const skus of produk.values()) {
+    const ada = new Set(skus.filter((s) => s in harga).map((s) => harga[s]));
+    if (ada.size !== 1) continue;
+    const h = [...ada][0];
+    for (const s of skus) if (!(s in harga)) (harga[s] = h), saudara++;
+  }
   const n = Object.keys(harga).length;
   await simpanHargaToko({ per: new Date().toISOString(), oleh: ctx.userId, n, harga });
   const { ip } = await clientMeta();
-  await logActivity({ ...ctx, ip }, { action: "pos_harga_toko", entity: "AkSetting", entityId: "pos:harga", after: { file: files.length, barangAccurate: list.length, cocok: n, lewatKode, ragu } });
+  await logActivity({ ...ctx, ip }, { action: "pos_harga_toko", entity: "AkSetting", entityId: "pos:harga", after: { file: files.length, barangAccurate: list.length, cocok: n, lewatKode, saudara, ragu } });
   revalidatePath("/channel/pos/produk");
-  return { ok: true, message: `${list.length} barang Accurate dibaca, ${n} cocok ke SKU Hub (${lewatKode} lewat barcode/kode, ${n - lewatKode} lewat nama; ${ragu} ragu tetap harga web/marketplace). Kasir memakai harga ini mulai sekarang.` };
+  return { ok: true, message: `${list.length} barang Accurate dibaca, ${n} cocok ke SKU Hub (${lewatKode} lewat barcode/kode, ${n - lewatKode - saudara} lewat nama, ${saudara} ikut harga ukuran lain; ${hubSku.size - n} tetap harga web/marketplace). Kasir memakai harga ini mulai sekarang.` };
 }
