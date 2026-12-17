@@ -60,34 +60,5 @@ export default async function FinancePenjualanPage() {
     };
   });
 
-  // Online = semua pesanan Shopee / Tokopedia / tirtonic.com yang dibayar (tidak batal), per tanggal pesan.
-  // Nota online input Admin yang sama dengan pesanan (no. pesanan, atau tanggal + total sama) tidak dihitung dobel.
-  const NAMA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
-  const mps = await prisma.marketplaceOrder.findMany({
-    where: { status: { notIn: ["UNPAID", "CANCELLED", "IN_CANCEL", "PENDING", "WAITING_PAYMENT", "EXPIRED", "FAILED"] }, orderedAt: { gte: new Date(Date.now() - 62 * 86_400_000) } },
-    orderBy: { orderedAt: "desc" },
-    take: 3000,
-  });
-  const mpRows = mps.map((o) => {
-    const dateKey = new Date(o.orderedAt.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
-    const items = (Array.isArray(o.items) ? o.items : []) as { name?: string; qty?: number; price?: number }[];
-    return {
-      id: `mp:${o.id}`,
-      dateKey,
-      tgl: fmtTgl(dateKey),
-      customer: o.recipient || o.buyer || "-",
-      branch: NAMA[o.platform] ?? o.platform,
-      saluran: "Online",
-      grandTotal: o.total,
-      photoKey: "",
-      items: items.map((it) => ({ name: it.name || "-", qty: it.qty || 1, jual: (it.price ?? 0) * (it.qty || 1), cash: 0 })),
-      edit: { notaNo: o.orderSn, soldAt: "", customer: "", salesman: "", employee: "", subtotal: 0, total: 0, grandTotal: 0, items: [], payments: [] },
-      mp: `${NAMA[o.platform] ?? o.platform} ${o.orderSn}`,
-    };
-  });
-  const sn = new Set(mps.map((o) => o.orderSn));
-  const tglTotal = new Set(mpRows.map((r) => `${r.dateKey}|${r.grandTotal}`));
-  const manual = notas.filter((n) => n.saluran !== "Online" || !(sn.has(n.edit.notaNo) || tglTotal.has(`${n.dateKey}|${n.grandTotal}`)));
-
-  return <PenjualanTable notas={[...manual, ...mpRows]} />;
+  return <PenjualanTable notas={notas} />;
 }
