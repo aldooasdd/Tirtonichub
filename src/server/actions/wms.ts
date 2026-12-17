@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireWms } from "@/server/auth/rbac";
-import { catatGerak, ulangGerak } from "@/server/stok-gerak";
+import { catatGerak, ulangGerak, ulangSemuaGagal } from "@/server/stok-gerak";
 import { prisma } from "@/server/db";
 import { bacaKode, bacaStokAccurate, opnameJalan, terapkanOpname, katalogWms, KUNCI_STOK, lupakanKatalog, simpanStokAccurate, type Pasangan, simpanDokDb, type DokInput, type HasilScan } from "@/server/wms";
 import { gabungSku, nomorDok, statusTerima } from "@/lib/wms";
@@ -20,6 +20,14 @@ export async function ulangSinkron(fd: FormData): Promise<void> {
   const r = await ulangGerak(id);
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "wms_ulang_sinkron", entity: "StokGerak", entityId: id, after: r });
+  revalidatePath("/wms/kartu-stok");
+}
+
+export async function ulangSinkronSemua(): Promise<void> {
+  const ctx = await requireWms();
+  await ulangSemuaGagal();
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "wms_ulang_sinkron_semua", entity: "StokGerak", entityId: "semua" });
   revalidatePath("/wms/kartu-stok");
 }
 

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { requireWms } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { buildCatalog, tokoGudang } from "@/server/pos-catalog";
-import { JENIS } from "@/server/stok-gerak";
+import { JENIS, ulangSemuaJalan } from "@/server/stok-gerak";
 import { userNames } from "@/server/user-names";
-import { ulangSinkron } from "@/server/actions/wms";
+import { ulangSinkron, ulangSinkronSemua } from "@/server/actions/wms";
 
 type SP = { q?: string; b?: string; j?: string; from?: string; to?: string; gagal?: string };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,6 +65,12 @@ export default async function KartuStokPage({ searchParams }: { searchParams: Pr
         <label className="flex h-10 items-center gap-1 text-12"><input type="checkbox" name="gagal" value="1" defaultChecked={!!sp.gagal} /> Gagal sinkron</label>
         <button className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground">Cari</button>
       </form>
+      {sp.gagal && (
+        <form action={ulangSinkronSemua} className="flex items-center gap-3 text-14">
+          <button disabled={ulangSemuaJalan()} className="h-10 rounded-md border px-4 font-medium hover:bg-muted disabled:opacity-50">Ulangi semua gagal</button>
+          <span className="text-muted-foreground">{ulangSemuaJalan() ? "Sedang berjalan di latar belakang… muat ulang halaman untuk melihat sisanya." : "Tokopedia yang menolak tidak dihitung gagal selama Shopee berhasil."}</span>
+        </form>
+      )}
 
       {mirip.length > 0 && (
         <div className="divide-y rounded-lg border bg-card text-14">
