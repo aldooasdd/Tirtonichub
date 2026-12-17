@@ -14,7 +14,7 @@ const HEAD_BRANCH_ROLES: RoleCode[] = ["BOSS", "ADMIN", "HEAD_BRANCH"]; // ACC p
 // Menu Channel kini diatur matriks src/lib/akses.ts (requireMenu). Sisa guard lama = Owner saja.
 const CHANNEL_ROLES: RoleCode[] = ["BOSS", "ADMIN"];
 const PRODUK_ROLES: RoleCode[] = [...CHANNEL_ROLES, "STOCK_ROOM"]; // Produk Master saja (Stock Room ikut)
-const WMS_ROLES: RoleCode[] = ["BOSS", "ADMIN", "WMS", "STOCK_ROOM"]; // WMS: gudang (kartu stok, transfer, opname, packing)
+const WMS_ROLES: RoleCode[] = ["BOSS", "ADMIN", "WMS", "STOCK_ROOM", "ORDER_SPECIALIST"]; // WMS: gudang (kartu stok, transfer, opname, packing)
 // Akuntansi uji coba (src/lib/roles.ts AK_*_ROLES).
 const AK_FINANCE_ROLES: RoleCode[] = ["BOSS", "ADMIN", "FINANCE", "FINANCE_UJI"]; // samakan dengan src/lib/roles.ts
 const AK_GUDANG_ROLES: RoleCode[] = [...AK_FINANCE_ROLES, "WMS_UJI"];
