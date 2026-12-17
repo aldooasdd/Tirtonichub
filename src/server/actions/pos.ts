@@ -226,7 +226,6 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const off = input.offline;
   if (off) {
     if (!NOTA_OFFLINE.test(off.notaNo) || !off.notaNo.startsWith(`${notaPrefix(branch.name)}-`)) return { ok: false, message: "Nomor nota offline tidak valid." };
-    if (input.method === "QRIS" || (input.splits ?? []).some((x) => x.method === "QRIS")) return { ok: false, message: "QRIS tidak bisa dipakai saat offline." };
     input = { ...input, poin: 0 };
   }
   const cashier = await pengguna(branch.id, input.cashierId);
@@ -547,6 +546,9 @@ export async function posQris(input: PosCartInput, nominal?: number): Promise<Re
   if ("error" in k) return { ok: false, message: k.error };
   const amount = nominal == null ? k.total : int(nominal);
   if (!amount || amount > k.total) return { ok: false, message: "Nominal QRIS harus 1 s.d. total." };
+  // QRIS sudah lunas tapi notanya gagal tersimpan (server putus) → kasir ulang keranjang yang sama → pakai QRIS lama, tidak bayar 2x
+  const lunas = await prisma.posQris.findFirst({ where: { branchId: branch.id, amount, status: "PAID", notaNo: null, createdAt: { gte: new Date(Date.now() - 12 * 3600_000) } }, orderBy: { createdAt: "desc" } });
+  if (lunas) return { ok: true, id: lunas.id, qrUrl: lunas.qrUrl, amount };
   const id = `POS-${notaPrefix(branch.name)}-${Date.now().toString(36).toUpperCase()}`;
   const c = await qrisCharge(id, amount);
   if ("error" in c) return { ok: false, message: `QRIS gagal: ${c.error}` };

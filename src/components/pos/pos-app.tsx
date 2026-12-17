@@ -352,7 +352,8 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
 
   /** Server tidak bisa dihubungi: simpan transaksi di perangkat, cetak struk dengan nomor offline, kirim nanti. */
   function simpanOffline(input: Parameters<typeof posSave>[0], metode: string) {
-    if (method === "QRIS" || method === "Split") return setError("Server tidak terhubung. Saat offline hanya bisa Tunai, Debit, Kartu Kredit, atau Transfer.");
+    const qrisLunas = method === "QRIS" ? qris?.status === "PAID" : method === "Split" ? rows.every((r) => r.method !== "QRIS" || r.qris?.status === "PAID") : true;
+    if (!qrisLunas) return setError("Server tidak terhubung. QRIS tidak bisa dibuat saat offline — pakai Tunai, Debit, Kartu Kredit, atau Transfer.");
     if (poin > 0) return setError("Server tidak terhubung. Ace Points tidak bisa dipakai saat offline — matikan pakai poin.");
     if (method === "Tunai" && paid < total) return setError("Uang diterima kurang dari total.");
     const notaNo = nomorOffline(branch.name);
@@ -360,7 +361,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
     simpanAntrian([...antrian(), { clientId: input.clientId!, notaNo, input: { ...input, offline: { notaNo, soldAt } } }]);
     setResult({
       label: "OFFLINE", notaNo, soldAt, cashier: user!.name, sales: user!.name, phone, lines: cart.map((l) => ({ name: l.name, qty: l.qty, price: l.price })), sub: t.sub, potong: t.promo + t.diskon,
-      total, pays: [{ method: metode, amount: total }], paid: method === "Tunai" ? paid : total, change: method === "Tunai" ? paid - total : 0, points: 0,
+      total, pays: method === "Split" ? rows.map((r) => ({ method: r.method, amount: r.amount })) : [{ method: metode, amount: total }], paid: method === "Tunai" ? paid : total, change: method === "Tunai" ? paid - total : 0, points: 0,
     });
     if (metode === "Tunai") posNative()?.bukaLaci?.();
     setStage("done");
@@ -371,6 +372,7 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
     start(async () => {
       const r = await posQris(cartInput());
       if (!r.ok) return setError(r.message ?? "QRIS gagal.");
+      // QRIS lama yang sudah lunas (r.lunas) → cek 3 detik berikutnya langsung PAID → nota tersimpan otomatis
       setQris({ id: r.id!, url: r.qrUrl!, amount: r.amount!, status: "PENDING" });
     });
   }
@@ -394,9 +396,15 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
       </div>
       <div className="relative flex items-center gap-4 text-14">
         {tunda.length > 0 && (
-          <span title={tunda.filter((a) => a.error).map((a) => `${a.notaNo}: ${a.error}`).join("\n") || "Dikirim otomatis saat server terhubung"} className={`rounded-md px-3 py-1.5 font-medium ${tunda.some((a) => a.error) ? "bg-destructive text-white" : "bg-amber-500 text-black"}`}>
+          <button onClick={() => {
+            const gagal = tunda.filter((a) => a.error);
+            if (!gagal.length) return alert("Nota tersimpan di perangkat ini dan dikirim otomatis saat server terhubung.");
+            const teks = gagal.map((a) => `${a.notaNo}: ${a.error}`).join("\n");
+            if (confirm(`Ditolak server:\n${teks}\n\nOK = hapus nota yang ditolak dari antrean (sudah dicatat manual / dibuat ulang). Batal = biarkan & coba lagi otomatis.`))
+              simpanAntrian(antrian().filter((a) => !a.error));
+          }} className={`rounded-md px-3 py-1.5 font-medium ${tunda.some((a) => a.error) ? "bg-destructive text-white" : "bg-amber-500 text-black"}`}>
             Offline · {tunda.length} nota belum terkirim
-          </span>
+          </button>
         )}
         <span className="font-medium">{user.name}</span>
         <button onClick={() => setModal("online")} className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 ${onlineBaru ? "border-primary bg-primary text-primary-foreground" : ""}`}>
