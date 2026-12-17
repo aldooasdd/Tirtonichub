@@ -8,6 +8,8 @@ import { compressImage } from "@/lib/image";
 import { qcDecision } from "@/server/actions/raw-products";
 import { fmtInt } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { CATS } from "@/lib/media/schedule";
+import { DraftRfid } from "@/components/channel/draft-rfid";
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -33,11 +35,13 @@ type Item = {
   byName: string;
 };
 
-type FieldKey = "name" | "color" | "size" | "sku" | "qty" | "unit" | "sellPrice" | "supplier";
+type FieldKey = "name" | "brand" | "cat" | "color" | "size" | "sku" | "qty" | "unit" | "sellPrice" | "supplier";
 
 function defVal(i: Item, key: FieldKey): string {
   switch (key) {
     case "name": return i.name;
+    case "brand": return i.brand ?? "";
+    case "cat": return "";
     case "color": return i.color ?? "";
     case "size": return i.size ?? "";
     case "sku": return i.sku ?? "";
@@ -48,12 +52,13 @@ function defVal(i: Item, key: FieldKey): string {
   }
 }
 
-export function QcClient({ items }: { items: Item[] }) {
+export function QcClient({ items, cabang }: { items: Item[]; cabang: { id: string; label: string }[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [form, setForm] = useState<Record<string, Partial<Record<FieldKey, string>>>>({});
   const [photo, setPhoto] = useState<Record<string, string>>({}); // id → base64 (tanpa prefix)
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const galeriRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const val = (i: Item, key: FieldKey) => form[i.id]?.[key] ?? defVal(i, key);
   const setField = (id: string, key: FieldKey, v: string) =>
@@ -92,6 +97,8 @@ export function QcClient({ items }: { items: Item[] }) {
         decision === "STOCK"
           ? {
               name: val(i, "name"),
+              brand: val(i, "brand"),
+              cat: val(i, "cat") || null,
               color: val(i, "color"),
               size: val(i, "size"),
               sku: val(i, "sku"),
@@ -119,7 +126,6 @@ export function QcClient({ items }: { items: Item[] }) {
         )}
         {items.map((i) => (
           <div key={i.id} className="space-y-2 rounded-lg border bg-card p-4">
-            {i.brand && <p className="text-12 text-muted-foreground">Merek: {i.brand}</p>}
             <p className="text-12 text-muted-foreground">
               Dari: {i.byName}
               {i.notaDate ? ` · nota ${i.notaDate}` : ""}
@@ -128,6 +134,19 @@ export function QcClient({ items }: { items: Item[] }) {
               <span className="block text-12 text-muted-foreground">Nama barang</span>
               <Input value={val(i, "name")} onChange={(e) => setField(i.id, "name", e.target.value)} />
             </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block space-y-1">
+                <span className="block text-12 text-muted-foreground">Merek</span>
+                <Input value={val(i, "brand")} onChange={(e) => setField(i.id, "brand", e.target.value)} placeholder="Nike, Babolat…" />
+              </label>
+              <label className="block space-y-1">
+                <span className="block text-12 text-muted-foreground">Kategori</span>
+                <select value={val(i, "cat")} onChange={(e) => setField(i.id, "cat", e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-14 capitalize">
+                  <option value="">Pilih kategori</option>
+                  {Object.keys(CATS).map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+            </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <label className="block space-y-1">
                 <span className="block text-12 text-muted-foreground">Warna</span>
@@ -158,6 +177,14 @@ export function QcClient({ items }: { items: Item[] }) {
                 onChange={(e) => setField(i.id, "sku", e.target.value)}
               />
             </label>
+            <div className="space-y-1">
+              <span className="block text-12 text-muted-foreground">Stiker RFID (opsional)</span>
+              {val(i, "sku").trim().length >= 4 ? (
+                <DraftRfid key={val(i, "sku").trim()} varian={[{ label: val(i, "size") || val(i, "name").slice(0, 24), sku: val(i, "sku").trim(), tags: 0 }]} cabang={cabang} />
+              ) : (
+                <p className="text-12 text-muted-foreground">Isi / scan SKU dulu, baru stiker bisa dipasang.</p>
+              )}
+            </div>
             <label className="block space-y-1">
               <span className="block text-12 text-muted-foreground">Total lolos QC ({i.unit ?? "pcs"})</span>
               <Input
@@ -176,9 +203,19 @@ export function QcClient({ items }: { items: Item[] }) {
                 className="hidden"
                 onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; onCapture(i.id, f); }}
               />
+              <input
+                ref={(el) => { galeriRefs.current[i.id] = el; }}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; onCapture(i.id, f); }}
+              />
               <div className="flex items-center gap-3">
                 <Button type="button" variant="outline" size="sm" onClick={() => fileRefs.current[i.id]?.click()}>
                   {photo[i.id] ? "Ganti foto" : "Ambil foto"}
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => galeriRefs.current[i.id]?.click()}>
+                  Dari galeri
                 </Button>
                 {photo[i.id] ? (
                   // eslint-disable-next-line @next/next/no-img-element

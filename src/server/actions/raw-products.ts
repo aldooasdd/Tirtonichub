@@ -1,5 +1,6 @@
 "use server";
 
+import { CATS } from "@/lib/media/schedule";
 import { randomUUID } from "node:crypto";
 import { queueNewItem } from "@/server/push/jobs";
 import { prisma } from "@/server/db";
@@ -309,6 +310,8 @@ export type QcEdits = {
   unit?: string | null;
   sellPrice?: number;
   supplier?: string | null;
+  brand?: string | null;
+  cat?: string | null; // kategori media (sepatu/raket/...) → MediaItem.cat
 };
 
 export async function qcDecision(
@@ -337,7 +340,7 @@ export async function qcDecision(
     }
   }
 
-  // QC boleh ubah semua kecuali brand (merek).
+  // QC boleh ubah semua, termasuk merek.
   const data =
     decision === "STOCK"
       ? {
@@ -346,6 +349,7 @@ export async function qcDecision(
           qcAt: new Date(),
           qcPhotoKey,
           name: clean(edits?.name, 200) ?? p.name,
+          brand: clean(edits?.brand, 60) ?? p.brand,
           color: clean(edits?.color, 40),
           size: clean(edits?.size, 40),
           sku: clean(edits?.sku, 60),
@@ -368,6 +372,7 @@ export async function qcDecision(
         qty: Math.max(1, Math.round(edits?.qty ?? p.qty) || 1),
         arrived: dateKeyWIB(new Date()),
         photoKey: qcPhotoKey, // foto dokumentasi QC jadi foto barang media
+        cat: edits?.cat && edits.cat in CATS ? edits.cat : null,
         sourceRawId: id,
         createdById: ctx.userId,
       },
