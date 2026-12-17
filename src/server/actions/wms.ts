@@ -9,6 +9,9 @@ import { gabungSku, nomorDok, statusTerima } from "@/lib/wms";
 import { notifyAdmins, notifyBosses, notifyRole } from "@/server/notify";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
+import { bacaXlsx } from "@/server/xlsx-baca";
+import { bacaStok, cabangDari, type StokAcc } from "@/lib/pos-harga";
+import { siapkan, cocokkan } from "@/lib/akuntansi/cocok-nama";
 
 /** Kartu Stok: ulangi sinkron gerak yang gagal ke Shopee/Tokopedia. */
 export async function ulangSinkron(fd: FormData): Promise<void> {
@@ -279,4 +282,72 @@ export async function simpanDok(input: DokInput): Promise<{ ok: boolean; message
   revalidatePath("/wms/terima");
   revalidatePath("/wms/retur");
   return r;
+}
+
+// --- Impor stok awal dari Accurate (sekali, saat pindah dari Accurate) ---
+/** Ekspor "Barang & Jasa → Ekspor ke Excel (Dengan saldo)" → 1 opname per cabang (hanya barang yang selisih), langsung menunggu
+ *  persetujuan Boss/Admin. Setelah disetujui stok Hub + Shopee/Tokopedia cabang = stok Accurate. Barang yang tidak cocok tidak disentuh. */
+export async function imporStokAccurate(form: FormData): Promise<{ ok: boolean; message: string }> {
+  const ctx = await requireWms();
+  if (!ctx.allRoles.some((r) => r === "BOSS" || r === "ADMIN")) return { ok: false, message: "Hanya Boss/Admin." };
+  const files = form.getAll("file").filter((f): f is File => f instanceof File && f.size > 0);
+  if (!files.length) return { ok: false, message: "Pilih file .xlsx ekspor Barang & Jasa (Dengan saldo)." };
+  const baris: StokAcc[] = [];
+  for (const f of files) {
+    const rows = await bacaXlsx(f);
+    const b = rows ? bacaStok(rows) : [];
+    if (!b.length) return { ok: false, message: `${f.name}: bukan ekspor "Dengan saldo" (kolom Gudang Saldo Awal tidak ada).` };
+    baris.push(...b);
+  }
+  const [{ toko, items }, hpp] = await Promise.all([katalogWms(), prisma.akHpp.findMany({ where: { status: "OK" }, select: { sku: true, kodeAcc: true } })]);
+  const cabang = toko.filter((t) => t.keys.length);
+  // Kode Accurate → SKU Hub, satu lawan satu (stok tidak boleh terhitung dua kali): barcode → pasangan HPP → kode = SKU → nama (yakin saja).
+  const acc = new Map(baris.map((b) => [b.kode, b]));
+  const hub = new Map(items.filter((i) => !i.sku.startsWith("JASA-")).map((i) => [i.key, i]));
+  const peta = new Map<string, string>(); // kode → sku
+  const dipakai = new Set<string>();
+  const pasang = (kode: string, sku: string | undefined) => {
+    if (!sku || peta.has(kode) || dipakai.has(sku) || !hub.has(sku)) return;
+    peta.set(kode, sku);
+    dipakai.add(sku);
+  };
+  for (const a of acc.values()) pasang(a.kode, a.upc.toLowerCase());
+  for (const h of hpp) if (acc.has(h.kodeAcc)) pasang(h.kodeAcc, h.sku);
+  for (const a of acc.values()) pasang(a.kode, a.kode.toLowerCase());
+  const idx = siapkan([...acc.values()].filter((a) => !peta.has(a.kode)).map((a) => ({ kode: a.kode, nama: a.nama, hpp: 0 })));
+  for (const i of hub.values()) {
+    if (dipakai.has(i.key)) continue;
+    const c = cocokkan({ sku: i.key, nama: i.name, varian: i.variant }, idx);
+    if (c && !c.ragu) pasang(c.acc.kode, i.key);
+  }
+  // Stok Accurate per (sku, cabang). ponytail: qty pecahan (senar per meter ,5) dibulatkan — opname pakai bilangan bulat.
+  const qty = new Map<string, number>();
+  let pecahan = 0;
+  for (const b of baris) {
+    const sku = peta.get(b.kode);
+    const br = b.gudang && cabangDari(b.gudang, cabang);
+    if (!sku || !br || !b.qty) continue;
+    if (!Number.isInteger(b.qty)) pecahan++;
+    qty.set(`${sku}|${br}`, (qty.get(`${sku}|${br}`) ?? 0) + b.qty);
+  }
+  const ringkas: string[] = [];
+  for (const t of cabang) {
+    const data = [...dipakai].flatMap((sku) => {
+      const i = hub.get(sku)!;
+      const sistem = i.stocks.filter((x) => x.branchId === t.id).reduce((n, x) => n + x.stock, 0);
+      const fisik = Math.round(qty.get(`${sku}|${t.id}`) ?? 0);
+      return fisik === sistem ? [] : [{ sku: i.sku, nama: i.variant && !i.name.includes(i.variant) ? `${i.name} · ${i.variant}` : i.name, harga: Math.round(i.price), sistem, fisik, dihitung: true }];
+    });
+    if (!data.length) continue;
+    const no = await nomorBaru("OPN", (awal) => prisma.opname.count({ where: { no: { startsWith: awal } } }));
+    const o = await prisma.opname.create({ data: { no, branchId: t.id, cakupan: "SEBAGIAN", status: "MENUNGGU", diajukanAt: new Date(), catatan: "Impor stok Accurate", dibuatBy: ctx.userId, items: { create: data } } });
+    ringkas.push(`${t.label}: ${data.length} SKU selisih (${o.no})`);
+  }
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "wms_impor_stok_accurate", entity: "Opname", entityId: "accurate", after: { baris: baris.length, cocok: peta.size, barangAccurate: acc.size, ringkas } });
+  revalidatePath("/wms/opname");
+  return {
+    ok: true,
+    message: `${acc.size} barang Accurate, ${peta.size} cocok ke SKU Hub${pecahan ? ` (${pecahan} qty pecahan dibulatkan)` : ""}. ${ringkas.length ? ringkas.join(" · ") : "Tidak ada selisih."} Cek tiap opname lalu Setujui — stok baru berubah setelah disetujui. Barang yang tidak cocok tidak diubah.`,
+  };
 }

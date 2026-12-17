@@ -34,3 +34,27 @@ export function petakanHarga(list: BarangAcc[], hubSku: Set<string>, hpp: Map<st
   }
   return out;
 }
+
+export type StokAcc = { kode: string; nama: string; upc: string; gudang: string; qty: number };
+/** Ekspor "Dengan saldo": 1 baris per barang per gudang (Gudang Saldo Awal, Kuantitas Saldo Awal = stok per tanggal ekspor). */
+export function bacaStok(rows: Sel[][]): StokAcc[] {
+  const h = rows.findIndex((r) => r.some((c) => teks(c) === "Kode Barang") && r.some((c) => teks(c) === "Gudang Saldo Awal"));
+  if (h < 0) return [];
+  const col = (n: string) => rows[h].findIndex((c) => teks(c) === n);
+  const [k, n, u, g, q, na] = [col("Kode Barang"), col("Nama Barang"), col("UPC/Barcode"), col("Gudang Saldo Awal"), col("Kuantitas Saldo Awal"), col("Non Aktif")];
+  const out: StokAcc[] = [];
+  for (const r of rows.slice(h + 1)) {
+    const kode = teks(r[k]);
+    if (!kode) continue;
+    if (na >= 0 && /^(ya|yes|true|1)$/i.test(teks(r[na]))) continue;
+    out.push({ kode, nama: n >= 0 ? teks(r[n]) : "", upc: u >= 0 ? teks(r[u]) : "", gudang: teks(r[g]), qty: angka(r[q]) });
+  }
+  return out;
+}
+
+/** Gudang Accurate → id cabang Hub lewat kata nama cabang ("Gudang Jogja" → cabang berlabel Jogja). Lainnya (FOC, Transit) diabaikan. */
+export function cabangDari(gudang: string, toko: { id: string; label: string }[]): string | null {
+  const kata = gudang.toLowerCase().split(/[^a-z0-9]+/);
+  const c = toko.filter((t) => kata.includes(t.label.toLowerCase()));
+  return c.length === 1 ? c[0].id : null;
+}
