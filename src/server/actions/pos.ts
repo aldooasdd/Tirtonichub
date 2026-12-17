@@ -143,7 +143,8 @@ export type PosCartInput = {
   items: { sku: string; qty: number; fromBranchId?: string | null; epcs?: string[] }[]; // fromBranchId = stok diambil dari cabang ini; epcs = stiker RFID yang di-scan
   discountPct: number;
   discountReason: string;
-  approvalId?: string | null; // wajib bila diskon > DISKON_BEBAS
+  approvalId?: string | null; // wajib bila diskon > DISKON_BEBAS atau harga khusus
+  discountRp?: number; // harga khusus: potongan Rp (total sebelum − harga jadi), selalu wajib "setuju" Owner
   poin?: number; // Ace Points dipakai sebagai potongan (dipotong di tirtonic.com saat simpan)
 };
 export type PosSaleInput = PosCartInput & {
@@ -200,15 +201,18 @@ async function hitungKeranjang(branchId: string, input: PosCartInput) {
   const pct = int(input.discountPct);
   if (pct && !DISKON_PILIHAN.includes(pct)) return { error: "Pilihan diskon tidak valid." };
   if (pct && !input.discountReason?.trim()) return { error: "Isi alasan diskon." };
-  if (pct > DISKON_BEBAS) {
+  const rp = pct ? 0 : int(input.discountRp ?? 0);
+  if (rp && !input.discountReason?.trim()) return { error: "Isi alasan harga khusus." };
+  if (pct > DISKON_BEBAS || rp) {
     const a = input.approvalId ? await prisma.posApproval.findUnique({ where: { id: input.approvalId } }) : null;
-    const d = a?.data as { pct?: number } | undefined;
-    if (!a || a.kind !== "DISKON" || a.branchId !== branchId || a.status !== "SETUJU" || (d?.pct ?? 0) < pct) return { error: `Diskon ${pct}% belum disetujui Owner.` };
+    const d = a?.data as { pct?: number; rp?: number } | undefined;
+    const ok = a && a.kind === "DISKON" && a.branchId === branchId && a.status === "SETUJU" && (rp ? (d?.rp ?? 0) >= rp : (d?.pct ?? 0) >= pct);
+    if (!ok) return { error: rp ? "Harga khusus belum disetujui Owner." : `Diskon ${pct}% belum disetujui Owner.` };
   }
   const promos = await prisma.posPromo.findMany({ where: { aktif: true } });
-  const h = hitung(lines, promos, pct);
+  const h = hitung(lines, promos, pct, rp);
   const poin = Math.min(int(input.poin ?? 0), Math.floor(h.total / ACE_RP));
-  return { lines, pct, ...h, poin, poinRp: poin * ACE_RP, total: h.total - poin * ACE_RP };
+  return { lines, pct, rp, ...h, poin, poinRp: poin * ACE_RP, total: h.total - poin * ACE_RP };
 }
 
 /** Simpan penjualan kasir → masuk alur penjualan offline biasa (ACC Kepala Cabang → Finance). */
@@ -291,7 +295,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   };
 
   // Persetujuan diskon & QRIS hanya boleh dipakai 1 nota.
-  if (k.pct > DISKON_BEBAS && !(await prisma.posApproval.updateMany({ where: { id: input.approvalId!, status: "SETUJU" }, data: { status: "DIPAKAI" } })).count)
+  if ((k.pct > DISKON_BEBAS || k.rp) && !(await prisma.posApproval.updateMany({ where: { id: input.approvalId!, status: "SETUJU" }, data: { status: "DIPAKAI" } })).count)
     return gagal("Persetujuan diskon sudah terpakai.");
   for (const p of payments)
     if (p.method === "QRIS" && !(await prisma.posQris.updateMany({ where: { id: p.ref!, notaNo: null }, data: { notaNo } })).count)
@@ -307,6 +311,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const discountNote = [
     k.promo ? `Promo ${k.promoLabel.join(", ")} −${rpx(k.promo)}` : "",
     k.pct ? `Diskon ${k.pct}% · ${input.discountReason.trim().slice(0, 80)}${k.pct > DISKON_BEBAS ? " · disetujui Owner" : ""}` : "",
+    k.rp ? `Harga khusus −${rpx(k.diskon)} · ${input.discountReason.trim().slice(0, 80)} · disetujui Owner` : "",
     k.poin ? `Ace Points ${k.poin} poin −${rpx(k.poinRp)}` : "",
     off ? "Transaksi offline (server tidak terhubung)" : "",
   ].filter(Boolean).join(" · ") || null;
@@ -448,9 +453,23 @@ export async function posMintaDiskon(input: PosCartInput): Promise<Res & { id?: 
   const u = await pengguna(branch.id, input.cashierId);
   if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
   const pct = int(input.discountPct);
-  if (pct <= DISKON_BEBAS || !DISKON_PILIHAN.includes(pct)) return { ok: false, message: "Diskon ini tidak perlu persetujuan." };
-  const k = await hitungKeranjang(branch.id, { ...input, discountPct: 0 });
+  const rp = pct ? 0 : int(input.discountRp ?? 0);
+  if (!rp && (pct <= DISKON_BEBAS || !DISKON_PILIHAN.includes(pct))) return { ok: false, message: "Diskon ini tidak perlu persetujuan." };
+  const k = await hitungKeranjang(branch.id, { ...input, discountPct: 0, discountRp: 0 });
   if ("error" in k) return { ok: false, message: k.error };
+  if (rp) {
+    if (!input.discountReason?.trim()) return { ok: false, message: "Isi alasan harga khusus." };
+    if (rp >= k.total) return { ok: false, message: "Harga khusus harus lebih dari Rp 0." };
+    const r = await mintaSetuju("DISKON", branch.id, u.id, { pct: 0, rp, reason: input.discountReason, subtotal: k.total }, [
+      `🔒 Harga khusus kasir ${branch.name}`,
+      `Kasir: ${u.nickname || u.fullName}`,
+      `Total ${rpx(k.total)} → *${rpx(k.total - rp)}* (potong ${rpx(rp)})`,
+      `Alasan: ${input.discountReason}`,
+      ...k.lines.map((l) => `• ${fmtQty(l.qty)} × ${l.name} ${rpx(nilaiBaris(l.price, l.qty))}`),
+    ].join("\n"));
+    if ("error" in r) return { ok: false, message: r.error };
+    return { ok: true, id: r.id, message: r.terkirim ? "WA terkirim ke Owner. Menunggu balasan…" : "WA gagal terkirim — minta Owner setujui dari Tirtonichub (menu Kontrol Kasir)." };
+  }
   const r = await mintaSetuju("DISKON", branch.id, u.id, { pct, reason: input.discountReason, subtotal: k.total }, [
     `🔒 Diskon ${pct}% kasir ${branch.name}`,
     `Kasir: ${u.nickname || u.fullName}`,

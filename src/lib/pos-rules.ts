@@ -23,10 +23,11 @@ export function potonganPromo(lines: BarisHitung[], promos: Promo[]): { total: n
   return { total, label };
 }
 
-export function hitung(lines: BarisHitung[], promos: Promo[], pct: number) {
+/** rp = harga khusus: potongan nominal (Rp) yang disetujui Owner, menggantikan diskon %. */
+export function hitung(lines: BarisHitung[], promos: Promo[], pct: number, rp = 0) {
   const sub = lines.reduce((n, l) => n + nilaiBaris(l.price, l.qty), 0);
   const promo = potonganPromo(lines, promos);
-  const diskon = Math.round(((sub - promo.total) * Math.max(0, Math.min(pct, 100))) / 100);
+  const diskon = rp > 0 ? Math.min(rp, sub - promo.total) : Math.round(((sub - promo.total) * Math.max(0, Math.min(pct, 100))) / 100);
   return { sub, promo: promo.total, promoLabel: promo.label, diskon, total: sub - promo.total - diskon };
 }
 

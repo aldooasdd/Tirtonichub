@@ -49,7 +49,7 @@ export default async function KontrolKasirPage() {
                     <td className="p-3">{cabang.get(m.branchId)} · {users.get(m.cashierId)}</td>
                     <td className="p-3">
                       {m.kind === "DISKON" ? (
-                        <>Diskon {d.pct}% · {d.reason} · belanja {rp(d.subtotal)}</>
+                        <>{d.rp ? `Harga khusus ${rp(d.subtotal - d.rp)} (potong ${rp(d.rp)})` : `Diskon ${d.pct}%`} · {d.reason} · belanja {rp(d.subtotal)}</>
                       ) : (
                         <>Retur nota {d.notaNo}: {d.lines.map((l) => `${l.qty}× ${l.name}`).join(", ")} · {d.alasan} · refund {d.method} {rp(d.refund)}</>
                       )}
