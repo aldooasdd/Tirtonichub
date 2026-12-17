@@ -36,6 +36,7 @@ export type NotaRow = {
   productPhotoKeys?: string[];
   items: NotaItem[];
   edit: NotaEdit;
+  mp?: string; // pesanan marketplace/web otomatis (mis. "Shopee 2612…") → tidak bisa diedit/hapus di sini
 };
 
 const todayWIB = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
@@ -131,19 +132,19 @@ export function PenjualanTable({ notas }: { notas: NotaRow[] }) {
                   <p className="text-12 text-muted-foreground">
                     {n.tgl} · {n.branch} · <span className="rounded-full bg-muted px-2 py-0.5 text-11">{n.saluran}</span>
                     {" · "}
-                    {n.photoKey ? <a href={`/api/file?key=${encodeURIComponent(n.photoKey)}`} target="_blank" rel="noopener" className="text-primary">Lihat nota</a> : "Kasir POS"}
+                    {n.mp ? n.mp : n.photoKey ? <a href={`/api/file?key=${encodeURIComponent(n.photoKey)}`} target="_blank" rel="noopener" className="text-primary">Lihat nota</a> : "Kasir POS"}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <p className="text-14 font-semibold">{rupiah(n.grandTotal)}</p>
-                  <button onClick={() => setEditId(n.id)} className="text-12 text-primary hover:underline">Edit</button>
+                  {!n.mp && <><button onClick={() => setEditId(n.id)} className="text-12 text-primary hover:underline">Edit</button>
                   <button
                     onClick={() => hapus(n.id)}
                     disabled={pending}
                     className="text-12 text-red-500 hover:underline disabled:opacity-50"
                   >
                     Hapus
-                  </button>
+                  </button></>}
                 </div>
               </div>
               {n.productPhotoKeys && n.productPhotoKeys.length > 0 && (
