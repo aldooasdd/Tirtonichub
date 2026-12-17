@@ -13,7 +13,7 @@ import type { Prisma } from "@/generated/prisma";
 export type Kind = "DISKON" | "RETUR";
 export type ReturLine = { sku: string; name: string; price: number; qty: number; epcs: string[] };
 export type ReturData = { notaNo: string; lines: ReturLine[]; alasan: string; refund: number; method: string };
-export type DiskonData = { pct: number; reason: string; subtotal: number };
+export type DiskonData = { pct: number; reason: string; subtotal: number; rp?: number }; // rp = potongan harga khusus
 
 const BERLAKU_MS = 30 * 60_000; // permintaan kedaluwarsa 30 menit
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");

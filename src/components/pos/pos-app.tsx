@@ -20,7 +20,7 @@ import {
 type User = { id: string; name: string; role: string };
 type Line = PosProduct & { qty: number; stocks: BranchStock[]; from: string | null; tie: string[] | null; manual: boolean; epcs: string[] }; // epcs = stiker RFID yang di-scan
 type Addable = PosProduct & { stocks?: BranchStock[]; epc?: string };
-type Disc = { pct: number; reason: string; approvalId?: string; status: "OK" | "MENUNGGU" };
+type Disc = { pct: number; reason: string; approvalId?: string; status: "OK" | "MENUNGGU"; rp?: number }; // rp = harga khusus (potongan Rp)
 type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null; pakaiPoin?: boolean };
 type Info = Awaited<ReturnType<typeof posInfo>>;
 type Member = Awaited<ReturnType<typeof posMember>>;
@@ -167,7 +167,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
     void kirim();
     return () => { window.removeEventListener("pos-antrian", muat); window.removeEventListener("online", kirim); clearInterval(h); };
   }, []);
-  const t = hitung(cart.map((l) => ({ sku: l.sku, price: l.price, qty: l.qty })), promos, disc?.status === "OK" ? disc.pct : 0);
+  const t = hitung(cart.map((l) => ({ sku: l.sku, price: l.price, qty: l.qty })), promos, disc?.status === "OK" ? disc.pct : 0, disc?.status === "OK" ? disc.rp ?? 0 : 0);
   // Ace Points: kasir tanya pelanggan; dipakai = semua saldo sekaligus (maks. sebesar total).
   const poin = order.pakaiPoin && member ? poinMaks(member.balance, t.total) : 0;
   const total = t.total - poin * ACE_RP;
@@ -348,6 +348,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
     cashierId: user!.id,
     items: cart.map((l) => ({ sku: l.sku, qty: l.qty, fromBranchId: l.from, epcs: l.epcs })),
     discountPct: disc?.status === "OK" ? disc.pct : 0,
+    discountRp: disc?.status === "OK" ? disc.rp ?? 0 : 0,
     discountReason: disc?.reason ?? "",
     approvalId: disc?.approvalId ?? null,
     poin,
@@ -471,14 +472,15 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
     <>
       {modal === "diskon" && (
         <DiskonModal
+          sebelum={t.sub - t.promo}
           onClose={() => setModal(null)}
-          onApply={(pct, reason) => {
+          onApply={(pct, reason, rp) => {
             setModal(null);
-            if (pct <= DISKON_BEBAS) return set({ disc: { pct, reason, status: "OK" } });
+            if (!rp && pct <= DISKON_BEBAS) return set({ disc: { pct, reason, status: "OK" } });
             start(async () => {
-              const r = await posMintaDiskon({ ...cartInput(), discountPct: pct, discountReason: reason, approvalId: null });
+              const r = await posMintaDiskon({ ...cartInput(), discountPct: rp ? 0 : pct, discountRp: rp, discountReason: reason, approvalId: null });
               if (!r.ok) return setError(r.message ?? "Gagal minta persetujuan.");
-              set({ disc: { pct, reason, approvalId: r.id, status: "MENUNGGU" } });
+              set({ disc: { pct: rp ? 0 : pct, rp, reason, approvalId: r.id, status: "MENUNGGU" } });
               setError(null);
             });
           }}
@@ -645,7 +647,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
               {disc ? (
                 <>
                   <span className={disc.status === "OK" ? "text-success" : "text-warning"}>
-                    Diskon {disc.pct}% · {disc.reason}{disc.status === "MENUNGGU" ? " · menunggu Owner…" : disc.pct > DISKON_BEBAS ? " · disetujui" : ""}
+                    {disc.rp ? `Harga khusus ${rp(t.sub - t.promo - disc.rp)}` : `Diskon ${disc.pct}%`} · {disc.reason}{disc.status === "MENUNGGU" ? " · menunggu Owner…" : disc.rp || disc.pct > DISKON_BEBAS ? " · disetujui" : ""}
                   </span>
                   <span className="flex items-center gap-2">
                     {disc.status === "OK" && <span className="text-success">− {rp(t.diskon)}</span>}
@@ -686,21 +688,29 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-function DiskonModal({ onClose, onApply }: { onClose: () => void; onApply: (pct: number, reason: string) => void }) {
+function DiskonModal({ sebelum, onClose, onApply }: { sebelum: number; onClose: () => void; onApply: (pct: number, reason: string, rp: number) => void }) {
   const [pct, setPct] = useState(DISKON_PILIHAN[0]);
   const [reason, setReason] = useState(ALASAN_DISKON[0]);
+  const [harga, setHarga] = useState(""); // harga khusus (total jadi); diisi → selalu minta persetujuan Owner
+  const jadi = Number(harga.replace(/\D/g, "")) || 0;
+  const potong = jadi > 0 && jadi < sebelum ? sebelum - jadi : 0;
   return (
     <Modal title="Diskon" onClose={onClose}>
       <p className="mb-3 text-14 text-muted-foreground">Sampai {DISKON_BEBAS}% langsung. Di atas {DISKON_BEBAS}% dikirim WA ke Owner — kasir lanjut otomatis setelah Owner balas &quot;setuju&quot;. Semua diskon tercatat atas nama kasir.</p>
       <div className="mb-3 grid grid-cols-4 gap-2">
         {DISKON_PILIHAN.map((p) => (
-          <button key={p} onClick={() => setPct(p)} className={`rounded-md border py-3 text-16 font-semibold ${pct === p ? "border-primary bg-primary text-primary-foreground" : ""}`}>{p}%</button>
+          <button key={p} onClick={() => { setPct(p); setHarga(""); }} className={`rounded-md border py-3 text-16 font-semibold ${pct === p && !harga ? "border-primary bg-primary text-primary-foreground" : ""}`}>{p}%</button>
         ))}
       </div>
+      <label className="mb-3 block text-14">
+        <span className="text-muted-foreground">Atau harga khusus (total jadi, dari {rp(sebelum)}) — wajib disetujui Owner</span>
+        <input inputMode="numeric" value={harga ? Number(harga.replace(/\D/g, "") || 0).toLocaleString("id-ID") : ""} onChange={(e) => setHarga(e.target.value)} placeholder="mis. 1.500.000" className="mt-1 h-11 w-full rounded-md bg-muted px-3 text-16 tabular-nums" />
+        {jadi > 0 && (potong ? <span className="mt-1 block text-12 text-muted-foreground">Potongan {rp(potong)}</span> : <span className="mt-1 block text-12 text-destructive">Harga khusus harus di bawah {rp(sebelum)}.</span>)}
+      </label>
       <select value={reason} onChange={(e) => setReason(e.target.value)} className="mb-4 h-11 w-full rounded-md bg-muted px-3 text-14">
         {ALASAN_DISKON.map((a) => <option key={a}>{a}</option>)}
       </select>
-      <button autoFocus onClick={() => onApply(pct, reason)} className="h-12 w-full rounded-md bg-primary text-16 font-semibold text-primary-foreground">{pct > DISKON_BEBAS ? "Minta persetujuan Owner" : "Terapkan"}</button>
+      <button autoFocus disabled={jadi > 0 && !potong} onClick={() => onApply(pct, reason, potong)} className="h-12 w-full rounded-md bg-primary text-16 font-semibold text-primary-foreground disabled:opacity-50">{potong || pct > DISKON_BEBAS ? "Minta persetujuan Owner" : "Terapkan"}</button>
     </Modal>
   );
 }
