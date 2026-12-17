@@ -69,7 +69,7 @@ export const CHANNEL_ROLES: RoleCode[] = ["BOSS", "ADMIN"]; // menu Channel diat
 /** Produk Master: Channel + Stock Room (2026-11-10). Samakan dengan PRODUK_ROLES di server/auth/permissions.ts. */
 export const PRODUK_ROLES: RoleCode[] = [...CHANNEL_ROLES, "STOCK_ROOM"];
 /** WMS (gudang): kartu stok, transfer cabang, opname, packing, penerimaan. Stock Room ikut. Samakan dengan WMS_ROLES di server/auth/permissions.ts. */
-export const WMS_ROLES: RoleCode[] = ["BOSS", "ADMIN", "WMS", "STOCK_ROOM", "ORDER_SPECIALIST"]; // OS ikut bantu (Cek Pasangan, opname); persetujuan tetap Boss/Admin
+export const WMS_ROLES: RoleCode[] = ["BOSS", "ADMIN", "WMS", "STOCK_ROOM", "ORDER_SPECIALIST", "HR"]; // OS & HR ikut bantu (Cek Pasangan, opname); persetujuan tetap Boss/Admin
 /** Kepala Cabang: ACC penjualan offline cabang sebelum masuk Finance. */
 export const HEAD_BRANCH_ROLES: RoleCode[] = ["BOSS", "ADMIN", "HEAD_BRANCH"];
 
