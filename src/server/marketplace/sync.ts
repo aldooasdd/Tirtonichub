@@ -507,6 +507,7 @@ export async function autoSyncTick() {
       await syncOrders(p, 3).catch((e) => console.error(`[auto-sync] ${p} order:`, e instanceof Error ? e.message : e));
       if (withItems) await syncItems(p).catch((e) => console.error(`[auto-sync] ${p} produk:`, e instanceof Error ? e.message : e));
     }
+    await (await import("./nota-otomatis")).notaOtomatis().catch((e) => console.error("[nota-otomatis]", e instanceof Error ? e.message : e));
     if (withItems) await stokWebIkutTokopedia().catch((e) => console.error("[auto-sync] stok web:", e instanceof Error ? e.message : e));
     // Tiap jam (bareng sinkron produk): berat produk → tirtonic.com untuk hitung ongkir.
     if (withItems) {

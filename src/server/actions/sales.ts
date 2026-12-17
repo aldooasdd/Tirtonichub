@@ -152,6 +152,18 @@ export async function saveSalesReport(input: SaveInput): Promise<ActionResult> {
   if (channel === "offline" && !phone) return { ok: false, message: "Nomor telepon pelanggan wajib — untuk poin member." };
 
   const soldAt = input.soldAt && !Number.isNaN(Date.parse(input.soldAt)) ? parseWIB(input.soldAt) : new Date();
+  if (channel === "online") {
+    // Nota otomatis dari pesanan marketplace/web (photoKey "") yang sama → digabung: input staf (ada foto) menggantikan
+    const wib = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+    const gt = int(input.grandTotal) || int(input.total);
+    const no = clean(input.notaNo, 60);
+    const auto = (await prisma.salesReport.findMany({
+      where: { channel: "online", photoKey: "", soldAt: { gte: new Date(soldAt.getTime() - 2 * 86_400_000), lte: new Date(soldAt.getTime() + 2 * 86_400_000) } },
+      select: { id: true, notaNo: true, soldAt: true, grandTotal: true, approvedAt: true },
+    })).find((a) => (no && a.notaNo === no) || (wib(a.soldAt) === wib(soldAt) && a.grandTotal === gt));
+    if (auto?.approvedAt) return { ok: false, message: `Pesanan ini sudah tercatat otomatis & disetujui (${auto.notaNo}). Tidak perlu input lagi.` };
+    if (auto) await prisma.salesReport.delete({ where: { id: auto.id } });
+  }
 
   const rep = await prisma.salesReport.create({
     data: {
