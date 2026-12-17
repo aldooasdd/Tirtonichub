@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ScanInput } from "./scan-input";
 import { isEpc } from "@/lib/wms";
 import { ajukanOpname, buatOpname, imporStokAccurate, opnameAsing, opnameHitung, opnameSet, putusOpname, type BarisOpname } from "@/server/actions/wms";
@@ -148,7 +149,8 @@ export function ImporStokAccurate() {
     <form action={(fd) => start(async () => { setMsg(await imporStokAccurate(fd)); router.refresh(); })} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-14">
       <div className="flex-1">
         <p className="font-medium">Impor stok dari Accurate</p>
-        <p className="text-muted-foreground">Accurate → Barang &amp; Jasa → Ekspor ke Excel (Dengan saldo), pilih semua file. Dibuat 1 opname per cabang berisi barang yang selisih; stok baru berubah setelah disetujui.</p>
+        <p className="text-muted-foreground">Accurate → Barang &amp; Jasa → Ekspor ke Excel (Dengan saldo), pilih semua file. Dibuat 1 opname per cabang berisi barang yang selisih; stok baru berubah setelah disetujui. Nama yang ragu dicek di{" "}
+          <Link href="/wms/opname/pasangan" className="text-primary underline">Cek Pasangan</Link>.</p>
       </div>
       <input type="file" name="file" accept=".xlsx" multiple required />
       <button disabled={pending} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Memproses…" : "Impor"}</button>
