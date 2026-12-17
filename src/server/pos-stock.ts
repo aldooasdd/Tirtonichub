@@ -29,7 +29,7 @@ async function readStock(platform: string, itemId: string, modelId: string, whId
   return inv.find((k) => k.skuId === modelId)?.warehouses.find((w) => w.id === whId)?.available ?? 0;
 }
 
-async function writeStock(platform: string, itemId: string, modelId: string, whId: string, stock: number) {
+export async function writeStock(platform: string, itemId: string, modelId: string, whId: string, stock: number) {
   const s = await mustShop(platform as "SHOPEE" | "TOKOPEDIA");
   if (platform === "SHOPEE") await shopee.shopeeSetLocationStock(s.accessToken, s.shopId, itemId, modelId, whId, stock);
   else await tiktokSetStock(s.accessToken, s.cipher ?? "", itemId, modelId, whId || null, stock);
@@ -52,6 +52,21 @@ export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; 
   const branches = await prisma.branch.findMany({ select: { id: true, warehouseIds: true } });
   const whOf = new Map(branches.map((b) => [b.id, new Set(b.warehouseIds)]));
 
+  const { hubMulai, ubahStok, dorongTotal } = await import("@/server/stok-hub");
+  if (await hubMulai()) {
+    const { tulisGerak } = await import("@/server/stok-gerak");
+    for (const l0 of lines) {
+      if (!l0.sku) continue;
+      const qty = await qtyStok(l0.sku, l0.fromBranchId, l0.qty, "jual");
+      if (qty <= 0) continue;
+      const s = await ubahStok(l0.sku, l0.fromBranchId, { qty: -qty });
+      const res = await dorongTotal(l0.sku);
+      if (s.sebelum < qty) res.push({ sku: l0.sku, platform: "HUB", warehouse: "", error: `stok ${s.sebelum}, terjual ${qty}` });
+      results.push(...res);
+      await tulisGerak({ sku: l0.sku, branchId: l0.fromBranchId, qty: -qty, jenis: "JUAL_POS", refType: "POS", refId: ctx.notaNo, userId: ctx.userId, results: res.filter((r) => r.platform !== "HUB"), ...s, hub: true }).catch(() => {});
+    }
+    lines = [];
+  }
   // Senar 0,5: qty jadi qty stok (½ pertama potong 1, ½ berikutnya pakai sisa); 0 = tak ada yang dipotong.
   lines = await Promise.all(lines.map(async (l) => (whOf.get(l.fromBranchId)?.size && l.sku ? { ...l, qty: await qtyStok(l.sku, l.fromBranchId, l.qty, "jual") } : l)));
   for (const l of lines) {
@@ -102,7 +117,7 @@ export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; 
     await notifyRole("ORDER_SPECIALIST", {
       type: "pos_stock",
       title: `Potong stok kasir ${ctx.notaNo}: ${bad.length} perlu dicek`,
-      body: bad.map((r) => `${r.sku} (${r.platform === "SHOPEE" ? "Shopee" : "Tokopedia"}): ${r.error}`).join("\n").slice(0, 900),
+      body: bad.map((r) => `${r.sku} (${({ SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", HUB: "Stok Hub" } as Record<string, string>)[r.platform] ?? r.platform}): ${r.error}`).join("\n").slice(0, 900),
       link: "/channel/produk",
     }).catch(() => {});
 }

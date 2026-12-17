@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ScanInput } from "./scan-input";
 import { isEpc } from "@/lib/wms";
-import { ajukanOpname, buatOpname, imporStokAccurate, lanjutkanOpname, opnameAsing, opnameHitung, opnameSet, putusOpname, type BarisOpname } from "@/server/actions/wms";
+import { ajukanOpname, buatOpname, imporStokAccurate, lanjutkanOpname, mulaiStokHubAksi, opnameAsing, opnameHitung, opnameSet, putusOpname, type BarisOpname } from "@/server/actions/wms";
 
 const rp = (n: number) => `${n < 0 ? "−" : n > 0 ? "+" : ""}Rp${Math.abs(n).toLocaleString("id-ID")}`;
 
@@ -179,6 +179,20 @@ export function OpnameProgres(p: { id: string; no: string; perlu: number; masuk:
       {!p.jalan && !selesai && p.bolehLanjut && (
         <button disabled={pending} onClick={() => start(async () => { setMsg((await lanjutkanOpname(p.id)).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Lanjutkan</button>
       )}
+      {msg && <span className="w-full text-muted-foreground">{msg}</span>}
+    </div>
+  );
+}
+
+/** Sekali: stok Hub jadi sumber stok (kasir per cabang, marketplace & web = total). */
+export function MulaiStokHub() {
+  const router = useRouter();
+  const [msg, setMsg] = useState("");
+  const [pending, start] = useTransition();
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-14">
+      <p className="flex-1">Stok Hub belum aktif. Setelah aktif: kasir memakai stok cabangnya sendiri, Shopee, Tokopedia & tirtonic.com menayangkan total 3 cabang.</p>
+      <button disabled={pending} onClick={() => start(async () => { setMsg((await mulaiStokHubAksi()).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Memproses…" : "Mulai stok Hub"}</button>
       {msg && <span className="w-full text-muted-foreground">{msg}</span>}
     </div>
   );

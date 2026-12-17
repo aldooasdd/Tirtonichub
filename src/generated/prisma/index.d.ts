@@ -431,6 +431,12 @@ export type ChatAlert = $Result.DefaultSelection<Prisma.$ChatAlertPayload>
  */
 export type StokGerak = $Result.DefaultSelection<Prisma.$StokGerakPayload>
 /**
+ * Model StokCabang
+ * Stok Hub per SKU per cabang (sumber kebenaran setelah "Mulai stok Hub"). sku = huruf kecil.
+ * Kasir pakai stok cabangnya; marketplace & tirtonic.com tayang total semua cabang.
+ */
+export type StokCabang = $Result.DefaultSelection<Prisma.$StokCabangPayload>
+/**
  * Model Transfer
  * Transfer barang antar cabang (WMS). Kirim → stok asal −qty (TRANSFER_KELUAR); terima → stok tujuan +qtyTerima (TRANSFER_MASUK).
  */
@@ -1701,6 +1707,16 @@ export class PrismaClient<
   get stokGerak(): Prisma.StokGerakDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.stokCabang`: Exposes CRUD operations for the **StokCabang** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more StokCabangs
+    * const stokCabangs = await prisma.stokCabang.findMany()
+    * ```
+    */
+  get stokCabang(): Prisma.StokCabangDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.transfer`: Exposes CRUD operations for the **Transfer** model.
     * Example usage:
     * ```ts
@@ -2622,6 +2638,7 @@ export namespace Prisma {
     InboxSelesai: 'InboxSelesai',
     ChatAlert: 'ChatAlert',
     StokGerak: 'StokGerak',
+    StokCabang: 'StokCabang',
     Transfer: 'Transfer',
     TransferItem: 'TransferItem',
     Opname: 'Opname',
@@ -2680,7 +2697,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -8752,6 +8769,80 @@ export namespace Prisma {
           }
         }
       }
+      StokCabang: {
+        payload: Prisma.$StokCabangPayload<ExtArgs>
+        fields: Prisma.StokCabangFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.StokCabangFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.StokCabangFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>
+          }
+          findFirst: {
+            args: Prisma.StokCabangFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.StokCabangFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>
+          }
+          findMany: {
+            args: Prisma.StokCabangFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>[]
+          }
+          create: {
+            args: Prisma.StokCabangCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>
+          }
+          createMany: {
+            args: Prisma.StokCabangCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.StokCabangCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>[]
+          }
+          delete: {
+            args: Prisma.StokCabangDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>
+          }
+          update: {
+            args: Prisma.StokCabangUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>
+          }
+          deleteMany: {
+            args: Prisma.StokCabangDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.StokCabangUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.StokCabangUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>[]
+          }
+          upsert: {
+            args: Prisma.StokCabangUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$StokCabangPayload>
+          }
+          aggregate: {
+            args: Prisma.StokCabangAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateStokCabang>
+          }
+          groupBy: {
+            args: Prisma.StokCabangGroupByArgs<ExtArgs>
+            result: $Utils.Optional<StokCabangGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.StokCabangCountArgs<ExtArgs>
+            result: $Utils.Optional<StokCabangCountAggregateOutputType> | number
+          }
+        }
+      }
       Transfer: {
         payload: Prisma.$TransferPayload<ExtArgs>
         fields: Prisma.TransferFieldRefs
@@ -11890,6 +11981,7 @@ export namespace Prisma {
     inboxSelesai?: InboxSelesaiOmit
     chatAlert?: ChatAlertOmit
     stokGerak?: StokGerakOmit
+    stokCabang?: StokCabangOmit
     transfer?: TransferOmit
     transferItem?: TransferItemOmit
     opname?: OpnameOmit
@@ -103389,6 +103481,1022 @@ export namespace Prisma {
 
 
   /**
+   * Model StokCabang
+   */
+
+  export type AggregateStokCabang = {
+    _count: StokCabangCountAggregateOutputType | null
+    _avg: StokCabangAvgAggregateOutputType | null
+    _sum: StokCabangSumAggregateOutputType | null
+    _min: StokCabangMinAggregateOutputType | null
+    _max: StokCabangMaxAggregateOutputType | null
+  }
+
+  export type StokCabangAvgAggregateOutputType = {
+    qty: number | null
+  }
+
+  export type StokCabangSumAggregateOutputType = {
+    qty: number | null
+  }
+
+  export type StokCabangMinAggregateOutputType = {
+    sku: string | null
+    branchId: string | null
+    qty: number | null
+    updatedAt: Date | null
+  }
+
+  export type StokCabangMaxAggregateOutputType = {
+    sku: string | null
+    branchId: string | null
+    qty: number | null
+    updatedAt: Date | null
+  }
+
+  export type StokCabangCountAggregateOutputType = {
+    sku: number
+    branchId: number
+    qty: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type StokCabangAvgAggregateInputType = {
+    qty?: true
+  }
+
+  export type StokCabangSumAggregateInputType = {
+    qty?: true
+  }
+
+  export type StokCabangMinAggregateInputType = {
+    sku?: true
+    branchId?: true
+    qty?: true
+    updatedAt?: true
+  }
+
+  export type StokCabangMaxAggregateInputType = {
+    sku?: true
+    branchId?: true
+    qty?: true
+    updatedAt?: true
+  }
+
+  export type StokCabangCountAggregateInputType = {
+    sku?: true
+    branchId?: true
+    qty?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type StokCabangAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StokCabang to aggregate.
+     */
+    where?: StokCabangWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StokCabangs to fetch.
+     */
+    orderBy?: StokCabangOrderByWithRelationInput | StokCabangOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: StokCabangWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StokCabangs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StokCabangs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned StokCabangs
+    **/
+    _count?: true | StokCabangCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: StokCabangAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: StokCabangSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: StokCabangMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: StokCabangMaxAggregateInputType
+  }
+
+  export type GetStokCabangAggregateType<T extends StokCabangAggregateArgs> = {
+        [P in keyof T & keyof AggregateStokCabang]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateStokCabang[P]>
+      : GetScalarType<T[P], AggregateStokCabang[P]>
+  }
+
+
+
+
+  export type StokCabangGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StokCabangWhereInput
+    orderBy?: StokCabangOrderByWithAggregationInput | StokCabangOrderByWithAggregationInput[]
+    by: StokCabangScalarFieldEnum[] | StokCabangScalarFieldEnum
+    having?: StokCabangScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: StokCabangCountAggregateInputType | true
+    _avg?: StokCabangAvgAggregateInputType
+    _sum?: StokCabangSumAggregateInputType
+    _min?: StokCabangMinAggregateInputType
+    _max?: StokCabangMaxAggregateInputType
+  }
+
+  export type StokCabangGroupByOutputType = {
+    sku: string
+    branchId: string
+    qty: number
+    updatedAt: Date
+    _count: StokCabangCountAggregateOutputType | null
+    _avg: StokCabangAvgAggregateOutputType | null
+    _sum: StokCabangSumAggregateOutputType | null
+    _min: StokCabangMinAggregateOutputType | null
+    _max: StokCabangMaxAggregateOutputType | null
+  }
+
+  type GetStokCabangGroupByPayload<T extends StokCabangGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<StokCabangGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof StokCabangGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], StokCabangGroupByOutputType[P]>
+            : GetScalarType<T[P], StokCabangGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type StokCabangSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    sku?: boolean
+    branchId?: boolean
+    qty?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["stokCabang"]>
+
+  export type StokCabangSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    sku?: boolean
+    branchId?: boolean
+    qty?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["stokCabang"]>
+
+  export type StokCabangSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    sku?: boolean
+    branchId?: boolean
+    qty?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["stokCabang"]>
+
+  export type StokCabangSelectScalar = {
+    sku?: boolean
+    branchId?: boolean
+    qty?: boolean
+    updatedAt?: boolean
+  }
+
+  export type StokCabangOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"sku" | "branchId" | "qty" | "updatedAt", ExtArgs["result"]["stokCabang"]>
+
+  export type $StokCabangPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "StokCabang"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      sku: string
+      branchId: string
+      qty: number
+      updatedAt: Date
+    }, ExtArgs["result"]["stokCabang"]>
+    composites: {}
+  }
+
+  type StokCabangGetPayload<S extends boolean | null | undefined | StokCabangDefaultArgs> = $Result.GetResult<Prisma.$StokCabangPayload, S>
+
+  type StokCabangCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<StokCabangFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: StokCabangCountAggregateInputType | true
+    }
+
+  export interface StokCabangDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['StokCabang'], meta: { name: 'StokCabang' } }
+    /**
+     * Find zero or one StokCabang that matches the filter.
+     * @param {StokCabangFindUniqueArgs} args - Arguments to find a StokCabang
+     * @example
+     * // Get one StokCabang
+     * const stokCabang = await prisma.stokCabang.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends StokCabangFindUniqueArgs>(args: SelectSubset<T, StokCabangFindUniqueArgs<ExtArgs>>): Prisma__StokCabangClient<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one StokCabang that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {StokCabangFindUniqueOrThrowArgs} args - Arguments to find a StokCabang
+     * @example
+     * // Get one StokCabang
+     * const stokCabang = await prisma.stokCabang.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends StokCabangFindUniqueOrThrowArgs>(args: SelectSubset<T, StokCabangFindUniqueOrThrowArgs<ExtArgs>>): Prisma__StokCabangClient<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StokCabang that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokCabangFindFirstArgs} args - Arguments to find a StokCabang
+     * @example
+     * // Get one StokCabang
+     * const stokCabang = await prisma.stokCabang.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends StokCabangFindFirstArgs>(args?: SelectSubset<T, StokCabangFindFirstArgs<ExtArgs>>): Prisma__StokCabangClient<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first StokCabang that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokCabangFindFirstOrThrowArgs} args - Arguments to find a StokCabang
+     * @example
+     * // Get one StokCabang
+     * const stokCabang = await prisma.stokCabang.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends StokCabangFindFirstOrThrowArgs>(args?: SelectSubset<T, StokCabangFindFirstOrThrowArgs<ExtArgs>>): Prisma__StokCabangClient<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more StokCabangs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokCabangFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all StokCabangs
+     * const stokCabangs = await prisma.stokCabang.findMany()
+     * 
+     * // Get first 10 StokCabangs
+     * const stokCabangs = await prisma.stokCabang.findMany({ take: 10 })
+     * 
+     * // Only select the `sku`
+     * const stokCabangWithSkuOnly = await prisma.stokCabang.findMany({ select: { sku: true } })
+     * 
+     */
+    findMany<T extends StokCabangFindManyArgs>(args?: SelectSubset<T, StokCabangFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a StokCabang.
+     * @param {StokCabangCreateArgs} args - Arguments to create a StokCabang.
+     * @example
+     * // Create one StokCabang
+     * const StokCabang = await prisma.stokCabang.create({
+     *   data: {
+     *     // ... data to create a StokCabang
+     *   }
+     * })
+     * 
+     */
+    create<T extends StokCabangCreateArgs>(args: SelectSubset<T, StokCabangCreateArgs<ExtArgs>>): Prisma__StokCabangClient<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many StokCabangs.
+     * @param {StokCabangCreateManyArgs} args - Arguments to create many StokCabangs.
+     * @example
+     * // Create many StokCabangs
+     * const stokCabang = await prisma.stokCabang.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends StokCabangCreateManyArgs>(args?: SelectSubset<T, StokCabangCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many StokCabangs and returns the data saved in the database.
+     * @param {StokCabangCreateManyAndReturnArgs} args - Arguments to create many StokCabangs.
+     * @example
+     * // Create many StokCabangs
+     * const stokCabang = await prisma.stokCabang.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many StokCabangs and only return the `sku`
+     * const stokCabangWithSkuOnly = await prisma.stokCabang.createManyAndReturn({
+     *   select: { sku: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends StokCabangCreateManyAndReturnArgs>(args?: SelectSubset<T, StokCabangCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a StokCabang.
+     * @param {StokCabangDeleteArgs} args - Arguments to delete one StokCabang.
+     * @example
+     * // Delete one StokCabang
+     * const StokCabang = await prisma.stokCabang.delete({
+     *   where: {
+     *     // ... filter to delete one StokCabang
+     *   }
+     * })
+     * 
+     */
+    delete<T extends StokCabangDeleteArgs>(args: SelectSubset<T, StokCabangDeleteArgs<ExtArgs>>): Prisma__StokCabangClient<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one StokCabang.
+     * @param {StokCabangUpdateArgs} args - Arguments to update one StokCabang.
+     * @example
+     * // Update one StokCabang
+     * const stokCabang = await prisma.stokCabang.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends StokCabangUpdateArgs>(args: SelectSubset<T, StokCabangUpdateArgs<ExtArgs>>): Prisma__StokCabangClient<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more StokCabangs.
+     * @param {StokCabangDeleteManyArgs} args - Arguments to filter StokCabangs to delete.
+     * @example
+     * // Delete a few StokCabangs
+     * const { count } = await prisma.stokCabang.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends StokCabangDeleteManyArgs>(args?: SelectSubset<T, StokCabangDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StokCabangs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokCabangUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many StokCabangs
+     * const stokCabang = await prisma.stokCabang.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends StokCabangUpdateManyArgs>(args: SelectSubset<T, StokCabangUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more StokCabangs and returns the data updated in the database.
+     * @param {StokCabangUpdateManyAndReturnArgs} args - Arguments to update many StokCabangs.
+     * @example
+     * // Update many StokCabangs
+     * const stokCabang = await prisma.stokCabang.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more StokCabangs and only return the `sku`
+     * const stokCabangWithSkuOnly = await prisma.stokCabang.updateManyAndReturn({
+     *   select: { sku: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends StokCabangUpdateManyAndReturnArgs>(args: SelectSubset<T, StokCabangUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one StokCabang.
+     * @param {StokCabangUpsertArgs} args - Arguments to update or create a StokCabang.
+     * @example
+     * // Update or create a StokCabang
+     * const stokCabang = await prisma.stokCabang.upsert({
+     *   create: {
+     *     // ... data to create a StokCabang
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the StokCabang we want to update
+     *   }
+     * })
+     */
+    upsert<T extends StokCabangUpsertArgs>(args: SelectSubset<T, StokCabangUpsertArgs<ExtArgs>>): Prisma__StokCabangClient<$Result.GetResult<Prisma.$StokCabangPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of StokCabangs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokCabangCountArgs} args - Arguments to filter StokCabangs to count.
+     * @example
+     * // Count the number of StokCabangs
+     * const count = await prisma.stokCabang.count({
+     *   where: {
+     *     // ... the filter for the StokCabangs we want to count
+     *   }
+     * })
+    **/
+    count<T extends StokCabangCountArgs>(
+      args?: Subset<T, StokCabangCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], StokCabangCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a StokCabang.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokCabangAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends StokCabangAggregateArgs>(args: Subset<T, StokCabangAggregateArgs>): Prisma.PrismaPromise<GetStokCabangAggregateType<T>>
+
+    /**
+     * Group by StokCabang.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {StokCabangGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends StokCabangGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: StokCabangGroupByArgs['orderBy'] }
+        : { orderBy?: StokCabangGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, StokCabangGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetStokCabangGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the StokCabang model
+   */
+  readonly fields: StokCabangFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for StokCabang.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__StokCabangClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the StokCabang model
+   */
+  interface StokCabangFieldRefs {
+    readonly sku: FieldRef<"StokCabang", 'String'>
+    readonly branchId: FieldRef<"StokCabang", 'String'>
+    readonly qty: FieldRef<"StokCabang", 'Int'>
+    readonly updatedAt: FieldRef<"StokCabang", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * StokCabang findUnique
+   */
+  export type StokCabangFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * Filter, which StokCabang to fetch.
+     */
+    where: StokCabangWhereUniqueInput
+  }
+
+  /**
+   * StokCabang findUniqueOrThrow
+   */
+  export type StokCabangFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * Filter, which StokCabang to fetch.
+     */
+    where: StokCabangWhereUniqueInput
+  }
+
+  /**
+   * StokCabang findFirst
+   */
+  export type StokCabangFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * Filter, which StokCabang to fetch.
+     */
+    where?: StokCabangWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StokCabangs to fetch.
+     */
+    orderBy?: StokCabangOrderByWithRelationInput | StokCabangOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StokCabangs.
+     */
+    cursor?: StokCabangWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StokCabangs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StokCabangs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StokCabangs.
+     */
+    distinct?: StokCabangScalarFieldEnum | StokCabangScalarFieldEnum[]
+  }
+
+  /**
+   * StokCabang findFirstOrThrow
+   */
+  export type StokCabangFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * Filter, which StokCabang to fetch.
+     */
+    where?: StokCabangWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StokCabangs to fetch.
+     */
+    orderBy?: StokCabangOrderByWithRelationInput | StokCabangOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for StokCabangs.
+     */
+    cursor?: StokCabangWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StokCabangs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StokCabangs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of StokCabangs.
+     */
+    distinct?: StokCabangScalarFieldEnum | StokCabangScalarFieldEnum[]
+  }
+
+  /**
+   * StokCabang findMany
+   */
+  export type StokCabangFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * Filter, which StokCabangs to fetch.
+     */
+    where?: StokCabangWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of StokCabangs to fetch.
+     */
+    orderBy?: StokCabangOrderByWithRelationInput | StokCabangOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing StokCabangs.
+     */
+    cursor?: StokCabangWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` StokCabangs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` StokCabangs.
+     */
+    skip?: number
+    distinct?: StokCabangScalarFieldEnum | StokCabangScalarFieldEnum[]
+  }
+
+  /**
+   * StokCabang create
+   */
+  export type StokCabangCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * The data needed to create a StokCabang.
+     */
+    data: XOR<StokCabangCreateInput, StokCabangUncheckedCreateInput>
+  }
+
+  /**
+   * StokCabang createMany
+   */
+  export type StokCabangCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many StokCabangs.
+     */
+    data: StokCabangCreateManyInput | StokCabangCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StokCabang createManyAndReturn
+   */
+  export type StokCabangCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * The data used to create many StokCabangs.
+     */
+    data: StokCabangCreateManyInput | StokCabangCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * StokCabang update
+   */
+  export type StokCabangUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * The data needed to update a StokCabang.
+     */
+    data: XOR<StokCabangUpdateInput, StokCabangUncheckedUpdateInput>
+    /**
+     * Choose, which StokCabang to update.
+     */
+    where: StokCabangWhereUniqueInput
+  }
+
+  /**
+   * StokCabang updateMany
+   */
+  export type StokCabangUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update StokCabangs.
+     */
+    data: XOR<StokCabangUpdateManyMutationInput, StokCabangUncheckedUpdateManyInput>
+    /**
+     * Filter which StokCabangs to update
+     */
+    where?: StokCabangWhereInput
+    /**
+     * Limit how many StokCabangs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StokCabang updateManyAndReturn
+   */
+  export type StokCabangUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * The data used to update StokCabangs.
+     */
+    data: XOR<StokCabangUpdateManyMutationInput, StokCabangUncheckedUpdateManyInput>
+    /**
+     * Filter which StokCabangs to update
+     */
+    where?: StokCabangWhereInput
+    /**
+     * Limit how many StokCabangs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * StokCabang upsert
+   */
+  export type StokCabangUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * The filter to search for the StokCabang to update in case it exists.
+     */
+    where: StokCabangWhereUniqueInput
+    /**
+     * In case the StokCabang found by the `where` argument doesn't exist, create a new StokCabang with this data.
+     */
+    create: XOR<StokCabangCreateInput, StokCabangUncheckedCreateInput>
+    /**
+     * In case the StokCabang was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<StokCabangUpdateInput, StokCabangUncheckedUpdateInput>
+  }
+
+  /**
+   * StokCabang delete
+   */
+  export type StokCabangDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+    /**
+     * Filter which StokCabang to delete.
+     */
+    where: StokCabangWhereUniqueInput
+  }
+
+  /**
+   * StokCabang deleteMany
+   */
+  export type StokCabangDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which StokCabangs to delete
+     */
+    where?: StokCabangWhereInput
+    /**
+     * Limit how many StokCabangs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * StokCabang without action
+   */
+  export type StokCabangDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StokCabang
+     */
+    select?: StokCabangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the StokCabang
+     */
+    omit?: StokCabangOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model Transfer
    */
 
@@ -148553,6 +149661,16 @@ export namespace Prisma {
   export type StokGerakScalarFieldEnum = (typeof StokGerakScalarFieldEnum)[keyof typeof StokGerakScalarFieldEnum]
 
 
+  export const StokCabangScalarFieldEnum: {
+    sku: 'sku',
+    branchId: 'branchId',
+    qty: 'qty',
+    updatedAt: 'updatedAt'
+  };
+
+  export type StokCabangScalarFieldEnum = (typeof StokCabangScalarFieldEnum)[keyof typeof StokCabangScalarFieldEnum]
+
+
   export const TransferScalarFieldEnum: {
     id: 'id',
     no: 'no',
@@ -155739,6 +156857,56 @@ export namespace Prisma {
     userId?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
     catatan?: StringNullableWithAggregatesFilter<"StokGerak"> | string | null
     at?: DateTimeWithAggregatesFilter<"StokGerak"> | Date | string
+  }
+
+  export type StokCabangWhereInput = {
+    AND?: StokCabangWhereInput | StokCabangWhereInput[]
+    OR?: StokCabangWhereInput[]
+    NOT?: StokCabangWhereInput | StokCabangWhereInput[]
+    sku?: StringFilter<"StokCabang"> | string
+    branchId?: StringFilter<"StokCabang"> | string
+    qty?: IntFilter<"StokCabang"> | number
+    updatedAt?: DateTimeFilter<"StokCabang"> | Date | string
+  }
+
+  export type StokCabangOrderByWithRelationInput = {
+    sku?: SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StokCabangWhereUniqueInput = Prisma.AtLeast<{
+    sku_branchId?: StokCabangSkuBranchIdCompoundUniqueInput
+    AND?: StokCabangWhereInput | StokCabangWhereInput[]
+    OR?: StokCabangWhereInput[]
+    NOT?: StokCabangWhereInput | StokCabangWhereInput[]
+    sku?: StringFilter<"StokCabang"> | string
+    branchId?: StringFilter<"StokCabang"> | string
+    qty?: IntFilter<"StokCabang"> | number
+    updatedAt?: DateTimeFilter<"StokCabang"> | Date | string
+  }, "sku_branchId">
+
+  export type StokCabangOrderByWithAggregationInput = {
+    sku?: SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    updatedAt?: SortOrder
+    _count?: StokCabangCountOrderByAggregateInput
+    _avg?: StokCabangAvgOrderByAggregateInput
+    _max?: StokCabangMaxOrderByAggregateInput
+    _min?: StokCabangMinOrderByAggregateInput
+    _sum?: StokCabangSumOrderByAggregateInput
+  }
+
+  export type StokCabangScalarWhereWithAggregatesInput = {
+    AND?: StokCabangScalarWhereWithAggregatesInput | StokCabangScalarWhereWithAggregatesInput[]
+    OR?: StokCabangScalarWhereWithAggregatesInput[]
+    NOT?: StokCabangScalarWhereWithAggregatesInput | StokCabangScalarWhereWithAggregatesInput[]
+    sku?: StringWithAggregatesFilter<"StokCabang"> | string
+    branchId?: StringWithAggregatesFilter<"StokCabang"> | string
+    qty?: IntWithAggregatesFilter<"StokCabang"> | number
+    updatedAt?: DateTimeWithAggregatesFilter<"StokCabang"> | Date | string
   }
 
   export type TransferWhereInput = {
@@ -165881,6 +167049,55 @@ export namespace Prisma {
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type StokCabangCreateInput = {
+    sku: string
+    branchId: string
+    qty?: number
+    updatedAt?: Date | string
+  }
+
+  export type StokCabangUncheckedCreateInput = {
+    sku: string
+    branchId: string
+    qty?: number
+    updatedAt?: Date | string
+  }
+
+  export type StokCabangUpdateInput = {
+    sku?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StokCabangUncheckedUpdateInput = {
+    sku?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StokCabangCreateManyInput = {
+    sku: string
+    branchId: string
+    qty?: number
+    updatedAt?: Date | string
+  }
+
+  export type StokCabangUpdateManyMutationInput = {
+    sku?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type StokCabangUncheckedUpdateManyInput = {
+    sku?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type TransferCreateInput = {
     id?: string
     no: string
@@ -173440,6 +174657,40 @@ export namespace Prisma {
     qty?: SortOrder
     sebelum?: SortOrder
     sesudah?: SortOrder
+  }
+
+  export type StokCabangSkuBranchIdCompoundUniqueInput = {
+    sku: string
+    branchId: string
+  }
+
+  export type StokCabangCountOrderByAggregateInput = {
+    sku?: SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StokCabangAvgOrderByAggregateInput = {
+    qty?: SortOrder
+  }
+
+  export type StokCabangMaxOrderByAggregateInput = {
+    sku?: SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StokCabangMinOrderByAggregateInput = {
+    sku?: SortOrder
+    branchId?: SortOrder
+    qty?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type StokCabangSumOrderByAggregateInput = {
+    qty?: SortOrder
   }
 
   export type TransferItemListRelationFilter = {

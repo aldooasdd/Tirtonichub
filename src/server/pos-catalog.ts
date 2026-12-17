@@ -85,7 +85,9 @@ export async function tokoGudang(): Promise<Toko[]> {
 }
 
 /** branchId = cabang mesin kasir (stok "mine"); null = tanpa cabang (dashboard). toko = pemetaan gudang dari tokoGudang (menimpa pemetaan POS). */
-export async function buildCatalog(branchId: string | null, toko: Toko[] = []): Promise<PosCatalog> {
+export async function buildCatalog(branchId: string | null, toko: Toko[] = [], opt: { pakaiHub?: boolean } = {}): Promise<PosCatalog> {
+  const { hubMulai, stokHub } = await import("@/server/stok-hub");
+  const hub = opt.pakaiHub !== false && (await hubMulai()) ? await stokHub() : null;
   const [items, details, branches, names, toko2] = await Promise.all([
     prisma.marketplaceItem.findMany({
       where: { deletedAt: null, OR: [{ localSku: { not: null } }, { sku: { not: null } }, { platform: "TOKOPEDIA" }] },
@@ -121,6 +123,13 @@ export async function buildCatalog(branchId: string | null, toko: Toko[] = []): 
       const cur = per.get(o.label) ?? { ...o, stock: 0 };
       cur.stock += w.stock;
       per.set(o.label, cur);
+    }
+    // Stok Hub aktif: stok per cabang toko dari tabel StokCabang (bukan gudang marketplace).
+    if (hub) {
+      per.clear();
+      const h = hub.get(key);
+      for (const b of branches.filter((x) => !/office/i.test(x.name)))
+        per.set(b.id, { label: b.name.split(/\s+/).pop() ?? b.name, stock: h?.get(b.id) ?? 0, mine: b.id === branchId, branchId: b.id });
     }
     const stocks = [...per.values()].sort((a, c) => Number(c.mine) - Number(a.mine) || a.label.localeCompare(c.label));
     const top = best(v);

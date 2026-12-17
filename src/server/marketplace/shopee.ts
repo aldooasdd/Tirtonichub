@@ -91,7 +91,7 @@ export type MpOrder = {
   orderSn: string;
   status: string;
   buyer: string | null;
-  items: { name: string; sku: string | null; qty: number; price: number; image?: string | null }[];
+  items: { name: string; sku: string | null; qty: number; price: number; image?: string | null; id?: string | null }[];
   total: number;
   trackingNo: string | null;
   orderedAt: Date;

@@ -422,3 +422,17 @@ export async function benarkanMassal(batas: number): Promise<{ ok: boolean; mess
   revalidatePath("/wms/opname/pasangan");
   return { ok: true, message: `${dipilih.length} pasangan ≥${Math.round(batas * 100)}% ditandai Benar. ${ringkas.length ? `Masuk opname: ${ringkas.join(" · ")}` : "Stoknya sudah sama."}` };
 }
+
+/** Boss/Admin: aktifkan stok Hub (sekali). */
+export async function mulaiStokHubAksi() {
+  const ctx = await requireWms();
+  if (!ctx.allRoles.some((r) => r === "BOSS" || r === "ADMIN")) return { ok: false, message: "Hanya Boss/Admin." };
+  const { hubMulai, mulaiStokHub } = await import("@/server/stok-hub");
+  if (await hubMulai()) return { ok: false, message: "Stok Hub sudah aktif." };
+  const { ip } = await clientMeta();
+  // Tarik ulang produk Shopee & Tokopedia bisa beberapa menit → latar belakang.
+  void mulaiStokHub()
+    .then((r) => logActivity({ ...ctx, ip }, { action: "stok_hub_mulai", entity: "StokCabang", entityId: "semua", after: r }))
+    .catch((e) => console.error("[stok hub] mulai", e));
+  return { ok: true, message: "Sedang menyiapkan stok Hub (tarik stok terbaru Shopee & Tokopedia, 1–5 menit). Muat ulang halaman ini nanti." };
+}

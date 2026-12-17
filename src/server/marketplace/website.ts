@@ -65,7 +65,7 @@ export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?:
       orderSn: o.sn,
       status: (o.kind === "preorder" ? PRE_STATUS : ORDER_STATUS)[o.status] ?? o.status,
       buyer: o.buyer,
-      items: o.items.map((i) => ({ name: i.name, sku: null, qty: i.qty, price: i.price, image: i.image })),
+      items: o.items.map((i) => ({ name: i.name, sku: null, qty: i.qty, price: i.price, image: i.image, id: i.id ?? null })),
       total: o.total,
       trackingNo: o.resi,
       recipient: o.buyer,
