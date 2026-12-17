@@ -1,7 +1,9 @@
 // Katalog barang ber-SKU + stok per cabang (gudang marketplace → cabang). Dipakai kasir /pos & Stok Gudang.
 import { prisma } from "@/server/db";
 
-export type PosProduct = { sku: string; name: string; price: number; stock: number };
+/** sumber harga: ACCURATE = harga toko resmi; WEBSITE/TOKOPEDIA/SHOPEE = belum ada di Accurate (cadangan); JASA = tetap. */
+export type SumberHarga = "ACCURATE" | "WEBSITE" | "TOKOPEDIA" | "SHOPEE" | "JASA";
+export type PosProduct = { sku: string; name: string; price: number; stock: number; sumber?: SumberHarga };
 
 // Harga toko: pakai listing Tirtonic.com dulu, lalu Tokopedia, Shopee.
 const RANK: Record<string, number> = { WEBSITE: 0, TOKOPEDIA: 1, SHOPEE: 2 };
@@ -22,12 +24,12 @@ export const cocokSku = (c: string) => [
 ];
 /** Jasa toko (tanpa stok, tanpa HPP; jurnal ke pendapatan jasa lewat kategori "Jasa" dari nama). Ubah harga di sini.
  *  ponytail: daftar tetap di kode; pindah ke tabel kalau jasa sering berubah. */
-export const JASA: PosProduct[] = [
-  { sku: "JASA-STENCIL", name: "Jasa Stencil Raket", price: 20000, stock: 0 },
-  { sku: "JASA-STRING-2K", name: "Jasa Stringing 2 Knots", price: 35000, stock: 0 },
-  { sku: "JASA-STRING-2K-BSS", name: "Jasa Stringing 2 Knots (Bawa Senar Sendiri)", price: 50000, stock: 0 },
-  { sku: "JASA-STRING-4K", name: "Jasa Stringing 4 Knots", price: 35000, stock: 0 },
-  { sku: "JASA-STRING-4K-BSS", name: "Jasa Stringing 4 Knots (Bawa Senar Sendiri)", price: 50000, stock: 0 },
+export const JASA: (PosProduct & { sumber: "JASA" })[] = [
+  { sku: "JASA-STENCIL", name: "Jasa Stencil Raket", price: 20000, stock: 0, sumber: "JASA" },
+  { sku: "JASA-STRING-2K", name: "Jasa Stringing 2 Knots", price: 35000, stock: 0, sumber: "JASA" },
+  { sku: "JASA-STRING-2K-BSS", name: "Jasa Stringing 2 Knots (Bawa Senar Sendiri)", price: 50000, stock: 0, sumber: "JASA" },
+  { sku: "JASA-STRING-4K", name: "Jasa Stringing 4 Knots", price: 35000, stock: 0, sumber: "JASA" },
+  { sku: "JASA-STRING-4K-BSS", name: "Jasa Stringing 4 Knots (Bawa Senar Sendiri)", price: 50000, stock: 0, sumber: "JASA" },
 ];
 export const jasaDari = (sku: string) => JASA.find((j) => j.sku.toLowerCase() === sku.trim().toLowerCase()) ?? null;
 
@@ -36,7 +38,13 @@ export const toProduct = (it: Item): PosProduct => ({
   name: it.localName ? `${it.localName}${it.variant ? ` - ${it.variant}` : ""}` : it.name,
   price: it.price,
   stock: it.stock,
+  sumber: (["WEBSITE", "TOKOPEDIA", "SHOPEE"].includes(it.platform) ? it.platform : "SHOPEE") as SumberHarga,
 });
+/** Harga toko Accurate (bila ada) menimpa harga listing. */
+export const pakaiHargaToko = <P extends PosProduct>(p: P, harga: Record<string, number> | undefined): P => {
+  const h = harga?.[p.sku.trim().toLowerCase()];
+  return h ? { ...p, price: h, sumber: "ACCURATE" } : p;
+};
 export const best = <T extends Item>(items: T[]): T => [...items].sort((a, b) => (RANK[a.platform] ?? 9) - (RANK[b.platform] ?? 9))[0];
 
 /** Katalog kasir: barang ber-SKU dari Produk Master (sementara, sampai SKU lengkap). Dimuat sekali,
@@ -78,7 +86,7 @@ export async function tokoGudang(): Promise<Toko[]> {
 
 /** branchId = cabang mesin kasir (stok "mine"); null = tanpa cabang (dashboard). toko = pemetaan gudang dari tokoGudang (menimpa pemetaan POS). */
 export async function buildCatalog(branchId: string | null, toko: Toko[] = []): Promise<PosCatalog> {
-  const [items, details, branches, names] = await Promise.all([
+  const [items, details, branches, names, toko2] = await Promise.all([
     prisma.marketplaceItem.findMany({
       where: { deletedAt: null, OR: [{ localSku: { not: null } }, { sku: { not: null } }, { platform: "TOKOPEDIA" }] },
       select: { platform: true, itemId: true, modelId: true, name: true, localName: true, variant: true, sku: true, localSku: true, price: true, stock: true, image: true, whStock: true },
@@ -86,6 +94,7 @@ export async function buildCatalog(branchId: string | null, toko: Toko[] = []): 
     prisma.marketplaceProduct.findMany({ select: { platform: true, productId: true, images: true } }),
     prisma.branch.findMany({ select: { id: true, name: true, warehouseIds: true } }),
     warehouseNames().catch(() => new Map<string, string>()),
+    import("@/server/pos-harga").then((m) => m.hargaToko()).catch(() => null),
   ]);
   // Gudang → nama cabang pemiliknya (atau nama gudang bila belum dipetakan).
   const owner = new Map<string, { label: string; mine: boolean; branchId: string | null }>();
@@ -117,7 +126,7 @@ export async function buildCatalog(branchId: string | null, toko: Toko[] = []): 
     const top = best(v);
     const mine = stocks.find((x) => x.mine);
     list.push({
-      ...toProduct(top),
+      ...pakaiHargaToko(toProduct(top), toko2?.harga),
       key,
       stock: mine ? mine.stock : stocks.length ? stocks.reduce((n, x) => n + x.stock, 0) : top.stock,
       variant: top.variant,
