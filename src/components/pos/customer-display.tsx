@@ -14,7 +14,9 @@ export const DISPLAY_CHANNEL = "tirtonic-pos-layar";
 /** QR Midtrans: gambar (Core API) atau halaman Snap (iframe, Snap mengizinkan disematkan). */
 export function QrisView({ url, kecil = false }: { url: string; kecil?: boolean }) {
   if (url.includes("/snap/"))
-    return <iframe src={url} title="QRIS" className={`rounded-lg border bg-white ${kecil ? "h-[480px] w-[320px]" : "h-[620px] w-[400px]"}`} />;
+    // sandbox tanpa allow-top-navigation: halaman Snap (tombol "Cek status" / tutup otomatis setelah lunas) tidak boleh
+    // mengalihkan seluruh halaman kasir → dulu kasir termuat ulang, keranjang & nota QRIS hilang
+    return <iframe src={url} title="QRIS" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className={`rounded-lg border bg-white ${kecil ? "h-[480px] w-[320px]" : "h-[620px] w-[400px]"}`} />;
   // eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans
   return <img src={url} alt="QRIS" className={`rounded-lg border bg-white ${kecil ? "h-40 w-40 p-1" : "h-72 w-72 p-2"}`} />;
 }
