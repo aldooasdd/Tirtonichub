@@ -93,12 +93,22 @@ export async function gowaText(to: string, message: string, replyTo?: string, me
 export async function gowaFile(to: string, caption: string, data: ArrayBuffer, name: string, type = "application/pdf", conf?: GowaConf): Promise<string | null> {
   const base = conf ? conf.base?.replace(/\/$/, "") : gowaBase();
   if (!base) return null;
-  const fd = new FormData();
-  fd.set("phone", tujuan(to));
-  fd.set("caption", caption);
-  fd.set("file", new Blob([data], { type }), name);
-  const res = await fetch(`${base}/send/file`, { method: "POST", headers: gowaAuth(conf ? conf.auth : process.env.GOWA_BASIC_AUTH), body: fd, signal: AbortSignal.timeout(60000) }).catch(() => null);
-  return idPesan(res);
+  const auth = gowaAuth(conf ? conf.auth : process.env.GOWA_BASIC_AUTH);
+  const kirim = () => {
+    const fd = new FormData();
+    fd.set("phone", tujuan(to));
+    fd.set("caption", caption);
+    fd.set("file", new Blob([data], { type }), name);
+    return fetch(`${base}/send/file`, { method: "POST", headers: auth, body: fd, signal: AbortSignal.timeout(60000) }).catch(() => null);
+  };
+  const res = await kirim();
+  const id = await idPesan(res);
+  if (id) return id;
+  // sesi GOWA putus ("not connect … reconnect") → sambung ulang sekali lalu kirim lagi
+  console.error("[gowa] kirim file gagal", base, res?.status ?? "tanpa respons", res ? (await res.text().catch(() => "")).slice(0, 200) : "");
+  await fetch(`${base}/app/reconnect`, { headers: auth, signal: AbortSignal.timeout(20000) }).catch(() => null);
+  await new Promise((r) => setTimeout(r, 4000));
+  return idPesan(await kirim());
 }
 
 /** JID grup WA dari nama (tidak peka huruf besar). null = tidak ketemu / GOWA mati. */

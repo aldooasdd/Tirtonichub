@@ -385,14 +385,19 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   };
   void (async () => {
     const cs = (await import("@/server/gowa-inbox")).gowaAkun().find((a) => /customer\s*care/i.test(a.label));
-    if (!cs) return kirimTeks();
     const { buatStrukPdf } = await import("@/server/struk-pdf");
     const pdf = await buatStrukPdf({
       notaNo, soldAt, cabang: branch.name, alamat: branch.address, kasir: cashier.fullName, phone,
       lines: k.lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })), sub: k.sub, potong, total, pays: payments, change, points,
     });
-    const ok = await gowaFile(phone, `Nota ${notaNo} - Total ${rpx(total)}\nTerima kasih sudah belanja di Tirtonic!`, pdf.slice().buffer as ArrayBuffer, `Nota-${notaNo}.pdf`, "application/pdf", { base: cs.base, auth: cs.auth });
-    if (!ok) kirimTeks();
+    const caption = `Nota ${notaNo} - Total ${rpx(total)}\nTerima kasih sudah belanja di Tirtonic!`;
+    const buf = pdf.slice().buffer as ArrayBuffer;
+    // Customer Care (sambung ulang + coba lagi di gowaFile) → gagal: lewat WA Tirtonichub → gagal: teks n8n
+    const ok = (cs ? await gowaFile(phone, caption, buf, `Nota-${notaNo}.pdf`, "application/pdf", { base: cs.base, auth: cs.auth }) : null) || (await gowaFile(phone, caption, buf, `Nota-${notaNo}.pdf`));
+    if (!ok) {
+      console.error("[pos] nota WA gagal lewat GOWA", notaNo);
+      kirimTeks();
+    }
   })().catch((e) => (console.error("[pos] nota pdf", e), kirimTeks()));
   // Langsung masuk jurnal (posting aman diulang; malam tetap diposting ulang). Belum ada neraca awal → diam.
   if (tanpaAcc(branch.name))
