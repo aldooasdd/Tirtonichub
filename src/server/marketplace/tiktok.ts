@@ -82,7 +82,7 @@ export async function tiktokOrders(token: string, cipher: string, from: Date): P
         create_time: number;
         update_time: number;
         payment?: { total_amount?: string };
-        line_items?: { product_name: string; sku_name?: string; seller_sku?: string; sale_price?: string; sku_image?: string }[];
+        line_items?: { product_name: string; sku_name?: string; seller_sku?: string; sku_id?: string; sale_price?: string; sku_image?: string }[];
       }[];
       next_page_token?: string;
     }>("/order/202309/orders/search", {
@@ -100,7 +100,7 @@ export async function tiktokOrders(token: string, cipher: string, from: Date): P
         const k = `${name}|${li.seller_sku ?? ""}`;
         const cur = items.get(k);
         if (cur) cur.qty += 1;
-        else items.set(k, { name, sku: li.seller_sku || null, qty: 1, price: n(li.sale_price), image: li.sku_image || null });
+        else items.set(k, { name, sku: li.seller_sku || (li.sku_id ? `TT-${li.sku_id}` : null), qty: 1, price: n(li.sale_price), image: li.sku_image || null });
       }
       out.push({
         orderSn: o.id,

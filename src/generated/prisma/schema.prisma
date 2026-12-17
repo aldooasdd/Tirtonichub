@@ -1441,6 +1441,17 @@ model StokGerak {
   @@index([refType, refId])
 }
 
+/// Stok Hub per SKU per cabang (sumber kebenaran setelah "Mulai stok Hub"). sku = huruf kecil.
+/// Kasir pakai stok cabangnya; marketplace & tirtonic.com tayang total semua cabang.
+model StokCabang {
+  sku       String
+  branchId  String
+  qty       Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([sku, branchId])
+}
+
 /// Transfer barang antar cabang (WMS). Kirim → stok asal −qty (TRANSFER_KELUAR); terima → stok tujuan +qtyTerima (TRANSFER_MASUK).
 model Transfer {
   id         String         @id @default(cuid())

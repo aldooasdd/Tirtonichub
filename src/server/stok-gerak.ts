@@ -3,6 +3,7 @@
 import { prisma } from "@/server/db";
 import { tokoGudang } from "@/server/pos-catalog";
 import { aturStokCabang, type Result } from "@/server/pos-stock";
+import { dorongTotal, hubMulai, ubahStok } from "@/server/stok-hub";
 
 export const JENIS: Record<string, string> = {
   TERIMA: "Barang masuk",
@@ -13,29 +14,39 @@ export const JENIS: Record<string, string> = {
   RETUR_BELI: "Retur ke supplier",
   PENYESUAIAN: "Penyesuaian",
   JUAL_POS: "Terjual (kasir)",
+  JUAL_ONLINE: "Terjual (online)",
+  BATAL_ONLINE: "Batal (online)",
 };
 
 // Tokopedia boleh gagal (owner: "tokopedia biarin aja yang penting semuanya live"): gerak dianggap gagal hanya bila
 // tak ada listing yang berhasil, atau Shopee yang gagal.
-const isGagal = (rs: { platform: string; error?: string | null }[]) => !rs.some((r) => !r.error) || rs.some((r) => r.error && r.platform !== "TOKOPEDIA");
+// Stok Hub aktif: stok sudah benar di Hub; gagal = hanya bila Shopee / web menolak (tanpa listing = bukan gagal).
+const isGagal = (rs: { platform: string; error?: string | null }[], hub = false) =>
+  hub ? rs.some((r) => r.error && r.platform !== "TOKOPEDIA") : !rs.some((r) => !r.error) || rs.some((r) => r.error && r.platform !== "TOKOPEDIA");
 
 type Dasar = { sku: string; nama?: string | null; branchId: string; jenis: string; refType?: string; refId?: string; userId?: string | null; catatan?: string | null };
 
 /** Tulis gerak saja (stok marketplace sudah diubah di tempat lain, mis. kasir). */
-export async function tulisGerak(g: Dasar & { qty: number; results: Result[]; sebelum?: number | null; sesudah?: number | null }) {
+export async function tulisGerak(g: Dasar & { qty: number; results: Result[]; sebelum?: number | null; sesudah?: number | null; hub?: boolean }) {
   const ok = g.results.find((r) => !r.error && r.before != null);
   return prisma.stokGerak.create({
     data: {
       sku: g.sku, nama: g.nama ?? null, branchId: g.branchId, qty: g.qty, jenis: g.jenis, refType: g.refType ?? null, refId: g.refId ?? null,
       sebelum: g.sebelum ?? ok?.before ?? null, sesudah: g.sesudah ?? ok?.after ?? null,
       sinkron: g.results.map((r) => ({ platform: r.platform, warehouse: r.warehouse, before: r.before ?? null, after: r.after ?? null, error: r.error ?? null })),
-      gagal: isGagal(g.results), userId: g.userId ?? null, catatan: g.catatan ?? null,
+      gagal: isGagal(g.results, g.hub ?? !!(await hubMulai())), userId: g.userId ?? null, catatan: g.catatan ?? null,
     },
   });
 }
 
 /** Catat gerak + terapkan ke gudang marketplace cabang. qty = delta; set = angka absolut (hanya PENYESUAIAN). */
 export async function catatGerak(g: Dasar & ({ qty: number; set?: undefined } | { set: number; qty?: undefined })) {
+  if (await hubMulai()) {
+    const s = await ubahStok(g.sku, g.branchId, g.set != null ? { set: g.set } : { qty: g.qty! });
+    const results = await dorongTotal(g.sku);
+    const gerak = await tulisGerak({ ...g, qty: s.sesudah - s.sebelum, results, ...s, hub: true });
+    return { gerak, results, ok: !gerak.gagal };
+  }
   const t = (await tokoGudang()).find((x) => x.id === g.branchId);
   const results = t?.keys.length ? await aturStokCabang(g.sku, t.keys, g.set != null ? () => g.set! : (b) => b + g.qty!) : [];
   const ok = results.find((r) => !r.error && r.before != null);
@@ -50,6 +61,13 @@ type Sinkron = { platform: string; warehouse: string; before: number | null; aft
 export async function ulangGerak(id: string) {
   const g = await prisma.stokGerak.findUnique({ where: { id } });
   if (!g || !g.gagal) return { ok: true, message: "Sudah tersinkron." };
+  if (await hubMulai()) {
+    // Stok Hub sudah benar; cukup kirim ulang total ke listing.
+    const res = await dorongTotal(g.sku);
+    const gagal = isGagal(res, true);
+    await prisma.stokGerak.update({ where: { id }, data: { sinkron: res.map((r) => ({ platform: r.platform, warehouse: r.warehouse, before: r.before ?? null, after: r.after ?? null, error: r.error ?? null })), gagal } });
+    return { ok: !gagal, message: gagal ? `Masih gagal: ${res.filter((r) => r.error).map((r) => `${r.platform} ${r.error}`).join(" · ")}` : "Sinkron berhasil." };
+  }
   const t = (await tokoGudang()).find((x) => x.id === g.branchId);
   if (!t?.keys.length) return { ok: false, message: "Cabang ini belum punya gudang marketplace." };
   const lama = (g.sinkron as Sinkron | null) ?? [];

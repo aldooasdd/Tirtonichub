@@ -141,7 +141,10 @@ async function upsertOrders(platform: Platform, shopId: string, orders: MpOrder[
       orderedAt: o.orderedAt,
       updatedAtMp: o.updatedAt,
     };
-    await prisma.marketplaceOrder.upsert({ where: { platform_orderSn: { platform, orderSn: o.orderSn } }, create: { platform, orderSn: o.orderSn, ...data }, update: data });
+    const row = await prisma.marketplaceOrder.upsert({ where: { platform_orderSn: { platform, orderSn: o.orderSn } }, create: { platform, orderSn: o.orderSn, ...data }, update: data });
+    // Stok Hub: potong stok cabang (sekali) / kembalikan saat batal.
+    if (shopId !== DEMO)
+      await import("@/server/stok-hub").then((m) => m.stokPesanan({ platform, orderSn: o.orderSn, status: o.status, orderedAt: o.orderedAt, items: o.items, branchId: row.branchId })).catch((e) => console.error("[stok hub] pesanan", platform, o.orderSn, e));
     if (shopId === DEMO && o.status === "COMPLETED") {
       const amount = Math.round(o.total * (1 - FEE_RATE));
       await prisma.marketplaceOrder.update({ where: { platform_orderSn: { platform, orderSn: o.orderSn } }, data: { netAmount: amount } });
@@ -508,7 +511,11 @@ export async function autoSyncTick() {
       if (withItems) await syncItems(p).catch((e) => console.error(`[auto-sync] ${p} produk:`, e instanceof Error ? e.message : e));
     }
     await (await import("./nota-otomatis")).notaOtomatis().catch((e) => console.error("[nota-otomatis]", e instanceof Error ? e.message : e));
-    if (withItems) await stokWebIkutTokopedia().catch((e) => console.error("[auto-sync] stok web:", e instanceof Error ? e.message : e));
+    // Stok Hub aktif: semua listing ikut total Hub; belum aktif: web ikut Tokopedia (cara lama).
+    if (withItems) {
+      const { hubMulai, dorongSemua } = await import("@/server/stok-hub");
+      await ((await hubMulai()) ? dorongSemua() : stokWebIkutTokopedia()).catch((e) => console.error("[auto-sync] stok:", e instanceof Error ? e.message : e));
+    }
     // Tiap jam (bareng sinkron produk): berat produk → tirtonic.com untuk hitung ongkir.
     if (withItems) {
       const { pushWeightsToWebCore } = await import("./website-import"); // dinamis: hindari import melingkar

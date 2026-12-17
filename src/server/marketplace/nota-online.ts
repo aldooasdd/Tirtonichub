@@ -76,6 +76,7 @@ export async function balasanGrup(p: Any): Promise<boolean> {
   }
   const n = await prisma.marketplaceOrder.updateMany({ where: { platform, orderSn }, data: { branchId: cabang.id, notaAt: null } });
   if (n.count) {
+    await import("@/server/stok-hub").then((m) => m.pindahCabangPesanan(platform, orderSn, cabang.id)).catch((e) => console.error("[stok hub] pindah cabang", e));
     const tag = await nomorShift(cabang.id).catch(() => []);
     await gowaText(r.chat, `✅ ${NAMA[platform] ?? platform} ${orderSn} disiapkan *${cabang.name}*.\nSilakan cetak nota di POS ${cabang.name} (tombol *Nota online*).${tag.length ? "\n" + tag.map((t) => "@" + t).join(" ") : ""}`, r.id, tag).catch(() => null);
   }

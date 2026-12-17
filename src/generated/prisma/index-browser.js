@@ -1131,6 +1131,13 @@ exports.Prisma.StokGerakScalarFieldEnum = {
   at: 'at'
 };
 
+exports.Prisma.StokCabangScalarFieldEnum = {
+  sku: 'sku',
+  branchId: 'branchId',
+  qty: 'qty',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.TransferScalarFieldEnum = {
   id: 'id',
   no: 'no',
@@ -1779,6 +1786,7 @@ exports.Prisma.ModelName = {
   InboxSelesai: 'InboxSelesai',
   ChatAlert: 'ChatAlert',
   StokGerak: 'StokGerak',
+  StokCabang: 'StokCabang',
   Transfer: 'Transfer',
   TransferItem: 'TransferItem',
   Opname: 'Opname',
