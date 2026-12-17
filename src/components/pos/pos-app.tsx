@@ -110,6 +110,32 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
     return () => clearInterval(h);
   }, [versi]);
   const cid = useRef(""); // id transaksi (dibuat saat masuk bayar): kirim ulang → server tidak bikin nota dobel
+  // QRIS yang sedang ditunggu disimpan di perangkat: halaman termuat ulang (apa pun sebabnya) → kasir, keranjang &
+  // QRIS kembali ke layar bayar, cek lunas lanjut, nota tetap tersimpan.
+  const pulihRef = useRef(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const s = JSON.parse(localStorage.getItem("pos:qris") ?? "null") as { at: number; userId: string; order: Order; qris: Qris; cid: string } | null;
+        const u = s && Date.now() - s.at < 30 * 60_000 ? users.find((x) => x.id === s.userId) : undefined;
+        if (s && u) {
+          setUser(u);
+          setOrder(s.order);
+          setMethod("QRIS");
+          setQris({ ...s.qris, status: "PENDING" }); // cek ulang → sudah lunas = nota langsung tersimpan
+          cid.current = s.cid;
+          setStage("pay");
+        }
+      } catch {}
+      pulihRef.current = true;
+    }, 0);
+    return () => clearTimeout(t);
+  }, [users]);
+  useEffect(() => {
+    if (!pulihRef.current) return;
+    if (stage === "pay" && method === "QRIS" && qris && user) localStorage.setItem("pos:qris", JSON.stringify({ at: Date.now(), userId: user.id, order, qris, cid: cid.current }));
+    else localStorage.removeItem("pos:qris");
+  }, [stage, method, qris, order, user]);
   // Antrean transaksi offline: dikirim ulang tiap 20 detik sampai server terhubung lagi.
   const [tunda, setTunda] = useState<Antrian<Parameters<typeof posSave>[0]>[]>([]);
   useEffect(() => {
