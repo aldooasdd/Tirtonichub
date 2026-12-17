@@ -53,8 +53,8 @@ export function ProdukPos({ rows }: { rows: Row[] }) {
         <table className="w-full text-14">
           <thead><tr className="border-b text-left text-12 text-muted-foreground"><th className="px-3 py-2 font-medium">Barang</th><th className="px-3 py-2 font-medium">SKU</th><th className="px-3 py-2 text-right font-medium">Harga kasir</th><th className="px-3 py-2 font-medium">Sumber</th></tr></thead>
           <tbody>
-            {shown.slice(0, 300).map((r) => (
-              <tr key={r.sku} className="border-b last:border-0">
+            {shown.map((r) => (
+              <tr key={r.sku} className="border-b last:border-0 [content-visibility:auto] [contain-intrinsic-size:auto_36px]">
                 <td className="px-3 py-1.5">{r.name}</td>
                 <td className="px-3 py-1.5 font-mono text-12 text-muted-foreground">{r.sku}</td>
                 <td className="px-3 py-1.5 text-right tabular-nums">{rp(r.price)}</td>
@@ -63,7 +63,6 @@ export function ProdukPos({ rows }: { rows: Row[] }) {
             ))}
           </tbody>
         </table>
-        {shown.length > 300 && <p className="border-t px-3 py-2 text-12 text-muted-foreground">Menampilkan 300 dari {shown.length.toLocaleString("id-ID")} — persempit dengan cari / filter.</p>}
       </div>
     </div>
   );
