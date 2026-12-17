@@ -82,3 +82,18 @@ async function nomorBaruDok(prefix: string, hitung: (awal: string) => Promise<nu
   const awal = nomorDok(prefix, new Date(), 0).slice(0, -3);
   return nomorDok(prefix, new Date(), (await hitung(awal)) + 1);
 }
+
+// Snapshot stok Accurate + pasangan nama yang ragu disimpan di AkSetting "stok:accurate" (tanpa tabel baru).
+// ponytail: 1 JSON, tulis-timpa; dua orang klik bersamaan bisa saling timpa status — pindah ke tabel kalau dipakai rutin.
+export type Pasangan = { kode: string; acc: string; sku: string; hub: string; skor: number; status: "CEK" | "OK" | "SALAH" };
+export type StokAccurate = { per: string; qty: Record<string, Record<string, number>>; pasangan: Pasangan[] };
+export const KUNCI_STOK = "stok:accurate";
+export async function bacaStokAccurate(): Promise<StokAccurate | null> {
+  const r = await prisma.akSetting.findUnique({ where: { key: KUNCI_STOK } });
+  return r ? (JSON.parse(r.value) as StokAccurate) : null;
+}
+export async function simpanStokAccurate(v: StokAccurate) {
+  const value = JSON.stringify(v);
+  await prisma.akSetting.upsert({ where: { key: KUNCI_STOK }, create: { key: KUNCI_STOK, value }, update: { value } });
+}
+
