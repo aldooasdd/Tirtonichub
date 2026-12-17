@@ -11,6 +11,7 @@ import { statusLabel } from "@/lib/channel-status";
 import { sisa24, sla } from "@/lib/inbox-satu";
 import { KomentarIg } from "@/components/channel/komentar-ig";
 import { BuatPesanan } from "@/components/channel/buat-pesanan";
+import { BlibliChat } from "@/components/channel/blibli-chat";
 import { AksiPesan, Catatan, Composer, InboxLive, KeBawah, type Pesan } from "@/components/channel/inbox";
 
 type SP = { s?: string; f?: string; q?: string; c?: string; m?: string };
@@ -158,6 +159,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const canTpl = ctx.allRoles.some(can.manageChannel);
   const KOM = { id: "IGK", label: "Komentar IG", warna: "pink" as Warna };
   const komentar = canTpl && sp.s === "IGK";
+  const blibli = sp.s === "BLIBLI" && src.has("BLIBLI");
 
   return (
     <div className="space-y-3">
@@ -195,7 +197,16 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             <KomentarIg m={sp.m} postHref={(id) => href({ m: id })} />
           </div>
         )}
-        {!komentar && <>
+        {blibli && (
+          <div className="flex min-h-0 min-w-0 flex-col md:col-span-2 xl:col-span-3">
+            <div className="flex items-center gap-2 border-b px-3 py-2 text-12 text-muted-foreground">
+              <Link href={href({ s: undefined })} className="font-medium text-foreground md:hidden">← Semua chat</Link>
+              <span>Chat Blibli resmi (Seller Center). Balas langsung di sini; belum ikut daftar &quot;Belum dibalas&quot;.</span>
+            </div>
+            <div className="min-h-0 flex-1"><BlibliChat /></div>
+          </div>
+        )}
+        {!komentar && !blibli && <>
         {/* Daftar chat */}
         <div className={`min-h-0 flex-col border-r ${aktif ? "hidden md:flex" : "flex"}`}>
           <form className="space-y-2 border-b p-2">

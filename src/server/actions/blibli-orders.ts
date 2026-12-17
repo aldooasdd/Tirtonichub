@@ -4,7 +4,7 @@ import { prisma } from "@/server/db";
 import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
-import { blibliBuatPaket, blibliLabel } from "@/server/marketplace/blibli";
+import { blibliBuatPaket, blibliChatUrl, blibliLabel } from "@/server/marketplace/blibli";
 
 type Res<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; message: string };
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Gagal.");
@@ -40,6 +40,16 @@ export async function blibliLabelPdf(id: string): Promise<Res<string>> {
     const o = await order(id);
     if (!o.packageId) throw new Error("Paket belum ada. Klik Atur kirim dulu.");
     return { ok: true, data: Buffer.from(await blibliLabel(o.packageId)).toString("base64") };
+  } catch (e) {
+    return { ok: false, message: errMsg(e) };
+  }
+}
+
+/** Inbox: URL iframe chat Blibli (token sekali pakai, dibuat di server). */
+export async function blibliChat(): Promise<Res<string>> {
+  await requireMenu("inbox", "view");
+  try {
+    return { ok: true, data: await blibliChatUrl() };
   } catch (e) {
     return { ok: false, message: errMsg(e) };
   }

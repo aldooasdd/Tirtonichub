@@ -56,11 +56,12 @@ export async function muatInbox(userId: string, src?: string): Promise<{ sumber:
   // Sumber dipilih (IG / FB / satu nomor WA) → 300 chat terbaru sumber itu saja, supaya tidak tertutup chat WA yang ramai.
   const filter =
     src === "IG" || src === "FB" ? { channel: src } : src?.startsWith("wa:") ? { channel: "WA", accountId: src.slice(3) } : src?.startsWith("gowa:") ? { channel: "WA", accountId: src } : { channel: { not: "IGK" } }; // komentar IG punya menu sendiri
-  const [threads, labels, shopee, tokped] = await Promise.all([
+  const [threads, labels, shopee, tokped, blibli] = await Promise.all([
     prisma.inboxThread.findMany({ where: filter, orderBy: { lastAt: "desc" }, take: src ? 300 : 200 }),
     waLabels(),
     activeShop("SHOPEE"),
     activeShop("TOKOPEDIA"),
+    activeShop("BLIBLI"),
   ]);
   const ids = threads.map((t) => t.id);
   const [last, lastOut, mp, orders] = await Promise.all([
@@ -126,6 +127,8 @@ export async function muatInbox(userId: string, src?: string): Promise<{ sumber:
     ...waMeta.map((id) => ({ id: `wa:${id}`, label: `WA ${labels.get(id) ?? id.slice(-4)}`, grup: "WHATSAPP" as const, warna: "emerald" as Warna })),
     ...(shopee && shopee.shopId !== DEMO ? [{ id: "SHOPEE", label: "Shopee", grup: "MARKETPLACE" as const, warna: "orange" as Warna }] : []),
     ...(tokped && tokped.shopId !== DEMO ? [{ id: "TOKOPEDIA", label: "Tokopedia", grup: "MARKETPLACE" as const, warna: "green" as Warna }] : []),
+    // Blibli: chat hanya lewat iframe Seller Center (tidak masuk daftar chat gabungan).
+    ...(blibli && blibli.shopId !== DEMO ? [{ id: "BLIBLI", label: "Blibli", grup: "MARKETPLACE" as const, warna: "blue" as Warna }] : []),
     { id: "IG", label: "DM Instagram", grup: "SOSIAL", warna: "pink" },
     { id: "FB", label: "Facebook", grup: "SOSIAL", warna: "blue" },
   ];
