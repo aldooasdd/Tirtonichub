@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireWms } from "@/server/auth/rbac";
 import { catatGerak, ulangGerak } from "@/server/stok-gerak";
 import { prisma } from "@/server/db";
-import { bacaKode, bacaStokAccurate, katalogWms, KUNCI_STOK, lupakanKatalog, simpanStokAccurate, type Pasangan, simpanDokDb, type DokInput, type HasilScan } from "@/server/wms";
+import { bacaKode, bacaStokAccurate, opnameJalan, terapkanOpname, katalogWms, KUNCI_STOK, lupakanKatalog, simpanStokAccurate, type Pasangan, simpanDokDb, type DokInput, type HasilScan } from "@/server/wms";
 import { gabungSku, nomorDok, statusTerima } from "@/lib/wms";
 import { notifyAdmins, notifyBosses, notifyRole } from "@/server/notify";
 import { logActivity } from "@/server/activity-log";
@@ -247,18 +247,19 @@ export async function putusOpname(id: string, aksi: "SETUJU" | "TOLAK" | "BATAL"
   }
   const r = await prisma.opname.updateMany({ where: { id, status: "MENUNGGU" }, data: { status: "DISETUJUI", disetujuiBy: ctx.userId, disetujuiAt: new Date() } });
   if (!r.count) return { ok: false, message: "Opname tidak sedang menunggu." };
-  const o = await prisma.opname.findUniqueOrThrow({ where: { id }, include: { items: true } });
-  const gagal: string[] = [];
-  // ponytail: delta dari snapshot (bukan angka absolut) supaya penjualan selama menghitung tidak hilang. Batas: barang terjual tapi ikut terhitung → selisih semu; hitung saat toko tutup.
-  for (const i of o.items.filter((x) => x.fisik !== x.sistem && (o.cakupan === "SEMUA" || x.dihitung))) {
-    const g = await catatGerak({ sku: i.sku, nama: i.nama, branchId: o.branchId, jenis: "OPNAME", qty: i.fisik - i.sistem, refType: "OPNAME", refId: o.no, userId: ctx.userId, catatan: `sistem ${i.sistem}, fisik ${i.fisik}` });
-    if (!g.ok) gagal.push(i.nama);
-  }
-  await logActivity({ ...ctx, ip }, { action: "wms_opname_setuju", entity: "Opname", entityId: id, after: { gagal } });
-  lupakanKatalog();
+  void terapkanOpname(id, ctx.userId).catch(() => {});
+  await logActivity({ ...ctx, ip }, { action: "wms_opname_setuju", entity: "Opname", entityId: id });
   revalidatePath(`/wms/opname/${id}`);
-  revalidatePath("/wms/kartu-stok");
-  return { ok: !gagal.length, message: gagal.length ? `Disetujui. ${gagal.length} barang gagal disinkron, ulangi dari Kartu Stok (filter Gagal sinkron).` : "Disetujui. Stok marketplace cabang sudah disesuaikan." };
+  return { ok: true, message: "Disetujui. Stok sedang disesuaikan ke Shopee & Tokopedia di latar belakang — lihat progres di halaman ini." };
+}
+
+/** Boss/Admin: lanjutkan penerapan opname yang terhenti (hanya barang yang belum diterapkan). */
+export async function lanjutkanOpname(id: string) {
+  const ctx = await requireWms();
+  if (!ctx.allRoles.some((r) => r === "BOSS" || r === "ADMIN")) return { ok: false, message: "Hanya Boss/Admin." };
+  if (opnameJalan(id)) return { ok: true, message: "Masih berjalan." };
+  void terapkanOpname(id, ctx.userId).catch(() => {});
+  return { ok: true, message: "Dilanjutkan di latar belakang." };
 }
 
 // --- Cek packing ---

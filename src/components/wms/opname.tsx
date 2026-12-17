@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ScanInput } from "./scan-input";
 import { isEpc } from "@/lib/wms";
-import { ajukanOpname, buatOpname, imporStokAccurate, opnameAsing, opnameHitung, opnameSet, putusOpname, type BarisOpname } from "@/server/actions/wms";
+import { ajukanOpname, buatOpname, imporStokAccurate, lanjutkanOpname, opnameAsing, opnameHitung, opnameSet, putusOpname, type BarisOpname } from "@/server/actions/wms";
 
 const rp = (n: number) => `${n < 0 ? "−" : n > 0 ? "+" : ""}Rp${Math.abs(n).toLocaleString("id-ID")}`;
 
@@ -156,5 +156,30 @@ export function ImporStokAccurate() {
       <button disabled={pending} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Memproses…" : "Impor"}</button>
       {msg && <p className={`w-full ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.message}</p>}
     </form>
+  );
+}
+
+/** Progres penerapan opname yang disetujui: muat ulang otomatis tiap 10 detik selama berjalan. */
+export function OpnameProgres(p: { id: string; no: string; perlu: number; masuk: number; gagal: number; jalan: boolean; bolehLanjut: boolean }) {
+  const router = useRouter();
+  const [msg, setMsg] = useState("");
+  const [pending, start] = useTransition();
+  const selesai = p.masuk >= p.perlu;
+  useEffect(() => {
+    if (!p.jalan) return;
+    const t = setInterval(() => router.refresh(), 10_000);
+    return () => clearInterval(t);
+  }, [p.jalan, router]);
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-14">
+      <p className="flex-1">
+        Stok diterapkan <b>{p.masuk}</b> dari {p.perlu} barang{p.gagal ? <> · <span className="text-destructive">{p.gagal} gagal sinkron ke marketplace</span> (<Link href={`/wms/kartu-stok?gagal=1`} className="underline">Kartu Stok → Gagal sinkron</Link>)</> : null}
+        {p.jalan ? " · sedang berjalan…" : selesai ? " · selesai" : " · terhenti"}
+      </p>
+      {!p.jalan && !selesai && p.bolehLanjut && (
+        <button disabled={pending} onClick={() => start(async () => { setMsg((await lanjutkanOpname(p.id)).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Lanjutkan</button>
+      )}
+      {msg && <span className="w-full text-muted-foreground">{msg}</span>}
+    </div>
   );
 }
