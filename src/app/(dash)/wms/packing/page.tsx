@@ -7,7 +7,7 @@ import { CetakButton } from "@/components/wms/cetak";
 import { CekPacking, type OrderPack } from "@/components/wms/packing";
 
 const SIAP = ["AWAITING_SHIPMENT", "READY_TO_SHIP", "RETRY_SHIP", "PROCESSED", "AWAITING_COLLECTION"];
-const PLAT: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
+const PLAT: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 type Item = { name: string; sku: string | null; qty: number; image?: string | null };
 
 /** Picklist + cek packing pesanan marketplace yang siap dikirim. Alur kirim/resi marketplace tidak diubah. */

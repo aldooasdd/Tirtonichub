@@ -6,7 +6,7 @@ import { prisma } from "@/server/db";
 
 const MULAI = new Date("2026-12-15T17:00:00Z"); // 16 Des 2026 00.00 WIB
 export const BATAL = ["UNPAID", "CANCELLED", "IN_CANCEL", "PENDING", "WAITING_PAYMENT", "EXPIRED", "FAILED"];
-export const NAMA_MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
+export const NAMA_MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website", BLIBLI: "Blibli" };
 const tglWib = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 
 let jalan = false;

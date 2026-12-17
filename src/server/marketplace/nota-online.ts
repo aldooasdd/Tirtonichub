@@ -57,7 +57,7 @@ async function nomorShift(branchId: string): Promise<string[]> {
 
 // ponytail: cabang yang belum ikut nota online; hapus dari regex saat Semarang siap.
 const NONAKTIF = /semarang|office|kantor|gudang/i; // office/gudang bukan toko
-const NAMA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
+const NAMA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website", BLIBLI: "Blibli" };
 
 /** Reply admin di grup → tetapkan cabang pesanan. true = ditangani. */
 export async function balasanGrup(p: Any): Promise<boolean> {

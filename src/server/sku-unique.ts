@@ -1,7 +1,7 @@
 // Rule: 1 SKU = 1 varian per toko. Toko lain boleh pakai SKU yang sama (barang fisik sama di Shopee/Tokopedia/Tirtonic.com).
 import { prisma } from "@/server/db";
 
-const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
+const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 
 const DALAM_DAFTAR = "varian lain di daftar ini";
 

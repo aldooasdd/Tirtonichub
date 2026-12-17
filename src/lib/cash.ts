@@ -250,6 +250,7 @@ export async function loadBranchSalesTrends(now = new Date()): Promise<SalesTren
     { id: "SHOPEE", name: "Shopee" },
     { id: "TOKOPEDIA", name: "Tokopedia" },
     { id: "WEBSITE", name: "Website" },
+    { id: "BLIBLI", name: "Blibli" },
   ];
   const branches = [...branchRows, ...online];
   const wibOf = (d: Date) => new Date(d.getTime() + 7 * 3600_000);

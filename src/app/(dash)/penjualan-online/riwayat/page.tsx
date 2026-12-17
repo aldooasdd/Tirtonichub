@@ -73,7 +73,7 @@ export default async function RiwayatPenjualanPage({ searchParams }: { searchPar
   // Online: marketplace dari no. pesanan (MarketplaceOrder) atau teks pembayaran.
   const sns = online.map((r) => r.notaNo).filter((x): x is string => !!x);
   const mpOrder = new Map((sns.length ? await prisma.marketplaceOrder.findMany({ where: { orderSn: { in: sns } }, select: { orderSn: true, platform: true } }) : []).map((o) => [o.orderSn, o.platform]));
-  const LABEL_MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
+  const LABEL_MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website", BLIBLI: "Blibli" };
   const marketplace = (r: (typeof online)[number]) => {
     const p = r.notaNo ? mpOrder.get(r.notaNo) : undefined;
     if (p) return LABEL_MP[p] ?? p;

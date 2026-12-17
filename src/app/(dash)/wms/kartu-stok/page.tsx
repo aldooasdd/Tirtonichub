@@ -9,7 +9,7 @@ import { ulangSinkron, ulangSinkronSemua } from "@/server/actions/wms";
 type SP = { q?: string; b?: string; j?: string; from?: string; to?: string; gagal?: string };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const wib = (d: Date) => d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" });
-const PLAT: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia" };
+const PLAT: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 type Sinkron = { platform: string; before: number | null; after: number | null; error: string | null }[];
 
 /** Kartu stok (WMS): stok per cabang sekarang + riwayat semua mutasi barang. Cari SKU / nama / scan barcode. */

@@ -112,7 +112,7 @@ export async function ownersOf(epcs: string[]): Promise<{ epc: string; name: str
 }
 
 export type Barang = { id: string; name: string; variant: string | null; image: string | null; skus: string[]; shops: string[] };
-const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
+const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 
 /** Varian sama di Shopee/Tokopedia/Tirtonic.com = 1 barang (nama + varian sama, seperti Cek SKU). */
 async function semuaBarang() {
