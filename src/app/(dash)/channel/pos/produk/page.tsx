@@ -9,7 +9,7 @@ import { ProdukPos } from "@/components/pos/produk-pos";
 export default async function ProdukPosPage() {
   await requireMenu("pos", "view");
   const [cat, toko] = await Promise.all([buildCatalog(null), hargaToko()]);
-  const rows = cat.items.map((p) => ({ sku: p.sku, name: p.name, price: p.price, sumber: p.sumber ?? "SHOPEE", img: p.img }));
+  const rows = cat.items.map((p) => ({ sku: p.sku, name: p.variant && !p.name.includes(p.variant) ? `${p.name} - ${p.variant}` : p.name, price: p.price, sumber: p.sumber ?? "SHOPEE", img: p.img }));
   return (
     <div className="space-y-4">
       <div>
