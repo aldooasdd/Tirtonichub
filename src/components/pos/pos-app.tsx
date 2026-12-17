@@ -57,7 +57,7 @@ function beep(ok: boolean) {
   } catch {}
 }
 
-export function PosApp({ branch, users }: { branch: { id: string; name: string; address?: string | null }; users: User[] }) {
+export function PosApp({ branch, users, versi }: { branch: { id: string; name: string; address?: string | null }; users: User[]; versi: string }) {
   const router = useRouter();
   const cat = useCatalog();
   const [user, setUser] = useState<User | null>(null);
@@ -98,6 +98,17 @@ export function PosApp({ branch, users }: { branch: { id: string; name: string; 
     }
     try { return JSON.parse(localStorage.getItem("pos:promo") ?? "[]") as Promo[]; } catch { return []; }
   }, [info]);
+  // Sudah deploy versi baru → muat ulang saat kasir kosong (halaman lama ditolak server: nota/QRIS gagal tersimpan).
+  // Antrean offline tersimpan di perangkat → terkirim setelah muat ulang.
+  const kosongRef = useRef(true);
+  kosongRef.current = stage === "sale" && cart.length === 0 && held.length === 0 && !modal;
+  useEffect(() => {
+    const h = setInterval(async () => {
+      const v = await fetch("/api/versi", { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+      if (v && v !== versi && kosongRef.current) location.reload();
+    }, 30_000);
+    return () => clearInterval(h);
+  }, [versi]);
   const cid = useRef(""); // id transaksi (dibuat saat masuk bayar): kirim ulang → server tidak bikin nota dobel
   // Antrean transaksi offline: dikirim ulang tiap 20 detik sampai server terhubung lagi.
   const [tunda, setTunda] = useState<Antrian<Parameters<typeof posSave>[0]>[]>([]);
