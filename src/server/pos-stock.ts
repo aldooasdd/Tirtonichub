@@ -130,8 +130,9 @@ export async function aturStokCabang(sku: string, keys: string[], hitung: (befor
     const list = (it.whStock as Wh[] | null) ?? [];
     const mine = list.filter((w) => wh.has(`${it.platform}:${w.id}`)).sort((x, y) => y.stock - x.stock);
     const milik = keys.filter((k) => k.startsWith(`${it.platform}:`)).map((k) => k.slice(it.platform.length + 1));
-    // id kosong = toko tanpa multi-gudang: jangan dibuatkan gudang baru.
-    if (!mine.length && milik.length === 1 && milik[0] && list.length && list.every((w) => w.id)) {
+    // id kosong = toko tanpa multi-gudang: jangan dibuatkan gudang baru. Tokopedia (TikTok Shop) menolak menambah gudang
+    // ke SKU yang sudah ada ("warehouse changes are not permitted") → hanya Shopee yang dibuatkan.
+    if (!mine.length && it.platform === "SHOPEE" && milik.length === 1 && milik[0] && list.length && list.every((w) => w.id)) {
       const baru = { id: milik[0], stock: 0 };
       list.push(baru);
       mine.push(baru);

@@ -2,7 +2,7 @@
 import { prisma } from "@/server/db";
 import { buildCatalog, tokoGudang, type PosCatalogItem, type Toko } from "@/server/pos-catalog";
 import { DOK, deltaDok, isEpc, nomorDok } from "@/lib/wms";
-import { catatGerak } from "@/server/stok-gerak";
+import { catatGerak, ulangGerak } from "@/server/stok-gerak";
 
 let cache: { at: number; toko: Toko[]; items: PosCatalogItem[]; byKey: Map<string, PosCatalogItem> } | null = null;
 // ponytail: katalog penuh di-cache 60 detik di memori (sapu RFID = puluhan scan beruntun).
@@ -97,3 +97,31 @@ export async function simpanStokAccurate(v: StokAccurate) {
   await prisma.akSetting.upsert({ where: { key: KUNCI_STOK }, create: { key: KUNCI_STOK, value }, update: { value } });
 }
 
+
+// --- Terapkan opname yang disetujui (latar belakang, bisa dilanjutkan) ---
+const jalan = new Set<string>();
+/** Selisih opname → gerak OPNAME per SKU. Yang sudah punya gerak untuk opname ini dilewati, jadi aman dipanggil ulang
+ *  (server mati / restart di tengah jalan). Satu barang error tidak menghentikan yang lain. */
+export async function terapkanOpname(id: string, userId: string) {
+  if (jalan.has(id)) return;
+  jalan.add(id);
+  try {
+    const o = await prisma.opname.findUnique({ where: { id }, include: { items: true } });
+    if (!o || o.status !== "DISETUJUI") return;
+    const sudah = new Set((await prisma.stokGerak.findMany({ where: { refType: "OPNAME", refId: o.no }, select: { sku: true } })).map((g) => g.sku.toLowerCase()));
+    for (const i of o.items.filter((x) => x.fisik !== x.sistem && (o.cakupan === "SEMUA" || x.dihitung) && !sudah.has(x.sku.toLowerCase()))) {
+      try {
+        await catatGerak({ sku: i.sku, nama: i.nama, branchId: o.branchId, jenis: "OPNAME", qty: i.fisik - i.sistem, refType: "OPNAME", refId: o.no, userId, catatan: `sistem ${i.sistem}, fisik ${i.fisik}` });
+      } catch (e) {
+        console.error("opname", o.no, i.sku, e);
+      }
+    }
+    // Yang gagal sinkron (mis. listing Tokopedia tanpa gudang cabang, sebelum perbaikan) dicoba ulang sekali.
+    for (const g of await prisma.stokGerak.findMany({ where: { refType: "OPNAME", refId: o.no, gagal: true }, select: { id: true } }))
+      await ulangGerak(g.id).catch((e) => console.error("opname ulang", o.no, g.id, e));
+    lupakanKatalog();
+  } finally {
+    jalan.delete(id);
+  }
+}
+export const opnameJalan = (id: string) => jalan.has(id);
