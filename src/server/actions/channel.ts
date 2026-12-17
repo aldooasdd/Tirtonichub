@@ -8,6 +8,7 @@ import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { shopeeAuthUrl } from "@/server/marketplace/shopee";
 import { tiktokAuthUrl } from "@/server/marketplace/tiktok";
+import { blibliCek, blibliReady } from "@/server/marketplace/blibli";
 import { apiReady, clearDemo, isChannel, pushItem, saveShop, startDemo, syncItems, syncOrders, PLATFORM_LABEL } from "@/server/marketplace/sync";
 import { WEBSITE_SHOP, websiteShip } from "@/server/marketplace/website";
 
@@ -106,4 +107,15 @@ export async function shipWebsiteOrder(id: string, resi: string, kurir: string):
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "channel_order_ship", entity: "MarketplaceOrder", entityId: id, after: { resi: r, kurir } });
   return { ok: true, message: "Resi tersimpan di Tirtonic.com." };
+}
+
+/** Blibli: cek koneksi API (hanya baca jumlah produk). */
+export async function cekBlibli(): Promise<Res> {
+  await requireMenu("pesanan");
+  if (!blibliReady()) return { ok: false, message: "Key Blibli di server belum lengkap (BLIBLI_CLIENT_ID/CLIENT_KEY/SELLER_KEY/STORE_CODE/USERNAME)." };
+  try {
+    return { ok: true, message: `Blibli tersambung: ${await blibliCek()} produk aktif.` };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Gagal." };
+  }
 }
