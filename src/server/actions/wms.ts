@@ -387,3 +387,29 @@ export async function putusPasangan(kode: string, sku: string, benar: boolean): 
   revalidatePath("/wms/opname/pasangan");
   return { ok: true, message: benar ? (ringkas.length ? `Masuk opname: ${ringkas.join(" · ")}` : "Benar — stok sudah sama, tidak perlu diubah.") : "Ditandai salah." };
 }
+
+/** Cek Pasangan massal: semua pasangan ragu dengan kemiripan ≥ batas dianggap Benar (urut skor tertinggi, satu lawan satu). */
+export async function benarkanMassal(batas: number): Promise<{ ok: boolean; message: string }> {
+  const ctx = await requireWms();
+  if (!ctx.allRoles.some((r) => r === "BOSS" || r === "ADMIN")) return { ok: false, message: "Hanya Boss/Admin." };
+  const s = await bacaStokAccurate();
+  if (!s) return { ok: false, message: "Belum ada impor stok." };
+  const kode = new Set(s.pasangan.filter((p) => p.status === "OK").map((p) => p.kode));
+  const sku = new Set(s.pasangan.filter((p) => p.status === "OK").map((p) => p.sku));
+  const dipilih: Pasangan[] = [];
+  for (const p of s.pasangan.filter((x) => x.status === "CEK" && x.skor >= batas).sort((a, b) => b.skor - a.skor)) {
+    if (kode.has(p.kode) || sku.has(p.sku)) continue;
+    p.status = "OK";
+    kode.add(p.kode);
+    sku.add(p.sku);
+    dipilih.push(p);
+  }
+  // Pasangan lain yang memakai kode / SKU yang sudah dipasang tidak ditawarkan lagi.
+  s.pasangan = s.pasangan.filter((x) => x.status !== "CEK" || (!kode.has(x.kode) && !sku.has(x.sku)));
+  await simpanStokAccurate(s);
+  const ringkas = await masukOpnameImpor(ctx.userId, dipilih.map((p) => ({ sku: p.sku, qty: s.qty[p.kode] ?? {} })));
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "wms_pasangan_massal", entity: "AkSetting", entityId: KUNCI_STOK, after: { batas, n: dipilih.length } });
+  revalidatePath("/wms/opname/pasangan");
+  return { ok: true, message: `${dipilih.length} pasangan ≥${Math.round(batas * 100)}% ditandai Benar. ${ringkas.length ? `Masuk opname: ${ringkas.join(" · ")}` : "Stoknya sudah sama."}` };
+}
