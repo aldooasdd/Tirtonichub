@@ -48,7 +48,7 @@ export async function dorongTotal(sku: string): Promise<Result[]> {
   const terbanyak = new Map(rows.map((r) => [r.branchId, r.qty]));
   const branches = await prisma.branch.findMany({ select: { id: true, warehouseIds: true } });
   const cabangGudang = new Map(branches.flatMap((b) => b.warehouseIds.map((w) => [w, b.id] as const)));
-  const items = await prisma.marketplaceItem.findMany({ where: { deletedAt: null, shopId: { not: DEMO }, platform: { in: ["SHOPEE", "TOKOPEDIA", "WEBSITE"] }, OR: cocokSku(sku) } });
+  const items = await prisma.marketplaceItem.findMany({ where: { deletedAt: null, shopId: { not: DEMO }, platform: { in: ["SHOPEE", "TOKOPEDIA", "WEBSITE", "BLIBLI"] }, OR: cocokSku(sku) } });
   const out: Result[] = [];
   for (const it of items) {
     if (!bolehUbah(it.platform) || (it.platform === "WEBSITE" && it.stock === UNLIMITED)) continue;
@@ -82,7 +82,7 @@ export async function dorongSemua() {
   const { skuDari } = await import("@/server/pos-catalog");
   const [hub, items] = await Promise.all([
     stokHub(),
-    prisma.marketplaceItem.findMany({ where: { deletedAt: null, shopId: { not: DEMO }, platform: { in: ["SHOPEE", "TOKOPEDIA", "WEBSITE"] } }, select: { platform: true, itemId: true, modelId: true, sku: true, localSku: true, stock: true } }),
+    prisma.marketplaceItem.findMany({ where: { deletedAt: null, shopId: { not: DEMO }, platform: { in: ["SHOPEE", "TOKOPEDIA", "WEBSITE", "BLIBLI"] } }, select: { platform: true, itemId: true, modelId: true, sku: true, localSku: true, stock: true } }),
   ]);
   const beda = new Set<string>();
   for (const it of items) {

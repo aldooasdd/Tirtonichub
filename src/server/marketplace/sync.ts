@@ -5,20 +5,21 @@ import { notifyRole } from "@/server/notify";
 import * as shopee from "./shopee";
 import * as tiktok from "./tiktok";
 import * as website from "./website";
+import * as blibli from "./blibli";
 import { kirimPurchase } from "@/server/ga4";
 import type { Purchase } from "@/lib/ga4";
 import { PRODUK_OFF_MSG, WEB_HARGA, bolehUbah } from "@/lib/flags";
 import type { MpItem, MpOrder } from "./shopee";
 
 export type Marketplace = "SHOPEE" | "TOKOPEDIA";
-export type Platform = Marketplace | "WEBSITE"; // WEBSITE = tirtonic.com (web toko sendiri, tanpa chat/settlement)
+export type Platform = Marketplace | "WEBSITE" | "BLIBLI"; // WEBSITE = tirtonic.com (web toko sendiri, tanpa chat/settlement); BLIBLI = API key, tanpa OAuth
 export const PLATFORMS: Marketplace[] = ["SHOPEE", "TOKOPEDIA"];
-export const CHANNELS: Platform[] = ["SHOPEE", "TOKOPEDIA", "WEBSITE"];
-export const PLATFORM_LABEL: Record<Platform, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
+export const CHANNELS: Platform[] = ["SHOPEE", "TOKOPEDIA", "WEBSITE", "BLIBLI"];
+export const PLATFORM_LABEL: Record<Platform, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 export const DEMO = "demo";
 export const isPlatform = (p: string): p is Marketplace => p === "SHOPEE" || p === "TOKOPEDIA";
-export const isChannel = (p: string): p is Platform => isPlatform(p) || p === "WEBSITE";
-export const apiReady = (p: Platform) => (p === "SHOPEE" ? shopee.shopeeReady() : p === "TOKOPEDIA" ? tiktok.tiktokReady() : website.websiteReady());
+export const isChannel = (p: string): p is Platform => isPlatform(p) || p === "WEBSITE" || p === "BLIBLI";
+export const apiReady = (p: Platform) => (p === "SHOPEE" ? shopee.shopeeReady() : p === "TOKOPEDIA" ? tiktok.tiktokReady() : p === "BLIBLI" ? blibli.blibliReady() : website.websiteReady());
 
 type Shop = NonNullable<Awaited<ReturnType<typeof prisma.marketplaceShop.findFirst>>>;
 
@@ -29,7 +30,7 @@ export async function activeShop(platform: Platform): Promise<Shop | null> {
 /** Token masih segar? Kalau ≤5 menit lagi habis → refresh & simpan. */
 export async function fresh(shop: Shop): Promise<Shop> {
   const segar = (s: Shop) => s.expiresAt.getTime() - Date.now() > 5 * 60_000;
-  if (shop.shopId === DEMO || shop.platform === "WEBSITE" || segar(shop)) return shop;
+  if (shop.shopId === DEMO || shop.platform === "WEBSITE" || shop.platform === "BLIBLI" || segar(shop)) return shop;
   // Refresh token sekali pakai: chat, iklan & sinkron bisa refresh bersamaan → token di DB tertimpa yang sudah hangus.
   // Kunci per toko (advisory lock, berlaku lintas proses) lalu baca ulang: yang datang belakangan pakai token hasil refresh pertama.
   return prisma.$transaction(
@@ -187,6 +188,8 @@ export async function syncOrders(platform: Platform, days = 7): Promise<{ total:
     orders = Array.from({ length: 1 + Math.floor(Math.random() * 2) }, () => demoOrder(platform, new Date()));
   } else if (platform === "SHOPEE") {
     orders = await shopee.shopeeOrders(shop.accessToken, shop.shopId, from);
+  } else if (platform === "BLIBLI") {
+    orders = await blibli.blibliOrders(from);
   } else if (platform === "WEBSITE") {
     const w = await website.websiteOrders(from);
     orders = w;
@@ -336,6 +339,22 @@ export async function syncItems(platform: Platform): Promise<number> {
     await prisma.marketplaceShop.update({ where: { id: shop.id }, data: { lastSyncAt: new Date() } });
     return items.length;
   }
+  if (platform === "BLIBLI") {
+    const items = await blibli.blibliItems();
+    for (const it of items) {
+      const data = { shopId: shop.shopId, name: it.name, sku: it.sku, price: it.price, stock: it.stock, warehouseId: it.warehouseId, variant: it.variant, skuStatus: it.active ? "NORMAL" : "DEACTIVATED" };
+      await prisma.marketplaceItem.upsert({
+        where: { platform_itemId_modelId: { platform, itemId: it.itemId, modelId: it.modelId } },
+        create: { platform, itemId: it.itemId, modelId: it.modelId, ...data },
+        update: { ...data, deletedAt: null },
+      });
+    }
+    const keep = new Set(items.map((i) => `${i.itemId}:${i.modelId}`));
+    const stale = (await prisma.marketplaceItem.findMany({ where: { platform, deletedAt: null }, select: { id: true, itemId: true, modelId: true } })).filter((i) => !keep.has(`${i.itemId}:${i.modelId}`));
+    if (stale.length) await prisma.marketplaceItem.updateMany({ where: { id: { in: stale.map((i) => i.id) } }, data: { deletedAt: new Date() } });
+    await prisma.marketplaceShop.update({ where: { id: shop.id }, data: { lastSyncAt: new Date() } });
+    return items.length;
+  }
   const items: MpItem[] =
     platform === "SHOPEE" ? await shopee.shopeeItems(shop.accessToken, shop.shopId) : await tiktok.tiktokItems(shop.accessToken, shop.cipher ?? "");
   for (const it of items) {
@@ -481,7 +500,11 @@ export async function pushItem(id: string, change: { stock?: number; price?: num
     if (change.stock == null) throw new Error("Harga Tirtonic.com belum ikut sinkron — ubah harga di admin tirtonic.com.");
     change = { stock: change.stock };
   }
+  if (it.platform === "BLIBLI" && change.price != null) throw new Error("Harga Blibli belum ikut sinkron — ubah di Blibli Seller Center.");
   if (it.platform === "WEBSITE") await website.websiteUpdate(it.itemId, it.modelId, change);
+  else if (it.platform === "BLIBLI") {
+    if (change.stock != null) await blibli.blibliSetStock(it.modelId, change.stock);
+  }
   else if (it.shopId !== DEMO) {
     const shop = await mustShop(it.platform);
     if (it.platform === "SHOPEE") {

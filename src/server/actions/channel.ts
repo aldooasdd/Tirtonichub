@@ -8,7 +8,6 @@ import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { shopeeAuthUrl } from "@/server/marketplace/shopee";
 import { tiktokAuthUrl } from "@/server/marketplace/tiktok";
-import { blibliCek, blibliReady } from "@/server/marketplace/blibli";
 import { apiReady, clearDemo, isChannel, pushItem, saveShop, startDemo, syncItems, syncOrders, PLATFORM_LABEL } from "@/server/marketplace/sync";
 import { WEBSITE_SHOP, websiteShip } from "@/server/marketplace/website";
 
@@ -22,6 +21,19 @@ export async function connectShop(platform: string): Promise<Res> {
   if (!isChannel(platform)) return { ok: false, message: "Platform tidak dikenal." };
   if (!apiReady(platform))
     return { ok: false, message: `Kunci API ${PLATFORM_LABEL[platform]} belum diisi di server. Daftar developer dulu, atau coba Mode Contoh.` };
+  if (platform === "BLIBLI") {
+    // Blibli: tanpa halaman izin; Client ID/Key + API Seller Key di .env server.
+    const { blibliCek } = await import("@/server/marketplace/blibli");
+    try {
+      await blibliCek();
+      await saveShop("BLIBLI", { shopId: process.env.BLIBLI_STORE_CODE ?? "blibli", shopName: "Blibli", accessToken: "-", refreshToken: "-", expiresAt: new Date("2100-01-01") });
+      void syncItems("BLIBLI").catch((e) => console.error("[blibli] produk", e));
+      const o = await syncOrders("BLIBLI", 30);
+      return { ok: true, message: `Blibli tersambung: ${o.total} pesanan (30 hari). Produk sedang ditarik di latar belakang.` };
+    } catch (e) {
+      return { ok: false, message: errMsg(e) };
+    }
+  }
   if (platform === "WEBSITE") {
     // Web toko sendiri: tanpa halaman izin; kunci rahasia antar-server sudah ada di kedua aplikasi.
     await saveShop("WEBSITE", { shopId: WEBSITE_SHOP, shopName: "tirtonic.com", accessToken: "-", refreshToken: "-", expiresAt: new Date("2100-01-01") });
@@ -109,13 +121,3 @@ export async function shipWebsiteOrder(id: string, resi: string, kurir: string):
   return { ok: true, message: "Resi tersimpan di Tirtonic.com." };
 }
 
-/** Blibli: cek koneksi API (hanya baca jumlah produk). */
-export async function cekBlibli(): Promise<Res> {
-  await requireMenu("pesanan");
-  if (!blibliReady()) return { ok: false, message: "Key Blibli di server belum lengkap (BLIBLI_CLIENT_ID/CLIENT_KEY/SELLER_KEY/STORE_CODE/USERNAME)." };
-  try {
-    return { ok: true, message: `Blibli tersambung: ${await blibliCek()} produk aktif.` };
-  } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Gagal." };
-  }
-}
