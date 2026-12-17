@@ -547,7 +547,14 @@ export async function posQris(input: PosCartInput, nominal?: number): Promise<Re
   const amount = nominal == null ? k.total : int(nominal);
   if (!amount || amount > k.total) return { ok: false, message: "Nominal QRIS harus 1 s.d. total." };
   // QRIS sudah lunas tapi notanya gagal tersimpan (server putus) → kasir ulang keranjang yang sama → pakai QRIS lama, tidak bayar 2x
-  const lunas = await prisma.posQris.findFirst({ where: { branchId: branch.id, amount, status: "PAID", notaNo: null, createdAt: { gte: new Date(Date.now() - 12 * 3600_000) } }, orderBy: { createdAt: "desc" } });
+  // QRIS lama yang masih PENDING di Hub (halaman berhenti mengecek) bisa sudah dibayar → tanya Midtrans dulu
+  const lama = await prisma.posQris.findMany({ where: { branchId: branch.id, amount, status: { in: ["PAID", "PENDING"] }, notaNo: null, createdAt: { gte: new Date(Date.now() - 12 * 3600_000) } }, orderBy: { createdAt: "desc" }, take: 5 });
+  for (const q of lama.filter((x) => x.status === "PENDING")) {
+    const st = await qrisStatus(q.id).catch(() => "PENDING");
+    if (st !== "PENDING") await prisma.posQris.update({ where: { id: q.id }, data: { status: st, paidAt: st === "PAID" ? new Date() : null } });
+    if (st === "PAID") q.status = "PAID";
+  }
+  const lunas = lama.find((x) => x.status === "PAID");
   if (lunas) return { ok: true, id: lunas.id, qrUrl: lunas.qrUrl, amount };
   const id = `POS-${notaPrefix(branch.name)}-${Date.now().toString(36).toUpperCase()}`;
   const c = await qrisCharge(id, amount);
