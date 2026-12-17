@@ -160,6 +160,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const KOM = { id: "IGK", label: "Komentar IG", warna: "pink" as Warna };
   const komentar = canTpl && sp.s === "IGK";
   const blibli = sp.s === "BLIBLI" && src.has("BLIBLI");
+  // Token chat diminta saat render (bukan setelah halaman terbuka) → chat Blibli tampil lebih cepat.
+  const blibliUrl = blibli ? await import("@/server/marketplace/blibli").then((m) => m.blibliChatUrl()).catch(() => null) : null;
 
   return (
     <div className="space-y-3">
@@ -203,7 +205,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               <Link href={href({ s: undefined })} className="font-medium text-foreground md:hidden">← Semua chat</Link>
               <span>Chat Blibli resmi (Seller Center). Balas langsung di sini; belum ikut daftar &quot;Belum dibalas&quot;.</span>
             </div>
-            <div className="min-h-0 flex-1"><BlibliChat /></div>
+            <div className="min-h-0 flex-1"><BlibliChat awal={blibliUrl} /></div>
           </div>
         )}
         {!komentar && !blibli && <>

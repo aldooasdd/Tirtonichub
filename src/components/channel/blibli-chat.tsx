@@ -5,8 +5,8 @@ import { blibliChat } from "@/server/actions/blibli-orders";
 
 /** Chat Blibli resmi (iframe Seller Center). Token diminta sekali saat dibuka; sesi habis (401) → minta token baru,
  *  maks 1× per 2 menit (limit Blibli 10 token/jam/toko). */
-export function BlibliChat() {
-  const [url, setUrl] = useState<string | null>(null);
+export function BlibliChat({ awal }: { awal?: string | null }) {
+  const [url, setUrl] = useState<string | null>(awal ?? null);
   const [err, setErr] = useState("");
   const terakhir = useRef(0);
   const muat = useCallback(async () => {
@@ -16,7 +16,7 @@ export function BlibliChat() {
     if (r.ok) { setUrl(r.data ?? null); setErr(""); } else setErr(r.message);
   }, []);
   useEffect(() => {
-    const t = setTimeout(() => void muat(), 0);
+    const t = setTimeout(() => { if (!awal) void muat(); }, 0);
     const on = (ev: MessageEvent) => {
       if (ev.origin !== "https://seller.blibli.com") return;
       const d = ev.data as { event?: string; eventName?: string } | null;
@@ -27,7 +27,7 @@ export function BlibliChat() {
       clearTimeout(t);
       window.removeEventListener("message", on);
     };
-  }, [muat]);
+  }, [muat, awal]);
   if (err) return (
     <div className="space-y-2 p-4 text-14">
       <p className="text-destructive">Chat Blibli gagal dibuka: {err}</p>
