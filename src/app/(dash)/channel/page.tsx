@@ -6,7 +6,7 @@ import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
 import { ORDER_TABS, statusLabel, statusTone } from "@/lib/channel-status";
 import { CHANNELS, DEMO, PLATFORM_LABEL, apiReady } from "@/server/marketplace/sync";
-import { ShopPanel } from "@/components/channel/shop-panel";
+import { BlibliCek, ShopPanel } from "@/components/channel/shop-panel";
 import { OrderActions } from "@/components/channel/order-actions";
 import { WebShip } from "@/components/channel/web-ship";
 import { ShopeeMassShip, ShopeeOrderActions } from "@/components/channel/shopee-order-actions";
@@ -122,6 +122,7 @@ export default async function ChannelPage({ searchParams }: { searchParams: Prom
       {sp.pesan && <p className="rounded-md border bg-card p-3 text-14">{sp.pesan}</p>}
 
       {kelola && <ShopPanel shops={cards} anyDemo={shops.some((s) => s.shopId === DEMO)} />}
+      {kelola && <BlibliCek />}
 
       {/* Kelola Pesanan */}
       <section className="rounded-lg border bg-card">
