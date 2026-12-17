@@ -1,4 +1,4 @@
-// Pesanan Shopee/Tokopedia baru → atur pengiriman otomatis (pickup) → PDF label dikirim ke grup WA online order.
+// Pesanan Shopee/Tokopedia/Blibli baru → atur pengiriman otomatis (pickup) → PDF label dikirim ke grup WA online order.
 // Kurir instan/same day TIDAK diatur otomatis (grup dikabari, admin atur manual); labelnya tetap dikirim otomatis setelah diatur.
 // Jalan tiap menit dari pushTick (pesanan masuk DB lewat autoSyncTick tiap 10 menit).
 // Env AUTO_LABEL_GRUP: nama grup WA (dicari di GOWA) atau JID "…@g.us". Default "online order tirtonic". "off" = mati.
@@ -11,11 +11,12 @@ import * as tt from "./tiktok-ops";
 import { call as ttCall } from "./tiktok";
 import { gowaFile, gowaText, cariGrup, kirimFotoBarang } from "@/server/wa";
 import { catatPesanGrup } from "./nota-online";
+import { blibliBuatPaket, blibliLabel } from "./blibli";
 
 const MULAI = new Date("2026-12-07T16:00:00Z"); // 7 Des 2026 23.00 WIB
 const PERLU_KIRIM = ["READY_TO_SHIP", "AWAITING_SHIPMENT"];
 const SIAP_LABEL = ["PROCESSED", "AWAITING_COLLECTION"];
-const NAMA = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia" } as Record<string, string>;
+const NAMA = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", BLIBLI: "Blibli" } as Record<string, string>;
 /** Kurir instan / same day (SPX Instant, GoSend/Gojek, Grab, Instant, Same Day): driver langsung dipesan saat atur kirim → admin atur manual saat barang siap. */
 export const kurirInstan = (kurir: string | null | undefined) => /instan|same[\s-]?day|gosend|go-send|gojek|grab/i.test(kurir ?? "");
 
@@ -28,7 +29,7 @@ async function kunci(key: string) {
   }
 }
 
-async function ctxShop(platform: "SHOPEE" | "TOKOPEDIA") {
+async function ctxShop(platform: "SHOPEE" | "TOKOPEDIA" | "BLIBLI") {
   const s = await activeShop(platform);
   if (!s || s.shopId === DEMO) return null;
   const f = await fresh(s);
@@ -70,6 +71,10 @@ type Ord = Awaited<ReturnType<typeof prisma.marketplaceOrder.findFirstOrThrow>>;
 const isi = (o: Ord) => ((o.items as { name?: string; qty?: number }[] | null) ?? []).map((i) => `${i.qty ?? 1}x ${i.name ?? "-"}`).join("\n");
 
 async function labelPdf(o: Ord, c: { token: string; shopId: string; cipher: string }): Promise<{ data: ArrayBuffer; resi: string | null }> {
+  if (o.platform === "BLIBLI") {
+    if (!o.packageId) throw new Error("paket belum ada");
+    return { data: await blibliLabel(o.packageId), resi: o.trackingNo };
+  }
   if (o.platform === "SHOPEE") {
     const f = await lg.shippingLabel(c, [o.orderSn]);
     return { data: f.data, resi: o.trackingNo || (await lg.trackingNumber(c, o.orderSn).catch(() => "")) || null };
@@ -104,7 +109,7 @@ export async function autoLabelTick() {
     if (!to) return;
     const since = new Date(Math.max(MULAI.getTime(), Date.now() - 2 * 86_400_000));
     const os = await prisma.marketplaceOrder.findMany({
-      where: { platform: { in: ["SHOPEE", "TOKOPEDIA"] }, orderedAt: { gte: since }, status: { in: [...PERLU_KIRIM, ...SIAP_LABEL] } },
+      where: { platform: { in: ["SHOPEE", "TOKOPEDIA", "BLIBLI"] }, orderedAt: { gte: since }, status: { in: [...PERLU_KIRIM, ...SIAP_LABEL] } },
       orderBy: { orderedAt: "asc" },
       take: 500, // dulu 30: pesanan yang labelnya sudah terkirim tapi belum di-pickup memenuhi kuota → pesanan baru tidak pernah diproses
     });
@@ -115,7 +120,7 @@ export async function autoLabelTick() {
     for (const o of os) {
       if (done.has(`label:${o.id}`) || (PERLU_KIRIM.includes(o.status) && done.has(`autoship:${o.id}`))) continue;
       if (++n > 30) break; // maks 30 pesanan diproses per menit
-      const c = (ctx[o.platform] ??= await ctxShop(o.platform as "SHOPEE" | "TOKOPEDIA").catch(() => null));
+      const c = (ctx[o.platform] ??= await ctxShop(o.platform as "SHOPEE" | "TOKOPEDIA" | "BLIBLI").catch(() => null));
       if (!c) continue;
       const nama = `${NAMA[o.platform]} ${o.orderSn}`;
 
@@ -136,8 +141,12 @@ export async function autoLabelTick() {
         }
         try {
           if (o.platform === "SHOPEE") await aturShopee(c, o.orderSn);
-          else await aturTiktok(c, o.packageId!);
-          await prisma.marketplaceOrder.update({ where: { id: o.id }, data: { status: o.platform === "SHOPEE" ? "PROCESSED" : "AWAITING_COLLECTION" } });
+          else if (o.platform === "BLIBLI") {
+            const ids = ((o.items as { id?: string | null }[] | null) ?? []).flatMap((i) => (i.id ? [i.id] : []));
+            if (!ids.length) throw new Error("nomor order item Blibli tidak ada");
+            await prisma.marketplaceOrder.update({ where: { id: o.id }, data: { packageId: o.packageId ?? (await blibliBuatPaket(ids)) } });
+          } else await aturTiktok(c, o.packageId!);
+          await prisma.marketplaceOrder.update({ where: { id: o.id }, data: { status: o.platform === "SHOPEE" || o.platform === "BLIBLI" ? "PROCESSED" : "AWAITING_COLLECTION" } });
         } catch (e) {
           console.error("[auto-label] atur kirim", nama, e);
           await gowaText(to, `Gagal atur pengiriman otomatis ${nama}: ${e instanceof Error ? e.message : e}\nSilakan atur manual.`);

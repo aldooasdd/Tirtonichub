@@ -5,7 +5,7 @@ import Link from "next/link";
 import { prisma } from "@/server/db";
 import { SkuCheckAll, SkuCheckCard, SkuCheckLoad, SkuCheckNoSkuAll, SkuCheckPush } from "@/components/channel/sku-check";
 
-const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
+const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 const PER_PAGE = 30;
 type SP = { q?: string; s?: string; k?: string; page?: string };
 

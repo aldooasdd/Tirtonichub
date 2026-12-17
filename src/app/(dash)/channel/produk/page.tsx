@@ -122,6 +122,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
             <option value="TOKOPEDIA">Tokopedia</option>
             <option value="SHOPEE">Shopee</option>
             <option value="WEBSITE">Tirtonic.com</option>
+            <option value="BLIBLI">Blibli</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-12 text-muted-foreground">

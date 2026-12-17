@@ -8,7 +8,7 @@ import { Radio, Trash2 } from "lucide-react";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { bolehUbah } from "@/lib/flags";
 
-const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
+const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 import { RupiahInput } from "@/components/ui/rupiah-input";
 

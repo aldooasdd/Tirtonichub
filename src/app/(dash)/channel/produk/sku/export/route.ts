@@ -4,7 +4,7 @@ import { prisma } from "@/server/db";
 import { DEMO } from "@/server/marketplace/sync";
 import { SKU_COLS } from "@/lib/sku-cols";
 
-const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com" };
+const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 
 /** Semua varian marketplace → Excel. Isi kolom "SKU Tirtonichub", lalu upload lagi di halaman Import SKU. */
 export async function GET() {

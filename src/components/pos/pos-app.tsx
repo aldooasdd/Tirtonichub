@@ -930,7 +930,7 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
   );
 }
 
-const PLATFORM_NOTA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website" };
+const PLATFORM_NOTA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website", BLIBLI: "Blibli" };
 const KODE_ONLINE: Record<string, string> = { SHOPEE: "SHPP", TOKOPEDIA: "TKPD", WEBSITE: "WEB" }; // pojok kiri atas nota online
 type NotaOnline = Awaited<ReturnType<typeof posNotaOnline>>[number];
 

@@ -9,6 +9,7 @@ import { CHANNELS, DEMO, PLATFORM_LABEL, apiReady } from "@/server/marketplace/s
 import { ShopPanel } from "@/components/channel/shop-panel";
 import { OrderActions } from "@/components/channel/order-actions";
 import { WebShip } from "@/components/channel/web-ship";
+import { BlibliOrderActions } from "@/components/channel/blibli-order-actions";
 import { ShopeeMassShip, ShopeeOrderActions } from "@/components/channel/shopee-order-actions";
 import type { Prisma } from "@/generated/prisma";
 import type { OrderFinance } from "@/server/marketplace/tiktok";
@@ -287,6 +288,7 @@ export default async function ChannelPage({ searchParams }: { searchParams: Prom
                     </div>
                   </div>
                 </div>
+                {kelola && o.platform === "BLIBLI" && <BlibliOrderActions id={o.id} status={o.status} packageId={o.packageId} />}
                 {kelola && o.platform === "WEBSITE" && <WebShip id={o.id} status={o.status} resi={o.trackingNo} kurir={o.courier} />}
                 {kelola && o.platform === "SHOPEE" && o.shopId !== DEMO && <ShopeeOrderActions sn={o.orderSn} status={o.status} trackingNo={o.trackingNo} />}
                 {kelola && o.platform === "TOKOPEDIA" && o.shopId !== DEMO && (

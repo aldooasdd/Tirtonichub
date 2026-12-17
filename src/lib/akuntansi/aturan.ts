@@ -240,7 +240,7 @@ export function jurnalPesanan(o: { platform: string; orderSn: string; total: num
   const mp = cari(peta, `mp:${o.platform}`);
   if (!mp.akun) kurang.push(mp.kunci);
   const h = barisHpp(o.items, peta, modal, null, 1, kurang);
-  const nama = o.platform === "WEBSITE" ? "tirtonic.com" : o.platform === "SHOPEE" ? "Shopee" : "Tokopedia";
+  const nama = ({ WEBSITE: "tirtonic.com", SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", BLIBLI: "Blibli" } as Record<string, string>)[o.platform] ?? o.platform;
   return {
     ...jadi({ tanggal: o.at, ket: `Penjualan ${nama} ${o.orderSn}`, baris: [{ akun: mp.akun ?? "", debit: o.total, kredit: 0 }, { akun: jual.akun, debit: 0, kredit: o.total }, ...h.baris] }, [...new Set(kurang)]),
     tanpaModal: h.tanpaModal,

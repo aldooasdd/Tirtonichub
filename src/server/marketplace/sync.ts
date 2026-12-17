@@ -251,6 +251,16 @@ export async function syncOrders(platform: Platform, days = 7): Promise<{ total:
       if (t) await prisma.marketplaceOrder.update({ where: { id: o.id }, data: { trackingNo: t } });
     }
   }
+  if (shop.shopId !== DEMO && platform === "BLIBLI") {
+    // Daftar pesanan Blibli tanpa alamat/HP → ambil Order Detail (per order item) untuk pesanan yang belum lengkap.
+    const kurang = await prisma.marketplaceOrder.findMany({ where: { platform, shopId: shop.shopId, address: null, orderedAt: { gte: from } }, orderBy: { orderedAt: "desc" }, take: 30 });
+    for (const o of kurang) {
+      const id = ((o.items as { id?: string | null }[] | null) ?? []).find((i) => i.id)?.id;
+      if (!id) continue;
+      const d = await blibli.blibliDetail(id).catch((e) => (console.error("[blibli] detail", o.orderSn, e instanceof Error ? e.message : e), null));
+      if (d) await prisma.marketplaceOrder.update({ where: { id: o.id }, data: Object.fromEntries(Object.entries(d).filter(([k, v]) => v && !(k === "trackingNo" && o.trackingNo))) });
+    }
+  }
   if (shop.shopId !== DEMO && platform === "TOKOPEDIA") {
     const st = await tiktok.tiktokStatements(shop.accessToken, shop.cipher ?? "", new Date(Date.now() - 35 * 86400_000));
     for (const s of st) {
@@ -500,10 +510,10 @@ export async function pushItem(id: string, change: { stock?: number; price?: num
     if (change.stock == null) throw new Error("Harga Tirtonic.com belum ikut sinkron — ubah harga di admin tirtonic.com.");
     change = { stock: change.stock };
   }
-  if (it.platform === "BLIBLI" && change.price != null) throw new Error("Harga Blibli belum ikut sinkron — ubah di Blibli Seller Center.");
   if (it.platform === "WEBSITE") await website.websiteUpdate(it.itemId, it.modelId, change);
   else if (it.platform === "BLIBLI") {
     if (change.stock != null) await blibli.blibliSetStock(it.modelId, change.stock);
+    if (change.price != null) await blibli.blibliSetPrice(it.modelId, change.price, it.skuStatus !== "DEACTIVATED");
   }
   else if (it.shopId !== DEMO) {
     const shop = await mustShop(it.platform);

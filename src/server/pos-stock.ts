@@ -117,7 +117,7 @@ export async function deductPosStock(lines: StockLine[], ctx: { notaNo: string; 
     await notifyRole("ORDER_SPECIALIST", {
       type: "pos_stock",
       title: `Potong stok kasir ${ctx.notaNo}: ${bad.length} perlu dicek`,
-      body: bad.map((r) => `${r.sku} (${({ SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", HUB: "Stok Hub" } as Record<string, string>)[r.platform] ?? r.platform}): ${r.error}`).join("\n").slice(0, 900),
+      body: bad.map((r) => `${r.sku} (${({ SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli", HUB: "Stok Hub" } as Record<string, string>)[r.platform] ?? r.platform}): ${r.error}`).join("\n").slice(0, 900),
       link: "/channel/produk",
     }).catch(() => {});
 }
