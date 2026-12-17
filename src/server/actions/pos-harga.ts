@@ -8,6 +8,7 @@ import { clientMeta } from "@/server/request-meta";
 import { logActivity } from "@/server/activity-log";
 import { bacaDaftarBarang, petakanHarga, type Sel } from "@/lib/pos-harga";
 import { skuDari } from "@/server/pos-catalog";
+import { siapkan, cocokkan } from "@/lib/akuntansi/cocok-nama";
 import { simpanHargaToko } from "@/server/pos-harga";
 
 const sel = (v: ExcelJS.CellValue): Sel =>
@@ -36,15 +37,26 @@ export async function imporHargaPos(form: FormData): Promise<{ ok: boolean; mess
     list.push(...b);
   }
   const [items, hpp] = await Promise.all([
-    prisma.marketplaceItem.findMany({ where: { deletedAt: null }, select: { platform: true, itemId: true, modelId: true, sku: true, localSku: true } }),
+    prisma.marketplaceItem.findMany({ where: { deletedAt: null }, select: { platform: true, itemId: true, modelId: true, sku: true, localSku: true, name: true, localName: true, variant: true } }),
     prisma.akHpp.findMany({ where: { status: "OK" }, select: { sku: true, kodeAcc: true } }),
   ]);
   const hubSku = new Set(items.map((i) => skuDari(i).trim().toLowerCase()).filter(Boolean));
   const harga = petakanHarga(list, hubSku, new Map(hpp.map((h) => [h.kodeAcc, h.sku])));
+  const lewatKode = Object.keys(harga).length;
+  // Sisa: cocokkan lewat nama (pencocok HPP). Hanya yang yakin; yang ragu tetap harga web / marketplace.
+  const idx = siapkan(list.map((b) => ({ kode: b.kode, nama: b.nama, hpp: b.harga })));
+  let ragu = 0;
+  for (const i of items) {
+    const sku = skuDari(i).trim().toLowerCase();
+    if (!sku || sku in harga) continue;
+    const c = cocokkan({ sku, nama: i.localName ?? i.name, varian: i.variant }, idx);
+    if (c && !c.ragu) harga[sku] = c.acc.hpp;
+    else if (c) ragu++;
+  }
   const n = Object.keys(harga).length;
   await simpanHargaToko({ per: new Date().toISOString(), oleh: ctx.userId, n, harga });
   const { ip } = await clientMeta();
-  await logActivity({ ...ctx, ip }, { action: "pos_harga_toko", entity: "AkSetting", entityId: "pos:harga", after: { file: files.length, barangAccurate: list.length, cocok: n } });
+  await logActivity({ ...ctx, ip }, { action: "pos_harga_toko", entity: "AkSetting", entityId: "pos:harga", after: { file: files.length, barangAccurate: list.length, cocok: n, lewatKode, ragu } });
   revalidatePath("/channel/pos/produk");
-  return { ok: true, message: `${list.length} barang Accurate dibaca, ${n} cocok ke SKU Hub. Kasir memakai harga ini mulai sekarang.` };
+  return { ok: true, message: `${list.length} barang Accurate dibaca, ${n} cocok ke SKU Hub (${lewatKode} lewat barcode/kode, ${n - lewatKode} lewat nama; ${ragu} ragu tetap harga web/marketplace). Kasir memakai harga ini mulai sekarang.` };
 }
