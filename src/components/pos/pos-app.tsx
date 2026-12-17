@@ -73,7 +73,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [member, setMember] = useState<Member>(null);
-  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | null>(null);
+  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | "antrian" | null>(null);
   const [online, setOnline] = useState<Awaited<ReturnType<typeof posNotaOnline>>>([]);
   // Nota pesanan online (reply nama cabang di grup WA): cek tiap menit.
   useEffect(() => {
@@ -434,13 +434,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
       </div>
       <div className="relative flex items-center gap-4 text-14">
         {tunda.length > 0 && (
-          <button onClick={() => {
-            const gagal = tunda.filter((a) => a.error);
-            if (!gagal.length) return alert("Nota tersimpan di perangkat ini dan dikirim otomatis saat server terhubung.");
-            const teks = gagal.map((a) => `${a.notaNo}: ${a.error}`).join("\n");
-            if (confirm(`Ditolak server:\n${teks}\n\nOK = hapus nota yang ditolak dari antrean (sudah dicatat manual / dibuat ulang). Batal = biarkan & coba lagi otomatis.`))
-              simpanAntrian(antrian().filter((a) => !a.error));
-          }} className={`rounded-md px-3 py-1.5 font-medium ${tunda.some((a) => a.error) ? "bg-destructive text-white" : "bg-amber-500 text-black"}`}>
+          <button onClick={() => setModal("antrian")} className={`rounded-md px-3 py-1.5 font-medium ${tunda.some((a) => a.error) ? "bg-destructive text-white" : "bg-amber-500 text-black"}`}>
             Offline · {tunda.length} nota belum terkirim
           </button>
         )}
@@ -486,6 +480,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
           }}
         />
       )}
+      {modal === "antrian" && <AntrianModal list={tunda} onClose={() => setModal(null)} />}
       {modal === "retur" && <ReturModal userId={user.id} onClose={() => setModal(null)} />}
       {(modal === "po" || modal === "senar") && <AmbilModal jenis={modal} userId={user.id} phone={phone} onClose={() => setModal(null)} />}
       {modal === "online" && (
@@ -685,6 +680,35 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
         {children}
       </div>
     </div>
+  );
+}
+
+/** Nota offline di perangkat ini (alert/confirm tidak tampil di WebView iMin → jendela sendiri). */
+function AntrianModal({ list, onClose }: { list: Antrian<Parameters<typeof posSave>[0]>[]; onClose: () => void }) {
+  const [yakin, setYakin] = useState<string | null>(null);
+  return (
+    <Modal title="Nota belum terkirim" onClose={onClose}>
+      <p className="mb-3 text-14 text-muted-foreground">Tersimpan di perangkat ini, dikirim otomatis tiap 20 detik. Yang merah ditolak server — catat manual dulu bila perlu, lalu hapus dari antrean.</p>
+      <div className="space-y-2">
+        {list.map((a) => {
+          const m = a.input.offline?.soldAt ?? "";
+          return (
+            <div key={a.clientId} className={`rounded-md border p-3 text-14 ${a.error ? "border-destructive" : ""}`}>
+              <div className="flex justify-between font-medium"><span>{a.notaNo}</span><span>{m ? new Date(m).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" }) : ""}</span></div>
+              <p className="text-muted-foreground">{a.input.method} · {a.input.items.length} barang · WA {a.input.phone || "-"}</p>
+              {a.error && <p className="mt-1 text-destructive">Ditolak: {a.error}</p>}
+              <button
+                onClick={() => (yakin === a.clientId ? simpanAntrian(antrian().filter((x) => x.clientId !== a.clientId)) : setYakin(a.clientId))}
+                className="mt-2 rounded-md border px-3 py-1.5 text-12 text-destructive"
+              >
+                {yakin === a.clientId ? "Ketuk lagi untuk hapus" : "Hapus dari antrean"}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <button onClick={() => { window.dispatchEvent(new Event("online")); onClose(); }} className="mt-4 h-11 w-full rounded-md bg-primary font-semibold text-primary-foreground">Kirim ulang sekarang</button>
+    </Modal>
   );
 }
 
