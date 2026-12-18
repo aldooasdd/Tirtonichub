@@ -36,6 +36,9 @@ export default async function BotMalamPage() {
           <label className="flex items-center gap-2">
             <input type="checkbox" name="aktif" value="1" defaultChecked={a.aktif} className="size-4" /> Bot aktif
           </label>
+          <label className="flex items-center gap-2" title="Hanya balas komentar Instagram, 24 jam, 5 menit setelah komentar masuk. Jam mulai/selesai diabaikan; chat WA/DM/Messenger/Shopee/Tokopedia tidak dibalas.">
+            <input type="checkbox" name="komentar" value="1" defaultChecked={a.komentar !== false} className="size-4" /> Hanya komentar IG (jeda 5 menit)
+          </label>
           <label className="flex flex-col gap-1 text-12 text-muted-foreground">
             Mulai
             <select name="mulai" defaultValue={a.mulai} className="h-9 rounded-md border bg-background px-2 text-14">{JAM.map((j) => <option key={j}>{j}</option>)}</select>

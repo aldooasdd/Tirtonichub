@@ -43,7 +43,7 @@ async function modelOpenai(dipilih?: string) {
 const KANAL = ["WA", "IG", "FB"];
 const MAKS_PER_CHAT = 15; // balasan bot per chat per 12 jam, lebih dari itu → serahkan ke OS
 
-export type AturBot = { ai: "openai" | "claude"; openaiModel?: string; aktif: boolean; mulai: string; selesai: string; gaya: string; info: string; contoh: string; dilatih?: string; jumlahChat?: number };
+export type AturBot = { ai: "openai" | "claude"; openaiModel?: string; aktif: boolean; komentar?: boolean; mulai: string; selesai: string; gaya: string; info: string; contoh: string; dilatih?: string; jumlahChat?: number };
 // Isi bawaan (dipakai kalau kolom di pengaturan kosong). Latihan otomatis menyempurnakannya dari chat asli.
 const GAYA_AWAL = `- Panggil pelanggan "kak". Sebut diri "aku", jangan "saya" yang kaku.
 - Pesan pendek, 1 kalimat per bubble. Maksimal 3 bubble sekali balas.
@@ -106,7 +106,7 @@ Admin: kalo cari raket atau sepatu tenis aku bisa bantu 😄
 
 Pelanggan: oke makasih kak
 Admin: siap kak, ditunggu ordernya 🙏`;
-const AWAL: AturBot = { ai: "openai", aktif: false, mulai: "21:00", selesai: "09:00", gaya: GAYA_AWAL, info: INFO_AWAL, contoh: CONTOH_AWAL };
+const AWAL: AturBot = { ai: "openai", aktif: false, komentar: true, mulai: "21:00", selesai: "09:00", gaya: GAYA_AWAL, info: INFO_AWAL, contoh: CONTOH_AWAL };
 
 export async function aturBot(): Promise<AturBot> {
   const s = await prisma.akSetting.findUnique({ where: { key: "bot:malam" } });
@@ -384,10 +384,10 @@ async function detail(q: string, kanal: string): Promise<string> {
 }
 
 /** riwayat: lama → baru. Kembalikan balasan (belum dikirim). */
-export async function tulisBalasan(riwayat: { dir: string; text: string; img?: string | null }[], now = new Date(), a?: AturBot, mp?: "SHOPEE" | "TOKOPEDIA"): Promise<Balasan> {
+export async function tulisBalasan(riwayat: { dir: string; text: string; img?: string | null }[], now = new Date(), a?: AturBot, mp?: "SHOPEE" | "TOKOPEDIA", komentar = false): Promise<Balasan> {
   const atur = a ?? (await aturBot());
   cekKunci(atur.ai);
-  const sys = sistem(atur, now, mp && (mp === "SHOPEE" ? "Shopee" : "Tokopedia"));
+  const sys = sistem(atur, now, mp && (mp === "SHOPEE" ? "Shopee" : "Tokopedia")) + (komentar ? KOMENTAR : "");
   const cari = async (q: unknown) => {
     const hasil = (await cariLonggar(String(q ?? "").slice(0, 80), mp ?? "WEBSITE")).slice(0, 25);
     if (!hasil.length) return "tidak ada hasil";
@@ -453,6 +453,16 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
 // ===== Jalan tiap menit =====
 
 const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const JEDA_KOMENTAR = 5 * 60_000; // balas komentar IG 5 menit setelah komentar masuk
+const KOMENTAR = `
+
+PENTING — ini BALASAN KOMENTAR PUBLIK di postingan Instagram Tirtonic (bukan chat, bukan shift malam). Aturan ini menimpa aturan di atas:
+- Abaikan semua soal shift malam / toko tutup / "besok pagi". Jangan menyebut malam.
+- Tepat 1 bubble, maksimal 2 kalimat pendek, ramah, boleh 1 emoji. Dibaca semua orang.
+- Pertanyaan harga/stok/ukuran → jawab singkat dari cari_produk (harga + ready/sold), lalu ajak cek DM / checkout di tirtonic.com. Tanpa link panjang.
+- Pujian / tag teman / emoji saja → balas terima kasih singkat dan hangat.
+- Komplain, pesanan, data pribadi, nego → minta lanjut lewat DM, perlu_os true. Jangan bahas detail di publik.
+- Spam, kasar, atau tidak jelas → pesan kosong [].`;
 let jalan = false;
 
 /** Dipanggil pushTick tiap menit. Tidak ditunggu (balasan pakai jeda mengetik). */
@@ -467,11 +477,13 @@ export async function botTick(now: Date) {
     cobaLatih = now.getTime();
     void latihBot().catch((e) => console.error("[bot-malam] latih", e instanceof Error ? e.message : e));
   }
-  if (!a.aktif || !jamBot(now, a.mulai, a.selesai) || !process.env[a.ai === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]) return;
+  // Mode komentar IG: hanya balas komentar IG, 24 jam, jeda 5 menit. Chat WA/DM/Messenger/marketplace tidak dibalas.
+  const komentar = a.komentar !== false;
+  if (!a.aktif || (!komentar && !jamBot(now, a.mulai, a.selesai)) || !process.env[a.ai === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]) return;
   jalan = true;
   try {
     const threads = await prisma.inboxThread.findMany({
-      where: { channel: { in: KANAL }, lastAt: { gte: new Date(now.getTime() - 3 * 3600_000), lte: new Date(now.getTime() - 40_000) } },
+      where: { channel: { in: komentar ? ["IGK"] : KANAL }, lastAt: { gte: new Date(now.getTime() - 3 * 3600_000), lte: new Date(now.getTime() - (komentar ? JEDA_KOMENTAR : 40_000)) } },
       orderBy: { lastAt: "asc" },
       take: 30,
       select: { id: true, channel: true, accountId: true, contactId: true, name: true },
@@ -489,8 +501,8 @@ export async function botTick(now: Date) {
       await prisma.pushLog.create({ data: { key } });
       n++;
       const sudah = riwayat.filter((m) => m.userId === BOT_ID && m.at.getTime() > now.getTime() - 12 * 3600_000).length;
-      const b: Balasan = sudah >= MAKS_PER_CHAT ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." } : await tulisBalasan(riwayat.map((m) => ({ ...m, img: m.dir === "in" ? m.mediaUrl : null })), now, a).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: "Bot error." }));
-      for (const p of b.pesan) {
+      const b: Balasan = sudah >= MAKS_PER_CHAT ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." } : await tulisBalasan(riwayat.map((m) => ({ ...m, img: m.dir === "in" ? m.mediaUrl : null })), now, a, undefined, komentar).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: "Bot error." }));
+      for (const p of komentar ? b.pesan.slice(0, 1) : b.pesan) {
         await tidur(Math.min(9000, 1500 + p.length * 70)); // jeda "mengetik"
         const r = await kirimKeThread(BOT_ID, t, p, null);
         if (!r.ok) { console.error("[bot-malam] kirim", t.id, r.message); break; }
@@ -500,7 +512,7 @@ export async function botTick(now: Date) {
         await prisma.inboxThread.update({ where: { id: t.id }, data: { unread: { increment: 1 } } }); // tetap tebal di Inbox untuk OS
       }
     }
-    await botMp(now, a);
+    if (!komentar) await botMp(now, a);
   } finally {
     jalan = false;
   }

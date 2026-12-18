@@ -12,6 +12,7 @@ export async function simpanBot(fd: FormData) {
     ai: fd.get("ai") === "claude" ? "claude" : "openai",
     openaiModel: String(fd.get("openaiModel") ?? "").trim().slice(0, 80),
     aktif: fd.get("aktif") === "1",
+    komentar: fd.get("komentar") === "1",
     mulai: jam(fd.get("mulai"), "21:00"),
     selesai: jam(fd.get("selesai"), "09:00"),
     gaya: String(fd.get("gaya") ?? "").slice(0, 20000),
