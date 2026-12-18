@@ -8,6 +8,7 @@ const rp = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.rou
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const WARNA: Record<Trx["status"], string> = { Cair: "bg-success", Estimasi: "bg-amber-500", "Belum cair": "bg-muted-foreground" };
 const MAKS = 500;
+const sekarang = () => Date.now();
 const bulanIni = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7);
 
 /** Monthly Sales: penjualan bersih (kotor − potongan marketplace/EDC/Midtrans) per bulan transaksi, lacak per transaksi. */
@@ -30,11 +31,19 @@ export default async function MonthlySalesPage({ searchParams }: { searchParams:
   const tot = sum.reduce((a, s) => ({ kotor: a.kotor + s.kotor, potongan: a.potongan + s.potongan, bersih: a.bersih + s.bersih }), { kotor: 0, potongan: 0, bersih: 0 });
   const filter = sp.status === "estimasi" ? rows.filter((r) => r.status !== "Cair") : rows;
   const final = !rows.some((r) => r.status !== "Cair");
-  const lalu = grafik[4];
-  const beda = (now: number, old: number | undefined) => (old ? `${now >= old ? "+" : "−"}${Math.abs(Math.round(((now - old) / old) * 100))}% vs ${lalu.label}` : "");
+  // Bulan berjalan dibanding periode yang sama bulan lalu (tgl 1 s/d hari ini), bukan sebulan penuh.
+  const awal = awalWib(y, m), batas = Math.min(sekarang(), awalWib(y, m + 1).getTime()) - awal.getTime();
+  const awalLalu = awalWib(y, m - 1);
+  const lalu = semua.filter((t) => t.tgl >= awalLalu && t.tgl.getTime() < Math.min(awalLalu.getTime() + batas, awal.getTime()));
+  const penuh = batas >= awalWib(y, m + 1).getTime() - awal.getTime();
+  const sebut = `${penuh ? "" : "periode sama "}${grafik[4].label}`;
+  const beda = (now: number, f: (t: (typeof semua)[number]) => number) => {
+    const old = lalu.reduce((n, t) => n + f(t), 0);
+    return old ? `${now >= old ? "+" : "−"}${Math.abs(Math.round(((now - old) / old) * 100))}% vs ${sebut}` : "";
+  };
   const stat = [
-    { label: "Bersih", v: tot.bersih, sub: beda(tot.bersih, lalu?.bersih), utama: true },
-    { label: "Kotor", v: tot.kotor, sub: beda(tot.kotor, lalu?.kotor) },
+    { label: "Bersih", v: tot.bersih, sub: beda(tot.bersih, (t) => t.bersih), utama: true },
+    { label: "Kotor", v: tot.kotor, sub: beda(tot.kotor, (t) => t.kotor) },
     { label: "Potongan", v: tot.potongan, sub: tot.kotor ? `${((tot.potongan / tot.kotor) * 100).toLocaleString("id-ID", { maximumFractionDigits: 1 })}% dari kotor` : "" },
   ];
 
