@@ -4,11 +4,12 @@ import { hitungAkses, menuDariPath } from "./akses";
 
 test("matriks bawaan & gabungan peran", () => {
   assert.equal(hitungAkses(["BOSS"]).saldo, "manage");
-  assert.equal(hitungAkses(["ORDER_SPECIALIST"]).produk, "view");
+  assert.equal(hitungAkses(["ORDER_SPECIALIST"]).produk, "manage"); // sementara (18 Des)
+  assert.equal(hitungAkses(["ORDER_SPECIALIST"]).pos, "view");
   assert.equal(hitungAkses(["ORDER_SPECIALIST"]).settlement, "none");
   assert.equal(hitungAkses(["STOCK_ROOM"]).pesanan, "view");
   assert.equal(hitungAkses(["HR"]).pesanan, "none"); // HR tak dapat menu Channel
-  assert.equal(hitungAkses(["ORDER_SPECIALIST", "MEDIA"]).produk, "manage"); // gabungan
+  assert.equal(hitungAkses(["FINANCE", "MEDIA"]).produk, "manage"); // gabungan
   assert.equal(hitungAkses(["MEDIA"]).inbox, "none");
   assert.equal(hitungAkses(["MEDIA"], { peran: [], user: [{ menuKey: "inbox", level: "manage" }] }).inbox, "manage");
   assert.equal(hitungAkses(["FINANCE"], { peran: [{ role: "finance", menuKey: "pos", level: "none" }], user: [] }).pos, "none");
