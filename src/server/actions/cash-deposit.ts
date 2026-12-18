@@ -51,7 +51,7 @@ export async function saveCashDeposit(input: {
   await notifyRole("FINANCE", {
     type: "cash_deposit",
     title: `Setor tunai ${branch.name}: Rp ${new Intl.NumberFormat("id-ID").format(amount)} → ${SETOR_AKUN}`,
-    link: "/finance/rekening",
+    link: "/akuntansi/kas",
   });
   return { ok: true };
 }

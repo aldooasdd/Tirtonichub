@@ -143,7 +143,7 @@ export async function saveSalesReport(input: SaveInput): Promise<ActionResult> {
       branchName = det.name ?? clean(input.branch, 120);
     }
   }
-  // Penjualan wajib approval: offline → ACC Kepala Cabang lalu Finance; online → ACC Order Specialist. approvedAt null dulu.
+  // Penjualan wajib approval: offline → ACC Kepala Cabang (final, tanpa ACC Finance sejak 18 Des); online → ACC Order Specialist. approvedAt null dulu.
   const items = (input.items ?? []).filter((i) => i.name?.trim());
   if (items.length === 0 && input.grandTotal <= 0) return { ok: false, message: "Isi minimal 1 item atau total." };
 
@@ -200,7 +200,7 @@ export async function saveSalesReport(input: SaveInput): Promise<ActionResult> {
   await logActivity({ ...ctx, ip }, { action: "sales_report", entity: "SalesReport", entityId: rep.id });
   const rupiah = new Intl.NumberFormat("id-ID").format(rep.grandTotal);
   if (channel === "offline") {
-    // Tahap 1: ACC Kepala Cabang cabang asal (baru lanjut ke Finance).
+    // ACC Kepala Cabang cabang asal = final.
     await notifyBranchHeads(rep.branchId, {
       type: "sales_pending",
       title: `Penjualan perlu ACC cabang: Rp ${rupiah}${rep.salesman ? ` · ${rep.salesman}` : ""}`,
@@ -260,7 +260,7 @@ export async function rejectOnlineSales(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Kepala Cabang: ACC tahap 1 penjualan offline cabangnya → lanjut ke Finance. */
+/** Kepala Cabang: ACC penjualan offline cabangnya → langsung disetujui (ACC Finance dihapus 18 Des 2026). */
 export async function approveBranchSalesReport(id: string): Promise<ActionResult> {
   const ctx = await requireHeadBranch();
   if (!id) return { ok: false, message: "ID kosong." };
@@ -274,14 +274,10 @@ export async function approveBranchSalesReport(id: string): Promise<ActionResult
   if (rep.branchApprovedAt) return { ok: false, message: "Sudah di-ACC cabang." };
   if (rep.reportAt && !rep.reportResolvedAt) return { ok: false, message: "Ada report salah-input. Benarkan dulu sebelum ACC." };
 
-  await prisma.salesReport.update({ where: { id }, data: { branchApprovedAt: new Date(), branchApprovedById: ctx.userId } });
+  const now = new Date();
+  await prisma.salesReport.update({ where: { id }, data: { branchApprovedAt: now, branchApprovedById: ctx.userId, approvedAt: now, approvedById: ctx.userId } });
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "sales_branch_approve", entity: "SalesReport", entityId: id });
-  await notifyRole("FINANCE", {
-    type: "sales_pending",
-    title: `Penjualan perlu ACC Finance: Rp ${new Intl.NumberFormat("id-ID").format(rep.grandTotal)}`,
-    link: "/cabang/penjualan",
-  });
   return { ok: true };
 }
 
@@ -350,7 +346,7 @@ export async function rejectSalesReport(id: string): Promise<ActionResult> {
 }
 
 /** Sales (pemilik nota): lapor salah-input. Masuk ke Kepala Cabang (blokir ACC) +
- *  role sekunder: TENAGA_PENJUAL/STOK → Stok, PEMBAYARAN → Finance. */
+ *  role sekunder: TENAGA_PENJUAL/STOK → Stok (PEMBAYARAN: Kepala Cabang + HR saja). */
 export async function reportSalesError(id: string, category: string, note: string): Promise<ActionResult> {
   const ctx = await requireSales();
   if (!id) return { ok: false, message: "ID kosong." };
@@ -378,19 +374,18 @@ export async function reportSalesError(id: string, category: string, note: strin
   const pelapor = (await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true } }))?.fullName ?? "-";
   const title = `Report salah-input (${REPORT_LABEL[cat]}): Rp ${rupiah}${rep.salesman ? ` · ${rep.salesman}` : ""}`;
   const body = `Dilaporkan oleh ${pelapor}: ${ket}`.slice(0, 200);
-  const secondary: RoleCode = cat === "PEMBAYARAN" ? "FINANCE" : "STOCK_ROOM";
-  const secLink = cat === "PEMBAYARAN" ? "/finance/report-penjualan" : "/stok/report-penjualan";
+  const secondary: RoleCode | null = cat === "PEMBAYARAN" ? null : "STOCK_ROOM";
   await notifyBranchHeads(rep.branchId, { type: "sales_report_error", title, body, link: "/cabang/approval-penjualan" });
-  await notifyRole(secondary, { type: "sales_report_error", title, body, link: secLink });
+  if (secondary) await notifyRole(secondary, { type: "sales_report_error", title, body, link: "/stok/report-penjualan" });
   await notifyRole("HR", { type: "sales_report_error", title, body, link: "/hr/report-penjualan" });
 
-  // WA via GOWA ke Kepala Cabang cabang itu + role sekunder (Finance/Stok).
+  // WA via GOWA ke Kepala Cabang cabang itu + Stok (kecuali PEMBAYARAN).
   const recipients = await prisma.userRole.findMany({
     where: {
       user: { isActive: true, waNumber: { not: "" } },
       OR: [
         { role: { code: "HEAD_BRANCH" }, user: { branchId: rep.branchId ?? "__none__" } },
-        { role: { code: secondary } },
+        ...(secondary ? [{ role: { code: secondary } }] : []),
       ],
     },
     select: { user: { select: { waNumber: true } } },

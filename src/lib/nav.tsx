@@ -139,33 +139,25 @@ export function navForRole(role: RoleCode): NavGroup[] {
     });
   }
 
-  if (FINANCE_ROLES.includes(role)) {
+  // Finance: menu lama + akuntansi (pengganti Accurate) jadi satu grup (18 Des 2026).
+  if (AK_FINANCE_ROLES.includes(role)) {
+    const lama = FINANCE_ROLES.includes(role);
     groups.push({
       title: "Finance",
+      uji: role === "FINANCE_UJI",
       icon: Wallet,
       items: [
-        { label: "Purchasing", href: "/finance", icon: Receipt },
-        { label: "Approval Penjualan", href: "/cabang/penjualan", icon: ClipboardCheck },
-        { label: "Input Pembelian", href: "/pembelian", icon: Wallet },
-        { label: "Rekap Penjualan", href: "/finance/penjualan", icon: Receipt },
-        { label: "Report Penjualan", href: "/finance/report-penjualan", icon: AlertCircle },
-        { label: "Rekap Pembelian", href: "/finance/pembelian", icon: Wallet },
-        { label: "Saldo Kasir", href: "/finance/kas", icon: Wallet },
-        { label: "Rekap Rekening", href: "/finance/rekening", icon: Wallet },
-        { label: "Settlement Marketplace", href: "/finance/online", icon: Wallet },
-        { label: "Sinkronisasi Accurate", href: "/finance/sinkronisasi", icon: FileText },
-      ],
-    });
-  }
-
-  // Uji coba akuntansi pengganti Accurate (grup kuning, nama sama dengan role asli).
-  if (AK_FINANCE_ROLES.includes(role)) {
-    groups.push({
-      title: "Finance",
-      uji: true,
-      icon: Landmark,
-      items: [
         { label: "Ringkasan", href: "/akuntansi", icon: Home },
+        ...(lama
+          ? [
+              { label: "Purchasing", href: "/finance", icon: Receipt },
+              { label: "Input Pembelian", href: "/pembelian", icon: Wallet },
+              { label: "Rekap Penjualan", href: "/finance/penjualan", icon: Receipt },
+              { label: "Rekap Pembelian", href: "/finance/pembelian", icon: Wallet },
+              { label: "Saldo Kasir", href: "/finance/kas", icon: Wallet },
+            ]
+          : []),
+        { label: "Kas & Bank", href: "/akuntansi/kas", icon: Landmark },
         { label: "Jurnal", href: "/akuntansi/jurnal", icon: BookOpen },
         { label: "Jurnal Otomatis", href: "/akuntansi/otomatis", icon: ArrowLeftRight },
         { label: "Buku Besar", href: "/akuntansi/buku-besar", icon: ScrollText },
@@ -175,7 +167,6 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Piutang", href: "/akuntansi/piutang", icon: Receipt },
         { label: "Aset Tetap", href: "/akuntansi/aset", icon: Building2 },
         { label: "HPP Barang", href: "/akuntansi/hpp", icon: Tag },
-        { label: "Kas & Bank", href: "/akuntansi/kas", icon: Landmark },
         { label: "Daftar Akun", href: "/akuntansi/akun", icon: ClipboardList },
         { label: "Impor Accurate", href: "/akuntansi/impor", icon: PackagePlus },
       ],
