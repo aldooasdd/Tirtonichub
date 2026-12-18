@@ -3,6 +3,7 @@ import { requireMedia } from "@/server/auth/rbac";
 import { mediaAccess } from "@/server/media/auth";
 import { perbaruiClosing, tandaiInquiry } from "@/server/actions/inquiry";
 import { rekap, persen, HARI_CLOSING, type Rekap } from "@/lib/inquiry";
+import { produkInbox, type BarisProduk } from "@/server/inquiry-produk";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,35 @@ function Tabel({ judul, rows, max = 20 }: { judul: string; rows: Rekap[]; max?: 
   );
 }
 
+function TabelProduk({ judul, ket, rows, max = 30 }: { judul: string; ket: string; rows: BarisProduk[]; max?: number }) {
+  return (
+    <section className="rounded-xl border bg-white p-4">
+      <h2 className="text-14 font-semibold">{judul}</h2>
+      <p className="mb-2 text-12 text-[#73777F]">{ket}</p>
+      {rows.length === 0 ? <p className="text-12 text-[#73777F]">Belum ada data.</p> : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-12">
+            <thead className="text-left text-[#73777F]">
+              <tr><th className="py-1 pr-2 font-medium"></th><th className="px-2 text-right font-medium">Chat</th><th className="px-2 text-right font-medium">Closing</th><th className="px-2 text-right font-medium">%</th><th className="pl-2 text-right font-medium">Omzet</th></tr>
+            </thead>
+            <tbody>
+              {rows.slice(0, max).map((r) => (
+                <tr key={r.key} className="border-t">
+                  <td className="max-w-[280px] truncate py-1.5 pr-2" title={r.label}>{r.label}</td>
+                  <td className="px-2 text-right tabular-nums">{r.chat}</td>
+                  <td className="px-2 text-right tabular-nums">{r.closing}</td>
+                  <td className="px-2 text-right font-semibold tabular-nums">{Math.round((r.closing / r.chat) * 100)}%</td>
+                  <td className="pl-2 text-right tabular-nums">{rp(r.omzet)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** Inquiry (Studio → Performance): produk yang dikirim admin di Inbox + persen closing. Hanya admin penuh (sama dengan CPR). */
 export default async function InquiryPage({ searchParams }: { searchParams: Promise<{ hari?: string; bulan?: string }> }) {
   const acc = await mediaAccess(await requireMedia());
@@ -55,12 +85,13 @@ export default async function InquiryPage({ searchParams }: { searchParams: Prom
   const sampai = bulan ? new Date(`${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, "0")}-01T00:00:00+07:00`) : undefined;
   await perbaruiClosing();
   const data = await prisma.inboxKirim.findMany({ where: { at: { gte: dari, ...(sampai ? { lt: sampai } : {}) } }, orderBy: { at: "desc" } });
+  const produk = await produkInbox(dari, sampai ?? lalu(-1));
+  const produkClosing = produk.filter((r) => r.closing > 0).sort((a, b) => b.closing - a.closing || b.omzet - a.omzet);
   const users = new Map((await prisma.user.findMany({ where: { id: { in: [...new Set(data.map((d) => d.userId))] } }, select: { id: true, fullName: true } })).map((u) => [u.id, u.fullName]));
   const [total] = rekap(data, () => ["all", "Semua"]);
   const menunggu = data.filter((d) => d.closing === null).length;
   const produkLaris = rekap(data, (r) => [r.sku, r.produk]);
   // banyak ditanya tapi jarang closing: ≥3 kali diputuskan, % terendah
-  const produkClosing = produkLaris.filter((r) => r.closing > 0).sort((a, b) => b.closing - a.closing || b.omzet - a.omzet);
   const produkSepi = produkLaris.filter((r) => r.closing + r.tidak >= 3).sort((a, b) => (persen(a) ?? 0) - (persen(b) ?? 0) || b.kirim - a.kirim);
 
   return (
@@ -88,8 +119,9 @@ export default async function InquiryPage({ searchParams }: { searchParams: Prom
       <div className="grid gap-4 lg:grid-cols-2">
         <Tabel judul="Closing per admin" rows={rekap(data, (r) => [r.userId, users.get(r.userId) ?? "?"])} />
         <Tabel judul="Per kanal" rows={rekap(data, (r) => [r.kanal, KANAL[r.kanal] ?? r.kanal])} />
-        <Tabel judul="Produk paling dibahas" rows={produkLaris} />
-        <Tabel judul="Produk paling closing" rows={produkClosing} />
+        <TabelProduk judul="Produk paling dibahas" ket="Jumlah percakapan yang menyebut produk ini (isi chat WA/IG + Kirim produk). Semua ukuran digabung." rows={produk} />
+        <TabelProduk judul="Produk paling closing" ket={`Pelanggan yang membahas lalu membeli produk yang sama ≤ ${HARI_CLOSING} hari (nota toko, tirtonic.com, Shopee/Tokopedia; dicocokkan nomor WA, username, atau nama).`} rows={produkClosing} />
+        <Tabel judul="Kirim produk per item" rows={produkLaris} />
         <Tabel judul="Banyak ditanya, jarang closing" rows={produkSepi} max={10} />
       </div>
 
