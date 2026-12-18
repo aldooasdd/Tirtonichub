@@ -41,3 +41,12 @@ export function rekap(rows: Baris[], by: (r: Baris) => [string, string]): Rekap[
 }
 
 export const persen = (r: Pick<Rekap, "closing" | "tidak">) => (r.closing + r.tidak ? Math.round((r.closing / (r.closing + r.tidak)) * 100) : null);
+
+/** Periode Inquiry dari query: ?bulan=YYYY-MM (WIB) atau ?hari=7|30|90 terakhir (default 30). */
+export function periodeInquiry(sp: { bulan?: string | null; hari?: string | null }) {
+  const bulan = /^\d{4}-\d{2}$/.test(sp.bulan ?? "") ? sp.bulan! : null;
+  const hari = [7, 30, 90].includes(Number(sp.hari)) ? Number(sp.hari) : 30;
+  if (!bulan) return { bulan, hari, dari: new Date(Date.now() - hari * 86_400_000), sampai: new Date(Date.now() + 86_400_000), nama: `${hari}-hari` };
+  const [y, m] = bulan.split("-").map(Number);
+  return { bulan, hari, dari: new Date(`${bulan}-01T00:00:00+07:00`), sampai: new Date(`${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, "0")}-01T00:00:00+07:00`), nama: bulan };
+}

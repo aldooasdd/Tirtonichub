@@ -2,7 +2,7 @@ import { prisma } from "@/server/db";
 import { requireMedia } from "@/server/auth/rbac";
 import { mediaAccess } from "@/server/media/auth";
 import { perbaruiClosing, tandaiInquiry } from "@/server/actions/inquiry";
-import { rekap, persen, HARI_CLOSING, type Rekap } from "@/lib/inquiry";
+import { rekap, persen, periodeInquiry, HARI_CLOSING, type Rekap } from "@/lib/inquiry";
 import { produkInbox, type BarisProduk } from "@/server/inquiry-produk";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,6 @@ const SUMBER: Record<string, string> = { nota: "Nota toko", marketplace: "Order 
 const PERIODE = [7, 30, 90];
 const rp = (n: number) => "Rp" + new Intl.NumberFormat("id-ID").format(n);
 const tgl = (d: Date) => d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const lalu = (hari: number) => new Date(Date.now() - hari * 86_400_000);
 
 function Tabel({ judul, rows, max = 20 }: { judul: string; rows: Rekap[]; max?: number }) {
   return (
@@ -77,15 +76,10 @@ export default async function InquiryPage({ searchParams }: { searchParams: Prom
   const acc = await mediaAccess(await requireMedia());
   if (!acc.full) return <div className="p-6 text-sm text-[#73777F]">Inquiry hanya untuk admin penuh.</div>;
   const sp = await searchParams;
-  // Per bulan (WIB) atau N hari terakhir.
-  const bulan = /^\d{4}-\d{2}$/.test(sp.bulan ?? "") ? sp.bulan! : null;
-  const hari = PERIODE.includes(Number(sp.hari)) ? Number(sp.hari) : 30;
-  const dari = bulan ? new Date(`${bulan}-01T00:00:00+07:00`) : lalu(hari);
-  const [y, m] = (bulan ?? "0-0").split("-").map(Number);
-  const sampai = bulan ? new Date(`${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, "0")}-01T00:00:00+07:00`) : undefined;
+  const { bulan, hari, dari, sampai } = periodeInquiry(sp);
   await perbaruiClosing();
-  const data = await prisma.inboxKirim.findMany({ where: { at: { gte: dari, ...(sampai ? { lt: sampai } : {}) } }, orderBy: { at: "desc" } });
-  const produk = await produkInbox(dari, sampai ?? lalu(-1));
+  const data = await prisma.inboxKirim.findMany({ where: { at: { gte: dari, lt: sampai } }, orderBy: { at: "desc" } });
+  const produk = await produkInbox(dari, sampai);
   const produkClosing = produk.filter((r) => r.closing > 0).sort((a, b) => b.closing - a.closing || b.omzet - a.omzet);
   const users = new Map((await prisma.user.findMany({ where: { id: { in: [...new Set(data.map((d) => d.userId))] } }, select: { id: true, fullName: true } })).map((u) => [u.id, u.fullName]));
   const [total] = rekap(data, () => ["all", "Semua"]);
@@ -107,6 +101,7 @@ export default async function InquiryPage({ searchParams }: { searchParams: Prom
             <input type="month" name="bulan" defaultValue={bulan ?? ""} className={`h-7 rounded-md border px-2 text-12 ${bulan ? "border-[#1B1C1F]" : ""}`} />
             <button className="h-7 rounded-md border bg-white px-2.5 text-12">Per bulan</button>
           </form>
+          <a href={`/e/inquiry/export?${bulan ? `bulan=${bulan}` : `hari=${hari}`}`} className="rounded-md border bg-white px-2.5 py-1 text-12">Export Excel</a>
         </nav>
       </header>
 
