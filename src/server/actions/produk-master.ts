@@ -3,7 +3,7 @@
 // Produk Master: edit nama & SKU + Sampah. Semua LOKAL di Tirtonichub — tidak dikirim ke marketplace.
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
-import { freeSku } from "@/server/sku-unique";
+import { freeSku, pindahSku } from "@/server/sku-unique";
 import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
@@ -71,10 +71,16 @@ export async function setItemSku(id: string, sku: string): Promise<Res & { sku?:
   const { sku: s, clash } = want ? await freeSku([id], want) : { sku: "", clash: null };
   // Kosong / sama dengan SKU marketplace → kembali pakai SKU asli.
   const localSku = !s || s === it.sku ? null : s;
-  await prisma.marketplaceItem.update({ where: { id }, data: { localSku } });
-  await log("produk_sku", id, { sku: localSku ?? it.sku, ...(clash ? { asked: want } : {}) });
+  const lama = (it.localSku ?? it.sku ?? "").trim();
+  const baru = (localSku ?? it.sku ?? "").trim();
+  // Tag RFID & stok Hub ikut SKU baru bila SKU lama tak dipakai lagi.
+  const tags = await prisma.$transaction(async (tx) => {
+    await tx.marketplaceItem.update({ where: { id }, data: { localSku } });
+    return pindahSku(tx, lama, baru);
+  });
+  await log("produk_sku", id, { sku: localSku ?? it.sku, ...(clash ? { asked: want } : {}), ...(tags ? { tags } : {}) });
   if (clash) return { ok: true, sku: s, message: `${clash} Disimpan sebagai ${s}. Klik Live ke marketplace untuk mengirim.` };
-  return { ok: true, message: "SKU tersimpan. Klik Live ke marketplace untuk mengirim." };
+  return { ok: true, message: `SKU tersimpan${tags ? `, ${tags} tag RFID & stok Hub ikut pindah` : ""}. Klik Live ke marketplace untuk mengirim.` };
 }
 
 /** Tombol "Live ke marketplace" per produk: kirim SKU Tirtonichub yang belum sama ke Shopee & Tokopedia. */
