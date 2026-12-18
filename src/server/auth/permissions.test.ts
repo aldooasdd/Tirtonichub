@@ -47,5 +47,6 @@ test("WMS: gudang untuk WMS/Stock Room/Boss/Admin, bukan Channel", () => {
   assert.equal(can.manageWms("STOCK_ROOM"), true);
   assert.equal(can.manageWms("BOSS"), true);
   assert.equal(can.manageWms("CHANNEL"), false);
+  assert.equal(can.manageWms("HEAD_BRANCH"), true);
   assert.equal(can.manageChannel("WMS"), false);
 });

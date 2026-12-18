@@ -12,7 +12,7 @@ export const cukup = (punya: Level, perlu: Exclude<Level, "none">) => RANK[punya
 export const PERAN = [
   { key: "os", label: "Order Specialist", roles: ["ORDER_SPECIALIST"] },
   { key: "studio", label: "Tirtonic Studio", roles: ["MEDIA"] },
-  { key: "stock", label: "HR/Stockroom", roles: ["STOCK_ROOM", "WMS"] },
+  { key: "stock", label: "HR/Stockroom", roles: ["STOCK_ROOM", "WMS", "HEAD_BRANCH"] },
   { key: "finance", label: "Finance", roles: ["FINANCE"] },
 ] as const satisfies readonly { key: string; label: string; roles: readonly RoleCode[] }[];
 export type PeranKey = (typeof PERAN)[number]["key"];
