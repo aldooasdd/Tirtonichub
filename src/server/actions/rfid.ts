@@ -13,7 +13,7 @@ import { catatGerak } from "@/server/stok-gerak";
 import { buildCatalog, tokoGudang } from "@/server/pos-catalog";
 import { productKey } from "@/server/marketplace/product-groups";
 import type { Result } from "@/server/pos-stock";
-import { freeSku } from "@/server/sku-unique";
+import { freeSku, pindahSku } from "@/server/sku-unique";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 
@@ -192,16 +192,7 @@ export async function gantiSku(itemId: string, rawSku: string, edit = false): Pr
     // Keluar dari antrian Cek SKU supaya saran lama tidak menimpa SKU hasil scan.
     await tx.skuCheck.updateMany({ where: { itemId: { in: ids } }, data: { status: "done", sku, checkedById: ctx.userId, checkedAt: new Date(), pushedAt: new Date() } }); // dikirim di bawah
     // Tag di SKU lama ikut pindah, kecuali SKU lama masih dipakai barang lain.
-    for (const s of lama) {
-      const masih = await tx.marketplaceItem.count({ where: { deletedAt: null, OR: [{ localSku: same(s) }, { localSku: null, sku: same(s) }] } });
-      if (!masih) {
-        tags += (await tx.rfidTag.updateMany({ where: { sku: same(s) }, data: { sku } })).count;
-        // Stok Hub (per cabang) ikut pindah ke SKU baru.
-        for (const r of await tx.stokCabang.findMany({ where: { sku: s.toLowerCase() } }))
-          await tx.stokCabang.upsert({ where: { sku_branchId: { sku: sku.toLowerCase(), branchId: r.branchId } }, create: { sku: sku.toLowerCase(), branchId: r.branchId, qty: r.qty }, update: { qty: { increment: r.qty } } });
-        await tx.stokCabang.deleteMany({ where: { sku: s.toLowerCase() } });
-      }
-    }
+    for (const s of lama) tags += await pindahSku(tx, s, sku);
   });
   // SKU baru langsung ke Shopee & Tokopedia (latar belakang; gagal → kirim ulang dari Produk Master).
   void import("@/server/marketplace/push-sku")

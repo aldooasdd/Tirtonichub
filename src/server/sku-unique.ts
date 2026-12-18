@@ -49,3 +49,17 @@ export async function freeSku(ids: string[], sku: string): Promise<{ sku: string
   }
   throw new Error("SKU pengganti tidak ketemu.");
 }
+
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+const sama = (s: string) => ({ equals: s, mode: "insensitive" as const });
+
+/** SKU lama tak dipakai varian mana pun lagi → tag RFID & stok Hub (per cabang) ikut pindah ke SKU baru. Hasil: jumlah tag dipindah. */
+export async function pindahSku(tx: Tx, lama: string, baru: string): Promise<number> {
+  if (!lama || !baru || lama.toLowerCase() === baru.toLowerCase()) return 0;
+  if (await tx.marketplaceItem.count({ where: { deletedAt: null, OR: [{ localSku: sama(lama) }, { localSku: null, sku: sama(lama) }] } })) return 0;
+  const tags = (await tx.rfidTag.updateMany({ where: { sku: sama(lama) }, data: { sku: baru } })).count;
+  for (const r of await tx.stokCabang.findMany({ where: { sku: lama.toLowerCase() } }))
+    await tx.stokCabang.upsert({ where: { sku_branchId: { sku: baru.toLowerCase(), branchId: r.branchId } }, create: { sku: baru.toLowerCase(), branchId: r.branchId, qty: r.qty }, update: { qty: { increment: r.qty } } });
+  await tx.stokCabang.deleteMany({ where: { sku: lama.toLowerCase() } });
+  return tags;
+}
