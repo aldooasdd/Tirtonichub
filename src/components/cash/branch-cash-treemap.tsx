@@ -25,7 +25,7 @@ const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const total = (b: Buckets) => b.cash + b.mandiri + b.bca + b.bri;
 
 export type BranchCash = { id: string; name: string; opened: boolean; expected: Buckets; close: Buckets | null };
-type Metric = keyof Buckets | "all";
+type Metric = keyof Buckets | "all" | "midtrans";
 
 type Rect = { i: number; v: number; x: number; y: number; w: number; h: number };
 /** squarify treemap dalam ruang unit (tak perlu ukuran piksel). */
@@ -52,14 +52,15 @@ function squarify(vals: number[], X: number, Y: number, W: number, H: number): R
   return out;
 }
 
-export function BranchCashTreemap({ branches, children }: { branches: BranchCash[]; children?: React.ReactNode }) {
+export function BranchCashTreemap({ branches, midtrans, children }: { branches: BranchCash[]; midtrans?: { id: string; name: string; v: number }[]; children?: React.ReactNode }) {
   const [metric, setMetric] = React.useState<Metric>("all");
-  const valueOf = (b: BranchCash) => (metric === "all" ? total(b.expected) : b.expected[metric]);
+  const valueOf = (b: BranchCash) => (metric === "all" ? total(b.expected) : metric === "midtrans" ? 0 : b.expected[metric]);
   const mismatch = (b: BranchCash) =>
-    b.close != null && (metric === "all" ? total(b.close) !== total(b.expected) : b.close[metric] !== b.expected[metric]);
+    metric !== "midtrans" && b.close != null && (metric === "all" ? total(b.close) !== total(b.expected) : b.close[metric] !== b.expected[metric]);
 
-  const rows = branches
-    .map((b) => ({ b, v: valueOf(b) }))
+  const rows = (metric === "midtrans"
+    ? (midtrans ?? []).map((m) => ({ b: { id: m.id, name: m.name, opened: true, expected: { cash: 0, mandiri: 0, bca: 0, bri: 0 }, close: null } as BranchCash, v: m.v }))
+    : branches.map((b) => ({ b, v: valueOf(b) })))
     .filter((r) => r.v > 0)
     .sort((a, b) => b.v - a.v);
   const grand = rows.reduce((s, r) => s + r.v, 0);
@@ -71,6 +72,7 @@ export function BranchCashTreemap({ branches, children }: { branches: BranchCash
     { key: "mandiri", label: "Mandiri" },
     { key: "bca", label: "BCA" },
     { key: "bri", label: "BRI" },
+    ...(midtrans ? [{ key: "midtrans" as const, label: "Midtrans" }] : []),
   ];
 
   return (
@@ -79,7 +81,7 @@ export function BranchCashTreemap({ branches, children }: { branches: BranchCash
         <div>
           <h2 className="text-16 font-semibold">Saldo Kasir per Cabang</h2>
           <p className="text-12 text-muted-foreground">
-            {metric === "all" ? "Total saldo" : BUCKET_LABEL[metric]} hari ini · {rupiah(grand)}
+            {metric === "all" ? "Total saldo" : metric === "midtrans" ? "Masuk Midtrans (QRIS kasir + web), cair ke rekening H+1," : BUCKET_LABEL[metric]} hari ini · {rupiah(grand)}
           </p>
         </div>
         <div className="inline-flex rounded-xl bg-muted p-[3px]">
@@ -97,7 +99,7 @@ export function BranchCashTreemap({ branches, children }: { branches: BranchCash
       </div>
 
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-14 text-muted-foreground">Belum ada saldo cabang hari ini.</p>
+        <p className="py-10 text-center text-14 text-muted-foreground">{metric === "midtrans" ? "Belum ada transaksi Midtrans hari ini." : "Belum ada saldo cabang hari ini."}</p>
       ) : (
         <div className="relative mt-4 h-[220px] w-full sm:h-[260px]">
           {rects.map((r) => {

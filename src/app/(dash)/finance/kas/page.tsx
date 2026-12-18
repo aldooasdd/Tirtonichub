@@ -1,5 +1,5 @@
 import { requireFinance } from "@/server/auth/rbac";
-import { loadBranchCashBoards, loadBranchSalesTrends, loadCashMovements, loadCashSessions } from "@/lib/cash";
+import { loadBranchCashBoards, loadBranchSalesTrends, loadCashMovements, loadCashSessions, loadMidtrans } from "@/lib/cash";
 import { CashDashboard } from "@/components/cash/cash-dashboard";
 import { awalWib, ringkas, transaksi } from "@/server/penjualan-bersih";
 import { fmtWIB } from "@/lib/datetime";
@@ -17,12 +17,13 @@ export default async function FinanceKasPage({ searchParams }: { searchParams: P
   const dateKey = new Date(dateStr + "T00:00:00Z");
 
   const [y, mo, d] = dateStr.split("-").map(Number);
-  const [boards, trends, moves, sessions, hari] = await Promise.all([
+  const [boards, trends, moves, sessions, hari, midtrans] = await Promise.all([
     loadBranchCashBoards(dateKey),
     loadBranchSalesTrends(),
     loadCashMovements(dateKey),
     loadCashSessions(),
     transaksi(awalWib(y, mo - 1, d), awalWib(y, mo - 1, d + 1)),
+    loadMidtrans(awalWib(y, mo - 1, d), awalWib(y, mo - 1, d + 1)),
   ]);
   const sum = ringkas(hari);
 
@@ -69,7 +70,7 @@ export default async function FinanceKasPage({ searchParams }: { searchParams: P
           </details>
         )}
       </section>
-      <CashDashboard boards={boards} trends={trends} moves={moves} sessions={sessions} movesDay={dateStr} />
+      <CashDashboard boards={boards} trends={trends} moves={moves} sessions={sessions} movesDay={dateStr} midtrans={midtrans} />
     </div>
   );
 }

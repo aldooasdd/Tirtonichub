@@ -302,3 +302,24 @@ export async function mustCloseCash(user: { id: string; fullName: string; branch
   if (kasirShift(await effectiveShiftCode(user, dateKey)) !== "SIANG") return false;
   return !!(await prisma.cashSession.findFirst({ where: { branchId: user.branchId, date: dateKey, closedAt: null }, select: { id: true } }));
 }
+
+/** Uang masuk Midtrans 1 hari (dari–sampai): QRIS kasir per cabang + pesanan tirtonic.com (bukan transfer chat). Cair ke rekening H+1. */
+export async function loadMidtrans(dari: Date, sampai: Date): Promise<{ id: string; name: string; v: number }[]> {
+  const [nota, web] = await Promise.all([
+    prisma.salesReport.findMany({ where: { channel: "offline", soldAt: { gte: dari, lt: sampai } }, select: { branchId: true, branchName: true, payments: true } }),
+    prisma.marketplaceOrder.findMany({
+      where: { platform: "WEBSITE", shopId: { not: "demo" }, ...waktuRekap(dari, sampai), NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }, { payment: { startsWith: "Chat" } }] },
+      select: { total: true },
+    }),
+  ]);
+  const per = new Map<string, { id: string; name: string; v: number }>();
+  for (const s of nota)
+    for (const p of (Array.isArray(s.payments) ? s.payments : []) as Pay[])
+      if (/^qris$|midtrans/i.test((p.method ?? "").trim())) {
+        const k = s.branchId ?? s.branchName ?? "-";
+        const r = per.get(k) ?? per.set(k, { id: k, name: s.branchName ?? "-", v: 0 }).get(k)!;
+        r.v += Math.max(0, Math.round(p.amount ?? 0));
+      }
+  const w = web.reduce((n, o) => n + o.total, 0);
+  return [...per.values(), ...(w ? [{ id: "web", name: "tirtonic.com", v: w }] : [])];
+}
