@@ -44,10 +44,10 @@ function mdrWeb(payment: string | null, total: number): number {
 }
 
 /** Pesanan online masuk rekap saat nota dicetak di POS (notaAt); pesanan sebelum CETAK tetap per tanggal pesan. */
-export const waktuRekap = (dari: Date, sampai: Date) => ({
+export const waktuRekap = (dari: Date, sampai?: Date) => ({
   OR: [
-    { orderedAt: { gte: dari, lt: sampai < CETAK ? sampai : CETAK } },
-    { orderedAt: { gte: CETAK }, notaAt: { gte: dari, lt: sampai } },
+    { orderedAt: { gte: dari, lt: sampai && sampai < CETAK ? sampai : CETAK } },
+    { orderedAt: { gte: CETAK }, notaAt: { gte: dari, ...(sampai ? { lt: sampai } : {}) } },
   ],
 });
 export const tglRekap = (o: { orderedAt: Date; notaAt: Date | null }) => (o.orderedAt < CETAK ? o.orderedAt : (o.notaAt ?? o.orderedAt));
