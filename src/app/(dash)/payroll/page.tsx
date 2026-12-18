@@ -17,7 +17,7 @@ export default async function PayrollPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-24 font-semibold">Gaji & THR</h1>
+        <h1 className="text-24 font-semibold">Gaji Bulanan</h1>
         <p className="text-14 text-muted-foreground">
           {jumlahProfil} karyawan punya data gaji. Absen, telat, dan alpa diambil otomatis dari Hub.{" "}
           {!jumlahProfil && <Link href="/payroll/karyawan" className="text-primary underline">Isi data gaji karyawan dulu</Link>}
