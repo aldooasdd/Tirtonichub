@@ -2,11 +2,15 @@
 // /penjualan-online), baru masuk Rekap Finance setelah disetujui. Staf tidak perlu input manual.
 // Sekali per pesanan (PushLog "mpnota:PLAT:sn") → nota yang ditolak OS tidak dibuat ulang.
 // Nota manual staf untuk pesanan yang sama (no. pesanan, atau tanggal WIB + total sama) → tidak dibuat (tidak dobel).
+// Mulai 19 Des 2026 (CETAK): nota online baru dibuat saat kasir cetak nota di POS (notaSaatCetak), langsung final.
 import { prisma } from "@/server/db";
+import type { MarketplaceOrder } from "@/generated/prisma";
 
 const MULAI = new Date("2026-12-15T17:00:00Z"); // 16 Des 2026 00.00 WIB
 export const BATAL = ["UNPAID", "CANCELLED", "IN_CANCEL", "PENDING", "WAITING_PAYMENT", "EXPIRED", "FAILED"];
 export const NAMA_MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website", BLIBLI: "Blibli" };
+/** Pesanan sejak ini masuk rekap saat nota dicetak di POS (bukan saat pesanan masuk). 19 Des 2026 00.00 WIB. */
+export const CETAK = new Date("2026-12-18T17:00:00Z");
 const tglWib = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 
 let jalan = false;
@@ -15,7 +19,7 @@ export async function notaOtomatis() {
   jalan = true;
   try {
     const os = await prisma.marketplaceOrder.findMany({
-      where: { platform: { in: Object.keys(NAMA_MP) }, orderedAt: { gte: MULAI }, status: { notIn: BATAL } },
+      where: { platform: { in: Object.keys(NAMA_MP) }, orderedAt: { gte: MULAI, lt: CETAK }, status: { notIn: BATAL } },
       orderBy: { orderedAt: "asc" },
       take: 2000,
     });
@@ -37,28 +41,7 @@ export async function notaOtomatis() {
         continue;
       }
       if (sn.has(o.orderSn) || tglTotal.has(`${tglWib(o.orderedAt)}|${o.total}`)) continue; // sudah diinput staf
-      const items = ((Array.isArray(o.items) ? o.items : []) as { name?: string; qty?: number; price?: number }[]).map((i) => {
-        const qty = Math.max(1, Math.round(i.qty ?? 1));
-        return { name: (i.name || "-").slice(0, 200), qty, price: Math.round(i.price ?? 0), total: Math.round(i.price ?? 0) * qty, note: null };
-      });
-      const sub = items.reduce((s, i) => s + i.total, 0);
-      await prisma.salesReport.create({
-        data: {
-          notaNo: o.orderSn,
-          soldAt: o.orderedAt,
-          customer: (o.recipient || o.buyer || "").slice(0, 120) || null,
-          salesman: NAMA_MP[o.platform],
-          items,
-          subtotal: sub,
-          total: o.total,
-          grandTotal: o.total,
-          payments: [{ method: o.payment ? `${NAMA_MP[o.platform]} · ${o.payment}`.slice(0, 60) : NAMA_MP[o.platform], amount: o.total }],
-          channel: "online",
-          branchName: NAMA_MP[o.platform],
-          photoKey: "",
-          createdById: boss.id,
-        },
-      });
+      await prisma.salesReport.create({ data: { ...dataNota(o), createdById: boss.id } });
       n++;
     }
     if (n) {
@@ -68,4 +51,41 @@ export async function notaOtomatis() {
   } finally {
     jalan = false;
   }
+}
+
+function dataNota(o: MarketplaceOrder) {
+  const items = ((Array.isArray(o.items) ? o.items : []) as { name?: string; qty?: number; price?: number }[]).map((i) => {
+    const qty = Math.max(1, Math.round(i.qty ?? 1));
+    return { name: (i.name || "-").slice(0, 200), qty, price: Math.round(i.price ?? 0), total: Math.round(i.price ?? 0) * qty, note: null };
+  });
+  return {
+    notaNo: o.orderSn,
+    soldAt: o.orderedAt,
+    customer: (o.recipient || o.buyer || "").slice(0, 120) || null,
+    salesman: NAMA_MP[o.platform],
+    items,
+    subtotal: items.reduce((s, i) => s + i.total, 0),
+    total: o.total,
+    grandTotal: o.total,
+    payments: [{ method: o.payment ? `${NAMA_MP[o.platform]} · ${o.payment}`.slice(0, 60) : NAMA_MP[o.platform], amount: o.total }],
+    channel: "online",
+    branchName: NAMA_MP[o.platform],
+    photoKey: "",
+  };
+}
+
+/** Kasir cetak nota online pertama kali → penjualan online masuk rekap (tanggal = saat cetak), tanpa ACC. Sekali per pesanan. */
+export async function notaSaatCetak(id: string, userId: string | null) {
+  const o = await prisma.marketplaceOrder.findUnique({ where: { id } });
+  if (!o || o.orderedAt < CETAK || !NAMA_MP[o.platform] || BATAL.includes(o.status)) return;
+  try {
+    await prisma.pushLog.create({ data: { key: `mpnota:${o.platform}:${o.orderSn}` } });
+  } catch {
+    return; // sudah dibuat
+  }
+  if (await prisma.salesReport.count({ where: { channel: "online", notaNo: o.orderSn } })) return; // sudah diinput staf
+  const by = userId ?? (await prisma.user.findFirst({ where: { isActive: true, roles: { some: { role: { code: "BOSS" } } } }, orderBy: { createdAt: "asc" }, select: { id: true } }))?.id;
+  if (!by) return;
+  const now = new Date();
+  await prisma.salesReport.create({ data: { ...dataNota(o), soldAt: now, createdById: by, approvedAt: now, approvedById: by } });
 }

@@ -2,6 +2,7 @@
 // Sumber: nota toko (SalesReport offline yang disetujui) + pesanan Shopee/Tokopedia/tirtonic.com (Blibli menyusul).
 // Potongan = biaya (keputusan 18 Des 2026). Bulan ikut tanggal transaksi; yang belum cair = estimasi.
 import { prisma } from "@/server/db";
+import { CETAK } from "@/server/marketplace/nota-otomatis";
 import { getSetting } from "@/server/akuntansi";
 import { MDR_BAWAAN, METODE_MDR } from "@/lib/rekening";
 
@@ -42,6 +43,14 @@ function mdrWeb(payment: string | null, total: number): number {
   return p ? 4000 : 0; // VA / transfer bank
 }
 
+/** Pesanan online masuk rekap saat nota dicetak di POS (notaAt); pesanan sebelum CETAK tetap per tanggal pesan. */
+export const waktuRekap = (dari: Date, sampai: Date) => ({
+  OR: [
+    { orderedAt: { gte: dari, lt: sampai < CETAK ? sampai : CETAK } },
+    { orderedAt: { gte: CETAK }, notaAt: { gte: dari, lt: sampai } },
+  ],
+});
+export const tglRekap = (o: { orderedAt: Date; notaAt: Date | null }) => (o.orderedAt < CETAK ? o.orderedAt : (o.notaAt ?? o.orderedAt));
 export async function transaksi(dari: Date, sampai: Date): Promise<Trx[]> {
   const mdr: Record<string, number> = {};
   for (const m of METODE_MDR) mdr[m] = (Number((await getSetting(`mdr:${m}`)) ?? String(MDR_BAWAAN[m] ?? 0)) || 0) / 100;
@@ -53,9 +62,9 @@ export async function transaksi(dari: Date, sampai: Date): Promise<Trx[]> {
       orderBy: { soldAt: "asc" },
     }),
     prisma.marketplaceOrder.findMany({
-      where: { platform: { in: Object.keys(MP) }, shopId: { not: "demo" }, orderedAt: { gte: dari, lt: sampai }, NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }] },
-      select: { platform: true, orderSn: true, orderedAt: true, total: true, netAmount: true, payment: true },
-      orderBy: { orderedAt: "asc" },
+      where: { platform: { in: Object.keys(MP) }, shopId: { not: "demo" }, ...waktuRekap(dari, sampai), NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }] },
+      select: { platform: true, orderSn: true, orderedAt: true, notaAt: true, total: true, netAmount: true, payment: true },
+      
     }),
     rasioPotongan(),
   ]);
@@ -101,7 +110,7 @@ export async function transaksi(dari: Date, sampai: Date): Promise<Trx[]> {
       status = rasio[o.platform] ? "Estimasi" : "Belum cair";
     }
     const pot = potongan.reduce((n, p) => n + p.amount, 0);
-    out.push({ tgl: o.orderedAt, ref: o.orderSn, channel: ch, metode: o.payment ?? ch, kotor: o.total, potongan: potongan.filter((p) => p.amount), bersih: o.total - pot, status });
+    out.push({ tgl: tglRekap(o), ref: o.orderSn, channel: ch, metode: o.payment ?? ch, kotor: o.total, potongan: potongan.filter((p) => p.amount), bersih: o.total - pot, status });
   }
   return out.sort((a, b) => a.tgl.getTime() - b.tgl.getTime());
 }
