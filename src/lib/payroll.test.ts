@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { ATURAN_AWAL, hitungGaji, hitungThr, masaKerjaBulan, rentangPeriode, tarifTer } from "./payroll";
+import { ATURAN_AWAL, hitungGaji, hitungThr, masaKerjaBulan, potongTelat, rentangPeriode, tarifTer, upahJam, upahLembur } from "./payroll";
 
 const P = { gajiPokok: 2_600_000, tunjangan: [{ nama: "Uang makan", nominal: 20_000, perHari: true }, { nama: "Tunjangan jabatan", nominal: 400_000 }], ptkp: "TK/0", bpjsKes: true, bpjsTk: true };
 const I = { hadir: 24, alpa: 1, telatMenit: 30, lemburJam: 2, manual: [{ nama: "Bonus target", nominal: 250_000 }, { nama: "Barang rusak", nominal: -50_000 }], kasbon: [{ id: "k", nominal: 100_000 }] };
@@ -44,4 +44,26 @@ test("THR & periode", () => {
   assert.strictEqual(masaKerjaBulan(new Date("2026-01-15"), new Date("2026-07-14")), 5);
   assert.deepStrictEqual(rentangPeriode("2026-12", 1).map((d) => d.toISOString().slice(0, 10)), ["2026-12-01", "2026-12-31"]);
   assert.deepStrictEqual(rentangPeriode("2026-01", 26).map((d) => d.toISOString().slice(0, 10)), ["2025-12-26", "2026-01-25"]);
+});
+
+test("telat per cabang: jam dibulatkan, sisa ≥30 menit tarif 30, lebihnya per menit", () => {
+  const c = { telat30: 8000, telat60: 15000, upahTetap: 2_624_387, upahKontrak: 2_002_000 };
+  assert.equal(potongTelat(0, c, 193), 0);
+  assert.equal(potongTelat(10, c, 193), 1930);
+  assert.equal(potongTelat(30, c, 193), 8000);
+  assert.equal(potongTelat(45, c, 193), 10895);
+  assert.equal(potongTelat(60, c, 193), 15000);
+  assert.equal(potongTelat(80, c, 193), 18860);
+  assert.equal(potongTelat(120, c, 193), 30000);
+  assert.equal(Math.round(upahJam(c, true) / 60), 253); // sama tabel brief
+});
+
+test("lembur: jam ke-1 ×1,5, berikutnya ×2; slip pakai aturan cabang", () => {
+  assert.equal(upahLembur(1, 100), 150);
+  assert.equal(upahLembur(3, 100), 550);
+  const c = { telat30: 8000, telat60: 15000, upahTetap: 1_730_000, upahKontrak: 1_730_000 }; // 10.000/jam
+  const h = hitungGaji({ gajiPokok: 1_730_000, tunjangan: [], ptkp: "TK/0", bpjsKes: false, bpjsTk: false }, { ...ATURAN_AWAL, pph21: "tidak", cabang: { b1: c } },
+    { hadir: 20, alpa: 0, telatMenit: 45, lemburJam: 0, telatHarian: [45], lemburHari: [2], cabangId: "b1", tetap: true, manual: [], kasbon: [] });
+  assert.equal(h.pendapatan.find((p) => p.nama.startsWith("Lembur"))?.nominal, 35000);
+  assert.equal(h.potongan.find((p) => p.nama.startsWith("Telat"))?.nominal, 10500); // 8.000 + 15 × 166,67
 });

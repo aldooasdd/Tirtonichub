@@ -7,7 +7,7 @@ import { prisma } from "@/server/db";
 import { sendGowa } from "@/server/wa";
 import { rekapDays } from "@/server/attendance/rekap";
 import {
-  ATURAN_AWAL, PTKP, hitungGaji, hitungThr, masaKerjaBulan, rentangPeriode,
+  ATURAN_AWAL, PTKP, type AturanCabang, hitungGaji, hitungThr, masaKerjaBulan, rentangPeriode,
   type Aturan, type Baris, type Hasil, type Input, type Profil, type Tunjangan,
 } from "@/lib/payroll";
 
@@ -17,16 +17,35 @@ const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const tgl = (d: Date) => d.toLocaleDateString("id-ID", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
 const bulanNama = (b: string) => new Date(`${b}-01T00:00:00Z`).toLocaleDateString("id-ID", { timeZone: "UTC", month: "long", year: "numeric" });
 
+// Bawaan dari brief Finance (18 Des 2026): Sleman = Jogja. Upah tetap = >1 th, kontrak = 3–12 bulan.
+const CABANG_AWAL: [RegExp, AturanCabang][] = [
+  [/semarang/i, { telat30: 10_000, telat60: 20_000, upahTetap: 3_701_709, upahKontrak: 2_730_000 }],
+  [/solo|surakarta/i, { telat30: 8_000, telat60: 15_000, upahTetap: 2_570_000, upahKontrak: 1_950_000 }],
+  [/jogja|yogya|sleman/i, { telat30: 8_000, telat60: 15_000, upahTetap: 2_624_387, upahKontrak: 2_002_000 }],
+];
+
 export async function aturanPayroll(): Promise<Aturan> {
   await requirePayroll();
-  const s = await prisma.akSetting.findUnique({ where: { key: KUNCI } });
-  return { ...ATURAN_AWAL, ...(s ? (JSON.parse(s.value) as Partial<Aturan>) : {}) };
+  const [s, branches] = await Promise.all([prisma.akSetting.findUnique({ where: { key: KUNCI } }), prisma.branch.findMany({ select: { id: true, name: true } })]);
+  const a: Aturan = { ...ATURAN_AWAL, ...(s ? (JSON.parse(s.value) as Partial<Aturan>) : {}) };
+  const cabang = { ...a.cabang };
+  for (const b of branches) {
+    const awal = CABANG_AWAL.find(([re]) => re.test(b.name))?.[1];
+    if (!cabang[b.id] && awal) cabang[b.id] = awal;
+  }
+  return { ...a, cabang };
+}
+
+export async function cabangPayroll() {
+  await requirePayroll();
+  return prisma.branch.findMany({ where: { NOT: { name: { contains: "office", mode: "insensitive" } } }, orderBy: { name: "asc" }, select: { id: true, name: true } });
 }
 
 export async function simpanAturan(a: Aturan): Promise<Res> {
   const ctx = await requirePayroll();
   const ok = a.mulaiTanggal >= 1 && a.mulaiTanggal <= 28 && a.hariKerja >= 1 && ["potong", "tanggung", "tidak"].includes(a.pph21);
   if (!ok) return { ok: false, message: "Aturan tidak valid (tanggal mulai 1–28, hari kerja ≥ 1)." };
+  for (const c of Object.values(a.cabang ?? {})) if (![c.telat30, c.telat60, c.upahTetap, c.upahKontrak].every((n) => Number.isFinite(n) && n >= 0)) return { ok: false, message: "Aturan cabang tidak valid." };
   const value = JSON.stringify(a);
   await prisma.akSetting.upsert({ where: { key: KUNCI }, create: { key: KUNCI, value }, update: { value } });
   await logActivity(ctx, { action: "UPDATE", entity: "PayrollAturan", entityId: KUNCI, after: a }).catch(() => null);
@@ -77,18 +96,19 @@ const profilDari = (p: { gajiPokok: number; tunjangan: unknown; ptkp: string; bp
 async function hitungPeriode(periodeId: string) {
   const per = await prisma.gajiPeriode.findUniqueOrThrow({ where: { id: periodeId }, include: { slip: true } });
   const aturan = await aturanPayroll();
-  const profil = await prisma.gajiProfil.findMany({ where: { gajiPokok: { gt: 0 }, user: { isActive: true } }, include: { user: { select: { joinedAt: true, kasbon: { where: { sisa: { gt: 0 } }, orderBy: { tanggal: "asc" } } } } } });
+  const profil = await prisma.gajiProfil.findMany({ where: { gajiPokok: { gt: 0 }, user: { isActive: true } }, include: { user: { select: { joinedAt: true, branchId: true, kasbon: { where: { sisa: { gt: 0 } }, orderBy: { tanggal: "asc" } } } } } });
   const lama = new Map(per.slip.map((s) => [s.userId, s.input as Input]));
 
   // Rekap absen periode (sampai hari ini kalau periode belum selesai).
-  const absen = new Map<string, { hadir: number; alpa: number; telatMenit: number }>();
+  const absen = new Map<string, { hadir: number; alpa: number; telatMenit: number; telatHarian: number[] }>();
   if (per.jenis === "GAJI") {
     const hariIni = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) + "T00:00:00Z");
     const dates: Date[] = [];
     for (let d = new Date(per.mulai); d <= per.sampai && d <= hariIni; d = new Date(d.getTime() + 86_400_000)) dates.push(d);
     for (const { rows } of await rekapDays(dates)) {
       for (const r of rows) {
-        const a = absen.get(r.userId) ?? { hadir: 0, alpa: 0, telatMenit: 0 };
+        const a = absen.get(r.userId) ?? { hadir: 0, alpa: 0, telatMenit: 0, telatHarian: [] };
+        if (r.lateMinutes > 0) a.telatHarian.push(r.lateMinutes);
         if (r.status === "ON_TIME" || r.status === "LATE") a.hadir++;
         if (r.status === "ABSENT") a.alpa++;
         a.telatMenit += r.lateMinutes;
@@ -105,9 +125,10 @@ async function hitungPeriode(periodeId: string) {
       input = { hadir: 0, alpa: 0, telatMenit: 0, lemburJam: 0, manual: prev?.manual ?? [], kasbon: [] };
       rincian = hitungThr(profilDari(p), aturan, p.user.joinedAt ? masaKerjaBulan(p.user.joinedAt, per.sampai) : null, input.manual);
     } else {
-      const a = absen.get(p.userId) ?? { hadir: 0, alpa: 0, telatMenit: 0 };
+      const a = absen.get(p.userId) ?? { hadir: 0, alpa: 0, telatMenit: 0, telatHarian: [] };
       const kasbon = p.user.kasbon.map((k) => ({ id: k.id, nominal: Math.min(k.cicilan, k.sisa) }));
-      input = { ...a, lemburJam: prev?.lemburJam ?? 0, manual: prev?.manual ?? [], kasbon };
+      const tetap = !p.user.joinedAt || masaKerjaBulan(p.user.joinedAt, per.sampai) >= 12;
+      input = { ...a, lemburJam: prev?.lemburJam ?? 0, lemburHari: prev?.lemburHari ?? [], cabangId: p.user.branchId, tetap, manual: prev?.manual ?? [], kasbon };
       rincian = hitungGaji(profilDari(p), aturan, input);
     }
     const data = { input, rincian, neto: rincian.neto };
@@ -139,18 +160,19 @@ export async function hitungUlang(periodeId: string): Promise<Res> {
 }
 
 /** HR ubah lembur & baris manual (bonus +, potongan −) di satu slip Draft. */
-export async function ubahSlip(slipId: string, d: { lemburJam: number; manual: Baris[] }): Promise<Res> {
+export async function ubahSlip(slipId: string, d: { lemburJam: number; lemburHari?: number[]; manual: Baris[] }): Promise<Res> {
   const ctx = await requirePayroll();
   const s = await prisma.gajiSlip.findUnique({ where: { id: slipId }, include: { periode: true, user: { select: { joinedAt: true, gajiProfil: true } } } });
   if (!s || s.periode.status !== "DRAFT") return { ok: false, message: "Slip tidak bisa diubah (periode sudah final)." };
   if (!s.user.gajiProfil) return { ok: false, message: "Profil gaji karyawan tidak ada." };
   const manual = d.manual.filter((m) => m.nama.trim() && m.nominal).map((m) => ({ nama: m.nama.trim(), nominal: Math.round(m.nominal) }));
-  const input: Input = { ...(s.input as Input), lemburJam: Math.max(0, d.lemburJam || 0), manual };
+  const lemburHari = (d.lemburHari ?? []).map((h) => Math.min(24, Math.max(0, Number(h) || 0))).filter((h) => h > 0);
+  const input: Input = { ...(s.input as Input), lemburJam: lemburHari.length ? lemburHari.reduce((x, h) => x + h, 0) : Math.max(0, d.lemburJam || 0), lemburHari, manual };
   const aturan = await aturanPayroll();
   const p = profilDari(s.user.gajiProfil);
   const rincian = s.periode.jenis === "THR" ? hitungThr(p, aturan, s.user.joinedAt ? masaKerjaBulan(s.user.joinedAt, s.periode.sampai) : null, manual) : hitungGaji(p, aturan, input);
   await prisma.gajiSlip.update({ where: { id: slipId }, data: { input, rincian, neto: rincian.neto } });
-  await logActivity(ctx, { action: "UPDATE", entity: "GajiSlip", entityId: slipId, after: { lemburJam: input.lemburJam, manual } }).catch(() => null);
+  await logActivity(ctx, { action: "UPDATE", entity: "GajiSlip", entityId: slipId, after: { lemburJam: input.lemburJam, lemburHari, manual } }).catch(() => null);
   revalidatePath(`/payroll/${s.periodeId}`);
   return { ok: true };
 }
