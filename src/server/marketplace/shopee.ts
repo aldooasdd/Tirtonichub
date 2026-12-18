@@ -302,11 +302,19 @@ export async function shopeeItems(token: string, shopId: string): Promise<MpItem
         });
         continue;
       }
-      const m = await call<{ response: { model: ({ model_id: number; model_sku?: string; model_name?: string } & Stock & Price)[] } }>("/api/v2/product/get_model_list", {
+      const m = await call<{
+        response: {
+          model: ({ model_id: number; model_sku?: string; model_name?: string; tier_index?: number[] } & Stock & Price)[];
+          tier_variation?: { option_list?: { image?: { image_url?: string } }[] }[];
+        };
+      }>("/api/v2/product/get_model_list", {
         token,
         shopId,
         query: { item_id: it.item_id },
       });
+      // Foto per varian: foto opsi variasi (Shopee hanya izinkan foto di tingkat variasi pertama); tanpa foto → foto produk.
+      const tier = m.response.tier_variation ?? [];
+      const fotoVarian = (idx?: number[]) => tier.map((t, i) => t.option_list?.[idx?.[i] ?? -1]?.image?.image_url).find(Boolean) ?? image;
       for (const md of m.response.model) {
         out.push({
           itemId: String(it.item_id),
@@ -317,7 +325,7 @@ export async function shopeeItems(token: string, shopId: string): Promise<MpItem
           stock: n(md.stock_info_v2?.summary_info?.total_available_stock),
           warehouseId: null,
           whStock: locs(md.stock_info_v2),
-          image,
+          image: fotoVarian(md.tier_index),
           active,
           variant: md.model_name || null,
         });
