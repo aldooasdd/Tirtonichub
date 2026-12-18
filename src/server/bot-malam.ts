@@ -491,7 +491,8 @@ export async function botTick(now: Date) {
     let n = 0;
     for (const t of threads) {
       if (n >= 5) break;
-      const riwayat = (await prisma.inboxMessage.findMany({ where: { threadId: t.id }, orderBy: { at: "desc" }, take: 40, select: { id: true, dir: true, text: true, at: true, userId: true, mediaUrl: true } })).reverse();
+      // Auto DM komentar (kata kunci) bukan balasan admin → diabaikan, bot tetap balas komentarnya.
+      const riwayat = (await prisma.inboxMessage.findMany({ where: { threadId: t.id, NOT: { text: { startsWith: "[Auto DM]" } } }, orderBy: { at: "desc" }, take: 40, select: { id: true, dir: true, text: true, at: true, userId: true, mediaUrl: true } })).reverse();
       const akhir = riwayat.at(-1);
       if (!akhir || akhir.dir !== "in") continue;
       // OS masih aktif di chat ini (balas ≤15 menit lalu) → jangan ikut campur
