@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Boxes, Pencil, Save, ScanLine, X } from "lucide-react";
+import { Boxes, Keyboard, Pencil, Save, ScanLine, X } from "lucide-react";
 import { cariBarang, gantiSku, lookupSku, ownersOf, pairTags, pemakaiSku, simpanStok, type Barang, type SkuInfo } from "@/server/actions/rfid";
 
 // EPC stiker UHF = hex 24–32 huruf; barcode barang (EAN/UPC/SKU) lebih pendek → dianggap SKU.
@@ -156,6 +156,7 @@ export function PasangTag() {
   const [editStok, setEditStok] = useState(false);
   const [cabang, setCabang] = useState<string | null>(null); // cabang tujuan scan
   const [val, setVal] = useState("");
+  const [kb, setKb] = useState(false); // tab/HP: keyboard layar hanya kalau diminta, reader tetap mengetik
   const [busy, setBusy] = useState(0);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -391,9 +392,31 @@ export function PasangTag() {
           onKeyDown={(e) => { if (e.key === "Tab" && val) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
           placeholder={sku ? "Sapu stiker barang ini… (scan barcode lain = ganti barang)" : "Scan barcode SKU barang / ketik SKU lalu Enter"}
           aria-label="Scan"
+          inputMode={kb ? "text" : "none"}
+          onBlur={() => setKb(false)}
           autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
           className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 font-mono text-14"
         />
+        <button
+          type="button"
+          aria-label="Tampilkan keyboard"
+          aria-pressed={kb}
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => {
+            const el = input.current;
+            if (!el) return;
+            el.blur(); // inputMode baru terpakai setelah fokus ulang
+            el.inputMode = "text";
+            el.focus();
+            setKb(true);
+          }}
+          className={`grid size-10 shrink-0 place-items-center rounded-md ${kb ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+        >
+          <Keyboard className="size-5" />
+        </button>
         {busy > 0 && <span className="text-12 text-muted-foreground">Memproses…</span>}
       </form>
 
