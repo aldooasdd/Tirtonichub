@@ -55,8 +55,8 @@ async function nomorShift(branchId: string): Promise<string[]> {
   return [...new Set(pilihShift(rows, jam).map((r) => toJid(r.user.waNumber).split("@")[0]))];
 }
 
-// ponytail: cabang yang belum ikut nota online; hapus dari regex saat Semarang siap.
-const NONAKTIF = /semarang|office|kantor|gudang/i; // office/gudang bukan toko
+// office/gudang bukan toko, tidak ikut nota online.
+const NONAKTIF = /office|kantor|gudang/i;
 const NAMA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website", BLIBLI: "Blibli" };
 
 /** Reply admin di grup → tetapkan cabang pesanan. true = ditangani. */
@@ -70,7 +70,7 @@ export async function balasanGrup(p: Any): Promise<boolean> {
   const branches = (await prisma.branch.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } })).filter((b) => !NONAKTIF.test(b.name));
   const cabang = cocokCabang(r.text, branches);
   if (!cabang) {
-    // reply ke notifikasi pesanan tapi cabang tidak dikenal (mis. Semarang belum ada di Hub) → beri tahu pilihan yang ada
+    // reply ke notifikasi pesanan tapi cabang tidak dikenal → beri tahu pilihan yang ada
     await gowaText(r.chat, `Cabang tidak dikenali. Untuk cetak nota, reply notifikasi pesanan dengan nama cabang: ${branches.map((b) => b.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").toLowerCase()).join(" / ")}`, r.id).catch(() => null);
     return true;
   }
