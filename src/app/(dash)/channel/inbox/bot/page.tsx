@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMenu } from "@/server/auth/akses";
-import { aturBot, daftarModelOpenai } from "@/server/bot-malam";
+import { aturBot, daftarModelOpenai, logBot } from "@/server/bot-malam";
 import { simpanBot } from "@/server/actions/bot-malam";
 import { LatihBot, UjiBot } from "@/components/inbox/bot-client";
 
@@ -82,6 +82,11 @@ export default async function BotMalamPage() {
         <h2 className="text-16 font-semibold">3. Uji coba</h2>
         <p className="text-12 text-muted-foreground">Ketik sebagai pelanggan. Balasan tidak dikirim ke siapa pun. Simpan pengaturan dulu kalau habis mengedit.</p>
         <UjiBot />
+      </section>
+      <section className="space-y-2 rounded-lg border bg-card p-4">
+        <h2 className="text-16 font-semibold">4. Log bot</h2>
+        <p className="text-12 text-muted-foreground">50 kejadian terakhir sejak server terakhir dinyalakan. Muat ulang halaman untuk memperbarui.</p>
+        <pre className="max-h-72 overflow-auto whitespace-pre-wrap text-12">{logBot.join("\n") || "Belum ada kejadian."}</pre>
       </section>
     </div>
   );
