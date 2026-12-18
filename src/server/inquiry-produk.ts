@@ -1,4 +1,4 @@
-// Inquiry per produk: produk yang dibahas di chat Inbox (isi pesan WA/IG + tombol Kirim produk, termasuk Shopee/Tokopedia)
+// Inquiry per produk: produk yang dibahas di chat Inbox (isi pesan WA/IG, chat Shopee/Tokopedia, tombol Kirim produk)
 // dan closing = pelanggan itu membeli PRODUK YANG SAMA ≤ 7 hari (nota toko, tirtonic.com, Shopee/Tokopedia). Semua ukuran = 1 produk.
 import { prisma } from "@/server/db";
 import { productKey } from "@/server/marketplace/product-groups";
@@ -17,8 +17,9 @@ const dasar = (n: string, v: string | null) => (v && n.endsWith(` - ${v}`) ? n.s
 export async function produkInbox(dari: Date, sampai: Date): Promise<BarisProduk[]> {
   const items = await prisma.marketplaceItem.findMany({
     where: { purgedAt: null, shopId: { not: "demo" } },
-    select: { name: true, localName: true, variant: true, sku: true, localSku: true },
+    select: { platform: true, itemId: true, name: true, localName: true, variant: true, sku: true, localSku: true },
   });
+  const itemKe = new Map<string, string>(); // "<platform>:<itemId>" → produk (kartu produk di chat marketplace)
   const label = new Map<string, string>();
   const skuKe = new Map<string, string>();
   for (const it of items) {
@@ -26,6 +27,7 @@ export async function produkInbox(dari: Date, sampai: Date): Promise<BarisProduk
     const k = productKey(l);
     if (!k) continue;
     if (!label.has(k)) label.set(k, l);
+    itemKe.set(`${it.platform}:${it.itemId}`, k);
     const s = (it.localSku || it.sku || "").trim().toLowerCase();
     if (s) skuKe.set(s, k);
   }
@@ -33,13 +35,14 @@ export async function produkInbox(dari: Date, sampai: Date): Promise<BarisProduk
   const produkDari = (b: Baris) => (b.sku && skuKe.get(b.sku.trim().toLowerCase())) || (b.name ? cocok(ix, b.name) : null);
 
   // 1) Dibahas: isi pesan WA/IG (masuk & keluar, tanpa pesan otomatis) + tombol Kirim produk.
-  const [pesan, kirim] = await Promise.all([
+  const [pesan, kirim, mpChat] = await Promise.all([
     prisma.inboxMessage.findMany({
       where: { at: { gte: dari, lt: sampai }, text: { not: "" }, NOT: { text: { startsWith: "[Otomatis]" } } },
       select: { threadId: true, text: true, at: true, thread: { select: { channel: true, contactId: true, name: true } } },
       orderBy: { at: "asc" },
     }),
     prisma.inboxKirim.findMany({ where: { at: { gte: dari, lt: sampai } }, select: { target: true, kanal: true, phone: true, nama: true, sku: true, produk: true, at: true }, orderBy: { at: "asc" } }),
+    prisma.mpChatPesan.findMany({ where: { at: { gte: dari, lt: sampai }, system: false, OR: [{ text: { not: null } }, { itemId: { not: null } }] }, select: { platform: true, convId: true, buyer: true, text: true, itemId: true, at: true }, orderBy: { at: "asc" } }),
   ]);
   const bahas = new Map<string, Bahas>(); // "<percakapan>|<produk>" → pertama kali dibahas
   const catat = (conv: string, b: Bahas) => { const id = `${conv}|${b.key}`; if (!bahas.has(id)) bahas.set(id, b); };
@@ -47,6 +50,10 @@ export async function produkInbox(dari: Date, sampai: Date): Promise<BarisProduk
     if (m.text.length > 600) continue; // broadcast/katalog panjang bukan pembahasan
     const k = cocok(ix, m.text);
     if (k) catat(`t:${m.threadId}`, { key: k, at: m.at, phone: m.thread.channel === "WA" ? normPhone(m.thread.contactId) : null, nama: namaKunci(m.thread.name), mp: null });
+  }
+  for (const m of mpChat) {
+    const k = (m.itemId && itemKe.get(`${m.platform}:${m.itemId}`)) || (m.text ? cocok(ix, m.text) : null);
+    if (k) catat(`${m.platform}:${m.convId}`, { key: k, at: m.at, phone: null, nama: null, mp: `${m.platform}:${(m.buyer ?? "").trim().toLowerCase()}` });
   }
   for (const s of kirim) {
     const k = skuKe.get(s.sku.toLowerCase()) ?? cocok(ix, s.produk);

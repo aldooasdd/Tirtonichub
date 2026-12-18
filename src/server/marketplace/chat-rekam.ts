@@ -12,7 +12,7 @@ const terakhir = new Map<string, number>(); // convId → waktu pesan terakhir y
 async function simpan(platform: "SHOPEE" | "TOKOPEDIA", convId: string, buyer: string, msgs: MpMsg[]) {
   if (!msgs.length) return;
   await prisma.mpChatPesan.createMany({
-    data: msgs.map((m) => ({ id: `${platform}:${m.id}`, platform, convId, buyer, mine: m.mine && !m.system, system: !!m.system || !!m.bot, at: new Date(m.at) })),
+    data: msgs.map((m) => ({ id: `${platform}:${m.id}`, platform, convId, buyer, mine: m.mine && !m.system, system: !!m.system || !!m.bot, text: (m.card?.title || m.text || "").slice(0, 600) || null, itemId: m.itemId ?? null, at: new Date(m.at) })),
     skipDuplicates: true,
   });
 }
