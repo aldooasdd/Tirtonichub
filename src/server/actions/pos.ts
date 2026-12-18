@@ -16,7 +16,6 @@ import { hargaToko } from "@/server/pos-harga";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
 import { NOTA_OFFLINE } from "@/lib/pos-offline";
 import { notifyBosses, notifyRole } from "@/server/notify";
-import { dateKeyWIB } from "@/server/attendance/logic";
 import { webAmbil, webSerahkan, websiteReady, type WebAmbil } from "@/server/marketplace/website";
 import { gowaFile, sendGowa, sendWa } from "@/server/wa";
 import { acePoints } from "@/server/ace-points";
@@ -598,12 +597,8 @@ export async function posTutupShift(input: { userId: string; hitung: number; cat
   const u = await pengguna(branch.id, input.userId);
   if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
   const hari = awalHariWib();
-  const [lalu, sesi] = await Promise.all([
-    prisma.posShift.findFirst({ where: { branchId: branch.id, createdAt: { gte: hari } }, orderBy: { createdAt: "desc" } }),
-    prisma.cashSession.findUnique({ where: { branchId_date: { branchId: branch.id, date: dateKeyWIB(new Date()) } } }),
-  ]);
+  const lalu = await prisma.posShift.findFirst({ where: { branchId: branch.id, createdAt: { gte: hari } }, orderBy: { createdAt: "desc" } });
   const sejak = lalu?.createdAt ?? hari;
-  const modal = lalu ? lalu.hitung : (sesi?.openCash ?? 0);
   const [nota, retur] = await Promise.all([
     prisma.salesReport.findMany({ where: { branchId: branch.id, photoKey: "", createdAt: { gte: sejak } }, select: { payments: true } }),
     prisma.posApproval.findMany({ where: { kind: "RETUR", branchId: branch.id, status: "SETUJU", decidedAt: { gte: sejak } }, select: { data: true } }),
@@ -616,12 +611,12 @@ export async function posTutupShift(input: { userId: string; hitung: number; cat
   const rincian = [...non].sort(([a], [b]) => a.localeCompare(b)).map(([m, x]) => `${m}: ${rpx(x.total)} (${x.n} trx)`);
   const totalNon = [...non.values()].reduce((n, x) => n + x.total, 0);
   const keluar = retur.map((r) => r.data as ReturData).filter((d) => d.method === "Tunai").reduce((n, d) => n + d.refund, 0);
-  const sistem = modal + masuk - keluar;
+  const sistem = masuk - keluar; // tanpa modal: kasir hanya hitung uang hasil penjualan
   const hitungan = int(input.hitung);
   const selisih = hitungan - sistem;
   const s = await prisma.posShift.create({ data: { branchId: branch.id, userId: u.id, sejak, hitung: hitungan, sistem, selisih, catatan: input.catatan.trim().slice(0, 200) || null } });
   const judul = `Tutup kasir ${branch.name} · ${u.nickname || u.fullName}: ${selisih === 0 ? "kas cocok" : `selisih ${selisih > 0 ? "+" : "−"}${rpx(Math.abs(selisih))}`}`;
-  const kas = `Tunai: hitung ${rpx(hitungan)} · sistem ${rpx(sistem)} (modal ${rpx(modal)} + tunai ${rpx(masuk)} − refund ${rpx(keluar)})`;
+  const kas = `Tunai: hitung ${rpx(hitungan)} · sistem ${rpx(sistem)} (tunai masuk ${rpx(masuk)} − refund ${rpx(keluar)}, tanpa modal)`;
   const non2 = rincian.length ? `Non-tunai ${rpx(totalNon)}:\n${rincian.join("\n")}` : "Non-tunai: tidak ada";
   const n = { type: "pos_shift", title: judul, body: `${kas}\n${non2}`.slice(0, 1000), link: "/cabang/kontrol-kasir" };
   await notifyBranchHeads(branch.id, n);
