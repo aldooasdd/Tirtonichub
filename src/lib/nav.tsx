@@ -132,7 +132,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       title: "Payslip",
       icon: Banknote,
       items: [
-        { label: "Gaji & THR", href: "/payroll", icon: Banknote },
+        { label: "Gaji Bulanan", href: "/payroll", icon: Banknote },
         { label: "Data Gaji Karyawan", href: "/payroll/karyawan", icon: Users },
         { label: "Kasbon", href: "/payroll/kasbon", icon: HandCoins },
         { label: "Target Sales", href: "/payroll/target", icon: Target },
