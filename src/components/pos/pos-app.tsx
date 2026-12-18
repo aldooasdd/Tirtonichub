@@ -490,7 +490,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
           onClose={() => setModal(null)}
           onPick={(o) => {
             setReprint({ label: KODE_ONLINE[o.platform] ?? "ONLINE", notaNo: o.orderSn, soldAt: o.orderedAt, cashier: user.name, sales: user.name, phone: null, lines: o.lines, sub: o.sub, potong: o.potong, total: o.sub - o.potong, pays: [{ method: PLATFORM_NOTA[o.platform] ?? o.platform, amount: o.sub - o.potong }], paid: o.sub - o.potong, change: 0 });
-            void posNotaOnlineCetak(o.id);
+            void posNotaOnlineCetak(o.id, user.id);
             setOnline((l) => l.map((x) => (x.id === o.id ? { ...x, notaAt: new Date().toISOString() } : x)));
           }}
         />

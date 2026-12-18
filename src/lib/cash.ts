@@ -1,3 +1,4 @@
+import { tglRekap, waktuRekap } from "@/server/penjualan-bersih";
 import { prisma } from "@/server/db";
 import { SETOR_AKUN } from "@/lib/rekening";
 import { effectiveShiftCode } from "@/server/attendance/shift-schedule";
@@ -241,8 +242,8 @@ export async function loadBranchSalesTrends(now = new Date()): Promise<SalesTren
     }),
     // Order API Shopee/Tokopedia/tirtonic.com. Batal & belum bayar tak dihitung.
     prisma.marketplaceOrder.findMany({
-      where: { orderedAt: { gte: from }, shopId: { not: "demo" }, NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }] },
-      select: { platform: true, orderedAt: true, total: true },
+      where: { ...waktuRekap(from, new Date(8.64e15)), shopId: { not: "demo" }, NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }] },
+      select: { platform: true, orderedAt: true, notaAt: true, total: true },
     }),
   ]);
   // Online tak punya cabang → bucket per marketplace biar ikut Total Penjualan Semua Cabang.
@@ -256,7 +257,7 @@ export async function loadBranchSalesTrends(now = new Date()): Promise<SalesTren
   const wibOf = (d: Date) => new Date(d.getTime() + 7 * 3600_000);
   const sales: SaleLite[] = [
     ...rows.map((s) => ({ branchId: s.branchId, wib: wibOf(s.soldAt), grandTotal: s.grandTotal })),
-    ...mpRows.map((o) => ({ branchId: o.platform, wib: wibOf(o.orderedAt), grandTotal: o.total })),
+    ...mpRows.map((o) => ({ branchId: o.platform, wib: wibOf(tglRekap(o)), grandTotal: o.total })),
   ];
 
   return {

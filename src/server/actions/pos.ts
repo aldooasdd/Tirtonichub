@@ -750,9 +750,14 @@ export async function posNotaOnline() {
   }));
 }
 
-/** Tandai nota online sudah dicetak. */
-export async function posNotaOnlineCetak(id: string): Promise<Res> {
+/** Tandai nota online sudah dicetak. Cetak pertama = penjualan masuk rekap (cetak ulang tidak mengubah tanggal). */
+export async function posNotaOnlineCetak(id: string, userId?: string): Promise<Res> {
   const branch = await requireBranch();
-  await prisma.marketplaceOrder.updateMany({ where: { id, branchId: branch.id }, data: { notaAt: new Date() } });
+  const n = await prisma.marketplaceOrder.updateMany({ where: { id, branchId: branch.id, notaAt: null }, data: { notaAt: new Date() } });
+  if (n.count) {
+    const u = userId ? await pengguna(branch.id, userId) : null;
+    const { notaSaatCetak } = await import("@/server/marketplace/nota-otomatis");
+    await notaSaatCetak(id, u?.id ?? null).catch((e) => console.error("[nota online] rekap", e));
+  }
   return { ok: true };
 }
