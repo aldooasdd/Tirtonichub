@@ -15,7 +15,7 @@ import { best, buildCatalog, cocokSku, jasaDari, pakaiHargaToko, skuDari as skuI
 import { hargaToko } from "@/server/pos-harga";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
 import { NOTA_OFFLINE } from "@/lib/pos-offline";
-import { notifyBosses } from "@/server/notify";
+import { notifyBosses, notifyRole } from "@/server/notify";
 import { dateKeyWIB } from "@/server/attendance/logic";
 import { webAmbil, webSerahkan, websiteReady, type WebAmbil } from "@/server/marketplace/website";
 import { gowaFile, sendGowa, sendWa } from "@/server/wa";
@@ -608,21 +608,30 @@ export async function posTutupShift(input: { userId: string; hitung: number; cat
     prisma.salesReport.findMany({ where: { branchId: branch.id, photoKey: "", createdAt: { gte: sejak } }, select: { payments: true } }),
     prisma.posApproval.findMany({ where: { kind: "RETUR", branchId: branch.id, status: "SETUJU", decidedAt: { gte: sejak } }, select: { data: true } }),
   ]);
-  const masuk = nota.reduce((n, r) => n + (r.payments as { method: string; amount: number }[]).filter((p) => p.method === "Tunai").reduce((m, p) => m + p.amount, 0), 0);
+  const bayar = nota.flatMap((r) => r.payments as { method: string; amount: number }[]);
+  const masuk = bayar.filter((p) => p.method === "Tunai").reduce((m, p) => m + p.amount, 0);
+  // Non-tunai (EDC debit/kredit per bank, QRIS, transfer) per metode → ikut dikirim di laporan tutup kasir.
+  const non = new Map<string, { total: number; n: number }>();
+  for (const p of bayar) if (p.method !== "Tunai" && p.amount > 0) { const x = non.get(p.method) ?? { total: 0, n: 0 }; x.total += p.amount; x.n++; non.set(p.method, x); }
+  const rincian = [...non].sort(([a], [b]) => a.localeCompare(b)).map(([m, x]) => `${m}: ${rpx(x.total)} (${x.n} trx)`);
+  const totalNon = [...non.values()].reduce((n, x) => n + x.total, 0);
   const keluar = retur.map((r) => r.data as ReturData).filter((d) => d.method === "Tunai").reduce((n, d) => n + d.refund, 0);
   const sistem = modal + masuk - keluar;
   const hitungan = int(input.hitung);
   const selisih = hitungan - sistem;
   const s = await prisma.posShift.create({ data: { branchId: branch.id, userId: u.id, sejak, hitung: hitungan, sistem, selisih, catatan: input.catatan.trim().slice(0, 200) || null } });
-  const judul = `Tutup shift ${branch.name} · ${u.nickname || u.fullName}: ${selisih === 0 ? "kas cocok" : `selisih ${selisih > 0 ? "+" : "−"}${rpx(Math.abs(selisih))}`}`;
-  const n = { type: "pos_shift", title: judul, body: `Hitung ${rpx(hitungan)} · sistem ${rpx(sistem)} (modal ${rpx(modal)} + tunai ${rpx(masuk)} − refund ${rpx(keluar)})`, link: "/cabang/kontrol-kasir" };
+  const judul = `Tutup kasir ${branch.name} · ${u.nickname || u.fullName}: ${selisih === 0 ? "kas cocok" : `selisih ${selisih > 0 ? "+" : "−"}${rpx(Math.abs(selisih))}`}`;
+  const kas = `Tunai: hitung ${rpx(hitungan)} · sistem ${rpx(sistem)} (modal ${rpx(modal)} + tunai ${rpx(masuk)} − refund ${rpx(keluar)})`;
+  const non2 = rincian.length ? `Non-tunai ${rpx(totalNon)}:\n${rincian.join("\n")}` : "Non-tunai: tidak ada";
+  const n = { type: "pos_shift", title: judul, body: `${kas}\n${non2}`.slice(0, 1000), link: "/cabang/kontrol-kasir" };
   await notifyBranchHeads(branch.id, n);
   await notifyBosses(n);
-  if (selisih !== 0) for (const p of (process.env.KEAMANAN_WA ?? "").split(",").map((x) => x.trim()).filter(Boolean)) await sendGowa(p, `⚠️ ${judul}\n${n.body}${s.catatan ? `\nCatatan kasir: ${s.catatan}` : ""}`).catch(() => false);
+  await notifyRole("FINANCE", n);
+  for (const p of (process.env.KEAMANAN_WA ?? "").split(",").map((x) => x.trim()).filter(Boolean)) await sendGowa(p, `${selisih !== 0 ? "⚠️ " : ""}${judul}\n${kas}\n${non2}${s.catatan ? `\nCatatan kasir: ${s.catatan}` : ""}`).catch(() => false);
   const role = u.roles[0]?.role.code;
   const { ip } = await clientMeta();
   if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_tutup_shift", entity: "PosShift", entityId: s.id, after: { hitung: hitungan, sistem, selisih } });
-  return { ok: true, message: "Shift ditutup. Hasil hitung dikirim ke Kepala Toko." };
+  return { ok: true, message: "Kasir ditutup. Hitungan kas + data EDC/QRIS dikirim ke Kepala Toko, Owner & Finance." };
 }
 
 // ---------- Ambil pre-order & raket stringing (data tirtonic.com) ----------
