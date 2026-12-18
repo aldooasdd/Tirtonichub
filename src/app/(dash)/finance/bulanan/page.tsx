@@ -86,7 +86,7 @@ export default async function MonthlySalesPage({ searchParams }: { searchParams:
                   <td className="p-3 text-12">{r.metode}</td>
                   <td className="p-3 tabular-nums">{rp(r.kotor)}</td>
                   <td className="p-3 text-12">
-                    {r.potongan.map((p) => <div key={p.jenis} className="whitespace-nowrap">{p.jenis}: <span className="tabular-nums text-destructive">−{rp(p.amount)}</span></div>)}
+                    {r.potongan.map((p) => <div key={p.jenis} className="whitespace-nowrap">{p.jenis}: <span className={`tabular-nums ${p.amount < 0 ? "text-success" : "text-destructive"}`}>{p.amount < 0 ? "+" : "−"}{rp(Math.abs(p.amount))}</span></div>)}
                     {!r.potongan.length && "—"}
                   </td>
                   <td className="p-3 font-semibold tabular-nums">{rp(r.bersih)}</td>

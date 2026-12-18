@@ -22,9 +22,20 @@ const WIB = 7 * 3600_000;
 export const awalWib = (y: number, m: number, d = 1) => new Date(Date.UTC(y, m, d) - WIB);
 const MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "tirtonic.com" };
 
+/** Metode nota (termasuk nama lama dari nota OCR: "QRIS BCA", "CC BCA", "Debit Selain BCA") → kunci MDR ("QRIS", "Kredit BCA", "Debit BCA"). */
+export function kunciMdr(method: string): string | null {
+  const m = method.trim();
+  if (/^qris/i.test(m)) return "QRIS";
+  const bank = /mandiri/i.test(m) ? "Mandiri" : /bri\b/i.test(m) ? "BRI" : /bca/i.test(m) ? "BCA" : null;
+  if (/^(cc|kredit|kartu kredit)\b/i.test(m)) return `Kredit ${bank ?? "BCA"}`;
+  if (/^debit\b/i.test(m)) return `Debit ${bank ?? "BCA"}`;
+  return null;
+}
+
 /** MDR web (Midtrans) per metode bayar; ponytail: tarif publik Midtrans, kira-kira — ganti kalau Finance punya tarif kontrak. */
 function mdrWeb(payment: string | null, total: number): number {
   const p = (payment ?? "").toLowerCase();
+  if (p.startsWith("chat")) return 0; // pesanan chat: transfer langsung ke rekening, bukan Midtrans
   if (p.includes("qris")) return total * 0.007;
   if (p.includes("gopay") || p.includes("shopeepay")) return total * 0.02;
   if (p.includes("credit") || p.includes("kartu")) return total * 0.029 + 2000;
@@ -51,19 +62,26 @@ export async function transaksi(dari: Date, sampai: Date): Promise<Trx[]> {
 
   const out: Trx[] = [];
   for (const r of nota) {
-    const pays = (r.payments as { method?: string; amount?: number }[] | null) ?? [];
-    const potongan = pays
-      .filter((p) => mdr[p.method ?? ""])
-      .map((p) => ({ jenis: `MDR ${p.method === "QRIS" ? "QRIS Midtrans" : `EDC ${p.method}`}`, amount: Math.round((Number(p.amount) || 0) * mdr[p.method!]) }));
+    const semuaBayar = (r.payments as { method?: string; amount?: number }[] | null) ?? [];
+    // Bayar "WEBSITE" = pesanan tirtonic.com yang diambil di toko → sudah dihitung di channel tirtonic.com.
+    const web = semuaBayar.filter((p) => /^website$/i.test(p.method ?? "")).reduce((n, p) => n + (Number(p.amount) || 0), 0);
+    const pays = semuaBayar.filter((p) => !/^website$/i.test(p.method ?? ""));
+    const kotor = r.grandTotal - web;
+    if (kotor <= 0) continue;
+    const potongan = pays.flatMap((p) => {
+      const k = kunciMdr(p.method ?? "");
+      const amount = k && mdr[k] ? Math.round((Number(p.amount) || 0) * mdr[k]) : 0;
+      return amount ? [{ jenis: `MDR ${k === "QRIS" ? "QRIS" : "EDC"} ${p.method}`, amount }] : [];
+    });
     const pot = potongan.reduce((n, p) => n + p.amount, 0);
     out.push({
       tgl: r.soldAt,
       ref: r.notaNo || r.id.slice(-8),
       channel: `Toko ${(r.branchName ?? "-").replace(/^Tirtonic\s+(Cabang\s+)?/i, "")}`,
       metode: pays.map((p) => p.method).filter(Boolean).join(" + ") || "-",
-      kotor: r.grandTotal,
+      kotor,
       potongan,
-      bersih: r.grandTotal - pot,
+      bersih: kotor - pot,
       // ponytail: EDC/QRIS tetap estimasi sampai pencocokan mutasi rekening dibuat.
       status: pot ? "Estimasi" : "Cair",
     });
