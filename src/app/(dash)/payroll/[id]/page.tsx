@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { requirePayroll } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
+import { rekeningBayar } from "@/server/akuntansi";
 import { PeriodeDetail } from "@/components/payroll/payroll-client";
 import type { Hasil, Input } from "@/lib/payroll";
 
@@ -17,6 +18,7 @@ export default async function PeriodePage({ params }: { params: Promise<{ id: st
   const fmt = (d: Date) => d.toLocaleDateString("id-ID", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
   return (
     <PeriodeDetail
+      rekening={await rekeningBayar()}
       periode={{
         id: p.id,
         judul: `${p.jenis === "THR" ? "THR" : "Gaji"} ${new Date(`${p.bulan}-01T00:00:00Z`).toLocaleDateString("id-ID", { timeZone: "UTC", month: "long", year: "numeric" })}`,

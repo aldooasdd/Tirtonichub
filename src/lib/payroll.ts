@@ -39,6 +39,7 @@ export type Input = {
   lemburHari?: number[]; // jam lembur per hari (jam ke-1 ×1,5, berikutnya ×2)
   cabangId?: string | null;
   tetap?: boolean; // masa kerja ≥ 12 bulan
+  kpiVideo?: number[]; // nilai KPI per video dari Tim Media
   manual: Baris[];
   kasbon: { id: string; nominal: number }[];
 };
@@ -89,6 +90,9 @@ export function potongTelat(menit: number, c: AturanCabang, perMenit: number): n
 /** Upah lembur 1 hari: jam pertama ×1,5, jam berikutnya ×2 (Kepmenaker 102/2004). */
 export const upahLembur = (jam: number, perJam: number) => (Math.min(jam, 1) * 1.5 + Math.max(jam - 1, 0) * 2) * perJam;
 
+/** Bonus 1 video dari nilai KPI (brief Finance 18 Des 2026). */
+export const bonusVideo = (kpi: number) => (kpi >= 90 ? 30_000 : kpi >= 80 ? 20_000 : kpi >= 70 ? 10_000 : 5_000);
+
 /** Slip gaji bulanan. */
 export function hitungGaji(p: Profil, a: Aturan, i: Input): Hasil {
   const pendapatan: Baris[] = [{ nama: "Gaji pokok", nominal: p.gajiPokok }];
@@ -100,6 +104,8 @@ export function hitungGaji(p: Profil, a: Aturan, i: Input): Hasil {
     const jam = lembur.reduce((s, h) => s + h, 0);
     pendapatan.push({ nama: `Lembur ${lembur.length} hari (${jam.toLocaleString("id-ID")} jam)`, nominal: Math.round(lembur.reduce((s, h) => s + upahLembur(h, jamCabang), 0)) });
   } else if (i.lemburJam) pendapatan.push({ nama: `Lembur ${i.lemburJam} jam`, nominal: Math.round(i.lemburJam * a.lemburPerJam) });
+  const kpi = (i.kpiVideo ?? []).filter((k) => k > 0);
+  if (kpi.length) pendapatan.push({ nama: `Bonus video (${kpi.length} video)`, nominal: kpi.reduce((s, k) => s + bonusVideo(k), 0) });
   for (const m of i.manual) if (m.nominal > 0) pendapatan.push(m);
 
   const potongan: Baris[] = [];

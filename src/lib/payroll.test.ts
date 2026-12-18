@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { ATURAN_AWAL, hitungGaji, hitungThr, masaKerjaBulan, potongTelat, rentangPeriode, tarifTer, upahJam, upahLembur } from "./payroll";
+import { ATURAN_AWAL, bonusVideo, hitungGaji, hitungThr, masaKerjaBulan, potongTelat, rentangPeriode, tarifTer, upahJam, upahLembur } from "./payroll";
 
 const P = { gajiPokok: 2_600_000, tunjangan: [{ nama: "Uang makan", nominal: 20_000, perHari: true }, { nama: "Tunjangan jabatan", nominal: 400_000 }], ptkp: "TK/0", bpjsKes: true, bpjsTk: true };
 const I = { hadir: 24, alpa: 1, telatMenit: 30, lemburJam: 2, manual: [{ nama: "Bonus target", nominal: 250_000 }, { nama: "Barang rusak", nominal: -50_000 }], kasbon: [{ id: "k", nominal: 100_000 }] };
@@ -66,4 +66,8 @@ test("lembur: jam ke-1 ×1,5, berikutnya ×2; slip pakai aturan cabang", () => {
     { hadir: 20, alpa: 0, telatMenit: 45, lemburJam: 0, telatHarian: [45], lemburHari: [2], cabangId: "b1", tetap: true, manual: [], kasbon: [] });
   assert.equal(h.pendapatan.find((p) => p.nama.startsWith("Lembur"))?.nominal, 35000);
   assert.equal(h.potongan.find((p) => p.nama.startsWith("Telat"))?.nominal, 10500); // 8.000 + 15 × 166,67
+});
+
+test("bonus video per nilai KPI", () => {
+  assert.deepEqual([50, 70, 79, 80, 89, 90, 100].map(bonusVideo), [5000, 10000, 10000, 20000, 20000, 30000, 30000]);
 });
