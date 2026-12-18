@@ -143,7 +143,7 @@ export async function saveSalesReport(input: SaveInput): Promise<ActionResult> {
       branchName = det.name ?? clean(input.branch, 120);
     }
   }
-  // Penjualan wajib approval: offline → ACC Kepala Cabang (final, tanpa ACC Finance sejak 18 Des); online → ACC Order Specialist. approvedAt null dulu.
+  // Offline: langsung disetujui tanpa ACC (18 Des 2026). Online: ACC Order Specialist (approvedAt null dulu).
   const items = (input.items ?? []).filter((i) => i.name?.trim());
   if (items.length === 0 && input.grandTotal <= 0) return { ok: false, message: "Isi minimal 1 item atau total." };
 
@@ -189,7 +189,9 @@ export async function saveSalesReport(input: SaveInput): Promise<ActionResult> {
       channel,
       branchName,
       branchId,
-      approvedAt: null,
+      ...(channel === "offline"
+        ? { approvedAt: new Date(), approvedById: ctx.userId, branchApprovedAt: new Date(), branchApprovedById: ctx.userId }
+        : { approvedAt: null }),
       photoKey: input.photoKey,
       productPhotoKeys: (input.productPhotoKeys ?? []).slice(0, 20),
       createdById: ctx.userId,
@@ -199,14 +201,7 @@ export async function saveSalesReport(input: SaveInput): Promise<ActionResult> {
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "sales_report", entity: "SalesReport", entityId: rep.id });
   const rupiah = new Intl.NumberFormat("id-ID").format(rep.grandTotal);
-  if (channel === "offline") {
-    // ACC Kepala Cabang cabang asal = final.
-    await notifyBranchHeads(rep.branchId, {
-      type: "sales_pending",
-      title: `Penjualan perlu ACC cabang: Rp ${rupiah}${rep.salesman ? ` · ${rep.salesman}` : ""}`,
-      link: "/cabang/approval-penjualan",
-    });
-  } else {
+  if (channel !== "offline") {
     // Online: minta ACC Order Specialist dulu.
     await notifyRole("ORDER_SPECIALIST", {
       type: "sales_pending",

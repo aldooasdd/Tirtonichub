@@ -68,8 +68,8 @@ export default async function ApprovalPenjualanCabangPage() {
       pending={pending}
       approveFn={approveBranchSalesReport}
       rejectFn={rejectBranchSalesReport}
-      title="Approval Penjualan Cabang"
-      desc="Setujui penjualan offline cabangmu sebelum lanjut ke Finance."
+      title="Report Salah-Input"
+      desc="Nota offline langsung masuk tanpa ACC. Di sini benarkan nota cabangmu yang dilaporkan salah-input."
     />
   );
 }
