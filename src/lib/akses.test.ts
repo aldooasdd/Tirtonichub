@@ -6,7 +6,7 @@ test("matriks bawaan & gabungan peran", () => {
   assert.equal(hitungAkses(["BOSS"]).saldo, "manage");
   assert.equal(hitungAkses(["ORDER_SPECIALIST"]).produk, "manage"); // sementara (18 Des)
   assert.equal(hitungAkses(["ORDER_SPECIALIST"]).pos, "view");
-  assert.equal(hitungAkses(["ORDER_SPECIALIST"]).settlement, "none");
+  assert.equal(hitungAkses(["ORDER_SPECIALIST"])["cek-transfer"], "none");
   assert.equal(hitungAkses(["STOCK_ROOM"]).pesanan, "view");
   assert.equal(hitungAkses(["HR"]).pesanan, "none"); // HR tak dapat menu Channel
   assert.equal(hitungAkses(["FINANCE", "MEDIA"]).produk, "manage"); // gabungan
