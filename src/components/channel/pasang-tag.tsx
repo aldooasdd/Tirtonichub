@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Boxes, Keyboard, Pencil, Save, ScanLine, X } from "lucide-react";
+import { Boxes, Keyboard, Minus, Pencil, Plus, Save, ScanLine, X } from "lucide-react";
 import { cariBarang, gantiSku, lookupSku, ownersOf, pairTags, pemakaiSku, simpanStok, type Barang, type SkuInfo } from "@/server/actions/rfid";
 
 // EPC stiker UHF = hex 24–32 huruf; barcode barang (EAN/UPC/SKU) lebih pendek → dianggap SKU.
@@ -118,6 +118,7 @@ function EditStok({ info, disabled, onSave, onClose }: { info: SkuInfo; disabled
     pemakaiSku(info.sku).then((r) => on && setPakai(r)).catch(() => {});
     return () => { on = false; };
   }, [info.sku]);
+  const tambah = (id: string, d: number) => setVal((v) => ({ ...v, [id]: String(Math.min(9999, Math.max(0, (Number(v[id]) || 0) + d))) }));
   const ubah = cabang.filter((s) => val[s.branchId!] !== String(s.stock));
   const salah = ubah.some((s) => !/^\d{1,4}$/.test(val[s.branchId!]));
   return (
@@ -127,7 +128,11 @@ function EditStok({ info, disabled, onSave, onClose }: { info: SkuInfo; disabled
           {cabang.map((s) => (
             <label key={s.branchId} className="flex flex-col gap-1 text-12 text-muted-foreground">
               {s.label} (sekarang {s.stock})
-              <input inputMode="numeric" value={val[s.branchId!]} onChange={(e) => setVal((v) => ({ ...v, [s.branchId!]: e.target.value.trim() }))} className="h-10 w-32 rounded-md border bg-background px-3 text-14 text-foreground" />
+              <span className="flex items-center gap-1">
+                <button type="button" aria-label={`Kurangi stok ${s.label}`} onClick={() => tambah(s.branchId!, -1)} className="grid size-10 place-items-center rounded-md border bg-background text-foreground"><Minus className="size-4" /></button>
+                <input inputMode="numeric" value={val[s.branchId!]} onChange={(e) => setVal((v) => ({ ...v, [s.branchId!]: e.target.value.trim() }))} className="h-10 w-16 rounded-md border bg-background px-2 text-center text-14 tabular-nums text-foreground" />
+                <button type="button" aria-label={`Tambah stok ${s.label}`} onClick={() => tambah(s.branchId!, 1)} className="grid size-10 place-items-center rounded-md border bg-background text-foreground"><Plus className="size-4" /></button>
+              </span>
             </label>
           ))}
         </div>
