@@ -3,6 +3,7 @@ import { isSuperRole } from "@/lib/roles";
 import { prisma } from "@/server/db";
 import { goals } from "@/server/sales-goals";
 import { rupiah, type Hasil } from "@/lib/payroll";
+import { KlaimPanel, type KlaimRow } from "@/components/sales/klaim-client";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +18,16 @@ const Bar = ({ v }: { v: number }) => (
 export default async function SalesDashboardPage() {
   const ctx = await requireSales();
   const semua = isSuperRole(ctx.activeRole);
-  const [g, slips] = await Promise.all([
+  const kepala = semua || ctx.allRoles.includes("HEAD_BRANCH");
+  const [g, slips, milik, antrean] = await Promise.all([
     goals(),
     prisma.gajiSlip.findMany({ where: { userId: ctx.userId, periode: { status: { in: ["FINAL", "DIBAYAR"] } } }, include: { periode: true }, orderBy: { periode: { mulai: "desc" } }, take: 6 }),
+    prisma.klaim.findMany({ where: { userId: ctx.userId }, orderBy: { createdAt: "desc" }, take: 20 }),
+    kepala ? prisma.klaim.findMany({ where: { jenis: "LEMBUR", status: "PENDING", ...(semua ? {} : { user: { branchId: ctx.branchId } }) }, include: { user: { select: { fullName: true } } }, orderBy: { tanggal: "asc" } }) : null,
   ]);
+  const row = (k: NonNullable<typeof antrean>[number] | (typeof milik)[number]): KlaimRow => ({
+    id: k.id, nama: "user" in k ? k.user.fullName : undefined, jenis: k.jenis, tanggal: k.tanggal.toISOString().slice(0, 10), jam: k.jam, jumlah: k.jumlah, ket: k.ket, kegiatan: k.kegiatan, status: k.status, catatan: k.catatan,
+  });
   const saya = g.rows.find((r) => r.id === ctx.userId);
   const cabangSaya = saya?.cabang;
   const tim = g.rows.filter((r) => semua || r.cabang === cabangSaya).sort((a, b) => a.cabang.localeCompare(b.cabang) || pct(b.capaian, b.target) - pct(a.capaian, a.target));
@@ -97,6 +104,8 @@ export default async function SalesDashboardPage() {
           </section>
         </div>
       </div>
+
+      <KlaimPanel milik={milik.map(row)} antrean={antrean ? antrean.map(row) : null} />
 
       <section className="space-y-3">
         <h2 className="text-16 font-medium">Payslip saya</h2>
