@@ -80,7 +80,7 @@ export async function transaksi(dari: Date, sampai: Date): Promise<Trx[]> {
     const potongan = pays.flatMap((p) => {
       const k = kunciMdr(p.method ?? "");
       const amount = k && mdr[k] ? Math.round((Number(p.amount) || 0) * mdr[k]) : 0;
-      return amount ? [{ jenis: `MDR ${k === "QRIS" ? "QRIS" : "EDC"} ${p.method}`, amount }] : [];
+      return amount ? [{ jenis: k === "QRIS" ? `MDR ${p.method}` : `MDR EDC ${p.method}`, amount }] : [];
     });
     const pot = potongan.reduce((n, p) => n + p.amount, 0);
     out.push({
