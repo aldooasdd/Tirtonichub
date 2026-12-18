@@ -454,7 +454,8 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
 
 const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Log 50 kejadian bot terakhir (memori proses; hilang saat server restart) — tampil di halaman Bot. */
-export const logBot: string[] = [];
+// globalThis: instrumentation (pushTick) & halaman dibundel terpisah → modul beda, array harus dibagi lewat global.
+export const logBot: string[] = ((globalThis as { __logBot?: string[] }).__logBot ??= []);
 const catatLog = (t: string) => { logBot.unshift(`${new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" })} ${t}`); logBot.length = Math.min(logBot.length, 50); };
 const JEDA_KOMENTAR = 5 * 60_000; // balas komentar IG 5 menit setelah komentar masuk
 const KOMENTAR = `
@@ -482,6 +483,7 @@ export async function botTick(now: Date) {
   }
   // Mode komentar IG: hanya balas komentar IG, 24 jam, jeda 5 menit. Chat WA/DM/Messenger/marketplace tidak dibalas.
   const komentar = a.komentar !== false;
+  if (komentar && now.getMinutes() % 10 === 0) catatLog(`tick: aktif=${a.aktif} kunci=${!!process.env[a.ai === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]}`);
   if (!a.aktif || (!komentar && !jamBot(now, a.mulai, a.selesai)) || !process.env[a.ai === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"]) return;
   jalan = true;
   try {
