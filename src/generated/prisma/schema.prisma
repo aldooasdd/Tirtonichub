@@ -114,6 +114,7 @@ model User {
   gajiProfil        GajiProfil?
   gajiSlip          GajiSlip[]
   kasbon            Kasbon[]
+  klaim             Klaim[]
 
   @@index([branchId])
 }
@@ -2060,4 +2061,28 @@ model Kasbon {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// Pengajuan karyawan dari Sales → Dashboard: LEMBUR (ACC Kepala Cabang, harus ada kegiatan kalender hari itu,
+/// masuk slip gaji) dan REIMBURSE (upload nota, ACC Finance → dibayar dari rekening, jurnal Kas & Bank).
+model Klaim {
+  id        String    @id @default(cuid())
+  userId    String
+  jenis     String // LEMBUR | REIMBURSE
+  tanggal   DateTime  @db.Date
+  jam       Float? // LEMBUR
+  jumlah    Int? // REIMBURSE (rupiah)
+  ket       String
+  kegiatan  String? // LEMBUR: judul kegiatan kalender hari itu
+  fotoKey   String? // REIMBURSE: foto nota
+  status    String    @default("PENDING") // PENDING | DISETUJUI | DITOLAK
+  reviewBy  String?
+  reviewAt  DateTime?
+  catatan   String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, jenis])
+  @@index([jenis, status])
 }

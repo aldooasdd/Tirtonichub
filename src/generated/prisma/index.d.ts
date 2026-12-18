@@ -640,6 +640,12 @@ export type GajiSlip = $Result.DefaultSelection<Prisma.$GajiSlipPayload>
  * Kasbon karyawan: dicicil potong gaji tiap periode FINAL sampai sisa 0.
  */
 export type Kasbon = $Result.DefaultSelection<Prisma.$KasbonPayload>
+/**
+ * Model Klaim
+ * Pengajuan karyawan dari Sales → Dashboard: LEMBUR (ACC Kepala Cabang, harus ada kegiatan kalender hari itu,
+ * masuk slip gaji) dan REIMBURSE (upload nota, ACC Finance → dibayar dari rekening, jurnal Kas & Bank).
+ */
+export type Klaim = $Result.DefaultSelection<Prisma.$KlaimPayload>
 
 /**
  * Enums
@@ -2115,6 +2121,16 @@ export class PrismaClient<
     * ```
     */
   get kasbon(): Prisma.KasbonDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.klaim`: Exposes CRUD operations for the **Klaim** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Klaims
+    * const klaims = await prisma.klaim.findMany()
+    * ```
+    */
+  get klaim(): Prisma.KlaimDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2678,7 +2694,8 @@ export namespace Prisma {
     GajiProfil: 'GajiProfil',
     GajiPeriode: 'GajiPeriode',
     GajiSlip: 'GajiSlip',
-    Kasbon: 'Kasbon'
+    Kasbon: 'Kasbon',
+    Klaim: 'Klaim'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2697,7 +2714,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -11803,6 +11820,80 @@ export namespace Prisma {
           }
         }
       }
+      Klaim: {
+        payload: Prisma.$KlaimPayload<ExtArgs>
+        fields: Prisma.KlaimFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.KlaimFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.KlaimFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>
+          }
+          findFirst: {
+            args: Prisma.KlaimFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.KlaimFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>
+          }
+          findMany: {
+            args: Prisma.KlaimFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>[]
+          }
+          create: {
+            args: Prisma.KlaimCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>
+          }
+          createMany: {
+            args: Prisma.KlaimCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.KlaimCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>[]
+          }
+          delete: {
+            args: Prisma.KlaimDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>
+          }
+          update: {
+            args: Prisma.KlaimUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>
+          }
+          deleteMany: {
+            args: Prisma.KlaimDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.KlaimUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.KlaimUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>[]
+          }
+          upsert: {
+            args: Prisma.KlaimUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KlaimPayload>
+          }
+          aggregate: {
+            args: Prisma.KlaimAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateKlaim>
+          }
+          groupBy: {
+            args: Prisma.KlaimGroupByArgs<ExtArgs>
+            result: $Utils.Optional<KlaimGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.KlaimCountArgs<ExtArgs>
+            result: $Utils.Optional<KlaimCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -12022,6 +12113,7 @@ export namespace Prisma {
     gajiPeriode?: GajiPeriodeOmit
     gajiSlip?: GajiSlipOmit
     kasbon?: KasbonOmit
+    klaim?: KlaimOmit
   }
 
   /* Types for Logging */
@@ -12125,6 +12217,7 @@ export namespace Prisma {
     reports: number
     gajiSlip: number
     kasbon: number
+    klaim: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12151,6 +12244,7 @@ export namespace Prisma {
     reports?: boolean | UserCountOutputTypeCountReportsArgs
     gajiSlip?: boolean | UserCountOutputTypeCountGajiSlipArgs
     kasbon?: boolean | UserCountOutputTypeCountKasbonArgs
+    klaim?: boolean | UserCountOutputTypeCountKlaimArgs
   }
 
   // Custom InputTypes
@@ -12323,6 +12417,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountKasbonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: KasbonWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountKlaimArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: KlaimWhereInput
   }
 
 
@@ -13209,6 +13310,7 @@ export namespace Prisma {
     gajiProfil?: boolean | User$gajiProfilArgs<ExtArgs>
     gajiSlip?: boolean | User$gajiSlipArgs<ExtArgs>
     kasbon?: boolean | User$kasbonArgs<ExtArgs>
+    klaim?: boolean | User$klaimArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -13306,6 +13408,7 @@ export namespace Prisma {
     gajiProfil?: boolean | User$gajiProfilArgs<ExtArgs>
     gajiSlip?: boolean | User$gajiSlipArgs<ExtArgs>
     kasbon?: boolean | User$kasbonArgs<ExtArgs>
+    klaim?: boolean | User$klaimArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -13345,6 +13448,7 @@ export namespace Prisma {
       gajiProfil: Prisma.$GajiProfilPayload<ExtArgs> | null
       gajiSlip: Prisma.$GajiSlipPayload<ExtArgs>[]
       kasbon: Prisma.$KasbonPayload<ExtArgs>[]
+      klaim: Prisma.$KlaimPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -13786,6 +13890,7 @@ export namespace Prisma {
     gajiProfil<T extends User$gajiProfilArgs<ExtArgs> = {}>(args?: Subset<T, User$gajiProfilArgs<ExtArgs>>): Prisma__GajiProfilClient<$Result.GetResult<Prisma.$GajiProfilPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     gajiSlip<T extends User$gajiSlipArgs<ExtArgs> = {}>(args?: Subset<T, User$gajiSlipArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GajiSlipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     kasbon<T extends User$kasbonArgs<ExtArgs> = {}>(args?: Subset<T, User$kasbonArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KasbonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    klaim<T extends User$klaimArgs<ExtArgs> = {}>(args?: Subset<T, User$klaimArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14854,6 +14959,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: KasbonScalarFieldEnum | KasbonScalarFieldEnum[]
+  }
+
+  /**
+   * User.klaim
+   */
+  export type User$klaimArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    where?: KlaimWhereInput
+    orderBy?: KlaimOrderByWithRelationInput | KlaimOrderByWithRelationInput[]
+    cursor?: KlaimWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: KlaimScalarFieldEnum | KlaimScalarFieldEnum[]
   }
 
   /**
@@ -148392,6 +148521,1219 @@ export namespace Prisma {
 
 
   /**
+   * Model Klaim
+   */
+
+  export type AggregateKlaim = {
+    _count: KlaimCountAggregateOutputType | null
+    _avg: KlaimAvgAggregateOutputType | null
+    _sum: KlaimSumAggregateOutputType | null
+    _min: KlaimMinAggregateOutputType | null
+    _max: KlaimMaxAggregateOutputType | null
+  }
+
+  export type KlaimAvgAggregateOutputType = {
+    jam: number | null
+    jumlah: number | null
+  }
+
+  export type KlaimSumAggregateOutputType = {
+    jam: number | null
+    jumlah: number | null
+  }
+
+  export type KlaimMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    jenis: string | null
+    tanggal: Date | null
+    jam: number | null
+    jumlah: number | null
+    ket: string | null
+    kegiatan: string | null
+    fotoKey: string | null
+    status: string | null
+    reviewBy: string | null
+    reviewAt: Date | null
+    catatan: string | null
+    createdAt: Date | null
+  }
+
+  export type KlaimMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    jenis: string | null
+    tanggal: Date | null
+    jam: number | null
+    jumlah: number | null
+    ket: string | null
+    kegiatan: string | null
+    fotoKey: string | null
+    status: string | null
+    reviewBy: string | null
+    reviewAt: Date | null
+    catatan: string | null
+    createdAt: Date | null
+  }
+
+  export type KlaimCountAggregateOutputType = {
+    id: number
+    userId: number
+    jenis: number
+    tanggal: number
+    jam: number
+    jumlah: number
+    ket: number
+    kegiatan: number
+    fotoKey: number
+    status: number
+    reviewBy: number
+    reviewAt: number
+    catatan: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type KlaimAvgAggregateInputType = {
+    jam?: true
+    jumlah?: true
+  }
+
+  export type KlaimSumAggregateInputType = {
+    jam?: true
+    jumlah?: true
+  }
+
+  export type KlaimMinAggregateInputType = {
+    id?: true
+    userId?: true
+    jenis?: true
+    tanggal?: true
+    jam?: true
+    jumlah?: true
+    ket?: true
+    kegiatan?: true
+    fotoKey?: true
+    status?: true
+    reviewBy?: true
+    reviewAt?: true
+    catatan?: true
+    createdAt?: true
+  }
+
+  export type KlaimMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    jenis?: true
+    tanggal?: true
+    jam?: true
+    jumlah?: true
+    ket?: true
+    kegiatan?: true
+    fotoKey?: true
+    status?: true
+    reviewBy?: true
+    reviewAt?: true
+    catatan?: true
+    createdAt?: true
+  }
+
+  export type KlaimCountAggregateInputType = {
+    id?: true
+    userId?: true
+    jenis?: true
+    tanggal?: true
+    jam?: true
+    jumlah?: true
+    ket?: true
+    kegiatan?: true
+    fotoKey?: true
+    status?: true
+    reviewBy?: true
+    reviewAt?: true
+    catatan?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type KlaimAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Klaim to aggregate.
+     */
+    where?: KlaimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Klaims to fetch.
+     */
+    orderBy?: KlaimOrderByWithRelationInput | KlaimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: KlaimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Klaims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Klaims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Klaims
+    **/
+    _count?: true | KlaimCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: KlaimAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: KlaimSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: KlaimMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: KlaimMaxAggregateInputType
+  }
+
+  export type GetKlaimAggregateType<T extends KlaimAggregateArgs> = {
+        [P in keyof T & keyof AggregateKlaim]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateKlaim[P]>
+      : GetScalarType<T[P], AggregateKlaim[P]>
+  }
+
+
+
+
+  export type KlaimGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: KlaimWhereInput
+    orderBy?: KlaimOrderByWithAggregationInput | KlaimOrderByWithAggregationInput[]
+    by: KlaimScalarFieldEnum[] | KlaimScalarFieldEnum
+    having?: KlaimScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: KlaimCountAggregateInputType | true
+    _avg?: KlaimAvgAggregateInputType
+    _sum?: KlaimSumAggregateInputType
+    _min?: KlaimMinAggregateInputType
+    _max?: KlaimMaxAggregateInputType
+  }
+
+  export type KlaimGroupByOutputType = {
+    id: string
+    userId: string
+    jenis: string
+    tanggal: Date
+    jam: number | null
+    jumlah: number | null
+    ket: string
+    kegiatan: string | null
+    fotoKey: string | null
+    status: string
+    reviewBy: string | null
+    reviewAt: Date | null
+    catatan: string | null
+    createdAt: Date
+    _count: KlaimCountAggregateOutputType | null
+    _avg: KlaimAvgAggregateOutputType | null
+    _sum: KlaimSumAggregateOutputType | null
+    _min: KlaimMinAggregateOutputType | null
+    _max: KlaimMaxAggregateOutputType | null
+  }
+
+  type GetKlaimGroupByPayload<T extends KlaimGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<KlaimGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof KlaimGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], KlaimGroupByOutputType[P]>
+            : GetScalarType<T[P], KlaimGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type KlaimSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    jenis?: boolean
+    tanggal?: boolean
+    jam?: boolean
+    jumlah?: boolean
+    ket?: boolean
+    kegiatan?: boolean
+    fotoKey?: boolean
+    status?: boolean
+    reviewBy?: boolean
+    reviewAt?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["klaim"]>
+
+  export type KlaimSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    jenis?: boolean
+    tanggal?: boolean
+    jam?: boolean
+    jumlah?: boolean
+    ket?: boolean
+    kegiatan?: boolean
+    fotoKey?: boolean
+    status?: boolean
+    reviewBy?: boolean
+    reviewAt?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["klaim"]>
+
+  export type KlaimSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    jenis?: boolean
+    tanggal?: boolean
+    jam?: boolean
+    jumlah?: boolean
+    ket?: boolean
+    kegiatan?: boolean
+    fotoKey?: boolean
+    status?: boolean
+    reviewBy?: boolean
+    reviewAt?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["klaim"]>
+
+  export type KlaimSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    jenis?: boolean
+    tanggal?: boolean
+    jam?: boolean
+    jumlah?: boolean
+    ket?: boolean
+    kegiatan?: boolean
+    fotoKey?: boolean
+    status?: boolean
+    reviewBy?: boolean
+    reviewAt?: boolean
+    catatan?: boolean
+    createdAt?: boolean
+  }
+
+  export type KlaimOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "jenis" | "tanggal" | "jam" | "jumlah" | "ket" | "kegiatan" | "fotoKey" | "status" | "reviewBy" | "reviewAt" | "catatan" | "createdAt", ExtArgs["result"]["klaim"]>
+  export type KlaimInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type KlaimIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type KlaimIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $KlaimPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Klaim"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      jenis: string
+      tanggal: Date
+      jam: number | null
+      jumlah: number | null
+      ket: string
+      kegiatan: string | null
+      fotoKey: string | null
+      status: string
+      reviewBy: string | null
+      reviewAt: Date | null
+      catatan: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["klaim"]>
+    composites: {}
+  }
+
+  type KlaimGetPayload<S extends boolean | null | undefined | KlaimDefaultArgs> = $Result.GetResult<Prisma.$KlaimPayload, S>
+
+  type KlaimCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<KlaimFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: KlaimCountAggregateInputType | true
+    }
+
+  export interface KlaimDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Klaim'], meta: { name: 'Klaim' } }
+    /**
+     * Find zero or one Klaim that matches the filter.
+     * @param {KlaimFindUniqueArgs} args - Arguments to find a Klaim
+     * @example
+     * // Get one Klaim
+     * const klaim = await prisma.klaim.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends KlaimFindUniqueArgs>(args: SelectSubset<T, KlaimFindUniqueArgs<ExtArgs>>): Prisma__KlaimClient<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Klaim that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {KlaimFindUniqueOrThrowArgs} args - Arguments to find a Klaim
+     * @example
+     * // Get one Klaim
+     * const klaim = await prisma.klaim.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends KlaimFindUniqueOrThrowArgs>(args: SelectSubset<T, KlaimFindUniqueOrThrowArgs<ExtArgs>>): Prisma__KlaimClient<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Klaim that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KlaimFindFirstArgs} args - Arguments to find a Klaim
+     * @example
+     * // Get one Klaim
+     * const klaim = await prisma.klaim.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends KlaimFindFirstArgs>(args?: SelectSubset<T, KlaimFindFirstArgs<ExtArgs>>): Prisma__KlaimClient<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Klaim that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KlaimFindFirstOrThrowArgs} args - Arguments to find a Klaim
+     * @example
+     * // Get one Klaim
+     * const klaim = await prisma.klaim.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends KlaimFindFirstOrThrowArgs>(args?: SelectSubset<T, KlaimFindFirstOrThrowArgs<ExtArgs>>): Prisma__KlaimClient<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Klaims that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KlaimFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Klaims
+     * const klaims = await prisma.klaim.findMany()
+     * 
+     * // Get first 10 Klaims
+     * const klaims = await prisma.klaim.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const klaimWithIdOnly = await prisma.klaim.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends KlaimFindManyArgs>(args?: SelectSubset<T, KlaimFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Klaim.
+     * @param {KlaimCreateArgs} args - Arguments to create a Klaim.
+     * @example
+     * // Create one Klaim
+     * const Klaim = await prisma.klaim.create({
+     *   data: {
+     *     // ... data to create a Klaim
+     *   }
+     * })
+     * 
+     */
+    create<T extends KlaimCreateArgs>(args: SelectSubset<T, KlaimCreateArgs<ExtArgs>>): Prisma__KlaimClient<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Klaims.
+     * @param {KlaimCreateManyArgs} args - Arguments to create many Klaims.
+     * @example
+     * // Create many Klaims
+     * const klaim = await prisma.klaim.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends KlaimCreateManyArgs>(args?: SelectSubset<T, KlaimCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Klaims and returns the data saved in the database.
+     * @param {KlaimCreateManyAndReturnArgs} args - Arguments to create many Klaims.
+     * @example
+     * // Create many Klaims
+     * const klaim = await prisma.klaim.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Klaims and only return the `id`
+     * const klaimWithIdOnly = await prisma.klaim.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends KlaimCreateManyAndReturnArgs>(args?: SelectSubset<T, KlaimCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Klaim.
+     * @param {KlaimDeleteArgs} args - Arguments to delete one Klaim.
+     * @example
+     * // Delete one Klaim
+     * const Klaim = await prisma.klaim.delete({
+     *   where: {
+     *     // ... filter to delete one Klaim
+     *   }
+     * })
+     * 
+     */
+    delete<T extends KlaimDeleteArgs>(args: SelectSubset<T, KlaimDeleteArgs<ExtArgs>>): Prisma__KlaimClient<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Klaim.
+     * @param {KlaimUpdateArgs} args - Arguments to update one Klaim.
+     * @example
+     * // Update one Klaim
+     * const klaim = await prisma.klaim.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends KlaimUpdateArgs>(args: SelectSubset<T, KlaimUpdateArgs<ExtArgs>>): Prisma__KlaimClient<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Klaims.
+     * @param {KlaimDeleteManyArgs} args - Arguments to filter Klaims to delete.
+     * @example
+     * // Delete a few Klaims
+     * const { count } = await prisma.klaim.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends KlaimDeleteManyArgs>(args?: SelectSubset<T, KlaimDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Klaims.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KlaimUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Klaims
+     * const klaim = await prisma.klaim.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends KlaimUpdateManyArgs>(args: SelectSubset<T, KlaimUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Klaims and returns the data updated in the database.
+     * @param {KlaimUpdateManyAndReturnArgs} args - Arguments to update many Klaims.
+     * @example
+     * // Update many Klaims
+     * const klaim = await prisma.klaim.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Klaims and only return the `id`
+     * const klaimWithIdOnly = await prisma.klaim.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends KlaimUpdateManyAndReturnArgs>(args: SelectSubset<T, KlaimUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Klaim.
+     * @param {KlaimUpsertArgs} args - Arguments to update or create a Klaim.
+     * @example
+     * // Update or create a Klaim
+     * const klaim = await prisma.klaim.upsert({
+     *   create: {
+     *     // ... data to create a Klaim
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Klaim we want to update
+     *   }
+     * })
+     */
+    upsert<T extends KlaimUpsertArgs>(args: SelectSubset<T, KlaimUpsertArgs<ExtArgs>>): Prisma__KlaimClient<$Result.GetResult<Prisma.$KlaimPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Klaims.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KlaimCountArgs} args - Arguments to filter Klaims to count.
+     * @example
+     * // Count the number of Klaims
+     * const count = await prisma.klaim.count({
+     *   where: {
+     *     // ... the filter for the Klaims we want to count
+     *   }
+     * })
+    **/
+    count<T extends KlaimCountArgs>(
+      args?: Subset<T, KlaimCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], KlaimCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Klaim.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KlaimAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends KlaimAggregateArgs>(args: Subset<T, KlaimAggregateArgs>): Prisma.PrismaPromise<GetKlaimAggregateType<T>>
+
+    /**
+     * Group by Klaim.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KlaimGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends KlaimGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: KlaimGroupByArgs['orderBy'] }
+        : { orderBy?: KlaimGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, KlaimGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetKlaimGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Klaim model
+   */
+  readonly fields: KlaimFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Klaim.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__KlaimClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Klaim model
+   */
+  interface KlaimFieldRefs {
+    readonly id: FieldRef<"Klaim", 'String'>
+    readonly userId: FieldRef<"Klaim", 'String'>
+    readonly jenis: FieldRef<"Klaim", 'String'>
+    readonly tanggal: FieldRef<"Klaim", 'DateTime'>
+    readonly jam: FieldRef<"Klaim", 'Float'>
+    readonly jumlah: FieldRef<"Klaim", 'Int'>
+    readonly ket: FieldRef<"Klaim", 'String'>
+    readonly kegiatan: FieldRef<"Klaim", 'String'>
+    readonly fotoKey: FieldRef<"Klaim", 'String'>
+    readonly status: FieldRef<"Klaim", 'String'>
+    readonly reviewBy: FieldRef<"Klaim", 'String'>
+    readonly reviewAt: FieldRef<"Klaim", 'DateTime'>
+    readonly catatan: FieldRef<"Klaim", 'String'>
+    readonly createdAt: FieldRef<"Klaim", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Klaim findUnique
+   */
+  export type KlaimFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * Filter, which Klaim to fetch.
+     */
+    where: KlaimWhereUniqueInput
+  }
+
+  /**
+   * Klaim findUniqueOrThrow
+   */
+  export type KlaimFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * Filter, which Klaim to fetch.
+     */
+    where: KlaimWhereUniqueInput
+  }
+
+  /**
+   * Klaim findFirst
+   */
+  export type KlaimFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * Filter, which Klaim to fetch.
+     */
+    where?: KlaimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Klaims to fetch.
+     */
+    orderBy?: KlaimOrderByWithRelationInput | KlaimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Klaims.
+     */
+    cursor?: KlaimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Klaims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Klaims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Klaims.
+     */
+    distinct?: KlaimScalarFieldEnum | KlaimScalarFieldEnum[]
+  }
+
+  /**
+   * Klaim findFirstOrThrow
+   */
+  export type KlaimFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * Filter, which Klaim to fetch.
+     */
+    where?: KlaimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Klaims to fetch.
+     */
+    orderBy?: KlaimOrderByWithRelationInput | KlaimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Klaims.
+     */
+    cursor?: KlaimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Klaims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Klaims.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Klaims.
+     */
+    distinct?: KlaimScalarFieldEnum | KlaimScalarFieldEnum[]
+  }
+
+  /**
+   * Klaim findMany
+   */
+  export type KlaimFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * Filter, which Klaims to fetch.
+     */
+    where?: KlaimWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Klaims to fetch.
+     */
+    orderBy?: KlaimOrderByWithRelationInput | KlaimOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Klaims.
+     */
+    cursor?: KlaimWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Klaims from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Klaims.
+     */
+    skip?: number
+    distinct?: KlaimScalarFieldEnum | KlaimScalarFieldEnum[]
+  }
+
+  /**
+   * Klaim create
+   */
+  export type KlaimCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Klaim.
+     */
+    data: XOR<KlaimCreateInput, KlaimUncheckedCreateInput>
+  }
+
+  /**
+   * Klaim createMany
+   */
+  export type KlaimCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Klaims.
+     */
+    data: KlaimCreateManyInput | KlaimCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Klaim createManyAndReturn
+   */
+  export type KlaimCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * The data used to create many Klaims.
+     */
+    data: KlaimCreateManyInput | KlaimCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Klaim update
+   */
+  export type KlaimUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Klaim.
+     */
+    data: XOR<KlaimUpdateInput, KlaimUncheckedUpdateInput>
+    /**
+     * Choose, which Klaim to update.
+     */
+    where: KlaimWhereUniqueInput
+  }
+
+  /**
+   * Klaim updateMany
+   */
+  export type KlaimUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Klaims.
+     */
+    data: XOR<KlaimUpdateManyMutationInput, KlaimUncheckedUpdateManyInput>
+    /**
+     * Filter which Klaims to update
+     */
+    where?: KlaimWhereInput
+    /**
+     * Limit how many Klaims to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Klaim updateManyAndReturn
+   */
+  export type KlaimUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * The data used to update Klaims.
+     */
+    data: XOR<KlaimUpdateManyMutationInput, KlaimUncheckedUpdateManyInput>
+    /**
+     * Filter which Klaims to update
+     */
+    where?: KlaimWhereInput
+    /**
+     * Limit how many Klaims to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Klaim upsert
+   */
+  export type KlaimUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Klaim to update in case it exists.
+     */
+    where: KlaimWhereUniqueInput
+    /**
+     * In case the Klaim found by the `where` argument doesn't exist, create a new Klaim with this data.
+     */
+    create: XOR<KlaimCreateInput, KlaimUncheckedCreateInput>
+    /**
+     * In case the Klaim was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<KlaimUpdateInput, KlaimUncheckedUpdateInput>
+  }
+
+  /**
+   * Klaim delete
+   */
+  export type KlaimDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+    /**
+     * Filter which Klaim to delete.
+     */
+    where: KlaimWhereUniqueInput
+  }
+
+  /**
+   * Klaim deleteMany
+   */
+  export type KlaimDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Klaims to delete
+     */
+    where?: KlaimWhereInput
+    /**
+     * Limit how many Klaims to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Klaim without action
+   */
+  export type KlaimDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Klaim
+     */
+    select?: KlaimSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Klaim
+     */
+    omit?: KlaimOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KlaimInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -150261,6 +151603,26 @@ export namespace Prisma {
   export type KasbonScalarFieldEnum = (typeof KasbonScalarFieldEnum)[keyof typeof KasbonScalarFieldEnum]
 
 
+  export const KlaimScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    jenis: 'jenis',
+    tanggal: 'tanggal',
+    jam: 'jam',
+    jumlah: 'jumlah',
+    ket: 'ket',
+    kegiatan: 'kegiatan',
+    fotoKey: 'fotoKey',
+    status: 'status',
+    reviewBy: 'reviewBy',
+    reviewAt: 'reviewAt',
+    catatan: 'catatan',
+    createdAt: 'createdAt'
+  };
+
+  export type KlaimScalarFieldEnum = (typeof KlaimScalarFieldEnum)[keyof typeof KlaimScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -150569,6 +151931,7 @@ export namespace Prisma {
     gajiProfil?: XOR<GajiProfilNullableScalarRelationFilter, GajiProfilWhereInput> | null
     gajiSlip?: GajiSlipListRelationFilter
     kasbon?: KasbonListRelationFilter
+    klaim?: KlaimListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -150617,6 +151980,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilOrderByWithRelationInput
     gajiSlip?: GajiSlipOrderByRelationAggregateInput
     kasbon?: KasbonOrderByRelationAggregateInput
+    klaim?: KlaimOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -150668,6 +152032,7 @@ export namespace Prisma {
     gajiProfil?: XOR<GajiProfilNullableScalarRelationFilter, GajiProfilWhereInput> | null
     gajiSlip?: GajiSlipListRelationFilter
     kasbon?: KasbonListRelationFilter
+    klaim?: KlaimListRelationFilter
   }, "id" | "email" | "waNumber">
 
   export type UserOrderByWithAggregationInput = {
@@ -159862,6 +161227,108 @@ export namespace Prisma {
     oleh?: StringNullableWithAggregatesFilter<"Kasbon"> | string | null
   }
 
+  export type KlaimWhereInput = {
+    AND?: KlaimWhereInput | KlaimWhereInput[]
+    OR?: KlaimWhereInput[]
+    NOT?: KlaimWhereInput | KlaimWhereInput[]
+    id?: StringFilter<"Klaim"> | string
+    userId?: StringFilter<"Klaim"> | string
+    jenis?: StringFilter<"Klaim"> | string
+    tanggal?: DateTimeFilter<"Klaim"> | Date | string
+    jam?: FloatNullableFilter<"Klaim"> | number | null
+    jumlah?: IntNullableFilter<"Klaim"> | number | null
+    ket?: StringFilter<"Klaim"> | string
+    kegiatan?: StringNullableFilter<"Klaim"> | string | null
+    fotoKey?: StringNullableFilter<"Klaim"> | string | null
+    status?: StringFilter<"Klaim"> | string
+    reviewBy?: StringNullableFilter<"Klaim"> | string | null
+    reviewAt?: DateTimeNullableFilter<"Klaim"> | Date | string | null
+    catatan?: StringNullableFilter<"Klaim"> | string | null
+    createdAt?: DateTimeFilter<"Klaim"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type KlaimOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    jenis?: SortOrder
+    tanggal?: SortOrder
+    jam?: SortOrderInput | SortOrder
+    jumlah?: SortOrderInput | SortOrder
+    ket?: SortOrder
+    kegiatan?: SortOrderInput | SortOrder
+    fotoKey?: SortOrderInput | SortOrder
+    status?: SortOrder
+    reviewBy?: SortOrderInput | SortOrder
+    reviewAt?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type KlaimWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: KlaimWhereInput | KlaimWhereInput[]
+    OR?: KlaimWhereInput[]
+    NOT?: KlaimWhereInput | KlaimWhereInput[]
+    userId?: StringFilter<"Klaim"> | string
+    jenis?: StringFilter<"Klaim"> | string
+    tanggal?: DateTimeFilter<"Klaim"> | Date | string
+    jam?: FloatNullableFilter<"Klaim"> | number | null
+    jumlah?: IntNullableFilter<"Klaim"> | number | null
+    ket?: StringFilter<"Klaim"> | string
+    kegiatan?: StringNullableFilter<"Klaim"> | string | null
+    fotoKey?: StringNullableFilter<"Klaim"> | string | null
+    status?: StringFilter<"Klaim"> | string
+    reviewBy?: StringNullableFilter<"Klaim"> | string | null
+    reviewAt?: DateTimeNullableFilter<"Klaim"> | Date | string | null
+    catatan?: StringNullableFilter<"Klaim"> | string | null
+    createdAt?: DateTimeFilter<"Klaim"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type KlaimOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    jenis?: SortOrder
+    tanggal?: SortOrder
+    jam?: SortOrderInput | SortOrder
+    jumlah?: SortOrderInput | SortOrder
+    ket?: SortOrder
+    kegiatan?: SortOrderInput | SortOrder
+    fotoKey?: SortOrderInput | SortOrder
+    status?: SortOrder
+    reviewBy?: SortOrderInput | SortOrder
+    reviewAt?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: KlaimCountOrderByAggregateInput
+    _avg?: KlaimAvgOrderByAggregateInput
+    _max?: KlaimMaxOrderByAggregateInput
+    _min?: KlaimMinOrderByAggregateInput
+    _sum?: KlaimSumOrderByAggregateInput
+  }
+
+  export type KlaimScalarWhereWithAggregatesInput = {
+    AND?: KlaimScalarWhereWithAggregatesInput | KlaimScalarWhereWithAggregatesInput[]
+    OR?: KlaimScalarWhereWithAggregatesInput[]
+    NOT?: KlaimScalarWhereWithAggregatesInput | KlaimScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Klaim"> | string
+    userId?: StringWithAggregatesFilter<"Klaim"> | string
+    jenis?: StringWithAggregatesFilter<"Klaim"> | string
+    tanggal?: DateTimeWithAggregatesFilter<"Klaim"> | Date | string
+    jam?: FloatNullableWithAggregatesFilter<"Klaim"> | number | null
+    jumlah?: IntNullableWithAggregatesFilter<"Klaim"> | number | null
+    ket?: StringWithAggregatesFilter<"Klaim"> | string
+    kegiatan?: StringNullableWithAggregatesFilter<"Klaim"> | string | null
+    fotoKey?: StringNullableWithAggregatesFilter<"Klaim"> | string | null
+    status?: StringWithAggregatesFilter<"Klaim"> | string
+    reviewBy?: StringNullableWithAggregatesFilter<"Klaim"> | string | null
+    reviewAt?: DateTimeNullableWithAggregatesFilter<"Klaim"> | Date | string | null
+    catatan?: StringNullableWithAggregatesFilter<"Klaim"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Klaim"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     fullName: string
@@ -159907,6 +161374,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -159954,6 +161422,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -160001,6 +161470,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -160048,6 +161518,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -170415,6 +171886,124 @@ export namespace Prisma {
     oleh?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type KlaimCreateInput = {
+    id?: string
+    jenis: string
+    tanggal: Date | string
+    jam?: number | null
+    jumlah?: number | null
+    ket: string
+    kegiatan?: string | null
+    fotoKey?: string | null
+    status?: string
+    reviewBy?: string | null
+    reviewAt?: Date | string | null
+    catatan?: string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutKlaimInput
+  }
+
+  export type KlaimUncheckedCreateInput = {
+    id?: string
+    userId: string
+    jenis: string
+    tanggal: Date | string
+    jam?: number | null
+    jumlah?: number | null
+    ket: string
+    kegiatan?: string | null
+    fotoKey?: string | null
+    status?: string
+    reviewBy?: string | null
+    reviewAt?: Date | string | null
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type KlaimUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jam?: NullableFloatFieldUpdateOperationsInput | number | null
+    jumlah?: NullableIntFieldUpdateOperationsInput | number | null
+    ket?: StringFieldUpdateOperationsInput | string
+    kegiatan?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutKlaimNestedInput
+  }
+
+  export type KlaimUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jam?: NullableFloatFieldUpdateOperationsInput | number | null
+    jumlah?: NullableIntFieldUpdateOperationsInput | number | null
+    ket?: StringFieldUpdateOperationsInput | string
+    kegiatan?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KlaimCreateManyInput = {
+    id?: string
+    userId: string
+    jenis: string
+    tanggal: Date | string
+    jam?: number | null
+    jumlah?: number | null
+    ket: string
+    kegiatan?: string | null
+    fotoKey?: string | null
+    status?: string
+    reviewBy?: string | null
+    reviewAt?: Date | string | null
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type KlaimUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jam?: NullableFloatFieldUpdateOperationsInput | number | null
+    jumlah?: NullableIntFieldUpdateOperationsInput | number | null
+    ket?: StringFieldUpdateOperationsInput | string
+    kegiatan?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KlaimUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jam?: NullableFloatFieldUpdateOperationsInput | number | null
+    jumlah?: NullableIntFieldUpdateOperationsInput | number | null
+    ket?: StringFieldUpdateOperationsInput | string
+    kegiatan?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -170623,6 +172212,12 @@ export namespace Prisma {
     none?: KasbonWhereInput
   }
 
+  export type KlaimListRelationFilter = {
+    every?: KlaimWhereInput
+    some?: KlaimWhereInput
+    none?: KlaimWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -170705,6 +172300,10 @@ export namespace Prisma {
   }
 
   export type KasbonOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type KlaimOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -176519,6 +178118,67 @@ export namespace Prisma {
     sisa?: SortOrder
   }
 
+  export type KlaimCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    jenis?: SortOrder
+    tanggal?: SortOrder
+    jam?: SortOrder
+    jumlah?: SortOrder
+    ket?: SortOrder
+    kegiatan?: SortOrder
+    fotoKey?: SortOrder
+    status?: SortOrder
+    reviewBy?: SortOrder
+    reviewAt?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type KlaimAvgOrderByAggregateInput = {
+    jam?: SortOrder
+    jumlah?: SortOrder
+  }
+
+  export type KlaimMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    jenis?: SortOrder
+    tanggal?: SortOrder
+    jam?: SortOrder
+    jumlah?: SortOrder
+    ket?: SortOrder
+    kegiatan?: SortOrder
+    fotoKey?: SortOrder
+    status?: SortOrder
+    reviewBy?: SortOrder
+    reviewAt?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type KlaimMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    jenis?: SortOrder
+    tanggal?: SortOrder
+    jam?: SortOrder
+    jumlah?: SortOrder
+    ket?: SortOrder
+    kegiatan?: SortOrder
+    fotoKey?: SortOrder
+    status?: SortOrder
+    reviewBy?: SortOrder
+    reviewAt?: SortOrder
+    catatan?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type KlaimSumOrderByAggregateInput = {
+    jam?: SortOrder
+    jumlah?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -176704,6 +178364,13 @@ export namespace Prisma {
     connect?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
   }
 
+  export type KlaimCreateNestedManyWithoutUserInput = {
+    create?: XOR<KlaimCreateWithoutUserInput, KlaimUncheckedCreateWithoutUserInput> | KlaimCreateWithoutUserInput[] | KlaimUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: KlaimCreateOrConnectWithoutUserInput | KlaimCreateOrConnectWithoutUserInput[]
+    createMany?: KlaimCreateManyUserInputEnvelope
+    connect?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+  }
+
   export type UserRoleUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<UserRoleCreateWithoutUserInput, UserRoleUncheckedCreateWithoutUserInput> | UserRoleCreateWithoutUserInput[] | UserRoleUncheckedCreateWithoutUserInput[]
     connectOrCreate?: UserRoleCreateOrConnectWithoutUserInput | UserRoleCreateOrConnectWithoutUserInput[]
@@ -176881,6 +178548,13 @@ export namespace Prisma {
     connectOrCreate?: KasbonCreateOrConnectWithoutUserInput | KasbonCreateOrConnectWithoutUserInput[]
     createMany?: KasbonCreateManyUserInputEnvelope
     connect?: KasbonWhereUniqueInput | KasbonWhereUniqueInput[]
+  }
+
+  export type KlaimUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<KlaimCreateWithoutUserInput, KlaimUncheckedCreateWithoutUserInput> | KlaimCreateWithoutUserInput[] | KlaimUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: KlaimCreateOrConnectWithoutUserInput | KlaimCreateOrConnectWithoutUserInput[]
+    createMany?: KlaimCreateManyUserInputEnvelope
+    connect?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -177273,6 +178947,20 @@ export namespace Prisma {
     deleteMany?: KasbonScalarWhereInput | KasbonScalarWhereInput[]
   }
 
+  export type KlaimUpdateManyWithoutUserNestedInput = {
+    create?: XOR<KlaimCreateWithoutUserInput, KlaimUncheckedCreateWithoutUserInput> | KlaimCreateWithoutUserInput[] | KlaimUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: KlaimCreateOrConnectWithoutUserInput | KlaimCreateOrConnectWithoutUserInput[]
+    upsert?: KlaimUpsertWithWhereUniqueWithoutUserInput | KlaimUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: KlaimCreateManyUserInputEnvelope
+    set?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+    disconnect?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+    delete?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+    connect?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+    update?: KlaimUpdateWithWhereUniqueWithoutUserInput | KlaimUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: KlaimUpdateManyWithWhereWithoutUserInput | KlaimUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: KlaimScalarWhereInput | KlaimScalarWhereInput[]
+  }
+
   export type UserRoleUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<UserRoleCreateWithoutUserInput, UserRoleUncheckedCreateWithoutUserInput> | UserRoleCreateWithoutUserInput[] | UserRoleUncheckedCreateWithoutUserInput[]
     connectOrCreate?: UserRoleCreateOrConnectWithoutUserInput | UserRoleCreateOrConnectWithoutUserInput[]
@@ -177623,6 +179311,20 @@ export namespace Prisma {
     update?: KasbonUpdateWithWhereUniqueWithoutUserInput | KasbonUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: KasbonUpdateManyWithWhereWithoutUserInput | KasbonUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: KasbonScalarWhereInput | KasbonScalarWhereInput[]
+  }
+
+  export type KlaimUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<KlaimCreateWithoutUserInput, KlaimUncheckedCreateWithoutUserInput> | KlaimCreateWithoutUserInput[] | KlaimUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: KlaimCreateOrConnectWithoutUserInput | KlaimCreateOrConnectWithoutUserInput[]
+    upsert?: KlaimUpsertWithWhereUniqueWithoutUserInput | KlaimUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: KlaimCreateManyUserInputEnvelope
+    set?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+    disconnect?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+    delete?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+    connect?: KlaimWhereUniqueInput | KlaimWhereUniqueInput[]
+    update?: KlaimUpdateWithWhereUniqueWithoutUserInput | KlaimUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: KlaimUpdateManyWithWhereWithoutUserInput | KlaimUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: KlaimScalarWhereInput | KlaimScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutReportsInput = {
@@ -179380,6 +181082,20 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutKasbonInput, UserUpdateWithoutKasbonInput>, UserUncheckedUpdateWithoutKasbonInput>
   }
 
+  export type UserCreateNestedOneWithoutKlaimInput = {
+    create?: XOR<UserCreateWithoutKlaimInput, UserUncheckedCreateWithoutKlaimInput>
+    connectOrCreate?: UserCreateOrConnectWithoutKlaimInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutKlaimNestedInput = {
+    create?: XOR<UserCreateWithoutKlaimInput, UserUncheckedCreateWithoutKlaimInput>
+    connectOrCreate?: UserCreateOrConnectWithoutKlaimInput
+    upsert?: UserUpsertWithoutKlaimInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutKlaimInput, UserUpdateWithoutKlaimInput>, UserUncheckedUpdateWithoutKlaimInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -180849,6 +182565,48 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type KlaimCreateWithoutUserInput = {
+    id?: string
+    jenis: string
+    tanggal: Date | string
+    jam?: number | null
+    jumlah?: number | null
+    ket: string
+    kegiatan?: string | null
+    fotoKey?: string | null
+    status?: string
+    reviewBy?: string | null
+    reviewAt?: Date | string | null
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type KlaimUncheckedCreateWithoutUserInput = {
+    id?: string
+    jenis: string
+    tanggal: Date | string
+    jam?: number | null
+    jumlah?: number | null
+    ket: string
+    kegiatan?: string | null
+    fotoKey?: string | null
+    status?: string
+    reviewBy?: string | null
+    reviewAt?: Date | string | null
+    catatan?: string | null
+    createdAt?: Date | string
+  }
+
+  export type KlaimCreateOrConnectWithoutUserInput = {
+    where: KlaimWhereUniqueInput
+    create: XOR<KlaimCreateWithoutUserInput, KlaimUncheckedCreateWithoutUserInput>
+  }
+
+  export type KlaimCreateManyUserInputEnvelope = {
+    data: KlaimCreateManyUserInput | KlaimCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchUpsertWithoutUsersInput = {
     update: XOR<BranchUpdateWithoutUsersInput, BranchUncheckedUpdateWithoutUsersInput>
     create: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
@@ -181698,6 +183456,42 @@ export namespace Prisma {
     oleh?: StringNullableFilter<"Kasbon"> | string | null
   }
 
+  export type KlaimUpsertWithWhereUniqueWithoutUserInput = {
+    where: KlaimWhereUniqueInput
+    update: XOR<KlaimUpdateWithoutUserInput, KlaimUncheckedUpdateWithoutUserInput>
+    create: XOR<KlaimCreateWithoutUserInput, KlaimUncheckedCreateWithoutUserInput>
+  }
+
+  export type KlaimUpdateWithWhereUniqueWithoutUserInput = {
+    where: KlaimWhereUniqueInput
+    data: XOR<KlaimUpdateWithoutUserInput, KlaimUncheckedUpdateWithoutUserInput>
+  }
+
+  export type KlaimUpdateManyWithWhereWithoutUserInput = {
+    where: KlaimScalarWhereInput
+    data: XOR<KlaimUpdateManyMutationInput, KlaimUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type KlaimScalarWhereInput = {
+    AND?: KlaimScalarWhereInput | KlaimScalarWhereInput[]
+    OR?: KlaimScalarWhereInput[]
+    NOT?: KlaimScalarWhereInput | KlaimScalarWhereInput[]
+    id?: StringFilter<"Klaim"> | string
+    userId?: StringFilter<"Klaim"> | string
+    jenis?: StringFilter<"Klaim"> | string
+    tanggal?: DateTimeFilter<"Klaim"> | Date | string
+    jam?: FloatNullableFilter<"Klaim"> | number | null
+    jumlah?: IntNullableFilter<"Klaim"> | number | null
+    ket?: StringFilter<"Klaim"> | string
+    kegiatan?: StringNullableFilter<"Klaim"> | string | null
+    fotoKey?: StringNullableFilter<"Klaim"> | string | null
+    status?: StringFilter<"Klaim"> | string
+    reviewBy?: StringNullableFilter<"Klaim"> | string | null
+    reviewAt?: DateTimeNullableFilter<"Klaim"> | Date | string | null
+    catatan?: StringNullableFilter<"Klaim"> | string | null
+    createdAt?: DateTimeFilter<"Klaim"> | Date | string
+  }
+
   export type UserCreateWithoutReportsInput = {
     id?: string
     fullName: string
@@ -181742,6 +183536,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutReportsInput = {
@@ -181788,6 +183583,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutReportsInput = {
@@ -181850,6 +183646,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReportsInput = {
@@ -181896,6 +183693,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutShiftsInput = {
@@ -181942,6 +183740,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutShiftsInput = {
@@ -181988,6 +183787,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutShiftsInput = {
@@ -182050,6 +183850,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutShiftsInput = {
@@ -182096,6 +183897,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutCashoutsInput = {
@@ -182142,6 +183944,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCashoutsInput = {
@@ -182188,6 +183991,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCashoutsInput = {
@@ -182250,6 +184054,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCashoutsInput = {
@@ -182296,6 +184101,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSalesReportsInput = {
@@ -182342,6 +184148,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSalesReportsInput = {
@@ -182388,6 +184195,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSalesReportsInput = {
@@ -182450,6 +184258,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSalesReportsInput = {
@@ -182496,6 +184305,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserRoleCreateWithoutRoleInput = {
@@ -182580,6 +184390,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRolesInput = {
@@ -182626,6 +184437,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRolesInput = {
@@ -182694,6 +184506,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAssignedRolesInput = {
@@ -182740,6 +184553,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAssignedRolesInput = {
@@ -182802,6 +184616,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRolesInput = {
@@ -182848,6 +184663,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -182928,6 +184744,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAssignedRolesInput = {
@@ -182974,6 +184791,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSessionsInput = {
@@ -183020,6 +184838,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSessionsInput = {
@@ -183066,6 +184885,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSessionsInput = {
@@ -183128,6 +184948,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -183174,6 +184995,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutBranchInput = {
@@ -183220,6 +185042,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutBranchInput = {
@@ -183266,6 +185089,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutBranchInput = {
@@ -183607,6 +185431,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSchedulesInput = {
@@ -183653,6 +185478,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSchedulesInput = {
@@ -183738,6 +185564,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSchedulesInput = {
@@ -183784,6 +185611,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type WorkScheduleUpsertWithoutUsersInput = {
@@ -183859,6 +185687,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAttendancesInput = {
@@ -183905,6 +185734,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAttendancesInput = {
@@ -183996,6 +185826,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAttendancesInput = {
@@ -184042,6 +185873,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type BranchUpsertWithoutAttendancesInput = {
@@ -184123,6 +185955,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRequestsInput = {
@@ -184169,6 +186002,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRequestsInput = {
@@ -184220,6 +186054,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutReviewedInput = {
@@ -184266,6 +186101,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutReviewedInput = {
@@ -184328,6 +186164,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRequestsInput = {
@@ -184374,6 +186211,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutReviewedInput = {
@@ -184431,6 +186269,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReviewedInput = {
@@ -184477,6 +186316,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutNotificationsInput = {
@@ -184523,6 +186363,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -184569,6 +186410,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -184631,6 +186473,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -184677,6 +186520,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutActivityLogsInput = {
@@ -184723,6 +186567,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutActivityLogsInput = {
@@ -184769,6 +186614,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutActivityLogsInput = {
@@ -184831,6 +186677,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutActivityLogsInput = {
@@ -184877,6 +186724,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ChatMemberCreateWithoutRoomInput = {
@@ -185030,6 +186878,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutChatMembersInput = {
@@ -185076,6 +186925,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutChatMembersInput = {
@@ -185167,6 +187017,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutChatMembersInput = {
@@ -185213,6 +187064,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ChatRoomCreateWithoutMessagesInput = {
@@ -185282,6 +187134,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutChatMessagesInput = {
@@ -185328,6 +187181,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutChatMessagesInput = {
@@ -185419,6 +187273,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutChatMessagesInput = {
@@ -185465,6 +187320,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutCalendarEventsInput = {
@@ -185511,6 +187367,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCalendarEventsInput = {
@@ -185557,6 +187414,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCalendarEventsInput = {
@@ -185619,6 +187477,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCalendarEventsInput = {
@@ -185665,6 +187524,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutRawCreatedInput = {
@@ -185711,6 +187571,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRawCreatedInput = {
@@ -185757,6 +187618,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRawCreatedInput = {
@@ -185808,6 +187670,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRawQcInput = {
@@ -185854,6 +187717,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRawQcInput = {
@@ -185916,6 +187780,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRawCreatedInput = {
@@ -185962,6 +187827,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutRawQcInput = {
@@ -186019,6 +187885,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRawQcInput = {
@@ -186065,6 +187932,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutMediaMemberInput = {
@@ -186111,6 +187979,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMediaMemberInput = {
@@ -186157,6 +188026,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMediaMemberInput = {
@@ -186219,6 +188089,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMediaMemberInput = {
@@ -186265,6 +188136,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutMediaItemsInput = {
@@ -186311,6 +188183,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMediaItemsInput = {
@@ -186357,6 +188230,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMediaItemsInput = {
@@ -186541,6 +188415,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMediaItemsInput = {
@@ -186587,6 +188462,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type MediaTaskUpsertWithWhereUniqueWithoutItemInput = {
@@ -186932,6 +188808,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPersonalCalEventsInput = {
@@ -186978,6 +188855,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPersonalCalEventsInput = {
@@ -187040,6 +188918,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPersonalCalEventsInput = {
@@ -187086,6 +188965,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutMediaPcalInput = {
@@ -187132,6 +189012,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMediaPcalInput = {
@@ -187178,6 +189059,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMediaPcalInput = {
@@ -187240,6 +189122,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMediaPcalInput = {
@@ -187286,6 +189169,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutPushSubsInput = {
@@ -187332,6 +189216,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPushSubsInput = {
@@ -187378,6 +189263,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPushSubsInput = {
@@ -187440,6 +189326,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPushSubsInput = {
@@ -187486,6 +189373,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AutomationWorkflowVersionCreateWithoutWorkflowInput = {
@@ -189101,6 +190989,7 @@ export namespace Prisma {
     reports?: ReportCreateNestedManyWithoutCreatedByInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutGajiProfilInput = {
@@ -189147,6 +191036,7 @@ export namespace Prisma {
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutGajiProfilInput = {
@@ -189209,6 +191099,7 @@ export namespace Prisma {
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutGajiProfilInput = {
@@ -189255,6 +191146,7 @@ export namespace Prisma {
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type GajiSlipCreateWithoutPeriodeInput = {
@@ -189370,6 +191262,7 @@ export namespace Prisma {
     reports?: ReportCreateNestedManyWithoutCreatedByInput
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     kasbon?: KasbonCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutGajiSlipInput = {
@@ -189416,6 +191309,7 @@ export namespace Prisma {
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutGajiSlipInput = {
@@ -189509,6 +191403,7 @@ export namespace Prisma {
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutGajiSlipInput = {
@@ -189555,6 +191450,7 @@ export namespace Prisma {
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutKasbonInput = {
@@ -189601,6 +191497,7 @@ export namespace Prisma {
     reports?: ReportCreateNestedManyWithoutCreatedByInput
     gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    klaim?: KlaimCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutKasbonInput = {
@@ -189647,6 +191544,7 @@ export namespace Prisma {
     reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
     gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
     gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    klaim?: KlaimUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutKasbonInput = {
@@ -189709,6 +191607,7 @@ export namespace Prisma {
     reports?: ReportUpdateManyWithoutCreatedByNestedInput
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutKasbonInput = {
@@ -189755,6 +191654,211 @@ export namespace Prisma {
     reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutKlaimInput = {
+    id?: string
+    fullName: string
+    nickname?: string | null
+    email: string
+    waNumber: string
+    passwordHash?: string | null
+    resetCodeHash?: string | null
+    resetExpiresAt?: Date | string | null
+    resetAttempts?: number
+    avatarKey?: string | null
+    bio?: string | null
+    joinedAt?: Date | string | null
+    birthDate?: Date | string | null
+    isActive?: boolean
+    themePref?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    roles?: UserRoleCreateNestedManyWithoutUserInput
+    assignedRoles?: UserRoleCreateNestedManyWithoutAssignedByInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    schedules?: UserScheduleCreateNestedManyWithoutUserInput
+    attendances?: AttendanceCreateNestedManyWithoutUserInput
+    requests?: RequestCreateNestedManyWithoutUserInput
+    reviewed?: RequestCreateNestedManyWithoutReviewedByInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubs?: PushSubscriptionCreateNestedManyWithoutUserInput
+    activityLogs?: ActivityLogCreateNestedManyWithoutActorInput
+    chatMembers?: ChatMemberCreateNestedManyWithoutUserInput
+    chatMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    rawCreated?: RawProductCreateNestedManyWithoutCreatedByInput
+    rawQc?: RawProductCreateNestedManyWithoutQcByInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutCreatedByInput
+    mediaMember?: MediaMemberCreateNestedOneWithoutUserInput
+    mediaItems?: MediaItemCreateNestedManyWithoutCreatedByInput
+    personalCalEvents?: PersonalCalEventCreateNestedManyWithoutUserInput
+    mediaPcal?: MediaPcalCreateNestedOneWithoutUserInput
+    salesReports?: SalesReportCreateNestedManyWithoutCreatedByInput
+    shifts?: ShiftCreateNestedManyWithoutUserInput
+    cashouts?: CashoutCreateNestedManyWithoutCreatedByInput
+    reports?: ReportCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipCreateNestedManyWithoutUserInput
+    kasbon?: KasbonCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutKlaimInput = {
+    id?: string
+    fullName: string
+    nickname?: string | null
+    email: string
+    waNumber: string
+    passwordHash?: string | null
+    resetCodeHash?: string | null
+    resetExpiresAt?: Date | string | null
+    resetAttempts?: number
+    avatarKey?: string | null
+    bio?: string | null
+    branchId?: string | null
+    joinedAt?: Date | string | null
+    birthDate?: Date | string | null
+    isActive?: boolean
+    themePref?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    roles?: UserRoleUncheckedCreateNestedManyWithoutUserInput
+    assignedRoles?: UserRoleUncheckedCreateNestedManyWithoutAssignedByInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    schedules?: UserScheduleUncheckedCreateNestedManyWithoutUserInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    requests?: RequestUncheckedCreateNestedManyWithoutUserInput
+    reviewed?: RequestUncheckedCreateNestedManyWithoutReviewedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubs?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    activityLogs?: ActivityLogUncheckedCreateNestedManyWithoutActorInput
+    chatMembers?: ChatMemberUncheckedCreateNestedManyWithoutUserInput
+    chatMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    rawCreated?: RawProductUncheckedCreateNestedManyWithoutCreatedByInput
+    rawQc?: RawProductUncheckedCreateNestedManyWithoutQcByInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaMember?: MediaMemberUncheckedCreateNestedOneWithoutUserInput
+    mediaItems?: MediaItemUncheckedCreateNestedManyWithoutCreatedByInput
+    personalCalEvents?: PersonalCalEventUncheckedCreateNestedManyWithoutUserInput
+    mediaPcal?: MediaPcalUncheckedCreateNestedOneWithoutUserInput
+    salesReports?: SalesReportUncheckedCreateNestedManyWithoutCreatedByInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutUserInput
+    cashouts?: CashoutUncheckedCreateNestedManyWithoutCreatedByInput
+    reports?: ReportUncheckedCreateNestedManyWithoutCreatedByInput
+    gajiProfil?: GajiProfilUncheckedCreateNestedOneWithoutUserInput
+    gajiSlip?: GajiSlipUncheckedCreateNestedManyWithoutUserInput
+    kasbon?: KasbonUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutKlaimInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutKlaimInput, UserUncheckedCreateWithoutKlaimInput>
+  }
+
+  export type UserUpsertWithoutKlaimInput = {
+    update: XOR<UserUpdateWithoutKlaimInput, UserUncheckedUpdateWithoutKlaimInput>
+    create: XOR<UserCreateWithoutKlaimInput, UserUncheckedCreateWithoutKlaimInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutKlaimInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutKlaimInput, UserUncheckedUpdateWithoutKlaimInput>
+  }
+
+  export type UserUpdateWithoutKlaimInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    nickname?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetCodeHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resetAttempts?: IntFieldUpdateOperationsInput | number
+    avatarKey?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    themePref?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    roles?: UserRoleUpdateManyWithoutUserNestedInput
+    assignedRoles?: UserRoleUpdateManyWithoutAssignedByNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    schedules?: UserScheduleUpdateManyWithoutUserNestedInput
+    attendances?: AttendanceUpdateManyWithoutUserNestedInput
+    requests?: RequestUpdateManyWithoutUserNestedInput
+    reviewed?: RequestUpdateManyWithoutReviewedByNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubs?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    activityLogs?: ActivityLogUpdateManyWithoutActorNestedInput
+    chatMembers?: ChatMemberUpdateManyWithoutUserNestedInput
+    chatMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    rawCreated?: RawProductUpdateManyWithoutCreatedByNestedInput
+    rawQc?: RawProductUpdateManyWithoutQcByNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutCreatedByNestedInput
+    mediaMember?: MediaMemberUpdateOneWithoutUserNestedInput
+    mediaItems?: MediaItemUpdateManyWithoutCreatedByNestedInput
+    personalCalEvents?: PersonalCalEventUpdateManyWithoutUserNestedInput
+    mediaPcal?: MediaPcalUpdateOneWithoutUserNestedInput
+    salesReports?: SalesReportUpdateManyWithoutCreatedByNestedInput
+    shifts?: ShiftUpdateManyWithoutUserNestedInput
+    cashouts?: CashoutUpdateManyWithoutCreatedByNestedInput
+    reports?: ReportUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutKlaimInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    nickname?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    waNumber?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetCodeHash?: NullableStringFieldUpdateOperationsInput | string | null
+    resetExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resetAttempts?: IntFieldUpdateOperationsInput | number
+    avatarKey?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    themePref?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roles?: UserRoleUncheckedUpdateManyWithoutUserNestedInput
+    assignedRoles?: UserRoleUncheckedUpdateManyWithoutAssignedByNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    schedules?: UserScheduleUncheckedUpdateManyWithoutUserNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    requests?: RequestUncheckedUpdateManyWithoutUserNestedInput
+    reviewed?: RequestUncheckedUpdateManyWithoutReviewedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubs?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    activityLogs?: ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+    chatMembers?: ChatMemberUncheckedUpdateManyWithoutUserNestedInput
+    chatMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    rawCreated?: RawProductUncheckedUpdateManyWithoutCreatedByNestedInput
+    rawQc?: RawProductUncheckedUpdateManyWithoutQcByNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaMember?: MediaMemberUncheckedUpdateOneWithoutUserNestedInput
+    mediaItems?: MediaItemUncheckedUpdateManyWithoutCreatedByNestedInput
+    personalCalEvents?: PersonalCalEventUncheckedUpdateManyWithoutUserNestedInput
+    mediaPcal?: MediaPcalUncheckedUpdateOneWithoutUserNestedInput
+    salesReports?: SalesReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutUserNestedInput
+    cashouts?: CashoutUncheckedUpdateManyWithoutCreatedByNestedInput
+    reports?: ReportUncheckedUpdateManyWithoutCreatedByNestedInput
+    gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
+    gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
+    kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserRoleCreateManyUserInput = {
@@ -190066,6 +192170,22 @@ export namespace Prisma {
     sisa: number
     ket?: string | null
     oleh?: string | null
+  }
+
+  export type KlaimCreateManyUserInput = {
+    id?: string
+    jenis: string
+    tanggal: Date | string
+    jam?: number | null
+    jumlah?: number | null
+    ket: string
+    kegiatan?: string | null
+    fotoKey?: string | null
+    status?: string
+    reviewBy?: string | null
+    reviewAt?: Date | string | null
+    catatan?: string | null
+    createdAt?: Date | string
   }
 
   export type UserRoleUpdateWithoutUserInput = {
@@ -191005,6 +193125,54 @@ export namespace Prisma {
     oleh?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type KlaimUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jam?: NullableFloatFieldUpdateOperationsInput | number | null
+    jumlah?: NullableIntFieldUpdateOperationsInput | number | null
+    ket?: StringFieldUpdateOperationsInput | string
+    kegiatan?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KlaimUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jam?: NullableFloatFieldUpdateOperationsInput | number | null
+    jumlah?: NullableIntFieldUpdateOperationsInput | number | null
+    ket?: StringFieldUpdateOperationsInput | string
+    kegiatan?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KlaimUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    tanggal?: DateTimeFieldUpdateOperationsInput | Date | string
+    jam?: NullableFloatFieldUpdateOperationsInput | number | null
+    jumlah?: NullableIntFieldUpdateOperationsInput | number | null
+    ket?: StringFieldUpdateOperationsInput | string
+    kegiatan?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserRoleCreateManyRoleInput = {
     userId: string
     assignedById?: string | null
@@ -191128,6 +193296,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBranchInput = {
@@ -191174,6 +193343,7 @@ export namespace Prisma {
     gajiProfil?: GajiProfilUncheckedUpdateOneWithoutUserNestedInput
     gajiSlip?: GajiSlipUncheckedUpdateManyWithoutUserNestedInput
     kasbon?: KasbonUncheckedUpdateManyWithoutUserNestedInput
+    klaim?: KlaimUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutBranchInput = {

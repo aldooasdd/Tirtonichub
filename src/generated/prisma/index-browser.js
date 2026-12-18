@@ -1608,6 +1608,23 @@ exports.Prisma.KasbonScalarFieldEnum = {
   oleh: 'oleh'
 };
 
+exports.Prisma.KlaimScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  jenis: 'jenis',
+  tanggal: 'tanggal',
+  jam: 'jam',
+  jumlah: 'jumlah',
+  ket: 'ket',
+  kegiatan: 'kegiatan',
+  fotoKey: 'fotoKey',
+  status: 'status',
+  reviewBy: 'reviewBy',
+  reviewAt: 'reviewAt',
+  catatan: 'catatan',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1826,7 +1843,8 @@ exports.Prisma.ModelName = {
   GajiProfil: 'GajiProfil',
   GajiPeriode: 'GajiPeriode',
   GajiSlip: 'GajiSlip',
-  Kasbon: 'Kasbon'
+  Kasbon: 'Kasbon',
+  Klaim: 'Klaim'
 };
 
 /**

@@ -117,6 +117,12 @@ async function hitungPeriode(periodeId: string) {
     }
   }
 
+  // Lembur yang di-ACC Kepala Cabang (Sales → Dashboard) → jam per hari; menggantikan isian manual HR.
+  const lemburAcc = new Map<string, number[]>();
+  if (per.jenis === "GAJI")
+    for (const k of await prisma.klaim.findMany({ where: { jenis: "LEMBUR", status: "DISETUJUI", tanggal: { gte: per.mulai, lte: per.sampai } }, orderBy: { tanggal: "asc" } }))
+      (lemburAcc.get(k.userId) ?? lemburAcc.set(k.userId, []).get(k.userId)!).push(k.jam ?? 0);
+
   for (const p of profil) {
     const prev = lama.get(p.userId);
     let input: Input;
@@ -128,7 +134,7 @@ async function hitungPeriode(periodeId: string) {
       const a = absen.get(p.userId) ?? { hadir: 0, alpa: 0, telatMenit: 0, telatHarian: [] };
       const kasbon = p.user.kasbon.map((k) => ({ id: k.id, nominal: Math.min(k.cicilan, k.sisa) }));
       const tetap = !p.user.joinedAt || masaKerjaBulan(p.user.joinedAt, per.sampai) >= 12;
-      input = { ...a, lemburJam: prev?.lemburJam ?? 0, lemburHari: prev?.lemburHari ?? [], kpiVideo: prev?.kpiVideo ?? [], cabangId: p.user.branchId, tetap, manual: prev?.manual ?? [], kasbon };
+      input = { ...a, lemburJam: prev?.lemburJam ?? 0, lemburHari: lemburAcc.get(p.userId) ?? prev?.lemburHari ?? [], kpiVideo: prev?.kpiVideo ?? [], cabangId: p.user.branchId, tetap, manual: prev?.manual ?? [], kasbon };
       rincian = hitungGaji(profilDari(p), aturan, input);
     }
     const data = { input, rincian, neto: rincian.neto };
