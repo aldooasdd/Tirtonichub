@@ -189,9 +189,26 @@ export function PasangTag() {
 
   const enqueue = (fn: () => Promise<void>) => {
     setBusy((b) => b + 1);
+    // Jaringan putus sesaat → ulang sekali. Hub baru di-deploy (halaman versi lama) → minta muat ulang.
+    const coba = () => fn().catch(async (e) => {
+      if (!/fetch|network|load failed/i.test(String(e?.message))) throw e;
+      await new Promise((r) => setTimeout(r, 1500));
+      return fn();
+    });
     queue.current = queue.current
-      .then(fn)
-      .catch(() => setMsg({ ok: false, text: "Gagal. Cek koneksi lalu ulangi." }))
+      .then(coba)
+      .catch((e) => {
+        const m = String(e?.message ?? e);
+        console.error("[pasang tag]", e);
+        setMsg({
+          ok: false,
+          text: /server action|failed to find|deployment/i.test(m)
+            ? "Hub baru diperbarui. Muat ulang halaman ini lalu sapu ulang tag yang belum disimpan."
+            : /fetch|network|load failed/i.test(m)
+              ? "Koneksi ke server putus. Cek WiFi lalu ulangi."
+              : `Gagal menyimpan: ${m.slice(0, 120)}`,
+        });
+      })
       .finally(() => setBusy((b) => b - 1));
   };
 
