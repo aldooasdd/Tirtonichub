@@ -34,13 +34,19 @@ export function kunciMdr(method: string): string | null {
 }
 
 /** MDR web (Midtrans) per metode bayar; ponytail: tarif publik Midtrans, kira-kira — ganti kalau Finance punya tarif kontrak. */
-function mdrWeb(payment: string | null, total: number): number {
+export function mdrWeb(payment: string | null, total: number): number {
   const p = (payment ?? "").toLowerCase();
-  if (p.startsWith("chat")) return 0; // pesanan chat: transfer langsung ke rekening, bukan Midtrans
+  if (!p || p.startsWith("chat")) return 0; // pesanan chat: transfer langsung ke rekening, bukan Midtrans
+  // Tarif Midtrans (midtrans.com/id/biaya, Des 2026). QRIS, GoPay & ShopeePay sudah termasuk PPN; lainnya + PPN 11%.
   if (p.includes("qris")) return total * 0.007;
   if (p.includes("gopay") || p.includes("shopeepay")) return total * 0.02;
-  if (p.includes("credit") || p.includes("kartu")) return total * 0.029 + 2000;
-  return p ? 4000 : 0; // VA / transfer bank
+  const ppn = (f: number) => f * 1.11; // ponytail: PPN 12% × DPP 11/12; ubah di sini kalau aturan PPN berubah
+  if (p.includes("dana") || p.includes("ovo")) return ppn(total * 0.015);
+  if (p.includes("akulaku")) return ppn(total * 0.017);
+  if (p.includes("kredivo")) return ppn(total * 0.02);
+  if (p.includes("credit") || p.includes("kartu") || p.includes("card")) return ppn(total * 0.029 + 2000);
+  if (p.includes("indomaret") || p.includes("alfamart") || p.includes("cstore")) return ppn(5000);
+  return ppn(4000); // VA / transfer bank / echannel (Mandiri)
 }
 
 /** Pesanan online masuk rekap saat nota dicetak di POS (notaAt); pesanan sebelum CETAK tetap per tanggal pesan. */
@@ -100,8 +106,9 @@ export async function transaksi(dari: Date, sampai: Date): Promise<Trx[]> {
     let potongan: Trx["potongan"];
     let status: Status;
     if (o.platform === "WEBSITE") {
-      potongan = [{ jenis: "MDR Midtrans (web)", amount: Math.round(mdrWeb(o.payment, o.total)) }];
-      status = "Estimasi";
+      potongan = [{ jenis: "Biaya Midtrans", amount: Math.round(mdrWeb(o.payment, o.total)) }];
+      // Tarif pasti (kontrak Midtrans); dianggap cair 2 hari setelah bayar (settlement Midtrans belum ditarik).
+      status = Date.now() - o.orderedAt.getTime() > 2 * 86_400_000 ? "Cair" : "Belum cair";
     } else if (o.netAmount != null) {
       potongan = [{ jenis: `Biaya ${ch}`, amount: o.total - o.netAmount }];
       status = "Cair";
