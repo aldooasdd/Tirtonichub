@@ -155,6 +155,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
               { label: "Rekap Penjualan", href: "/finance/penjualan", icon: Receipt },
               { label: "Rekap Pembelian", href: "/finance/pembelian", icon: Wallet },
               { label: "Saldo Kasir", href: "/finance/kas", icon: Wallet },
+              { label: "Tutup Kasir", href: "/cabang/kontrol-kasir", icon: ShieldAlert },
             ]
           : []),
         { label: "Kas & Bank", href: "/akuntansi/kas", icon: Landmark },
