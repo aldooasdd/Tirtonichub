@@ -2,7 +2,7 @@
 // ponytail: pencocokan kata, bukan AI. Salah tebak warna/varian mungkin (dipilih nama terpendek); cukup untuk peringkat per bulan.
 
 const UMUM = new Set(
-  "sepatu tenis tennis padel pickleball badminton shoes shoe raket racket racquet racquets tas bag original ori bnib baru new unisex men mens women womens pria wanita dan untuk with the of for grip senar string strings bola ball balls kaos baju shirt tee celana short shorts topi cap hat kaus kaki socks sock size ukuran warna color ready stock murah promo sale garansi resmi".split(" "),
+  "sepatu tenis tennis padel pickleball badminton shoes shoe raket racket racquet racquets tas bag original ori bnib baru new unisex men mens women womens pria wanita dan untuk with the of for grip senar string strings bola ball balls kaos baju shirt tee celana short shorts topi cap hat kaus kaki socks sock size ukuran warna color ready stock murah promo sale garansi resmi tirtonic store toko official".split(" "),
 );
 export const kata = (t: string) =>
   t.toLowerCase().replace(/[^a-z0-9.]+/g, " ").split(" ").map((w) => w.replace(/^\.+|\.+$/g, "")).filter((w) => w.length >= 2 && !UMUM.has(w));
