@@ -48,5 +48,7 @@ export const TRANSFER_KASIR = Object.keys(AKUN_METODE).filter((m) => m.startsWit
 export const BANK_EDC = ["BCA", "BRI", "Mandiri"];
 export const DEBIT_KASIR = BANK_EDC.map((b) => `Debit ${b}`);
 export const KREDIT_KASIR = BANK_EDC.map((b) => `Kredit ${b}`);
-/** Metode yang bisa punya MDR (AkSetting "mdr:<metode>", persen). Bawaan: QRIS 0.7, lainnya 0. */
+/** Metode yang bisa punya MDR (AkSetting "mdr:<metode>", persen). */
 export const METODE_MDR = ["QRIS", ...DEBIT_KASIR, ...KREDIT_KASIR];
+/** MDR bawaan (persen) = tarif kartu bank lain (off-us) dari dokumen bank Des 2026; angka final dari mutasi rekening. Finance ubah di Jurnal Otomatis. */
+export const MDR_BAWAAN: Record<string, number> = { QRIS: 0.7, "Debit BCA": 1, "Debit BRI": 1, "Debit Mandiri": 1, "Kredit BCA": 2, "Kredit BRI": 1.8, "Kredit Mandiri": 1.8 };
