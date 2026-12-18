@@ -442,11 +442,12 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
         <button onClick={() => setModal("online")} className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 ${onlineBaru ? "border-primary bg-primary text-primary-foreground" : ""}`}>
           Nota online{onlineBaru > 0 && <b className="rounded-full bg-background px-1.5 text-12 text-foreground">{onlineBaru}</b>}
         </button>
+        <button onClick={() => setModal("shift")} className="rounded-md border px-3 py-1.5 font-medium">Tutup kasir</button>
         <button onClick={() => setMenu((m) => !m)} className="flex items-center gap-1.5 rounded-md border px-3 py-1.5"><Menu className="h-4 w-4" /> Menu</button>
         {menu && <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />}
         {menu && (
           <div className="fixed right-6 top-16 z-50 w-60 rounded-lg border bg-background p-1 shadow-lg">
-            {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"], ["shift", "Tutup shift"]] as const).map(([k, l]) => (
+            {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
             {posNative()?.bukaLaci && (
@@ -1023,14 +1024,14 @@ function CetakModal({ onClose, onPick }: { onClose: () => void; onPick: (s: Stru
   );
 }
 
-/** Tutup shift: hitung kas buta — angka sistem tidak ditampilkan ke kasir. */
+/** Tutup kasir: hitung kas buta (angka sistem tidak ditampilkan ke kasir) + rekap EDC/QRIS/transfer dikirim otomatis. */
 function ShiftModal({ userId, onClose, onDone }: { userId: string; onClose: () => void; onDone: () => void }) {
   const [uang, setUang] = useState("");
   const [catatan, setCatatan] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   return (
-    <Modal title="Tutup shift" onClose={onClose}>
+    <Modal title="Tutup kasir" onClose={onClose}>
       {msg?.ok ? (
         <div className="space-y-3 text-center">
           <p className="text-16 font-semibold text-success">{msg.text}</p>
@@ -1038,7 +1039,7 @@ function ShiftModal({ userId, onClose, onDone }: { userId: string; onClose: () =
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-14 text-muted-foreground">Hitung semua uang tunai di laci (termasuk modal), lalu isi totalnya. Angka sistem tidak ditampilkan — hasilnya langsung dikirim ke Kepala Toko & Owner.</p>
+          <p className="text-14 text-muted-foreground">Hitung semua uang tunai di laci (termasuk modal), lalu isi totalnya. Angka sistem tidak ditampilkan. Hasilnya, beserta semua transaksi EDC, QRIS & transfer, langsung dikirim ke Kepala Toko, Owner & Finance.</p>
           <input autoFocus value={uang ? Number(uang).toLocaleString("id-ID") : ""} onChange={(e) => setUang(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Uang tunai di laci (Rp)" className="h-14 w-full rounded-md border-2 px-3 text-24 font-bold outline-none" />
           <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan (opsional)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
           {msg && <p className="text-12 text-destructive">{msg.text}</p>}
@@ -1047,7 +1048,7 @@ function ShiftModal({ userId, onClose, onDone }: { userId: string; onClose: () =
             onClick={() => start(async () => { const r = await posTutupShift({ userId, hitung: Number(uang), catatan }); setMsg({ ok: r.ok, text: r.message ?? "" }); })}
             className="h-12 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40"
           >
-            Tutup shift
+            Tutup kasir & kirim laporan
           </button>
         </div>
       )}
