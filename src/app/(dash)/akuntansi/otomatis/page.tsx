@@ -2,8 +2,8 @@ import { requireAk } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { akunPilihan, petaSemua, PETA_TETAP, hariIni, cutoff, getSetting } from "@/server/akuntansi";
 import { simpanPeta } from "@/server/actions/akuntansi";
-import { SUMBER, MDR_QRIS, type Sumber } from "@/server/akuntansi-otomatis";
-import { DEBIT_KASIR, KREDIT_KASIR, METODE_MDR, TRANSFER_KASIR } from "@/lib/rekening";
+import { SUMBER, type Sumber } from "@/server/akuntansi-otomatis";
+import { DEBIT_KASIR, KREDIT_KASIR, MDR_BAWAAN, METODE_MDR, TRANSFER_KASIR } from "@/lib/rekening";
 import { kota } from "@/lib/akuntansi/aturan";
 import { PostingForm } from "@/components/akuntansi/posting-form";
 import { Judul, Pesan, Kotak, Belum, inputCls, tombolCls, awalBulan } from "@/components/akuntansi/ui";
@@ -100,7 +100,7 @@ export default async function OtomatisPage({ searchParams }: { searchParams: Pro
               {mdr.map(([m, v]) => (
                 <label key={m} className="flex items-center gap-3">
                   <span className="flex-1">{m === "QRIS" ? "QRIS Midtrans" : m}</span>
-                  <input name={`mdr:${m}`} type="number" step="0.01" min="0" max="10" defaultValue={v ?? (m === "QRIS" ? MDR_QRIS : "0")} className={`${inputCls} w-24`} />
+                  <input name={`mdr:${m}`} type="number" step="0.01" min="0" max="10" defaultValue={v ?? String(MDR_BAWAAN[m] ?? 0)} className={`${inputCls} w-24`} />
                 </label>
               ))}
             </div>

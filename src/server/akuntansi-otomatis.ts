@@ -3,10 +3,8 @@ import { prisma } from "@/server/db";
 import { kategori } from "@/lib/pos-rules";
 import { jurnalJual, jurnalKeluar, jurnalSetor, jurnalMpFee, jurnalMpCair, jurnalTerima, jurnalPesanan, jurnalReturKasir, jurnalStok, kota, susutBulan, type Hasil, type Baris } from "@/lib/akuntansi/aturan";
 import { simpanJurnal, petaSemua, jadiPeta, modalPerSku, mulaiBuku, setSetting, getSetting, n, tglWib, akhirHari } from "@/server/akuntansi";
-import { METODE_MDR } from "@/lib/rekening";
+import { MDR_BAWAAN, METODE_MDR } from "@/lib/rekening";
 
-/** MDR QRIS Midtrans bawaan (persen); Finance ubah di Jurnal Otomatis (AkSetting "mdr:QRIS"). Debit/Kredit EDC bawaan 0 ("mdr:Debit BCA" dst). */
-export const MDR_QRIS = "0.7";
 
 export const SUMBER = {
   JUAL: "Penjualan (nota kasir & online ACC Finance)",
@@ -53,7 +51,7 @@ export async function posting(opt: { dari: Date; sampai: Date; sumber: Sumber[];
   if (opt.sumber.includes("JUAL")) {
     const modal = await modalPerSku();
     const mdr: Record<string, number> = {};
-    for (const m of METODE_MDR) mdr[m] = (Number((await getSetting(`mdr:${m}`)) ?? (m === "QRIS" ? MDR_QRIS : "0")) || 0) / 100;
+    for (const m of METODE_MDR) mdr[m] = (Number((await getSetting(`mdr:${m}`)) ?? String(MDR_BAWAAN[m] ?? 0)) || 0) / 100;
     const rows = await prisma.salesReport.findMany({
       where: { approvedAt: { not: null }, soldAt: tgl },
       select: { id: true, notaNo: true, soldAt: true, branchName: true, channel: true, subtotal: true, grandTotal: true, payments: true, items: true },
