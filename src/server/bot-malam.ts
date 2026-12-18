@@ -453,6 +453,9 @@ export async function tulisBalasan(riwayat: { dir: string; text: string; img?: s
 // ===== Jalan tiap menit =====
 
 const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Log 50 kejadian bot terakhir (memori proses; hilang saat server restart) — tampil di halaman Bot. */
+export const logBot: string[] = [];
+const catatLog = (t: string) => { logBot.unshift(`${new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" })} ${t}`); logBot.length = Math.min(logBot.length, 50); };
 const JEDA_KOMENTAR = 5 * 60_000; // balas komentar IG 5 menit setelah komentar masuk
 const KOMENTAR = `
 
@@ -488,26 +491,29 @@ export async function botTick(now: Date) {
       take: 30,
       select: { id: true, channel: true, accountId: true, contactId: true, name: true },
     });
+    if (komentar && threads.length) catatLog(`cek ${threads.length} percakapan komentar`);
     let n = 0;
     for (const t of threads) {
       if (n >= 5) break;
       // Auto DM komentar (kata kunci) bukan balasan admin → diabaikan, bot tetap balas komentarnya.
       const riwayat = (await prisma.inboxMessage.findMany({ where: { threadId: t.id, NOT: { text: { startsWith: "[Auto DM]" } } }, orderBy: { at: "desc" }, take: 40, select: { id: true, dir: true, text: true, at: true, userId: true, mediaUrl: true } })).reverse();
       const akhir = riwayat.at(-1);
-      if (!akhir || akhir.dir !== "in") continue;
+      if (!akhir || akhir.dir !== "in") { if (komentar) catatLog(`${t.name ?? t.contactId}: lewati, pesan terakhir bukan dari pelanggan`); continue; }
       // OS masih aktif di chat ini (balas ≤15 menit lalu) → jangan ikut campur
-      if (riwayat.some((m) => m.dir === "out" && m.userId !== BOT_ID && m.at.getTime() > now.getTime() - 15 * 60_000)) continue;
+      if (riwayat.some((m) => m.dir === "out" && m.userId !== BOT_ID && m.at.getTime() > now.getTime() - 15 * 60_000)) { catatLog(`${t.name ?? t.contactId}: lewati, admin baru membalas`); continue; }
       const key = `bot:${akhir.id}`;
       if (await prisma.pushLog.findUnique({ where: { key } })) continue;
       await prisma.pushLog.create({ data: { key } });
       n++;
       const sudah = riwayat.filter((m) => m.userId === BOT_ID && m.at.getTime() > now.getTime() - 12 * 3600_000).length;
-      const b: Balasan = sudah >= MAKS_PER_CHAT ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." } : await tulisBalasan(riwayat.map((m) => ({ ...m, img: m.dir === "in" ? m.mediaUrl : null })), now, a, undefined, komentar).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: "Bot error." }));
+      const b: Balasan = sudah >= MAKS_PER_CHAT ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." } : await tulisBalasan(riwayat.map((m) => ({ ...m, img: m.dir === "in" ? m.mediaUrl : null })), now, a, undefined, komentar).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: `Bot error: ${e instanceof Error ? e.message.slice(0, 120) : e}` }));
       for (const p of komentar ? b.pesan.slice(0, 1) : b.pesan) {
         await tidur(Math.min(9000, 1500 + p.length * 70)); // jeda "mengetik"
         const r = await kirimKeThread(BOT_ID, t, p, null);
+        catatLog(`${t.name ?? t.contactId}: ${r.ok ? `terkirim "${p.slice(0, 60)}"` : `GAGAL kirim — ${r.message}`}`);
         if (!r.ok) { console.error("[bot-malam] kirim", t.id, r.message); break; }
       }
+      if (!b.pesan.length) catatLog(`${t.name ?? t.contactId}: tidak dibalas${b.alasan ? ` (${b.alasan})` : ""}`);
       if (b.perluOs) {
         await tandaiOs(`t:${t.id}`, b.alasan, now);
         await prisma.inboxThread.update({ where: { id: t.id }, data: { unread: { increment: 1 } } }); // tetap tebal di Inbox untuk OS
