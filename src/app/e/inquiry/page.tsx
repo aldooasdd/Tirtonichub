@@ -43,17 +43,24 @@ function Tabel({ judul, rows, max = 20 }: { judul: string; rows: Rekap[]; max?: 
 }
 
 /** Inquiry (Studio → Performance): produk yang dikirim admin di Inbox + persen closing. Hanya admin penuh (sama dengan CPR). */
-export default async function InquiryPage({ searchParams }: { searchParams: Promise<{ hari?: string }> }) {
+export default async function InquiryPage({ searchParams }: { searchParams: Promise<{ hari?: string; bulan?: string }> }) {
   const acc = await mediaAccess(await requireMedia());
   if (!acc.full) return <div className="p-6 text-sm text-[#73777F]">Inquiry hanya untuk admin penuh.</div>;
-  const hari = PERIODE.includes(Number((await searchParams).hari)) ? Number((await searchParams).hari) : 30;
+  const sp = await searchParams;
+  // Per bulan (WIB) atau N hari terakhir.
+  const bulan = /^\d{4}-\d{2}$/.test(sp.bulan ?? "") ? sp.bulan! : null;
+  const hari = PERIODE.includes(Number(sp.hari)) ? Number(sp.hari) : 30;
+  const dari = bulan ? new Date(`${bulan}-01T00:00:00+07:00`) : lalu(hari);
+  const [y, m] = (bulan ?? "0-0").split("-").map(Number);
+  const sampai = bulan ? new Date(`${m === 12 ? y + 1 : y}-${String((m % 12) + 1).padStart(2, "0")}-01T00:00:00+07:00`) : undefined;
   await perbaruiClosing();
-  const data = await prisma.inboxKirim.findMany({ where: { at: { gte: lalu(hari) } }, orderBy: { at: "desc" } });
+  const data = await prisma.inboxKirim.findMany({ where: { at: { gte: dari, ...(sampai ? { lt: sampai } : {}) } }, orderBy: { at: "desc" } });
   const users = new Map((await prisma.user.findMany({ where: { id: { in: [...new Set(data.map((d) => d.userId))] } }, select: { id: true, fullName: true } })).map((u) => [u.id, u.fullName]));
   const [total] = rekap(data, () => ["all", "Semua"]);
   const menunggu = data.filter((d) => d.closing === null).length;
   const produkLaris = rekap(data, (r) => [r.sku, r.produk]);
   // banyak ditanya tapi jarang closing: ≥3 kali diputuskan, % terendah
+  const produkClosing = produkLaris.filter((r) => r.closing > 0).sort((a, b) => b.closing - a.closing || b.omzet - a.omzet);
   const produkSepi = produkLaris.filter((r) => r.closing + r.tidak >= 3).sort((a, b) => (persen(a) ?? 0) - (persen(b) ?? 0) || b.kirim - a.kirim);
 
   return (
@@ -63,8 +70,12 @@ export default async function InquiryPage({ searchParams }: { searchParams: Prom
           <h1 className="text-lg font-semibold">Inquiry</h1>
           <p className="text-12 text-[#73777F]">Produk yang dikirim admin di Inbox. Closing otomatis bila pelanggan belanja ≤ {HARI_CLOSING} hari (nota toko lewat nomor WA, Shopee/Tokopedia lewat username). IG/FB ditandai manual.</p>
         </div>
-        <nav className="flex gap-1">
-          {PERIODE.map((h) => <a key={h} href={`?hari=${h}`} className={`rounded-md border px-2.5 py-1 text-12 ${h === hari ? "bg-[#1B1C1F] text-white" : "bg-white"}`}>{h} hari</a>)}
+        <nav className="flex flex-wrap items-center gap-1">
+          {PERIODE.map((h) => <a key={h} href={`?hari=${h}`} className={`rounded-md border px-2.5 py-1 text-12 ${!bulan && h === hari ? "bg-[#1B1C1F] text-white" : "bg-white"}`}>{h} hari</a>)}
+          <form className="flex items-center gap-1">
+            <input type="month" name="bulan" defaultValue={bulan ?? ""} className={`h-7 rounded-md border px-2 text-12 ${bulan ? "border-[#1B1C1F]" : ""}`} />
+            <button className="h-7 rounded-md border bg-white px-2.5 text-12">Per bulan</button>
+          </form>
         </nav>
       </header>
 
@@ -77,7 +88,8 @@ export default async function InquiryPage({ searchParams }: { searchParams: Prom
       <div className="grid gap-4 lg:grid-cols-2">
         <Tabel judul="Closing per admin" rows={rekap(data, (r) => [r.userId, users.get(r.userId) ?? "?"])} />
         <Tabel judul="Per kanal" rows={rekap(data, (r) => [r.kanal, KANAL[r.kanal] ?? r.kanal])} />
-        <Tabel judul="Produk paling ditanya" rows={produkLaris} />
+        <Tabel judul="Produk paling dibahas" rows={produkLaris} />
+        <Tabel judul="Produk paling closing" rows={produkClosing} />
         <Tabel judul="Banyak ditanya, jarang closing" rows={produkSepi} max={10} />
       </div>
 
