@@ -114,12 +114,13 @@ export async function ownersOf(epcs: string[]): Promise<{ epc: string; name: str
 export type Barang = { id: string; name: string; variant: string | null; image: string | null; skus: string[]; shops: string[] };
 const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 
-/** Varian sama di Shopee/Tokopedia/Tirtonic.com = 1 barang (nama + varian sama, seperti Cek SKU). */
+/** Varian sama di Shopee/Tokopedia/Tirtonic.com = 1 barang (nama + varian sama, seperti Cek SKU).
+ *  Termasuk yang di Sampah Produk Master (kecuali dihapus permanen): dipilih di Pasangkan Tag → dikembalikan. */
 async function semuaBarang() {
   // ponytail: muat semua varian lalu saring di memori; pindah ke query DB kalau terasa lambat.
   const items = await prisma.marketplaceItem.findMany({
-    where: { deletedAt: null, shopId: { not: "demo" } },
-    select: { id: true, platform: true, name: true, localName: true, variant: true, image: true, sku: true, localSku: true },
+    where: { purgedAt: null, shopId: { not: "demo" } },
+    select: { id: true, platform: true, name: true, localName: true, variant: true, image: true, sku: true, localSku: true, deletedAt: true },
     orderBy: { name: "asc" },
   });
   const groups = new Map<string, typeof items>();
@@ -149,7 +150,7 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
       variant: g[0].variant,
       image: g.find((i) => i.image)?.image ?? null,
       skus: [...new Set(g.map(skuOf).filter(Boolean))],
-      shops: [...new Set(g.map((i) => TOKO[i.platform] ?? i.platform))],
+      shops: [...new Set(g.map((i) => `${TOKO[i.platform] ?? i.platform}${i.deletedAt ? " (di Sampah)" : ""}`))],
     }));
 }
 
@@ -157,10 +158,10 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
 export async function pemakaiSku(rawSku: string): Promise<string[]> {
   await baca();
   const s = rawSku.trim().toLowerCase();
-  return (await semuaBarang()).flat().filter((i) => skuOf(i).toLowerCase() === s).map((i) => `${i.localName ?? i.name}${i.variant ? ` · ${i.variant}` : ""} (${TOKO[i.platform] ?? i.platform})`);
+  return (await semuaBarang()).flat().filter((i) => !i.deletedAt && skuOf(i).toLowerCase() === s).map((i) => `${i.localName ?? i.name}${i.variant ? ` · ${i.variant}` : ""} (${TOKO[i.platform] ?? i.platform})`);
 }
 
-/** SKU hasil scan → jadi SKU barang ini di semua toko (Tirtonichub saja, belum dikirim ke marketplace).
+/** SKU hasil scan → jadi SKU barang ini di semua toko, lalu dikirim ke Shopee & Tokopedia.
  *  edit = barang yang muncul salah: barang lain yang memakai SKU ini dikosongkan SKU-nya. */
 export async function gantiSku(itemId: string, rawSku: string, edit = false): Promise<{ ok: boolean; message: string }> {
   const ctx = await requireSalahSatu(["tag", "data-tag", "cek-sku"], "manage");
@@ -187,19 +188,30 @@ export async function gantiSku(itemId: string, rawSku: string, edit = false): Pr
       await tx.marketplaceItem.updateMany({ where: { id: { in: kosong } }, data: { localSku: "" } });
       await tx.skuCheck.updateMany({ where: { itemId: { in: kosong } }, data: { status: "nosku", sku: null, checkedById: ctx.userId, checkedAt: new Date(), pushedAt: null } });
     }
-    await tx.marketplaceItem.updateMany({ where: { id: { in: ids } }, data: { localSku: sku } });
+    await tx.marketplaceItem.updateMany({ where: { id: { in: ids } }, data: { localSku: sku, deletedAt: null } });
     // Keluar dari antrian Cek SKU supaya saran lama tidak menimpa SKU hasil scan.
-    await tx.skuCheck.updateMany({ where: { itemId: { in: ids } }, data: { status: "done", sku, checkedById: ctx.userId, checkedAt: new Date(), pushedAt: null } });
+    await tx.skuCheck.updateMany({ where: { itemId: { in: ids } }, data: { status: "done", sku, checkedById: ctx.userId, checkedAt: new Date(), pushedAt: new Date() } }); // dikirim di bawah
     // Tag di SKU lama ikut pindah, kecuali SKU lama masih dipakai barang lain.
     for (const s of lama) {
       const masih = await tx.marketplaceItem.count({ where: { deletedAt: null, OR: [{ localSku: same(s) }, { localSku: null, sku: same(s) }] } });
-      if (!masih) tags += (await tx.rfidTag.updateMany({ where: { sku: same(s) }, data: { sku } })).count;
+      if (!masih) {
+        tags += (await tx.rfidTag.updateMany({ where: { sku: same(s) }, data: { sku } })).count;
+        // Stok Hub (per cabang) ikut pindah ke SKU baru.
+        for (const r of await tx.stokCabang.findMany({ where: { sku: s.toLowerCase() } }))
+          await tx.stokCabang.upsert({ where: { sku_branchId: { sku: sku.toLowerCase(), branchId: r.branchId } }, create: { sku: sku.toLowerCase(), branchId: r.branchId, qty: r.qty }, update: { qty: { increment: r.qty } } });
+        await tx.stokCabang.deleteMany({ where: { sku: s.toLowerCase() } });
+      }
     }
   });
+  // SKU baru langsung ke Shopee & Tokopedia (latar belakang; gagal → kirim ulang dari Produk Master).
+  void import("@/server/marketplace/push-sku")
+    .then((m) => m.pushSkus(ids.map((id) => ({ id, sku }))))
+    .then((r) => r.fail.length && console.error("[pasang tag] kirim SKU gagal", r.fail))
+    .catch((e) => console.error("[pasang tag] kirim SKU", e));
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "rfid_ganti_sku", entity: "MarketplaceItem", entityId: itemId, before: { skus: lama }, after: { sku, ids, tags, kosong } });
   revalidatePath("/channel/produk");
-  return { ok: true, message: `SKU ${lama.length ? `${lama.join(", ")} diganti jadi ${sku}` : `${sku} tersimpan`}.${tags ? ` ${tags} tag lama ikut pindah.` : ""}${kosong.length ? ` SKU di ${kosong.length} listing barang yang salah dikosongkan.` : ""}` };
+  return { ok: true, message: `SKU ${lama.length ? `${lama.join(", ")} diganti jadi ${sku}` : `${sku} tersimpan`}, dikirim ke Shopee/Tokopedia.${tags ? ` ${tags} tag lama ikut pindah.` : ""}${kosong.length ? ` SKU di ${kosong.length} listing barang yang salah dikosongkan.` : ""}` };
 }
 
 /** Edit stok per cabang (Pasangkan Tag & Stok Gudang) → langsung ke Shopee & Tokopedia (tirtonic.com menyusul lewat sinkron stok). */
