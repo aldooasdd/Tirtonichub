@@ -6,6 +6,11 @@ import { cariBarang, gantiSku, lookupSku, ownersOf, pairTags, pemakaiSku, simpan
 
 // EPC stiker UHF = hex 24–32 huruf; barcode barang (EAN/UPC/SKU) lebih pendek → dianggap SKU.
 const isTag = (v: string) => /^[0-9A-F]{24,32}$/i.test(v);
+/** Isi kolom yang semuanya tag (dipisah spasi/baris atau nempel per 24 hex) → daftar tag; selain itu null. */
+const tagSaja = (v: string) => {
+  const t = v.trim().split(/\s+/).flatMap((x) => (isTag(x) ? [x] : /^([0-9A-F]{24})+$/i.test(x) ? x.match(/.{24}/g)! : ["-"]));
+  return v.trim() && !t.includes("-") ? t : null;
+};
 const MAX_ROWS = 300; // batas baris kosong; 999 = stok web "tak terbatas"
 type Draft = { epc: string; branchId: string; owner: string | null; move: boolean }; // owner = nama barang lain pemilik tag
 const namaBarang = (s: SkuInfo) => (s.name ? (s.variant ? `${s.name} · ${s.variant}` : s.name) : `SKU ${s.sku}`);
@@ -159,6 +164,7 @@ export function PasangTag() {
   const nextRef = useRef<string | null>(null);
   const pending = useRef<string[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const cabangRef = useRef<string | null>(null);
   // Semua kerja server antre satu per satu, supaya tag tidak masuk ke SKU yang salah.
   const queue = useRef(Promise.resolve());
@@ -245,8 +251,23 @@ export function PasangTag() {
     });
   }
 
+  // Windows/Android: reader kadang kirim tag tanpa Enter (atau pakai Tab) → tag diambil dari isi kolom setelah jeda.
+  function ketik(v: string) {
+    setVal(v);
+    clearTimeout(idle.current);
+    idle.current = setTimeout(() => {
+      const t = tagSaja(v);
+      if (!t) return;
+      setVal("");
+      pending.current.push(...t.map((x) => x.toUpperCase()));
+      clearTimeout(timer.current);
+      timer.current = setTimeout(flush, 400);
+    }, 300);
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    clearTimeout(idle.current);
     const code = val.trim();
     setVal("");
     if (!code) return;
@@ -366,7 +387,8 @@ export function PasangTag() {
           ref={input}
           autoFocus
           value={val}
-          onChange={(e) => setVal(e.target.value)}
+          onChange={(e) => ketik(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Tab" && val) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
           placeholder={sku ? "Sapu stiker barang ini… (scan barcode lain = ganti barang)" : "Scan barcode SKU barang / ketik SKU lalu Enter"}
           aria-label="Scan"
           autoComplete="off"
