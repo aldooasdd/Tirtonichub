@@ -4,9 +4,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PTKP, rupiah, STATUS_LABEL, upahTetap, type Aturan, type Baris, type Hasil, type Input as SlipInput, type Tunjangan } from "@/lib/payroll";
+import { PTKP, bonusVideo, rupiah, STATUS_LABEL, upahTetap, type Aturan, type Baris, type Hasil, type Input as SlipInput, type Tunjangan } from "@/lib/payroll";
 import {
-  buatPeriode, hitungUlang, ubahSlip, ubahStatusPeriode, hapusPeriode, kirimSlip,
+  buatPeriode, hitungUlang, ubahSlip, ubahStatusPeriode, hapusPeriode, kirimSlip, cariBarang, simpanTarget,
   simpanProfil, tambahKasbon, hapusKasbon, simpanAturan, type ProfilInput,
 } from "@/server/actions/payroll";
 
@@ -56,8 +56,10 @@ export function PeriodeBaru() {
 
 type Slip = { id: string; nama: string; cabang: string; input: SlipInput; rincian: Hasil; neto: number; terkirim: boolean; bank: string; noRek: string; atasNama: string };
 
-export function PeriodeDetail({ periode, slips }: { periode: { id: string; judul: string; rentang: string; jenis: string; status: string }; slips: Slip[] }) {
+export function PeriodeDetail({ periode, slips, rekening }: { periode: { id: string; judul: string; rentang: string; jenis: string; status: string }; slips: Slip[]; rekening: { kode: string; nama: string }[] }) {
   const { pending, jalan, router } = useAksi();
+  const [rek, setRek] = useState(rekening[0]?.kode ?? "");
+  const [tglBayar, setTglBayar] = useState(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }));
   const [buka, setBuka] = useState<string | null>(null);
   const draft = periode.status === "DRAFT";
   const total = slips.reduce((t, s) => t + s.neto, 0);
@@ -98,7 +100,11 @@ export function PeriodeDetail({ periode, slips }: { periode: { id: string; judul
           )}
           {periode.status === "FINAL" && (
             <>
-              <Button disabled={pending} onClick={() => confirm("Tandai sudah ditransfer?") && jalan(() => ubahStatusPeriode(periode.id, "DIBAYAR"))}>Tandai dibayar</Button>
+              <select value={rek} onChange={(e) => setRek(e.target.value)} className={sel} aria-label="Bayar dari rekening">
+                {rekening.map((r) => <option key={r.kode} value={r.kode}>{r.nama}</option>)}
+              </select>
+              <Input type="date" value={tglBayar} onChange={(e) => setTglBayar(e.target.value)} className="w-40" aria-label="Tanggal bayar" />
+              <Button disabled={pending || !rek} onClick={() => confirm(`Tandai dibayar ${rupiah(total)} dari ${rekening.find((r) => r.kode === rek)?.nama}? Saldo rekening di Kas & Bank berkurang.`) && jalan(() => ubahStatusPeriode(periode.id, "DIBAYAR", { rekening: rek, tanggal: tglBayar }))}>Tandai dibayar</Button>
               <Button variant="ghost" disabled={pending} onClick={() => confirm("Buka lagi jadi Draft? Cicilan kasbon dikembalikan.") && jalan(() => ubahStatusPeriode(periode.id, "DRAFT"))}>Buka lagi</Button>
             </>
           )}
@@ -153,6 +159,10 @@ function Daftar({ judul, b, muted }: { judul: string; b: Baris[]; muted?: boolea
 function SlipRincian({ s, draft, jenis, periodeId }: { s: Slip; draft: boolean; jenis: string; periodeId: string }) {
   const { pending, jalan } = useAksi();
   const [lembur, setLembur] = useState(s.input.lemburHari?.length ? s.input.lemburHari.join(", ") : String(s.input.lemburJam || ""));
+  const [kpi, setKpi] = useState((s.input.kpiVideo ?? []).join(", "));
+  const kpiVideo = kpi.split(/[,;\s]+/).map(Number).filter((k) => k > 0);
+  const [cari, setCari] = useState("");
+  const [hasil, setHasil] = useState<{ nama: string; harga: number }[]>([]);
   const lemburHari = lembur.split(/[,;\s]+/).map((x) => Number(x.replace(",", "."))).filter((h) => h > 0);
   const [manual, setManual] = useState<Baris[]>(s.input.manual);
   const ubah = (i: number, p: Partial<Baris>) => setManual(manual.map((m, k) => (k === i ? { ...m, ...p } : m)));
@@ -174,7 +184,27 @@ function SlipRincian({ s, draft, jenis, periodeId }: { s: Slip; draft: boolean; 
                 <span className="mt-1 block">Jam ke-1 ×1,5, jam berikutnya ×2 dari upah/jam cabang ({s.input.tetap === false ? "tidak tetap" : "tetap"})</span>
               </label>
             )}
-            <p className="text-12 text-muted-foreground">Tambahan / potongan lain (bonus, komisi, denda, dll.)</p>
+            {jenis === "GAJI" && (
+              <label className="block text-12 text-muted-foreground">
+                Nilai KPI video dari Tim Media, pisahkan koma
+                <Input inputMode="numeric" placeholder="mis. 85, 92, 70" value={kpi} onChange={(e) => setKpi(e.target.value.replace(/[^\d,\s]/g, ""))} className="mt-1 w-56" />
+                <span className="mt-1 block">&lt;70 Rp5.000 · 70–79 Rp10.000 · 80–89 Rp20.000 · 90–100 Rp30.000 per video{kpiVideo.length ? ` → ${rupiah(kpiVideo.reduce((n, k) => n + bonusVideo(k), 0))}` : ""}</span>
+              </label>
+            )}
+            <div className="text-12 text-muted-foreground">
+              Salah stringing (potong ½ harga senar dari Hub)
+              <div className="mt-1 flex gap-2">
+                <Input placeholder="Cari senar, mis. BG65" value={cari} onChange={(e) => setCari(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void cariBarang(cari).then(setHasil); }} />
+                <Button variant="outline" size="sm" onClick={() => void cariBarang(cari).then(setHasil)}>Cari</Button>
+              </div>
+              {hasil.map((h) => (
+                <button key={h.nama} type="button" className="mt-1 flex w-full justify-between gap-2 rounded-md px-2 py-1 text-left text-14 text-foreground transition-colors hover:bg-muted"
+                  onClick={() => { setManual([...manual, { nama: `Salah stringing: ${h.nama}`.slice(0, 120), nominal: -Math.round(h.harga / 2) }]); setHasil([]); setCari(""); }}>
+                  <span className="truncate">{h.nama}</span><span className="shrink-0 tabular-nums text-muted-foreground">½ × {rupiah(h.harga)} = {rupiah(Math.round(h.harga / 2))}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-12 text-muted-foreground">Tambahan / potongan lain (bonus penjualan, komisi, denda, dll.)</p>
             {manual.map((m, i) => (
               <div key={i} className="flex gap-2">
                 <select value={m.nominal < 0 ? "-" : "+"} onChange={(e) => ubah(i, { nominal: (e.target.value === "-" ? -1 : 1) * Math.abs(m.nominal) })} className={sel}>
@@ -188,7 +218,7 @@ function SlipRincian({ s, draft, jenis, periodeId }: { s: Slip; draft: boolean; 
             ))}
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => setManual([...manual, { nama: "", nominal: 0 }])}>+ Baris</Button>
-              <Button size="sm" disabled={pending} onClick={() => jalan(() => ubahSlip(s.id, { lemburJam: 0, lemburHari, manual }))}>Simpan slip</Button>
+              <Button size="sm" disabled={pending} onClick={() => jalan(() => ubahSlip(s.id, { lemburJam: 0, lemburHari, kpiVideo, manual }))}>Simpan slip</Button>
             </div>
           </>
         ) : (
@@ -388,6 +418,39 @@ export function AturanForm({ awal, cabang }: { awal: Aturan; cabang: { id: strin
         </table>
       </div>
       <Button disabled={pending} onClick={() => jalan(() => simpanAturan(a))}>Simpan aturan</Button>
+    </div>
+  );
+}
+
+export function TargetForm({ bulan, staf, awal }: { bulan: string; staf: { id: string; nama: string; cabang: string; capaian: number }[]; awal: Record<string, number> }) {
+  const { pending, jalan, router } = useAksi();
+  const [t, setT] = useState(awal);
+  return (
+    <div className="max-w-4xl space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-24 font-semibold">Target Sales Individu</h1>
+          <p className="text-14 text-muted-foreground">Diisi manual per periode gaji. Capaian = nota offline yang dibuat akun sales itu di POS</p>
+        </div>
+        <Input type="month" defaultValue={bulan} onChange={(e) => e.target.value && router.push(`/payroll/target?bulan=${e.target.value}`)} className="w-44" />
+      </div>
+      <div className="overflow-x-auto rounded-lg border bg-card">
+        <table className="w-full text-14">
+          <thead><tr className="border-b text-left text-12 text-muted-foreground">{["Nama", "Cabang", "Target", "Capaian", "%"].map((h, i) => <th key={h} className={`px-3 py-2 font-normal ${i > 1 ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+          <tbody>
+            {staf.map((s) => (
+              <tr key={s.id} className="border-b last:border-0">
+                <td className="px-3 py-2">{s.nama}</td>
+                <td className="px-3 py-2 text-muted-foreground">{s.cabang}</td>
+                <td className="px-3 py-2"><Input inputMode="numeric" value={t[s.id] ? t[s.id].toLocaleString("id-ID") : ""} onChange={(e) => setT({ ...t, [s.id]: angka(e.target.value) })} className="ml-auto w-40 text-right" /></td>
+                <td className="px-3 py-2 text-right tabular-nums">{rupiah(s.capaian)}</td>
+                <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{t[s.id] ? `${Math.round((s.capaian / t[s.id]) * 100)}%` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Button disabled={pending} onClick={() => jalan(() => simpanTarget(bulan, t))}>Simpan target</Button>
     </div>
   );
 }

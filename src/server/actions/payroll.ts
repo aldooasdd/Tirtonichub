@@ -128,7 +128,7 @@ async function hitungPeriode(periodeId: string) {
       const a = absen.get(p.userId) ?? { hadir: 0, alpa: 0, telatMenit: 0, telatHarian: [] };
       const kasbon = p.user.kasbon.map((k) => ({ id: k.id, nominal: Math.min(k.cicilan, k.sisa) }));
       const tetap = !p.user.joinedAt || masaKerjaBulan(p.user.joinedAt, per.sampai) >= 12;
-      input = { ...a, lemburJam: prev?.lemburJam ?? 0, lemburHari: prev?.lemburHari ?? [], cabangId: p.user.branchId, tetap, manual: prev?.manual ?? [], kasbon };
+      input = { ...a, lemburJam: prev?.lemburJam ?? 0, lemburHari: prev?.lemburHari ?? [], kpiVideo: prev?.kpiVideo ?? [], cabangId: p.user.branchId, tetap, manual: prev?.manual ?? [], kasbon };
       rincian = hitungGaji(profilDari(p), aturan, input);
     }
     const data = { input, rincian, neto: rincian.neto };
@@ -160,14 +160,15 @@ export async function hitungUlang(periodeId: string): Promise<Res> {
 }
 
 /** HR ubah lembur & baris manual (bonus +, potongan −) di satu slip Draft. */
-export async function ubahSlip(slipId: string, d: { lemburJam: number; lemburHari?: number[]; manual: Baris[] }): Promise<Res> {
+export async function ubahSlip(slipId: string, d: { lemburJam: number; lemburHari?: number[]; kpiVideo?: number[]; manual: Baris[] }): Promise<Res> {
   const ctx = await requirePayroll();
   const s = await prisma.gajiSlip.findUnique({ where: { id: slipId }, include: { periode: true, user: { select: { joinedAt: true, gajiProfil: true } } } });
   if (!s || s.periode.status !== "DRAFT") return { ok: false, message: "Slip tidak bisa diubah (periode sudah final)." };
   if (!s.user.gajiProfil) return { ok: false, message: "Profil gaji karyawan tidak ada." };
   const manual = d.manual.filter((m) => m.nama.trim() && m.nominal).map((m) => ({ nama: m.nama.trim(), nominal: Math.round(m.nominal) }));
   const lemburHari = (d.lemburHari ?? []).map((h) => Math.min(24, Math.max(0, Number(h) || 0))).filter((h) => h > 0);
-  const input: Input = { ...(s.input as Input), lemburJam: lemburHari.length ? lemburHari.reduce((x, h) => x + h, 0) : Math.max(0, d.lemburJam || 0), lemburHari, manual };
+  const kpiVideo = (d.kpiVideo ?? []).map((k) => Math.min(100, Math.max(0, Math.round(Number(k) || 0)))).filter((k) => k > 0);
+  const input: Input = { ...(s.input as Input), kpiVideo, lemburJam: lemburHari.length ? lemburHari.reduce((x, h) => x + h, 0) : Math.max(0, d.lemburJam || 0), lemburHari, manual };
   const aturan = await aturanPayroll();
   const p = profilDari(s.user.gajiProfil);
   const rincian = s.periode.jenis === "THR" ? hitungThr(p, aturan, s.user.joinedAt ? masaKerjaBulan(s.user.joinedAt, s.periode.sampai) : null, manual) : hitungGaji(p, aturan, input);
@@ -178,12 +179,32 @@ export async function ubahSlip(slipId: string, d: { lemburJam: number; lemburHar
 }
 
 /** DRAFT → FINAL (cicilan kasbon dipotong dari sisa) → DIBAYAR. FINAL → DRAFT mengembalikan cicilan. */
-export async function ubahStatusPeriode(periodeId: string, status: "DRAFT" | "FINAL" | "DIBAYAR"): Promise<Res> {
+export async function ubahStatusPeriode(periodeId: string, status: "DRAFT" | "FINAL" | "DIBAYAR", bayar?: { rekening: string; tanggal: string }): Promise<Res> {
   const ctx = await requirePayroll();
   const per = await prisma.gajiPeriode.findUnique({ where: { id: periodeId }, include: { slip: true } });
   if (!per) return { ok: false, message: "Periode tidak ada." };
   const boleh = { DRAFT: ["FINAL"], FINAL: ["DRAFT", "DIBAYAR"], DIBAYAR: [] as string[] }[per.status as "DRAFT" | "FINAL" | "DIBAYAR"] ?? [];
   if (!boleh.includes(status)) return { ok: false, message: "Perubahan status tidak diizinkan." };
+  if (status === "DIBAYAR") {
+    // Bayar gaji → jurnal: Beban gaji (D) / rekening bank yang dipilih (K) → saldo Kas & Bank berkurang.
+    if (!bayar?.rekening || !/^\d{4}-\d{2}-\d{2}$/.test(bayar.tanggal ?? "")) return { ok: false, message: "Pilih rekening & tanggal bayar." };
+    const { rekeningBayar, petaSemua, simpanJurnal } = await import("@/server/akuntansi");
+    if (!(await rekeningBayar()).some((r) => r.kode === bayar.rekening)) return { ok: false, message: "Rekening tidak valid." };
+    const beban = (await petaSemua()).get("beban:gaji") ?? (await prisma.akAkun.findFirst({ where: { aktif: true, tipe: { in: ["EXPS", "OEXP"] }, nama: { contains: "gaji", mode: "insensitive" } }, orderBy: { kode: "asc" }, select: { kode: true } }))?.kode;
+    if (!beban) return { ok: false, message: "Akun beban gaji belum ada. Atur di Akuntansi → Jurnal Otomatis (beban:gaji)." };
+    const total = per.slip.reduce((n, s) => n + s.neto, 0);
+    // ponytail: dibukukan neto (yang ditransfer); potongan BPJS/PPh ke akun utang menyusul saat setoran dicatat Finance.
+    try {
+      await simpanJurnal({
+        tanggal: new Date(`${bayar.tanggal}T12:00:00+07:00`),
+        ket: `Bayar ${per.jenis === "THR" ? "THR" : "gaji"} ${bulanNama(per.bulan)} (${per.slip.length} karyawan)`,
+        sumber: "GAJI", refId: periodeId, userId: ctx.userId,
+        baris: [{ akun: beban, debit: total, kredit: 0 }, { akun: bayar.rekening, debit: 0, kredit: total }],
+      });
+    } catch (e) {
+      return { ok: false, message: e instanceof Error ? e.message : "Gagal mencatat jurnal." };
+    }
+  }
   const arah = status === "FINAL" ? -1 : per.status === "FINAL" && status === "DRAFT" ? 1 : 0;
   await prisma.$transaction(async (tx) => {
     if (arah)
@@ -240,4 +261,31 @@ export async function kirimSlip(periodeId: string, slipId?: string): Promise<Res
   }
   revalidatePath(`/payroll/${periodeId}`);
   return ok === slips.length ? { ok: true, message: `${ok} slip terkirim.` } : { ok: false, message: `${ok}/${slips.length} slip terkirim. Cek koneksi WA Tirtonichub (GOWA).` };
+}
+
+/** Cari senar/barang di Hub (harga web dulu) → potongan salah stringing ½ harga. */
+export async function cariBarang(q: string): Promise<{ nama: string; harga: number }[]> {
+  await requirePayroll();
+  if (q.trim().length < 2) return [];
+  const rows = await prisma.marketplaceItem.findMany({
+    where: { deletedAt: null, price: { gt: 0 }, name: { contains: q.trim(), mode: "insensitive" } },
+    orderBy: [{ platform: "desc" }, { name: "asc" }], // WEBSITE > TOKOPEDIA > SHOPEE
+    select: { name: true, price: true },
+    take: 60,
+  });
+  const m = new Map<string, number>();
+  for (const r of rows) if (!m.has(r.name)) m.set(r.name, r.price);
+  return [...m].slice(0, 12).map(([nama, harga]) => ({ nama, harga }));
+}
+
+/** Target sales individu per bulan periode (AkSetting "target:YYYY-MM" = { userId: rupiah }). */
+export async function simpanTarget(bulan: string, target: Record<string, number>): Promise<Res> {
+  const ctx = await requirePayroll();
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(bulan)) return { ok: false, message: "Pilih bulan." };
+  const bersih = Object.fromEntries(Object.entries(target).filter(([, v]) => Number.isFinite(v) && v > 0).map(([k, v]) => [k, Math.round(v)]));
+  const key = `target:${bulan}`, value = JSON.stringify(bersih);
+  await prisma.akSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+  await logActivity(ctx, { action: "UPDATE", entity: "TargetSales", entityId: key }).catch(() => null);
+  revalidatePath("/payroll/target");
+  return { ok: true };
 }
