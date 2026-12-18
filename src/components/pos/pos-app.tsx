@@ -1039,7 +1039,7 @@ function ShiftModal({ userId, onClose, onDone }: { userId: string; onClose: () =
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-14 text-muted-foreground">Hitung semua uang tunai di laci (termasuk modal), lalu isi totalnya. Angka sistem tidak ditampilkan. Hasilnya, beserta semua transaksi EDC, QRIS & transfer, langsung dikirim ke Kepala Toko, Owner & Finance.</p>
+          <p className="text-14 text-muted-foreground">Hitung uang tunai hasil penjualan di laci (modal tidak ikut dihitung), lalu isi totalnya. Angka sistem tidak ditampilkan. Hasilnya, beserta semua transaksi EDC, QRIS & transfer, langsung dikirim ke Kepala Toko, Owner & Finance.</p>
           <input autoFocus value={uang ? Number(uang).toLocaleString("id-ID") : ""} onChange={(e) => setUang(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Uang tunai di laci (Rp)" className="h-14 w-full rounded-md border-2 px-3 text-24 font-bold outline-none" />
           <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan (opsional)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
           {msg && <p className="text-12 text-destructive">{msg.text}</p>}
