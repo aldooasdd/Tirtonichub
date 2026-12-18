@@ -23,6 +23,7 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
   const [q, setQ] = useState("");
   const [list, setList] = useState<Barang[] | null>(null);
   const [err, setErr] = useState(false);
+  const [besar, setBesar] = useState<string | null>(null);
   const cur = useRef("");
   useEffect(() => {
     if (!edit) return;
@@ -78,23 +79,29 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
         <ul className="max-h-80 divide-y overflow-y-auto rounded-md border bg-background">
           {list.length === 0 && <li className="p-3 text-14 text-muted-foreground">Barang tidak ketemu.</li>}
           {list.map((b) => (
-            <li key={b.id}>
-              <button type="button" disabled={disabled} onClick={() => (edit ? setPilihan(b) : onPick(b))} className="flex w-full items-center gap-3 p-2 text-left hover:bg-muted disabled:opacity-40">
-                {b.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- foto dari CDN marketplace
-                  <img src={b.image} alt="" className="size-10 shrink-0 rounded border object-cover" />
-                ) : (
-                  <span className="size-10 shrink-0 rounded bg-muted" aria-hidden />
-                )}
-                <span className="min-w-0">
-                  <span className="block text-14 font-medium leading-snug">{b.name}</span>
-                  <span className="block text-12 text-muted-foreground">{b.variant ? `${b.variant} · ` : ""}{b.skus.length ? `SKU ${b.skus.join(", ")}` : "Belum ada SKU"} · {b.shops.join(", ")}</span>
-                </span>
+            <li key={b.id} className="flex items-center gap-3 p-2 hover:bg-muted">
+              {b.image ? (
+                <button type="button" onClick={() => setBesar(b.image)} aria-label={`Perbesar foto ${b.name}`} className="shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- foto dari CDN marketplace */}
+                  <img src={b.image} alt="" className="size-12 rounded border object-cover" />
+                </button>
+              ) : (
+                <span className="size-12 shrink-0 rounded bg-muted" aria-hidden />
+              )}
+              <button type="button" disabled={disabled} onClick={() => (edit ? setPilihan(b) : onPick(b))} className="min-w-0 flex-1 text-left disabled:opacity-40">
+                <span className="block text-14 font-medium leading-snug">{b.name}</span>
+                <span className="block text-12 text-muted-foreground">{b.variant ? `${b.variant} · ` : ""}{b.skus.length ? `SKU ${b.skus.join(", ")}` : "Belum ada SKU"} · {b.shops.join(", ")}</span>
               </button>
             </li>
           ))}
           {list.length === 50 && <li className="p-2 text-12 text-muted-foreground">Hanya 50 hasil pertama. Ketik lebih lengkap.</li>}
         </ul>
+      )}
+      {besar && (
+        <button type="button" onClick={() => setBesar(null)} aria-label="Tutup foto" className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4">
+          {/* eslint-disable-next-line @next/next/no-img-element -- foto dari CDN marketplace */}
+          <img src={besar} alt="" className="max-h-full max-w-full rounded-lg object-contain" />
+        </button>
       )}
     </div>
   );
