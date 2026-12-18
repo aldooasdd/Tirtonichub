@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { n } from "@/server/akuntansi";
 import { putuskanHpp } from "@/server/actions/akuntansi";
 import { Judul, Pesan, Kotak, Tabel, rp, inputCls, tombolCls, tombolUtama } from "@/components/akuntansi/ui";
+import { CentangSemua } from "@/components/akuntansi/centang-semua";
 
 const TAB = { CEK: "Perlu dicek", OK: "Dipakai", TOLAK: "Ditolak" } as const;
 type Tab = keyof typeof TAB;
@@ -40,7 +41,8 @@ export default async function HppPage({ searchParams }: { searchParams: Promise<
       <Kotak>
         {rows.length === 0 ? <p className="text-14 text-muted-foreground">{jml("OK") + jml("CEK") + jml("TOLAK") ? "Tidak ada." : "Belum ada. Impor file Nilai Persediaan di Impor Accurate."}</p> : (
           <>
-            <form id={formId} action={putuskanHpp} className="mb-3 flex flex-wrap gap-2">
+            <form id={formId} action={putuskanHpp} className="mb-3 flex flex-wrap items-center gap-2">
+              <CentangSemua form={formId} />
               <input type="hidden" name="balik" value={balik} />
               {tab !== "OK" && <button name="status" value="OK" className={tombolUtama}>Pakai yang dicentang</button>}
               {tab !== "TOLAK" && <button name="status" value="TOLAK" className={tombolCls}>Tolak yang dicentang</button>}
