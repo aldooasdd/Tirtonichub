@@ -17,7 +17,7 @@ import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server
 import { NOTA_OFFLINE } from "@/lib/pos-offline";
 import { notifyBosses, notifyRole } from "@/server/notify";
 import { webAmbil, webSerahkan, websiteReady, type WebAmbil } from "@/server/marketplace/website";
-import { gowaFile, sendGowa, sendWa } from "@/server/wa";
+import { gowaFile, sendWa } from "@/server/wa";
 import { acePoints } from "@/server/ace-points";
 import { midtransSiap, qrisCharge, qrisStatus } from "@/server/midtrans";
 import { mintaSetuju, type ReturData } from "@/server/pos-approval";
@@ -622,11 +622,10 @@ export async function posTutupShift(input: { userId: string; hitung: number; cat
   await notifyBranchHeads(branch.id, n);
   await notifyBosses(n);
   await notifyRole("FINANCE", n);
-  for (const p of (process.env.KEAMANAN_WA ?? "").split(",").map((x) => x.trim()).filter(Boolean)) await sendGowa(p, `${selisih !== 0 ? "⚠️ " : ""}${judul}\n${kas}\n${non2}${s.catatan ? `\nCatatan kasir: ${s.catatan}` : ""}`).catch(() => false);
   const role = u.roles[0]?.role.code;
   const { ip } = await clientMeta();
   if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_tutup_shift", entity: "PosShift", entityId: s.id, after: { hitung: hitungan, sistem, selisih } });
-  return { ok: true, message: "Kasir ditutup. Hitungan kas + data EDC/QRIS dikirim ke Kepala Toko, Owner & Finance." };
+  return { ok: true, message: "Kasir ditutup. Hitungan kas + data EDC/QRIS masuk ke Hub (Kontrol Kasir)." };
 }
 
 // ---------- Ambil pre-order & raket stringing (data tirtonic.com) ----------
