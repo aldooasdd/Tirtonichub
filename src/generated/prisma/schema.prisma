@@ -1758,6 +1758,8 @@ model MpChatPesan {
   buyer    String?
   mine     Boolean // diketik toko / CS
   system   Boolean  @default(false) // robot / sistem marketplace
+  text     String? // isi pesan / judul kartu produk (Inquiry: produk dibahas)
+  itemId   String? // kartu produk yang dikirim di chat
   at       DateTime
 
   @@index([platform, at])

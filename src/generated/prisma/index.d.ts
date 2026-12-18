@@ -126384,6 +126384,8 @@ export namespace Prisma {
     buyer: string | null
     mine: boolean | null
     system: boolean | null
+    text: string | null
+    itemId: string | null
     at: Date | null
   }
 
@@ -126394,6 +126396,8 @@ export namespace Prisma {
     buyer: string | null
     mine: boolean | null
     system: boolean | null
+    text: string | null
+    itemId: string | null
     at: Date | null
   }
 
@@ -126404,6 +126408,8 @@ export namespace Prisma {
     buyer: number
     mine: number
     system: number
+    text: number
+    itemId: number
     at: number
     _all: number
   }
@@ -126416,6 +126422,8 @@ export namespace Prisma {
     buyer?: true
     mine?: true
     system?: true
+    text?: true
+    itemId?: true
     at?: true
   }
 
@@ -126426,6 +126434,8 @@ export namespace Prisma {
     buyer?: true
     mine?: true
     system?: true
+    text?: true
+    itemId?: true
     at?: true
   }
 
@@ -126436,6 +126446,8 @@ export namespace Prisma {
     buyer?: true
     mine?: true
     system?: true
+    text?: true
+    itemId?: true
     at?: true
     _all?: true
   }
@@ -126519,6 +126531,8 @@ export namespace Prisma {
     buyer: string | null
     mine: boolean
     system: boolean
+    text: string | null
+    itemId: string | null
     at: Date
     _count: MpChatPesanCountAggregateOutputType | null
     _min: MpChatPesanMinAggregateOutputType | null
@@ -126546,6 +126560,8 @@ export namespace Prisma {
     buyer?: boolean
     mine?: boolean
     system?: boolean
+    text?: boolean
+    itemId?: boolean
     at?: boolean
   }, ExtArgs["result"]["mpChatPesan"]>
 
@@ -126556,6 +126572,8 @@ export namespace Prisma {
     buyer?: boolean
     mine?: boolean
     system?: boolean
+    text?: boolean
+    itemId?: boolean
     at?: boolean
   }, ExtArgs["result"]["mpChatPesan"]>
 
@@ -126566,6 +126584,8 @@ export namespace Prisma {
     buyer?: boolean
     mine?: boolean
     system?: boolean
+    text?: boolean
+    itemId?: boolean
     at?: boolean
   }, ExtArgs["result"]["mpChatPesan"]>
 
@@ -126576,10 +126596,12 @@ export namespace Prisma {
     buyer?: boolean
     mine?: boolean
     system?: boolean
+    text?: boolean
+    itemId?: boolean
     at?: boolean
   }
 
-  export type MpChatPesanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "platform" | "convId" | "buyer" | "mine" | "system" | "at", ExtArgs["result"]["mpChatPesan"]>
+  export type MpChatPesanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "platform" | "convId" | "buyer" | "mine" | "system" | "text" | "itemId" | "at", ExtArgs["result"]["mpChatPesan"]>
 
   export type $MpChatPesanPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "MpChatPesan"
@@ -126591,6 +126613,8 @@ export namespace Prisma {
       buyer: string | null
       mine: boolean
       system: boolean
+      text: string | null
+      itemId: string | null
       at: Date
     }, ExtArgs["result"]["mpChatPesan"]>
     composites: {}
@@ -127021,6 +127045,8 @@ export namespace Prisma {
     readonly buyer: FieldRef<"MpChatPesan", 'String'>
     readonly mine: FieldRef<"MpChatPesan", 'Boolean'>
     readonly system: FieldRef<"MpChatPesan", 'Boolean'>
+    readonly text: FieldRef<"MpChatPesan", 'String'>
+    readonly itemId: FieldRef<"MpChatPesan", 'String'>
     readonly at: FieldRef<"MpChatPesan", 'DateTime'>
   }
     
@@ -151312,6 +151338,8 @@ export namespace Prisma {
     buyer: 'buyer',
     mine: 'mine',
     system: 'system',
+    text: 'text',
+    itemId: 'itemId',
     at: 'at'
   };
 
@@ -159736,6 +159764,8 @@ export namespace Prisma {
     buyer?: StringNullableFilter<"MpChatPesan"> | string | null
     mine?: BoolFilter<"MpChatPesan"> | boolean
     system?: BoolFilter<"MpChatPesan"> | boolean
+    text?: StringNullableFilter<"MpChatPesan"> | string | null
+    itemId?: StringNullableFilter<"MpChatPesan"> | string | null
     at?: DateTimeFilter<"MpChatPesan"> | Date | string
   }
 
@@ -159746,6 +159776,8 @@ export namespace Prisma {
     buyer?: SortOrderInput | SortOrder
     mine?: SortOrder
     system?: SortOrder
+    text?: SortOrderInput | SortOrder
+    itemId?: SortOrderInput | SortOrder
     at?: SortOrder
   }
 
@@ -159759,6 +159791,8 @@ export namespace Prisma {
     buyer?: StringNullableFilter<"MpChatPesan"> | string | null
     mine?: BoolFilter<"MpChatPesan"> | boolean
     system?: BoolFilter<"MpChatPesan"> | boolean
+    text?: StringNullableFilter<"MpChatPesan"> | string | null
+    itemId?: StringNullableFilter<"MpChatPesan"> | string | null
     at?: DateTimeFilter<"MpChatPesan"> | Date | string
   }, "id">
 
@@ -159769,6 +159803,8 @@ export namespace Prisma {
     buyer?: SortOrderInput | SortOrder
     mine?: SortOrder
     system?: SortOrder
+    text?: SortOrderInput | SortOrder
+    itemId?: SortOrderInput | SortOrder
     at?: SortOrder
     _count?: MpChatPesanCountOrderByAggregateInput
     _max?: MpChatPesanMaxOrderByAggregateInput
@@ -159785,6 +159821,8 @@ export namespace Prisma {
     buyer?: StringNullableWithAggregatesFilter<"MpChatPesan"> | string | null
     mine?: BoolWithAggregatesFilter<"MpChatPesan"> | boolean
     system?: BoolWithAggregatesFilter<"MpChatPesan"> | boolean
+    text?: StringNullableWithAggregatesFilter<"MpChatPesan"> | string | null
+    itemId?: StringNullableWithAggregatesFilter<"MpChatPesan"> | string | null
     at?: DateTimeWithAggregatesFilter<"MpChatPesan"> | Date | string
   }
 
@@ -170215,6 +170253,8 @@ export namespace Prisma {
     buyer?: string | null
     mine: boolean
     system?: boolean
+    text?: string | null
+    itemId?: string | null
     at: Date | string
   }
 
@@ -170225,6 +170265,8 @@ export namespace Prisma {
     buyer?: string | null
     mine: boolean
     system?: boolean
+    text?: string | null
+    itemId?: string | null
     at: Date | string
   }
 
@@ -170235,6 +170277,8 @@ export namespace Prisma {
     buyer?: NullableStringFieldUpdateOperationsInput | string | null
     mine?: BoolFieldUpdateOperationsInput | boolean
     system?: BoolFieldUpdateOperationsInput | boolean
+    text?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -170245,6 +170289,8 @@ export namespace Prisma {
     buyer?: NullableStringFieldUpdateOperationsInput | string | null
     mine?: BoolFieldUpdateOperationsInput | boolean
     system?: BoolFieldUpdateOperationsInput | boolean
+    text?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -170255,6 +170301,8 @@ export namespace Prisma {
     buyer?: string | null
     mine: boolean
     system?: boolean
+    text?: string | null
+    itemId?: string | null
     at: Date | string
   }
 
@@ -170265,6 +170313,8 @@ export namespace Prisma {
     buyer?: NullableStringFieldUpdateOperationsInput | string | null
     mine?: BoolFieldUpdateOperationsInput | boolean
     system?: BoolFieldUpdateOperationsInput | boolean
+    text?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -170275,6 +170325,8 @@ export namespace Prisma {
     buyer?: NullableStringFieldUpdateOperationsInput | string | null
     mine?: BoolFieldUpdateOperationsInput | boolean
     system?: BoolFieldUpdateOperationsInput | boolean
+    text?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
     at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -177154,6 +177206,8 @@ export namespace Prisma {
     buyer?: SortOrder
     mine?: SortOrder
     system?: SortOrder
+    text?: SortOrder
+    itemId?: SortOrder
     at?: SortOrder
   }
 
@@ -177164,6 +177218,8 @@ export namespace Prisma {
     buyer?: SortOrder
     mine?: SortOrder
     system?: SortOrder
+    text?: SortOrder
+    itemId?: SortOrder
     at?: SortOrder
   }
 
@@ -177174,6 +177230,8 @@ export namespace Prisma {
     buyer?: SortOrder
     mine?: SortOrder
     system?: SortOrder
+    text?: SortOrder
+    itemId?: SortOrder
     at?: SortOrder
   }
 

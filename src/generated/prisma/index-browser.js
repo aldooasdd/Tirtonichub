@@ -1377,6 +1377,8 @@ exports.Prisma.MpChatPesanScalarFieldEnum = {
   buyer: 'buyer',
   mine: 'mine',
   system: 'system',
+  text: 'text',
+  itemId: 'itemId',
   at: 'at'
 };
 
