@@ -242,7 +242,7 @@ export async function loadBranchSalesTrends(now = new Date()): Promise<SalesTren
     }),
     // Order API Shopee/Tokopedia/tirtonic.com. Batal & belum bayar tak dihitung.
     prisma.marketplaceOrder.findMany({
-      where: { ...waktuRekap(from, new Date(8.64e15)), shopId: { not: "demo" }, NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }] },
+      where: { ...waktuRekap(from), shopId: { not: "demo" }, NOT: [{ status: { contains: "CANCEL" } }, { status: "UNPAID" }] },
       select: { platform: true, orderedAt: true, notaAt: true, total: true },
     }),
   ]);
