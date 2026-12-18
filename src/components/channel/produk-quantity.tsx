@@ -9,7 +9,6 @@ export type QtyRow = { key: string; sku: string; name: string; variant: string |
 
 type Cabang = { id: string; name: string; bisa: boolean }; // bisa = punya gudang marketplace
 
-const LIMIT = 300;
 
 /** Ubah stok 1 barang per cabang → langsung ke Shopee & Tokopedia + Produk Master. */
 function UbahStok({ row, branches, fokus, onDone }: { row: QtyRow; branches: Cabang[]; fokus: string; onDone: (msg: string | null) => void }) {
@@ -127,9 +126,10 @@ export function ProdukQuantity({ rows, branches }: { rows: QtyRow[]; branches: C
             </tr>
           </thead>
           <tbody className="[&>tr]:border-b [&>tr:last-child]:border-b-0">
-            {list.slice(0, LIMIT).map((r) => (
+            {list.map((r) => (
               <Fragment key={r.key}>
-              <tr>
+              {/* ponytail: semua barang (±8 ribu baris) dirender; content-visibility lewati baris di luar layar. Virtualisasi kalau masih berat. */}
+              <tr className="[content-visibility:auto] [contain-intrinsic-size:auto_56px]">
                 <td className="p-3">
                   <span className="flex items-center gap-2">
                     {r.img ? (
@@ -176,7 +176,6 @@ export function ProdukQuantity({ rows, branches }: { rows: QtyRow[]; branches: C
           )}
         </table>
       </div>
-      {list.length > LIMIT && <p className="text-14 text-muted-foreground">Menampilkan {LIMIT} dari {list.length}. Persempit dengan pencarian.</p>}
     </div>
   );
 }
