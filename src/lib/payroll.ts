@@ -5,7 +5,10 @@
 
 export type Tunjangan = { nama: string; nominal: number; perHari?: boolean };
 export type Profil = { gajiPokok: number; tunjangan: Tunjangan[]; ptkp: string; bpjsKes: boolean; bpjsTk: boolean };
+/** Aturan per cabang (brief Finance 18 Des 2026). Upah/jam = upah ÷ 173; potongan telat per menit = upah/jam ÷ 60. */
+export type AturanCabang = { telat30: number; telat60: number; upahTetap: number; upahKontrak: number };
 export type Aturan = {
+  cabang?: Record<string, AturanCabang>; // branchId → aturan; tanpa entri = pakai potong/lembur global di bawah
   mulaiTanggal: number; // awal periode (1 = bulan kalender; 26 = 26 bln lalu s/d 25)
   hariKerja: number; // pembagi gaji harian (potong alpa)
   potongAlpa: boolean;
@@ -30,7 +33,15 @@ export const ATURAN_AWAL: Aturan = {
 
 export type Baris = { nama: string; nominal: number };
 /** Input slip yang bisa diubah HR (absen dari Hub, sisanya manual). */
-export type Input = { hadir: number; alpa: number; telatMenit: number; lemburJam: number; manual: Baris[]; kasbon: { id: string; nominal: number }[] };
+export type Input = {
+  hadir: number; alpa: number; telatMenit: number; lemburJam: number;
+  telatHarian?: number[]; // menit telat per hari (dipakai aturan cabang)
+  lemburHari?: number[]; // jam lembur per hari (jam ke-1 ×1,5, berikutnya ×2)
+  cabangId?: string | null;
+  tetap?: boolean; // masa kerja ≥ 12 bulan
+  manual: Baris[];
+  kasbon: { id: string; nominal: number }[];
+};
 export type Hasil = { pendapatan: Baris[]; potongan: Baris[]; perusahaan: Baris[]; bruto: number; totalPotongan: number; neto: number };
 
 export const PTKP = ["TK/0", "TK/1", "TK/2", "TK/3", "K/0", "K/1", "K/2", "K/3"] as const;
@@ -66,16 +77,36 @@ function susun(p: Profil, a: Aturan, pendapatan: Baris[], potongan: Baris[], per
   return { pendapatan: isi(pendapatan), potongan: isi(potongan), perusahaan: isi(perusahaan), bruto, totalPotongan, neto: bruto - totalPotongan };
 }
 
+export const upahJam = (c: AturanCabang, tetap: boolean) => (tetap ? c.upahTetap : c.upahKontrak) / 173;
+
+/** Potongan telat 1 hari: tiap jam penuh = tarif 1 jam; sisa ≥30 menit = tarif 30 menit + menit lebihnya × tarif per menit. */
+export function potongTelat(menit: number, c: AturanCabang, perMenit: number): number {
+  if (menit <= 0) return 0;
+  const sisa = menit % 60;
+  return Math.floor(menit / 60) * c.telat60 + (sisa >= 30 ? c.telat30 + (sisa - 30) * perMenit : sisa * perMenit);
+}
+
+/** Upah lembur 1 hari: jam pertama ×1,5, jam berikutnya ×2 (Kepmenaker 102/2004). */
+export const upahLembur = (jam: number, perJam: number) => (Math.min(jam, 1) * 1.5 + Math.max(jam - 1, 0) * 2) * perJam;
+
 /** Slip gaji bulanan. */
 export function hitungGaji(p: Profil, a: Aturan, i: Input): Hasil {
   const pendapatan: Baris[] = [{ nama: "Gaji pokok", nominal: p.gajiPokok }];
   for (const t of p.tunjangan) pendapatan.push({ nama: t.perHari ? `${t.nama} (${i.hadir} hari)` : t.nama, nominal: t.perHari ? t.nominal * i.hadir : t.nominal });
-  if (i.lemburJam) pendapatan.push({ nama: `Lembur ${i.lemburJam} jam`, nominal: Math.round(i.lemburJam * a.lemburPerJam) });
+  const c = i.cabangId ? a.cabang?.[i.cabangId] : undefined;
+  const jamCabang = c ? upahJam(c, i.tetap ?? true) : 0;
+  const lembur = (i.lemburHari ?? []).filter((h) => h > 0);
+  if (c && lembur.length) {
+    const jam = lembur.reduce((s, h) => s + h, 0);
+    pendapatan.push({ nama: `Lembur ${lembur.length} hari (${jam.toLocaleString("id-ID")} jam)`, nominal: Math.round(lembur.reduce((s, h) => s + upahLembur(h, jamCabang), 0)) });
+  } else if (i.lemburJam) pendapatan.push({ nama: `Lembur ${i.lemburJam} jam`, nominal: Math.round(i.lemburJam * a.lemburPerJam) });
   for (const m of i.manual) if (m.nominal > 0) pendapatan.push(m);
 
   const potongan: Baris[] = [];
   if (a.potongAlpa && i.alpa) potongan.push({ nama: `Alpa ${i.alpa} hari`, nominal: i.alpa * Math.round(p.gajiPokok / a.hariKerja) });
-  if (a.potongTelatPerMenit && i.telatMenit) potongan.push({ nama: `Telat ${i.telatMenit} menit`, nominal: i.telatMenit * a.potongTelatPerMenit });
+  const telat = (i.telatHarian ?? []).filter((m) => m > 0);
+  if (c && telat.length) potongan.push({ nama: `Telat ${telat.length} kali (${i.telatMenit} menit)`, nominal: Math.round(telat.reduce((s, m) => s + potongTelat(m, c, jamCabang / 60), 0)) });
+  else if (a.potongTelatPerMenit && i.telatMenit) potongan.push({ nama: `Telat ${i.telatMenit} menit`, nominal: i.telatMenit * a.potongTelatPerMenit });
   for (const m of i.manual) if (m.nominal < 0) potongan.push({ nama: m.nama, nominal: -m.nominal });
   for (const k of i.kasbon) potongan.push({ nama: "Cicilan kasbon", nominal: k.nominal });
 

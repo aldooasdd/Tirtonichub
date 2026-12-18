@@ -152,7 +152,8 @@ function Daftar({ judul, b, muted }: { judul: string; b: Baris[]; muted?: boolea
 
 function SlipRincian({ s, draft, jenis, periodeId }: { s: Slip; draft: boolean; jenis: string; periodeId: string }) {
   const { pending, jalan } = useAksi();
-  const [lembur, setLembur] = useState(String(s.input.lemburJam || ""));
+  const [lembur, setLembur] = useState(s.input.lemburHari?.length ? s.input.lemburHari.join(", ") : String(s.input.lemburJam || ""));
+  const lemburHari = lembur.split(/[,;\s]+/).map((x) => Number(x.replace(",", "."))).filter((h) => h > 0);
   const [manual, setManual] = useState<Baris[]>(s.input.manual);
   const ubah = (i: number, p: Partial<Baris>) => setManual(manual.map((m, k) => (k === i ? { ...m, ...p } : m)));
   return (
@@ -168,8 +169,9 @@ function SlipRincian({ s, draft, jenis, periodeId }: { s: Slip; draft: boolean; 
           <>
             {jenis === "GAJI" && (
               <label className="block text-12 text-muted-foreground">
-                Lembur (jam)
-                <Input inputMode="decimal" value={lembur} onChange={(e) => setLembur(e.target.value.replace(/[^\d.]/g, ""))} className="mt-1 w-32" />
+                Lembur per hari (jam), pisahkan koma
+                <Input inputMode="decimal" placeholder="mis. 2, 1.5, 3" value={lembur} onChange={(e) => setLembur(e.target.value.replace(/[^\d.,\s]/g, ""))} className="mt-1 w-56" />
+                <span className="mt-1 block">Jam ke-1 ×1,5, jam berikutnya ×2 dari upah/jam cabang ({s.input.tetap === false ? "tidak tetap" : "tetap"})</span>
               </label>
             )}
             <p className="text-12 text-muted-foreground">Tambahan / potongan lain (bonus, komisi, denda, dll.)</p>
@@ -186,7 +188,7 @@ function SlipRincian({ s, draft, jenis, periodeId }: { s: Slip; draft: boolean; 
             ))}
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => setManual([...manual, { nama: "", nominal: 0 }])}>+ Baris</Button>
-              <Button size="sm" disabled={pending} onClick={() => jalan(() => ubahSlip(s.id, { lemburJam: Number(lembur) || 0, manual }))}>Simpan slip</Button>
+              <Button size="sm" disabled={pending} onClick={() => jalan(() => ubahSlip(s.id, { lemburJam: 0, lemburHari, manual }))}>Simpan slip</Button>
             </div>
           </>
         ) : (
@@ -322,7 +324,7 @@ export function KasbonClient({ users, rows }: { users: { id: string; nama: strin
 
 // ---------- Aturan ----------
 
-export function AturanForm({ awal }: { awal: Aturan }) {
+export function AturanForm({ awal, cabang }: { awal: Aturan; cabang: { id: string; name: string }[] }) {
   const { pending, jalan } = useAksi();
   const [a, setA] = useState(awal);
   const set = (x: Partial<Aturan>) => setA({ ...a, ...x });
@@ -344,8 +346,8 @@ export function AturanForm({ awal }: { awal: Aturan }) {
         {num("hariKerja", "Hari kerja / bulan", "Pembagi gaji harian untuk potong alpa.")}
         <label className="flex items-center gap-2 text-14"><input type="checkbox" checked={a.potongAlpa} onChange={(e) => set({ potongAlpa: e.target.checked })} /> Potong gaji kalau alpa (gaji pokok ÷ hari kerja)</label>
         <div />
-        {num("potongTelatPerMenit", "Potongan telat per menit (Rp)", "0 = telat tidak dipotong.")}
-        {num("lemburPerJam", "Upah lembur per jam (Rp)")}
+        {num("potongTelatPerMenit", "Potongan telat per menit (Rp)", "Hanya untuk cabang tanpa aturan di bawah. 0 = tidak dipotong.")}
+        {num("lemburPerJam", "Upah lembur per jam (Rp)", "Hanya untuk cabang tanpa aturan di bawah.")}
         <label className="block text-12 text-muted-foreground">
           PPh 21
           <select value={a.pph21} onChange={(e) => set({ pph21: e.target.value as Aturan["pph21"] })} className={`${sel} mt-1 block w-full`}>
@@ -358,6 +360,32 @@ export function AturanForm({ awal }: { awal: Aturan }) {
         {num("jkkPersen", "BPJS JKK (%)", "Risiko sangat rendah (toko) = 0,24.")}
         {num("batasBpjsKes", "Batas upah BPJS Kesehatan (Rp)")}
         {num("batasJp", "Batas upah BPJS JP (Rp)", "Diperbarui BPJS tiap tahun.")}
+      </div>
+      <div className="overflow-x-auto rounded-lg border bg-card">
+        <div className="p-4 pb-2">
+          <h2 className="text-16 font-semibold">Per cabang</h2>
+          <p className="text-12 text-muted-foreground">Telat: tiap jam penuh = tarif 1 jam, sisa ≥30 menit = tarif 30 menit, menit lebihnya × upah per menit. Lembur: jam ke-1 ×1,5, berikutnya ×2. Upah/jam = upah ÷ 173. Tetap = masa kerja ≥ 12 bulan.</p>
+        </div>
+        <table className="w-full text-14">
+          <thead><tr className="border-b text-left text-12 text-muted-foreground">{["Cabang", "Telat 30 menit", "Telat 1 jam", "Upah tetap", "Upah tidak tetap", "Per menit (tetap / tidak)"].map((h) => <th key={h} className="px-3 py-2 font-normal">{h}</th>)}</tr></thead>
+          <tbody>
+            {cabang.map((b) => {
+              const c = a.cabang?.[b.id] ?? { telat30: 0, telat60: 0, upahTetap: 0, upahKontrak: 0 };
+              const setC = (x: Partial<typeof c>) => set({ cabang: { ...a.cabang, [b.id]: { ...c, ...x } } });
+              const f = (k: keyof typeof c) => <Input inputMode="numeric" value={c[k] ? c[k].toLocaleString("id-ID") : ""} onChange={(e) => setC({ [k]: angka(e.target.value) })} className="w-32" />;
+              return (
+                <tr key={b.id} className="border-b last:border-0">
+                  <td className="px-3 py-2">{b.name}</td>
+                  <td className="px-3 py-2">{f("telat30")}</td>
+                  <td className="px-3 py-2">{f("telat60")}</td>
+                  <td className="px-3 py-2">{f("upahTetap")}</td>
+                  <td className="px-3 py-2">{f("upahKontrak")}</td>
+                  <td className="px-3 py-2 tabular-nums text-muted-foreground">{rupiah(Math.round(c.upahTetap / 173 / 60))} / {rupiah(Math.round(c.upahKontrak / 173 / 60))}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
       <Button disabled={pending} onClick={() => jalan(() => simpanAturan(a))}>Simpan aturan</Button>
     </div>

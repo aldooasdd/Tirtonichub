@@ -69,7 +69,7 @@ export type NavGroup = {
 /** Warna ikon header grup (biar tak hitam-putih). Dipakai sidebar & menu HP. */
 export const GROUP_COLOR: Record<string, string> = {
   HR: "text-pink-500",
-  Payroll: "text-green-600",
+  Payslip: "text-green-600",
   Finance: "text-blue-500",
   Sales: "text-emerald-500",
   "Order Specialist": "text-violet-500",
@@ -128,7 +128,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
 
   if (PAYROLL_ROLES.includes(role)) {
     groups.push({
-      title: "Payroll",
+      title: "Payslip",
       icon: Banknote,
       items: [
         { label: "Gaji & THR", href: "/payroll", icon: Banknote },
