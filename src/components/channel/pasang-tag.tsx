@@ -441,7 +441,7 @@ export function PasangTag() {
         >
           <Keyboard className="size-5" />
         </button>
-        {busy > 0 && <span className="text-12 text-muted-foreground">Memproses…</span>}
+        {busy > 0 && <span className="hidden text-12 text-muted-foreground sm:inline">Memproses…</span>}
       </form>
 
       {next && (
@@ -458,21 +458,21 @@ export function PasangTag() {
 
       {sku ? (
         <div className="rounded-lg border bg-card">
-          <div className="flex gap-3 p-3">
+          <div className="flex flex-wrap gap-3 p-3">
             {sku.image ? (
               // eslint-disable-next-line @next/next/no-img-element -- foto dari CDN marketplace
               <img src={sku.image} alt="" className="size-16 shrink-0 rounded-md border object-cover" />
             ) : (
               <span className="size-16 shrink-0 rounded-md bg-muted" aria-hidden />
             )}
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-40">
               <p className="font-mono text-12 text-muted-foreground">SKU {sku.sku}</p>
               <p className="font-medium leading-snug">{sku.name ?? <span className="text-amber-600">SKU tidak ada di Produk Master</span>}</p>
               {sku.variant && <p className="text-12 text-muted-foreground">{sku.variant}</p>}
               {sku.stocks.length > 0 && <p className="text-12 text-muted-foreground">Stok: {sku.stocks.map((s) => `${s.label} ${s.stock}`).join(" · ")}</p>}
             </div>
             {sku.name && !edit && (
-              <div className="flex shrink-0 flex-wrap justify-end gap-2 self-start">
+              <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:justify-end">
               <button type="button" disabled={busy > 0} onClick={(e) => { e.stopPropagation(); setEditStok(false); setEdit(true); }} className={`${btn} border`}>
                 <Pencil className="size-4" /> Edit barang
               </button>
@@ -517,14 +517,14 @@ export function PasangTag() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-14">
                     <thead>
-                      <tr className="text-left text-12 text-muted-foreground"><th className="w-12 px-3 py-2">No</th><th className="px-3 py-2">ID Tag</th><th className="px-3 py-2">Status</th><th className="w-10" /></tr>
+                      <tr className="text-left text-12 text-muted-foreground"><th className="w-8 px-2 py-2 sm:px-3">No</th><th className="px-2 py-2 sm:px-3">ID Tag</th><th className="px-2 py-2 sm:px-3">Status</th><th className="w-10" /></tr>
                     </thead>
                     <tbody>
                       {b.saved.map((e, i) => (
                         <tr key={e} className="border-t">
-                          <td className="px-3 py-2 tabular-nums">{i + 1}</td>
-                          <td className="px-3 py-2 font-mono text-12">{e}</td>
-                          <td className="px-3 py-2 text-emerald-600">Tersimpan{lebih(i)}</td>
+                          <td className="px-2 py-2 sm:px-3 tabular-nums">{i + 1}</td>
+                          <td className="px-2 py-2 sm:px-3 font-mono text-12 break-all">{e}</td>
+                          <td className="px-2 py-2 sm:px-3 text-emerald-600">Tersimpan{lebih(i)}</td>
                           <td />
                         </tr>
                       ))}
@@ -532,9 +532,9 @@ export function PasangTag() {
                         const i = b.saved.length + j;
                         return (
                           <tr key={d.epc} className="border-t bg-amber-500/5">
-                            <td className="px-3 py-2 tabular-nums">{i + 1}</td>
-                            <td className="px-3 py-2 font-mono text-12">{d.epc}</td>
-                            <td className="px-3 py-2">
+                            <td className="px-2 py-2 sm:px-3 tabular-nums">{i + 1}</td>
+                            <td className="px-2 py-2 sm:px-3 font-mono text-12 break-all">{d.epc}</td>
+                            <td className="px-2 py-2 sm:px-3">
                               {d.owner ? (
                                 <>
                                   <span className="text-red-600">Milik {d.owner}</span>{" "}
@@ -551,9 +551,9 @@ export function PasangTag() {
                       })}
                       {Array.from({ length: kosong }, (_, j) => (
                         <tr key={`k${j}`} className="border-t text-muted-foreground">
-                          <td className="px-3 py-2 tabular-nums">{n + j + 1}</td>
-                          <td className="px-3 py-2"><span className="block h-6 rounded border border-dashed" /></td>
-                          <td className="px-3 py-2 text-12">Menunggu scan</td>
+                          <td className="px-2 py-2 sm:px-3 tabular-nums">{n + j + 1}</td>
+                          <td className="px-2 py-2 sm:px-3"><span className="block h-6 rounded border border-dashed" /></td>
+                          <td className="px-2 py-2 sm:px-3 text-12">Menunggu scan</td>
                           <td />
                         </tr>
                       ))}
