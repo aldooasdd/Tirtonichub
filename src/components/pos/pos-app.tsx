@@ -167,7 +167,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
     void kirim();
     return () => { window.removeEventListener("pos-antrian", muat); window.removeEventListener("online", kirim); clearInterval(h); };
   }, []);
-  const t = hitung(cart.map((l) => ({ sku: l.sku, price: l.price, qty: l.qty })), promos, disc?.status === "OK" ? disc.pct : 0, disc?.status === "OK" ? disc.rp ?? 0 : 0);
+  const t = hitung(cart.map((l) => ({ sku: l.sku, price: l.price, qty: l.qty, name: l.name })), promos, disc?.status === "OK" ? disc.pct : 0, disc?.status === "OK" ? disc.rp ?? 0 : 0);
   // Ace Points: kasir tanya pelanggan; dipakai = semua saldo sekaligus (maks. sebesar total).
   const poin = order.pakaiPoin && member ? poinMaks(member.balance, t.total) : 0;
   const total = t.total - poin * ACE_RP;
