@@ -4,7 +4,7 @@ export const DISKON_BEBAS = 5; // % diskon tanpa persetujuan; di atasnya wajib "
 export const DISKON_PILIHAN = [3, 5, 10, 15];
 export const ALASAN_DISKON = ["Member / pelanggan tetap", "Bundling raket + senar", "Barang display / cacat ringan", "Pelatih / klub"];
 
-export type BarisHitung = { sku: string; price: number; qty: number };
+export type BarisHitung = { sku: string; price: number; qty: number; name?: string };
 export type Promo = { sku: string; nama: string; beli: number; pct: number };
 
 /** Potongan promo otomatis: tiap kelipatan `beli` barang SKU itu, 1 barang diskon `pct`%. */
@@ -19,6 +19,15 @@ export function potonganPromo(lines: BarisHitung[], promos: Promo[]): { total: n
       total += n * Math.round((l.price * Math.min(p.pct, 100)) / 100);
       label.push(p.nama);
     }
+  }
+  // Beli raket → jasa pasang senar gratis, 1 per raket (termasuk bawa senar sendiri).
+  let raket = lines.reduce((n, l) => n + (l.name && kategori(l.name) === "Raket" ? l.qty : 0), 0);
+  for (const l of lines.filter((x) => /^jasa-string/i.test(x.sku))) {
+    const n = Math.min(l.qty, raket);
+    if (n <= 0) break;
+    raket -= n;
+    total += nilaiBaris(l.price, n);
+    label.push("Gratis pasang senar (beli raket)");
   }
   return { total, label };
 }

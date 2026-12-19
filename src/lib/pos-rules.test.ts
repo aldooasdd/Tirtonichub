@@ -79,3 +79,11 @@ test("poinMaks: semua saldo, maks sebesar total, min 50", () => {
   assert.strictEqual(poinMaks(49, 500_000), 0);
   assert.strictEqual(poinMaks(60, 0), 0);
 });
+
+test("beli raket → jasa pasang senar gratis 1 per raket", () => {
+  const raket = { sku: "R1", name: "Raket Babolat Pure Aero", price: 3000000, qty: 1 };
+  const jasa = { sku: "JASA-STRING-2K", name: "Jasa Stringing 2 Knots", price: 35000, qty: 2 };
+  assert.equal(potonganPromo([raket, jasa], []).total, 35000);
+  assert.equal(potonganPromo([jasa], []).total, 0);
+  assert.equal(potonganPromo([{ ...raket, qty: 2 }, jasa], []).total, 70000);
+});
