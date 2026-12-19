@@ -202,6 +202,20 @@ export async function autoDmKomentar(ev: MetaEvent[]): Promise<void> {
   }
 }
 
+/** Postingan IG yang dikomentari (caption + foto/thumbnail) → konteks bot balas komentar. null = gagal. */
+export async function postinganKomentar(commentId: string): Promise<{ caption: string; img: string | null } | null> {
+  const token = process.env.META_IG_TOKEN;
+  if (!token) return null;
+  try {
+    const r = await fetch(`${GRAPH}/${commentId}?fields=media{caption,media_url,thumbnail_url,media_type}`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const m = ((await r.json()) as { media?: { caption?: string; media_url?: string; thumbnail_url?: string; media_type?: string } }).media;
+    return m ? { caption: m.caption ?? "", img: (m.media_type === "VIDEO" ? m.thumbnail_url : m.media_url) ?? m.thumbnail_url ?? null } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Nama + @username pengirim IG (Graph API, token Page META_IG_TOKEN). null = coba lagi nanti; "" = Meta menolak (tidak dicoba lagi). */
 export async function namaIg(igsid: string, fb = false): Promise<string | null> {
   const token = process.env.META_IG_TOKEN;
