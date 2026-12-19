@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { cariProduk, stokCabang } from "@/server/inbox-satu";
 import { websiteSlugs } from "@/server/marketplace/website";
 import { kirimKeThread } from "@/server/inbox-kirim";
+import { postinganKomentar } from "@/server/meta-inbox";
 import { jamBot } from "@/lib/bot-jam";
 import { cekKeamanan } from "@/server/keamanan-chat";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
@@ -462,8 +463,11 @@ const KOMENTAR = `
 
 PENTING — ini BALASAN KOMENTAR PUBLIK di postingan Instagram Tirtonic (bukan chat, bukan shift malam). Aturan ini menimpa aturan di atas:
 - Abaikan semua soal shift malam / toko tutup / "besok pagi". Jangan menyebut malam.
-- Tepat 1 bubble, maksimal 2 kalimat pendek, ramah, boleh 1 emoji. Dibaca semua orang.
-- Pertanyaan harga/stok/ukuran → jawab singkat dari cari_produk (harga + ready/sold), lalu ajak cek DM / checkout di tirtonic.com. Tanpa link panjang.
+- Tepat 1 bubble, maksimal 3 kalimat pendek, ramah, boleh 1 emoji. Dibaca semua orang.
+- Produk yang dibahas = produk di postingan yang dikomentari (caption + foto terlampir), kecuali pelanggan menyebut produk lain.
+- Pertanyaan harga/stok/ukuran → WAJIB cari_produk dulu, lalu jawab langsung di komentar: ready/sold untuk ukuran/varian yang ditanya + harga. Jangan menyuruh DM hanya untuk cek stok.
+- Sold / ukuran tidak ada → bilang sold, lalu sarankan 1–2 alternatif yang READY (ukuran/warna lain produk sama, lalu tipe/merek lain sekelas) + harga.
+- Tutup dengan ajakan checkout di tirtonic.com (tanpa link panjang) atau DM kalau mau dibantu order.
 - Pujian / tag teman / emoji saja → balas terima kasih singkat dan hangat.
 - Komplain, pesanan, data pribadi, nego → minta lanjut lewat DM, perlu_os true. Jangan bahas detail di publik.
 - Spam, kasar, atau tidak jelas → pesan kosong [].`;
@@ -498,7 +502,7 @@ export async function botTick(now: Date) {
     for (const t of threads) {
       if (n >= 5) break;
       // Auto DM komentar (kata kunci) bukan balasan admin → diabaikan, bot tetap balas komentarnya.
-      const riwayat = (await prisma.inboxMessage.findMany({ where: { threadId: t.id, NOT: { text: { startsWith: "[Auto DM]" } } }, orderBy: { at: "desc" }, take: 40, select: { id: true, dir: true, text: true, at: true, userId: true, mediaUrl: true } })).reverse();
+      const riwayat = (await prisma.inboxMessage.findMany({ where: { threadId: t.id, NOT: { text: { startsWith: "[Auto DM]" } } }, orderBy: { at: "desc" }, take: 40, select: { id: true, dir: true, text: true, at: true, userId: true, mediaUrl: true, metaId: true } })).reverse();
       const akhir = riwayat.at(-1);
       if (!akhir || akhir.dir !== "in") { if (komentar) catatLog(`${t.name ?? t.contactId}: lewati, pesan terakhir bukan dari pelanggan`); continue; }
       // OS masih aktif di chat ini (balas ≤15 menit lalu) → jangan ikut campur
@@ -508,7 +512,11 @@ export async function botTick(now: Date) {
       await prisma.pushLog.create({ data: { key } });
       n++;
       const sudah = riwayat.filter((m) => m.userId === BOT_ID && m.at.getTime() > now.getTime() - 12 * 3600_000).length;
-      const b: Balasan = sudah >= MAKS_PER_CHAT ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." } : await tulisBalasan(riwayat.map((m) => ({ ...m, img: m.dir === "in" ? m.mediaUrl : null })), now, a, undefined, komentar).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: `Bot error: ${e instanceof Error ? e.message.slice(0, 120) : e}` }));
+      // komentar: sisipkan postingan yang dikomentari (caption + foto) sebelum komentar terakhir → AI tahu produknya
+      const isi = riwayat.map((m) => ({ ...m, img: m.dir === "in" ? m.mediaUrl : null }));
+      const post = komentar && akhir.metaId?.startsWith("c:") ? await postinganKomentar(akhir.metaId.slice(2)) : null;
+      if (post) isi.splice(-1, 0, { ...akhir, text: `[Postingan yang dikomentari] ${post.caption.slice(0, 800)}`, img: post.img });
+      const b: Balasan = sudah >= MAKS_PER_CHAT ? { pesan: [], perluOs: true, alasan: "Chat panjang, bot berhenti." } : await tulisBalasan(isi, now, a, undefined, komentar).catch((e) => (console.error("[bot-malam]", e), { pesan: [], perluOs: true, alasan: `Bot error: ${e instanceof Error ? e.message.slice(0, 120) : e}` }));
       for (const p of komentar ? b.pesan.slice(0, 1) : b.pesan) {
         await tidur(Math.min(9000, 1500 + p.length * 70)); // jeda "mengetik"
         const r = await kirimKeThread(BOT_ID, t, p, null);
