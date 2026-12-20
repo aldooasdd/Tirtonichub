@@ -34,11 +34,11 @@ type Flash = { ok: boolean; title: string; sub: string } | null;
 
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-const METHODS = ["Tunai", "Debit", "Kartu Kredit", "Transfer", "QRIS", "Split"] as const;
+const METHODS = ["Tunai", "Debit", "Kartu Kredit", "Transfer", "QRIS", "Website", "Split"] as const; // Website = dibayar lewat checkout tirtonic.com (Midtrans web)
 // Metode yang wajib pilih bank/rekening: EDC bank (Debit & Kartu Kredit) dan Transfer (rekening Yupie).
 const PILIHAN: Partial<Record<string, string[]>> = { Debit: DEBIT_KASIR, "Kartu Kredit": KREDIT_KASIR, Transfer: TRANSFER_KASIR };
 type Method = (typeof METHODS)[number];
-const OPSI_SPLIT = ["Tunai", ...DEBIT_KASIR, ...KREDIT_KASIR, ...TRANSFER_KASIR, "QRIS"];
+const OPSI_SPLIT = ["Tunai", ...DEBIT_KASIR, ...KREDIT_KASIR, ...TRANSFER_KASIR, "QRIS", "Website"];
 const labelMetode = (m: string) => (m.startsWith("Transfer ") && AKUN_METODE[m] ? `Transfer ke ${AKUN_METODE[m]}` : m.startsWith("Kredit ") ? `Kartu Kredit ${m.slice(7)}` : m);
 type Baris = { method: string; amount: number; qris?: Qris }; // Split: satu baris pembayaran
 const kosong = (): Order => ({ cart: [], phone: "", customer: "", disc: null });
