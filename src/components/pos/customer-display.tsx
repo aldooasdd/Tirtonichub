@@ -137,12 +137,18 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
               </div>
             </div>
           ) : cur ? (
-            cur.isVideo ? (
-              <video key={cur.id} src={cur.url} autoPlay muted playsInline loop={slides.length < 2} onEnded={() => setI((n) => n + 1)} onError={() => setTimeout(() => setI((n) => n + 1), 3_000)} className="h-full w-full object-cover" />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element -- campaign dari storage
-              <img key={cur.id} src={cur.url} alt="" className="h-full w-full object-cover" />
-            )
+            <div className="relative h-full w-full">
+              {/* Semua foto dimuat sekaligus & ditumpuk: ganti slide = ganti opacity, tanpa nunggu unduh. */}
+              {slides.map((s) =>
+                s.isVideo ? null : (
+                  // eslint-disable-next-line @next/next/no-img-element -- campaign dari storage
+                  <img key={s.id} src={s.url} alt="" decoding="async" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${s.id === cur.id ? "opacity-100" : "opacity-0"}`} />
+                ),
+              )}
+              {cur.isVideo && (
+                <video key={cur.id} src={cur.url} autoPlay muted playsInline loop={slides.length < 2} onEnded={() => setI((n) => n + 1)} onError={() => setTimeout(() => setI((n) => n + 1), 3_000)} className="absolute inset-0 h-full w-full object-cover" />
+              )}
+            </div>
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}

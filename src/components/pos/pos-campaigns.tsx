@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ImagePlus, Trash2, Upload } from "lucide-react";
 import { deletePosCampaign, togglePosCampaign, uploadPosCampaign } from "@/server/actions/pos";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { compressImage } from "@/lib/image";
 
 type Campaign = { id: string; title: string; url: string; isVideo: boolean; branch: string; active: boolean };
 
@@ -51,7 +52,10 @@ export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; b
   function upload() {
     if (!file) return;
     start(async () => {
-      const r = await uploadPosCampaign({ title, base64: await toBase64(file), mime: file.type, branchId: branchId || null });
+      // Foto dikecilkan ke ≤1920px JPEG (3–4 MB → ±300 KB) supaya layar depan tampil cepat. GIF/video apa adanya.
+      const foto = file.type.startsWith("image/") && file.type !== "image/gif";
+      const isi = foto ? new File([await compressImage(file, 1920, 0.85)], "banner.jpg", { type: "image/jpeg" }) : file;
+      const r = await uploadPosCampaign({ title, base64: await toBase64(isi), mime: isi.type, branchId: branchId || null });
       if (!r.ok) return setMsg(r.message ?? "Gagal upload.");
       choose(null);
       setTitle("");
