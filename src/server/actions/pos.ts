@@ -2,7 +2,7 @@
 
 import { prisma } from "@/server/db";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
-import { requireMenu } from "@/server/auth/akses";
+import { requireMenu, requireSalahSatu } from "@/server/auth/akses";
 import { setSetting } from "@/server/akuntansi";
 import { cekEdc, type Edc } from "@/lib/edc";
 import { logActivity } from "@/server/activity-log";
@@ -692,7 +692,7 @@ const CAMPAIGN_MIME: Record<string, { ext: string; video: boolean; max: number }
 
 /** Tirtonic Channel: upload campaign (gambar/video) untuk layar pembeli. branchId kosong = semua cabang. */
 export async function uploadPosCampaign(input: { title: string; base64: string; mime: string; branchId: string | null }): Promise<Res> {
-  const ctx = await requireMenu("pos");
+  const ctx = await requireSalahSatu(["pos", "pos-banner"], "manage");
   const t = CAMPAIGN_MIME[input.mime];
   if (!t) return { ok: false, message: "Format harus JPG, PNG, WebP, GIF, atau MP4." };
   const body = Buffer.from(input.base64, "base64");
@@ -709,13 +709,13 @@ export async function uploadPosCampaign(input: { title: string; base64: string; 
 }
 
 export async function togglePosCampaign(id: string, active: boolean): Promise<Res> {
-  await requireMenu("pos");
+  await requireSalahSatu(["pos", "pos-banner"], "manage");
   await prisma.posCampaign.update({ where: { id }, data: { active } });
   return { ok: true };
 }
 
 export async function deletePosCampaign(id: string): Promise<Res> {
-  const ctx = await requireMenu("pos");
+  const ctx = await requireSalahSatu(["pos", "pos-banner"], "manage");
   await prisma.posCampaign.delete({ where: { id } });
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "pos_campaign_delete", entity: "PosCampaign", entityId: id });
