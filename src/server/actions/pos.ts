@@ -236,12 +236,6 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const phone = normPhone(input.phone ?? "");
   if (!phone) return { ok: false, message: "Nomor WA pelanggan wajib — untuk poin member." };
 
-  // Wajib foto counter mesin senar hari ini sebelum jualan (nota offline tetap diterima: dibuat saat server mati).
-  if (!off) {
-    const belum = await (await import("@/server/mesin-senar")).counterBelum(branch.id);
-    if (belum.length) return { ok: false, message: `Foto counter mesin senar dulu (${belum.map((m) => m.kode).join(", ")}) di Tirtonichub → Beranda → Buka saldo kasir.` };
-  }
-
   const k = await hitungKeranjang(branch.id, input);
   if ("error" in k) return { ok: false, message: k.error };
   const { total } = k;
@@ -426,8 +420,7 @@ export async function posInfo(userId: string) {
     if (sku) qty.set(sku, (qty.get(sku) ?? 0) + i.qty);
   }
   const promos = await prisma.posPromo.findMany({ where: { aktif: true }, select: { sku: true, nama: true, beli: true, pct: true } });
-  const counter = (await (await import("@/server/mesin-senar")).counterBelum(branch.id)).map((m) => m.kode);
-  return { saya: { total: mine.reduce((n, r) => n + r.total, 0), trx: mine.length }, terlaris: [...qty].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([s]) => s), promos, qris: midtransSiap(), counter };
+  return { saya: { total: mine.reduce((n, r) => n + r.total, 0), trx: mine.length }, terlaris: [...qty].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([s]) => s), promos, qris: midtransSiap() };
 }
 
 /** Member dari nomor WA: nama terakhir, tier & Ace Points (nota offline yang sudah final). */
