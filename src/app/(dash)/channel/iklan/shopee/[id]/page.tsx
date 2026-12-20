@@ -6,6 +6,7 @@ import * as ads from "@/server/marketplace/shopee-ads";
 import { AdActions, KeywordEditor } from "@/components/channel/shopee-ads-ui";
 import { Err, MetricTable, shopeeNames } from "@/components/channel/shopee-ads-views";
 import { fmtWIB } from "@/lib/datetime";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Gagal mengambil data.");
@@ -97,7 +98,7 @@ export default async function IklanShopeeDetail({ params, searchParams }: { para
           <h2 className="text-18 font-semibold">Per jam</h2>
           <form method="get" className="flex items-end gap-2">
             <input type="date" name="d" defaultValue={day} max={today} className={field} />
-            <button type="submit" className="h-9 rounded-md border px-3 text-14 font-medium">Tampilkan</button>
+            <SubmitButton polos type="submit" className="h-9 rounded-md border px-3 text-14 font-medium">Tampilkan</SubmitButton>
           </form>
         </div>
         <MetricTable first="Jam" rows={(hourly.status === "fulfilled" ? hourly.value : []).map((r) => ({ ...r, key: String(r.hour), label: `${String(r.hour).padStart(2, "0")}:00` }))} />

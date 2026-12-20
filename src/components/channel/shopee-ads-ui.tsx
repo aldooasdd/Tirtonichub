@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { adCreate, adEdit, adKeywords, gmsCreate, gmsEdit, suggestBudget, suggestKeywords, suggestRoas } from "@/server/actions/shopee-ads";
 import type { Keyword } from "@/server/marketplace/shopee-ads";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Tanggal hari ini (WIB) "YYYY-MM-DD". */
 const todayWib = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
@@ -42,43 +43,43 @@ export function AdActions({ id, status, budget, roasTarget, bidding }: { id: str
     <div className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap gap-2">
         {live ? (
-          <button className={btn} disabled={pending} onClick={() => run(() => adEdit(id, "pause"), "Jeda iklan ini?")}>Jeda</button>
+          <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => adEdit(id, "pause"), "Jeda iklan ini?")}>Jeda</SubmitButton>
         ) : status === "paused" ? (
-          <button className={btn} disabled={pending} onClick={() => run(() => adEdit(id, "resume"), "Lanjutkan iklan ini? Biaya iklan akan berjalan lagi.")}>Lanjutkan</button>
+          <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => adEdit(id, "resume"), "Lanjutkan iklan ini? Biaya iklan akan berjalan lagi.")}>Lanjutkan</SubmitButton>
         ) : status === "scheduled" ? (
-          <button className={btn} disabled={pending} onClick={() => run(() => adEdit(id, "start"), "Mulai iklan sekarang?")}>Mulai</button>
+          <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => adEdit(id, "start"), "Mulai iklan sekarang?")}>Mulai</SubmitButton>
         ) : null}
         {status !== "ended" && status !== "closed" && status !== "deleted" && (
-          <button className={`${btn} text-destructive`} disabled={pending} onClick={() => run(() => adEdit(id, "stop"), "Hentikan iklan ini? Tidak bisa dilanjutkan lagi.")}>Hentikan</button>
+          <SubmitButton polos loading={!!pending} className={`${btn} text-destructive`} disabled={pending} onClick={() => run(() => adEdit(id, "stop"), "Hentikan iklan ini? Tidak bisa dilanjutkan lagi.")}>Hentikan</SubmitButton>
         )}
-        <button className={`${btn} text-destructive`} disabled={pending} onClick={() => run(() => adEdit(id, "delete"), "Hapus iklan ini dari Shopee?")}>Hapus</button>
+        <SubmitButton polos loading={!!pending} className={`${btn} text-destructive`} disabled={pending} onClick={() => run(() => adEdit(id, "delete"), "Hapus iklan ini dari Shopee?")}>Hapus</SubmitButton>
       </div>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-12 text-muted-foreground">
           Budget (Rp, 0 = tanpa batas)
           <input inputMode="numeric" value={b} onChange={(e) => setB(e.target.value.replace(/\D/g, ""))} className={`${field} w-40`} />
         </label>
-        <button className={btn} disabled={pending || Number(b) === budget} onClick={() => run(() => adEdit(id, "change_budget", { budget: Number(b) }), `Ubah budget jadi ${rupiah(Number(b))}?`)}>Simpan budget</button>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending || Number(b) === budget} onClick={() => run(() => adEdit(id, "change_budget", { budget: Number(b) }), `Ubah budget jadi ${rupiah(Number(b))}?`)}>Simpan budget</SubmitButton>
         {bidding === "auto" && (
           <>
             <label className="flex flex-col gap-1 text-12 text-muted-foreground">
               Target ROAS
               <input inputMode="decimal" value={r} onChange={(e) => setR(e.target.value.replace(/[^\d.]/g, ""))} className={`${field} w-28`} />
             </label>
-            <button className={btn} disabled={pending || Number(r) === roasTarget} onClick={() => run(() => adEdit(id, "change_roas_target", { roasTarget: Number(r) }), `Ubah target ROAS jadi ${r}?`)}>Simpan ROAS</button>
+            <SubmitButton polos loading={!!pending} className={btn} disabled={pending || Number(r) === roasTarget} onClick={() => run(() => adEdit(id, "change_roas_target", { roasTarget: Number(r) }), `Ubah target ROAS jadi ${r}?`)}>Simpan ROAS</SubmitButton>
           </>
         )}
         <label className="flex flex-col gap-1 text-12 text-muted-foreground">
           Tanggal selesai (kosong = tanpa batas)
           <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={field} />
         </label>
-        <button
+        <SubmitButton polos loading={!!pending}
           className={btn}
           disabled={pending}
           onClick={() => run(() => adEdit(id, "change_duration", { start: todayWib(), end: end || undefined }), "Ubah durasi iklan?")}
         >
           Simpan durasi
-        </button>
+        </SubmitButton>
       </div>
       {note}
     </div>
@@ -131,17 +132,17 @@ export function KeywordEditor({ id, itemId, keywords }: { id: string; itemId: st
                   <input inputMode="numeric" value={bids[k.keyword] ?? ""} onChange={(e) => setBids({ ...bids, [k.keyword]: e.target.value.replace(/\D/g, "") })} className={`${field} w-28`} />
                 </td>
                 <td className="p-3 whitespace-nowrap">
-                  <button
+                  <SubmitButton polos loading={!!pending}
                     className={btn}
                     disabled={pending || Number(bids[k.keyword]) === k.bid}
                     onClick={() => run(() => adKeywords(id, [{ action: "change_bid_price", keyword: k.keyword, bid: Number(bids[k.keyword]) }]), `Ubah bid "${k.keyword}"?`)}
                   >
                     Simpan
-                  </button>{" "}
+                  </SubmitButton>{" "}
                   {k.status === "deleted" ? (
-                    <button className={btn} disabled={pending} onClick={() => run(() => adKeywords(id, [{ action: "restore", keyword: k.keyword }]))}>Pulihkan</button>
+                    <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => adKeywords(id, [{ action: "restore", keyword: k.keyword }]))}>Pulihkan</SubmitButton>
                   ) : (
-                    <button className={`${btn} text-destructive`} disabled={pending} onClick={() => run(() => adKeywords(id, [{ action: "delete", keyword: k.keyword }]), `Hapus keyword "${k.keyword}"?`)}>Hapus</button>
+                    <SubmitButton polos loading={!!pending} className={`${btn} text-destructive`} disabled={pending} onClick={() => run(() => adKeywords(id, [{ action: "delete", keyword: k.keyword }]), `Hapus keyword "${k.keyword}"?`)}>Hapus</SubmitButton>
                   )}
                 </td>
               </tr>
@@ -162,16 +163,16 @@ export function KeywordEditor({ id, itemId, keywords }: { id: string; itemId: st
           Bid/klik (Rp)
           <input inputMode="numeric" value={bid} onChange={(e) => setBid(e.target.value.replace(/\D/g, ""))} className={`${field} w-28`} />
         </label>
-        <button
+        <SubmitButton polos loading={!!pending}
           className={primary}
           disabled={pending || !kw.trim() || !Number(bid)}
           onClick={() => run(() => adKeywords(id, [{ action: "add", keyword: kw.trim(), match, bid: Number(bid) }]), undefined, () => setKw(""))}
         >
           Tambah
-        </button>
-        <button className={btn} disabled={pending} onClick={() => run(() => suggestKeywords(itemId, kw.trim()), undefined, (d) => setSug(d ?? []))}>
+        </SubmitButton>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => suggestKeywords(itemId, kw.trim()), undefined, (d) => setSug(d ?? []))}>
           Saran keyword
-        </button>
+        </SubmitButton>
       </div>
       {sug && <Suggestions rows={sug} onPick={(s) => { setKw(s.keyword); setBid(String(Math.round(s.bid))); }} />}
       {note}
@@ -270,7 +271,7 @@ export function AdCreate({ items, defaultItem }: { items: { id: string; name: st
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <button
+        <SubmitButton polos loading={!!pending}
           className={btn}
           disabled={pending || !itemId}
           onClick={() =>
@@ -282,20 +283,20 @@ export function AdCreate({ items, defaultItem }: { items: { id: string; name: st
           }
         >
           Saran budget
-        </button>
+        </SubmitButton>
         {bidding === "auto" && (
-          <button
+          <SubmitButton polos loading={!!pending}
             className={btn}
             disabled={pending || !itemId}
             onClick={() => run(() => suggestRoas(itemId), undefined, (d) => d && setHint(`Saran target ROAS: ${d.low} (lebih banyak tampil) · ${d.mid} · ${d.high} (lebih hemat)`))}
           >
             Saran target ROAS
-          </button>
+          </SubmitButton>
         )}
         {bidding === "manual" && (
-          <button className={btn} disabled={pending || !itemId} onClick={() => run(() => suggestKeywords(itemId), undefined, (d) => setSug(d ?? []))}>
+          <SubmitButton polos loading={!!pending} className={btn} disabled={pending || !itemId} onClick={() => run(() => suggestKeywords(itemId), undefined, (d) => setSug(d ?? []))}>
             Saran keyword
-          </button>
+          </SubmitButton>
         )}
       </div>
       {hint && <p className="text-14 text-muted-foreground">{hint}</p>}
@@ -316,7 +317,7 @@ export function AdCreate({ items, defaultItem }: { items: { id: string; name: st
           {sug && <Suggestions rows={sug.filter((s) => !kws.some((k) => k.keyword === s.keyword))} onPick={(s) => setKws([...kws, { keyword: s.keyword, match: "broad", bid: Math.round(s.bid) }])} />}
         </div>
       )}
-      <button
+      <SubmitButton polos loading={!!pending}
         className={primary}
         disabled={pending || !itemId || budget === "" || (bidding === "manual" && !kws.length)}
         onClick={() =>
@@ -327,7 +328,7 @@ export function AdCreate({ items, defaultItem }: { items: { id: string; name: st
         }
       >
         Buat iklan
-      </button>
+      </SubmitButton>
       {note}
     </div>
   );
@@ -374,7 +375,7 @@ export function GmsActions({ campaignId, eligible, reason }: { campaignId: strin
           {budgetIn}
           {roasIn}
           {dates}
-          <button
+          <SubmitButton polos loading={!!pending}
             className={primary}
             disabled={pending || !eligible || !Number(budget)}
             onClick={() =>
@@ -385,7 +386,7 @@ export function GmsActions({ campaignId, eligible, reason }: { campaignId: strin
             }
           >
             Buat GMV Max
-          </button>
+          </SubmitButton>
         </div>
         {note}
       </div>
@@ -393,16 +394,16 @@ export function GmsActions({ campaignId, eligible, reason }: { campaignId: strin
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap gap-2">
-        <button className={btn} disabled={pending} onClick={() => run(() => gmsEdit(campaignId, "pause"), "Jeda GMV Max?")}>Jeda</button>
-        <button className={btn} disabled={pending} onClick={() => run(() => gmsEdit(campaignId, "resume"), "Lanjutkan GMV Max?")}>Lanjutkan</button>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => gmsEdit(campaignId, "pause"), "Jeda GMV Max?")}>Jeda</SubmitButton>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => gmsEdit(campaignId, "resume"), "Lanjutkan GMV Max?")}>Lanjutkan</SubmitButton>
       </div>
       <div className="flex flex-wrap items-end gap-2">
         {budgetIn}
-        <button className={btn} disabled={pending || !Number(budget)} onClick={() => run(() => gmsEdit(campaignId, "change_budget", { dailyBudget: Number(budget) }), `Ubah budget harian jadi ${rupiah(Number(budget))}?`)}>Simpan budget</button>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending || !Number(budget)} onClick={() => run(() => gmsEdit(campaignId, "change_budget", { dailyBudget: Number(budget) }), `Ubah budget harian jadi ${rupiah(Number(budget))}?`)}>Simpan budget</SubmitButton>
         {roasIn}
-        <button className={btn} disabled={pending || roas === ""} onClick={() => run(() => gmsEdit(campaignId, "change_roas_target", { roasTarget: Number(roas) }), `Ubah target ROAS jadi ${roas || "otomatis"}?`)}>Simpan ROAS</button>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending || roas === ""} onClick={() => run(() => gmsEdit(campaignId, "change_roas_target", { roasTarget: Number(roas) }), `Ubah target ROAS jadi ${roas || "otomatis"}?`)}>Simpan ROAS</SubmitButton>
         {dates}
-        <button className={btn} disabled={pending} onClick={() => run(() => gmsEdit(campaignId, "change_duration", { start, end: end || undefined }), "Ubah durasi GMV Max?")}>Simpan durasi</button>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => gmsEdit(campaignId, "change_duration", { start, end: end || undefined }), "Ubah durasi GMV Max?")}>Simpan durasi</SubmitButton>
       </div>
       {note}
     </div>

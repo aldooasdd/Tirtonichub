@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ScanInput } from "./scan-input";
 import { isEpc } from "@/lib/wms";
 import { ajukanOpname, buatOpname, imporStokAccurate, lanjutkanOpname, mulaiStokHubAksi, opnameAsing, opnameHitung, opnameSet, putusOpname, type BarisOpname } from "@/server/actions/wms";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rp = (n: number) => `${n < 0 ? "−" : n > 0 ? "+" : ""}Rp${Math.abs(n).toLocaleString("id-ID")}`;
 
@@ -24,7 +25,7 @@ export function OpnameBaru({ cabang }: { cabang: { id: string; label: string }[]
         <option value="SEBAGIAN">Sebagian (hanya barang yang di-scan)</option>
       </select>
       <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan, mis. rak sepatu" className="h-10 min-w-40 flex-1 rounded-md border bg-background px-3" />
-      <button disabled={busy || !b} onClick={() => start(async () => { const r = await buatOpname(b, cakupan, catatan); setMsg(r.message); if (r.id) router.push(`/wms/opname/${r.id}`); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{busy ? "Menyiapkan…" : "Mulai opname"}</button>
+      <SubmitButton polos loading={!!busy} disabled={busy || !b} onClick={() => start(async () => { const r = await buatOpname(b, cakupan, catatan); setMsg(r.message); if (r.id) router.push(`/wms/opname/${r.id}`); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Mulai opname</SubmitButton>
       {msg && <span>{msg}</span>}
     </div>
   );
@@ -127,14 +128,14 @@ export function OpnameHitung(p: Props) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {draft && <button disabled={busy || !rows.length} onClick={ajukan} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Ajukan ke Boss/Admin</button>}
+        {draft && <SubmitButton polos loading={!!busy} disabled={busy || !rows.length} onClick={ajukan} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Ajukan ke Boss/Admin</SubmitButton>}
         {p.status === "MENUNGGU" && p.bolehSetuju && (
           <>
-            <button disabled={busy} onClick={() => putus("SETUJU")} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Setujui & sesuaikan stok</button>
-            <button disabled={busy} onClick={() => putus("TOLAK")} className="h-10 rounded-md border px-4 text-14 disabled:opacity-50">Hitung ulang</button>
+            <SubmitButton polos loading={!!busy} disabled={busy} onClick={() => putus("SETUJU")} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Setujui & sesuaikan stok</SubmitButton>
+            <SubmitButton polos loading={!!busy} disabled={busy} onClick={() => putus("TOLAK")} className="h-10 rounded-md border px-4 text-14 disabled:opacity-50">Hitung ulang</SubmitButton>
           </>
         )}
-        {(draft || p.status === "MENUNGGU") && <button disabled={busy} onClick={() => putus("BATAL")} className="h-10 rounded-md border px-4 text-14 text-destructive disabled:opacity-50">Batalkan</button>}
+        {(draft || p.status === "MENUNGGU") && <SubmitButton polos loading={!!busy} disabled={busy} onClick={() => putus("BATAL")} className="h-10 rounded-md border px-4 text-14 text-destructive disabled:opacity-50">Batalkan</SubmitButton>}
       </div>
     </div>
   );
@@ -153,7 +154,7 @@ export function ImporStokAccurate() {
           <Link href="/wms/opname/pasangan" className="text-primary underline">Cek Pasangan</Link>.</p>
       </div>
       <input type="file" name="file" accept=".xlsx" multiple required />
-      <button disabled={pending} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Memproses…" : "Impor"}</button>
+      <SubmitButton polos loading={!!pending} disabled={pending} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Impor</SubmitButton>
       {msg && <p className={`w-full ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.message}</p>}
     </form>
   );
@@ -177,7 +178,7 @@ export function OpnameProgres(p: { id: string; no: string; perlu: number; masuk:
         {p.jalan ? " · sedang berjalan…" : selesai ? " · selesai" : " · terhenti"}
       </p>
       {!p.jalan && !selesai && p.bolehLanjut && (
-        <button disabled={pending} onClick={() => start(async () => { setMsg((await lanjutkanOpname(p.id)).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Lanjutkan</button>
+        <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => start(async () => { setMsg((await lanjutkanOpname(p.id)).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Lanjutkan</SubmitButton>
       )}
       {msg && <span className="w-full text-muted-foreground">{msg}</span>}
     </div>
@@ -192,7 +193,7 @@ export function MulaiStokHub() {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-14">
       <p className="flex-1">Stok Hub belum aktif. Setelah aktif: kasir memakai stok cabangnya sendiri, Shopee, Tokopedia & tirtonic.com menayangkan total 3 cabang.</p>
-      <button disabled={pending} onClick={() => start(async () => { setMsg((await mulaiStokHubAksi()).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Memproses…" : "Mulai stok Hub"}</button>
+      <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => start(async () => { setMsg((await mulaiStokHubAksi()).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Mulai stok Hub</SubmitButton>
       {msg && <span className="w-full text-muted-foreground">{msg}</span>}
     </div>
   );

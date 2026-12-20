@@ -3,6 +3,7 @@ import { loadBranchCashBoards, loadBranchSalesTrends, loadCashMovements, loadCas
 import { CashDashboard } from "@/components/cash/cash-dashboard";
 import { awalWib, ringkas, transaksi } from "@/server/penjualan-bersih";
 import { fmtWIB } from "@/lib/datetime";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rp = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
 
@@ -39,7 +40,7 @@ export default async function FinanceKasPage({ searchParams }: { searchParams: P
             Tanggal
             <input type="date" name="date" defaultValue={dateStr} className="h-9 rounded-md border bg-card px-2 text-14" />
           </label>
-          <button type="submit" className="h-9 rounded-md border bg-card px-3 text-14 font-medium">Terapkan</button>
+          <SubmitButton polos type="submit" className="h-9 rounded-md border bg-card px-3 text-14 font-medium">Terapkan</SubmitButton>
         </form>
       </div>
       <section className="overflow-hidden rounded-2xl border bg-card">

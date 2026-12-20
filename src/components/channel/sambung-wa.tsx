@@ -4,6 +4,7 @@ import Script from "next/script";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { sambungWa, ubahLabelWa } from "@/server/actions/wa-sambung";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type FB = { init: (o: object) => void; login: (cb: (r: { authResponse?: { code?: string } }) => void, o: object) => void };
 type W = Window & { FB?: FB; fbAsyncInit?: () => void };
@@ -78,9 +79,9 @@ export function SambungWa({ appId, configId, nomor }: { appId: string; configId:
             Nama nomor di Inbox
             <input value={label} onChange={(e) => setLabel(e.target.value)} className="h-10 w-48 rounded-md border bg-background px-3 text-14 text-foreground" />
           </label>
-          <button type="button" onClick={mulai} disabled={!siap || busy} className="h-10 rounded-md bg-emerald-600 px-4 font-medium text-white disabled:opacity-40">
-            {busy ? "Menyambungkan…" : siap ? "Sambungkan WhatsApp" : "Memuat…"}
-          </button>
+          <SubmitButton polos loading={!!busy} type="button" onClick={mulai} disabled={!siap || busy} className="h-10 rounded-md bg-emerald-600 px-4 font-medium text-white disabled:opacity-40">
+            {siap ? "Sambungkan WhatsApp" : "Memuat…"}
+          </SubmitButton>
         </div>
       )}
       {msg && <p role="status" className={`rounded-md px-3 py-2 text-14 ${msg.ok ? "bg-emerald-500/10 text-emerald-700" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}

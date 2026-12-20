@@ -10,6 +10,7 @@ import { IklanDashboard } from "@/components/channel/iklan-dashboard";
 import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { CreateView, GmsView, HourlyView, RecommendView } from "@/components/channel/shopee-ads-views";
 import { shopeeAdsBalance, shopeeAdsCampaigns, shopeeAdsDaily, type AdsCampaign, type AdsDay, type AdsMetric } from "@/server/marketplace/shopee";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
 const num = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
@@ -176,9 +177,9 @@ export default async function IklanPage({ searchParams }: { searchParams: Promis
           Sampai
           <input type="date" name="to" defaultValue={to} max={today} className={field} />
         </label>
-        <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
+        <SubmitButton polos type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
           Tarik data
-        </button>
+        </SubmitButton>
       </form>
 
       {errors.length > 0 && (

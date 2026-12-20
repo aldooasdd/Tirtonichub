@@ -7,6 +7,7 @@ import { openCashSession, closeCashSession } from "@/server/actions/cash";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
 import { SatuMesin, type Mesin } from "@/components/aset/counter-mesin-form";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Amounts = { cash: number; mandiri: number; bca: number; bri: number };
 const empty: Amounts = { cash: 0, mandiri: 0, bca: 0, bri: 0 };
@@ -74,9 +75,9 @@ export function CashOpenForm({ mesin = [] }: { mesin?: Mesin[] }) {
         {!m && (mesin.length ? (
           <Button onClick={() => setStep(1)}>Lanjut</Button>
         ) : (
-          <Button disabled={busy} onClick={submit}>{busy ? "Menyimpan…" : "Buka saldo"}</Button>
+          <SubmitButton loading={!!busy} disabled={busy} onClick={submit}>Buka saldo</SubmitButton>
         ))}
-        {m && msg && <Button disabled={busy} onClick={submit}>Coba buka saldo lagi</Button>}
+        {m && msg && <SubmitButton loading={!!busy} disabled={busy} onClick={submit}>Coba buka saldo lagi</SubmitButton>}
       </div>
     </section>
     </div>
@@ -104,7 +105,7 @@ export function CashCloseForm() {
       </div>
       <AmountGrid v={v} set={setV} />
       {msg && <p className="text-12 text-destructive">{msg}</p>}
-      <Button disabled={busy} onClick={submit}>{busy ? "Menyimpan…" : "Tutup saldo"}</Button>
+      <SubmitButton loading={!!busy} disabled={busy} onClick={submit}>Tutup saldo</SubmitButton>
     </section>
   );
 }

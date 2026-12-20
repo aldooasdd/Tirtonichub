@@ -22,6 +22,7 @@ import { COND_FIELDS, COND_OPS, EVENT_TYPES, HANDLES, NODE_TYPES, RECIPIENTS, TE
 import { POLICIES, type Policy, type PolicyKey } from "@/server/automation/policies";
 import { validateGraph, type Issue } from "@/server/automation/validate";
 import { stableJson } from "@/lib/stable-json";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Init = Extract<Awaited<ReturnType<typeof loadAutomation>>, { ok: true }>["data"];
 type Wf = Init["workflows"][number];
@@ -184,16 +185,16 @@ function Builder({ wf, perms, policies, onSaved }: { wf: Wf; perms: Perms; polic
         <span className="text-[12px] text-[#73777F]">{wf.activeVersion ? "versi terbit v" + wf.activeVersion : "belum terbit"} · draf r{rev}{wf.updatedBy ? " · " + wf.updatedBy : ""}{dirty ? " · belum disimpan" : ""}</span>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {edit && <><Button variant="ghost" size="icon-sm" onClick={undo} disabled={!hist.past.length} aria-label="Undo"><Undo2 /></Button><Button variant="ghost" size="icon-sm" onClick={redo} disabled={!hist.future.length} aria-label="Redo"><Redo2 /></Button></>}
-          {edit && <Button variant="outline" size="sm" disabled={pending || !dirty} onClick={() => run(async () => { const r = await saveDraft(wf.key, graph, rev); if (r.ok) { setRev(r.data.rev); setBase(stableJson(graph)); setSavedG(graph); } return r; }, "Draf disimpan.")}><Save />Save draft</Button>}
-          {edit && dirty && <Button variant="ghost" size="sm" disabled={pending} title="Kembalikan diagram ke draf terakhir yang tersimpan" onClick={() => { if (!window.confirm("Batalkan semua perubahan yang belum disimpan?")) return; snapshot(); restore(savedG); setSel(null); setMsg("Perubahan dibatalkan: kembali ke draf tersimpan."); }}><RotateCcw />Batalkan perubahan</Button>}
+          {edit && <SubmitButton loading={!!pending} variant="outline" size="sm" disabled={pending || !dirty} onClick={() => run(async () => { const r = await saveDraft(wf.key, graph, rev); if (r.ok) { setRev(r.data.rev); setBase(stableJson(graph)); setSavedG(graph); } return r; }, "Draf disimpan.")}><Save />Save draft</SubmitButton>}
+          {edit && dirty && <SubmitButton loading={!!pending} variant="ghost" size="sm" disabled={pending} title="Kembalikan diagram ke draf terakhir yang tersimpan" onClick={() => { if (!window.confirm("Batalkan semua perubahan yang belum disimpan?")) return; snapshot(); restore(savedG); setSel(null); setMsg("Perubahan dibatalkan: kembali ke draf tersimpan."); }}><RotateCcw />Batalkan perubahan</SubmitButton>}
           {perms.test && (
             <>
               <select className={sel + " !h-8 !w-56"} value={card} onChange={(e) => setCard(e.target.value)} aria-label="Kartu untuk uji coba"><option value="">Kartu untuk Test Run…</option>{cards.map((c) => <option key={c.id} value={c.id}>{c.type.toUpperCase()} · {c.title} · {c.status}</option>)}</select>
               <Button variant="outline" size="sm" disabled={!!testWhy} title={testWhy || "Uji coba: tidak mengubah kartu dan tidak mengirim notifikasi"} onClick={() => start(async () => { const r = await testWorkflow(wf.key, card); if (r.ok) { setTest(r.data); setMsg("Test Run selesai: " + (ST[r.data.status]?.[0] ?? r.data.status) + " (tanpa efek samping)."); } else setMsg(r.message); })}><Play />Test Run</Button>
             </>
           )}
-          {perms.publish && <Button size="sm" disabled={pending || dirty || issues.length > 0 || needs.length > 0} title={dirty ? "Simpan draf dulu" : needs.length ? "Aturan belum dikonfigurasi" : issues.length ? "Graf belum valid" : ""} onClick={() => run(() => publishWorkflow(wf.key, rev), "Versi baru diterbitkan.")}>Publish</Button>}
-          {perms.publish && wf.status === "published" && <Button variant="outline" size="sm" disabled={pending} onClick={() => run(() => disableWorkflow(wf.key), "Workflow dinonaktifkan.")}>Disable</Button>}
+          {perms.publish && <SubmitButton loading={!!pending} size="sm" disabled={pending || dirty || issues.length > 0 || needs.length > 0} title={dirty ? "Simpan draf dulu" : needs.length ? "Aturan belum dikonfigurasi" : issues.length ? "Graf belum valid" : ""} onClick={() => run(() => publishWorkflow(wf.key, rev), "Versi baru diterbitkan.")}>Publish</SubmitButton>}
+          {perms.publish && wf.status === "published" && <SubmitButton loading={!!pending} variant="outline" size="sm" disabled={pending} onClick={() => run(() => disableWorkflow(wf.key), "Workflow dinonaktifkan.")}>Disable</SubmitButton>}
         </div>
       </div>
       {perms.test && (
@@ -283,8 +284,8 @@ function PolicyCard({ p, edit, onSaved }: { p: Policy; edit: boolean; onSaved: (
       {blocked && <p className="text-[12.5px] text-orange-700">Diblokir: tentukan dulu definisi campaign (data, target, PIC) sebelum workflow campaign bisa aktif.</p>}
       {edit && !blocked && (
         <div className="flex items-center gap-2">
-          <Button size="sm" disabled={pending} onClick={() => start(async () => { const r = await savePolicy(p.key, "active", c); setMsg(r.ok ? "Aktif." : r.message); if (r.ok) onSaved(r.data); })}>Aktifkan</Button>
-          {p.status === "active" && <Button variant="outline" size="sm" disabled={pending} onClick={() => start(async () => { const r = await savePolicy(p.key, "disabled", c); setMsg(r.ok ? "Dinonaktifkan." : r.message); if (r.ok) onSaved(r.data); })}>Nonaktifkan</Button>}
+          <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => start(async () => { const r = await savePolicy(p.key, "active", c); setMsg(r.ok ? "Aktif." : r.message); if (r.ok) onSaved(r.data); })}>Aktifkan</SubmitButton>
+          {p.status === "active" && <SubmitButton loading={!!pending} variant="outline" size="sm" disabled={pending} onClick={() => start(async () => { const r = await savePolicy(p.key, "disabled", c); setMsg(r.ok ? "Dinonaktifkan." : r.message); if (r.ok) onSaved(r.data); })}>Nonaktifkan</SubmitButton>}
           {msg && <span className="text-[12px] text-[#73777F]">{msg}</span>}
         </div>
       )}

@@ -2,9 +2,9 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { runIdccAnalysis, createIdccContent } from "@/server/actions/media-idcc";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = { id: string; nama: string; rekomendasi: string; prioritas: number; alasan: string; ide_konten: string };
 
@@ -47,7 +47,7 @@ export function MediaIdccClient({ canRun, summary, reportAt, rows }: { canRun: b
           <p className="text-14 text-muted-foreground">AI menilai stok lama (stok banyak & umur lama) → saran konten untuk membantu menjualnya.</p>
         </div>
         {canRun && (
-          <Button disabled={pending} onClick={run}>{pending ? "Menganalisis…" : "Jalankan analisis AI"}</Button>
+          <SubmitButton loading={!!pending} disabled={pending} onClick={run}>Jalankan analisis AI</SubmitButton>
         )}
       </div>
 
@@ -74,9 +74,9 @@ export function MediaIdccClient({ canRun, summary, reportAt, rows }: { canRun: b
               <p className="mt-1 text-13 text-muted-foreground">{r.alasan}</p>
               <p className="mt-1 text-13"><span className="text-muted-foreground">Ide: </span>{r.ide_konten}</p>
               {canRun && (REK_TYPES[r.rekomendasi]?.length ?? 0) > 0 && (
-                <Button size="sm" variant="outline" className="mt-2" disabled={pending} onClick={() => makeContent(r)}>
+                <SubmitButton loading={!!pending} size="sm" variant="outline" className="mt-2" disabled={pending} onClick={() => makeContent(r)}>
                   Buat konten IDCC
-                </Button>
+                </SubmitButton>
               )}
             </div>
           ))}

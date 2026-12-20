@@ -5,6 +5,7 @@ import jsQR from "jsqr";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { finishStringingScan } from "@/server/actions/stringing";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function StringingScanClient({
   embedded = false,
@@ -137,9 +138,9 @@ export function StringingScanClient({
           <Button variant="outline" className="w-full" onClick={stop}>Stop</Button>
         ) : (
           <div className="flex gap-2">
-            <Button className="flex-1" disabled={busy} onClick={startScan}>
-              {busy ? "Memproses…" : "Scan barcode raket"}
-            </Button>
+            <SubmitButton loading={!!busy} className="flex-1" disabled={busy} onClick={startScan}>
+              {"Scan barcode raket"}
+            </SubmitButton>
             <Button variant="outline" disabled={busy} onClick={() => photoRef.current?.click()}>
               Foto barcode
             </Button>
@@ -150,7 +151,7 @@ export function StringingScanClient({
           <span className="block text-12 text-muted-foreground">Atau isi nomor HP / tempel link manual</span>
           <div className="flex gap-2">
             <Input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="08xxxx atau link riwayat" />
-            <Button variant="outline" disabled={busy} onClick={() => submit(manual)}>Kirim</Button>
+            <SubmitButton loading={!!busy} variant="outline" disabled={busy} onClick={() => submit(manual)}>Kirim</SubmitButton>
           </div>
         </div>
 

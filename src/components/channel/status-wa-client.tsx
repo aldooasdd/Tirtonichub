@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { tandaiUpload, susunUlang, simpanMateri, nonaktifMateri } from "@/server/actions/status-wa";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Item = { id: string; jenis: string; label: string; judul: string; harga: string | null; hargaCoret: string | null; adaFoto: boolean; caption: string };
 type Paket = { id: string; postedAt: string | null; oleh: string | null; items: Item[] };
@@ -117,9 +118,9 @@ export function StatusWaClient({ paket, userId, kelola }: { paket: Paket | null;
       <div className="rounded-lg border p-4 text-14">
         <p className="text-muted-foreground">Paket hari ini belum disusun (otomatis 07.30 WIB).</p>
         {kelola && (
-          <button disabled={pending} onClick={() => jalan(() => susunUlang(userId))} className="mt-3 h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
+          <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => jalan(() => susunUlang(userId))} className="mt-3 h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
             Susun sekarang
-          </button>
+          </SubmitButton>
         )}
         {msg && <p className="mt-2 text-13">{msg}</p>}
       </div>
@@ -137,12 +138,12 @@ export function StatusWaClient({ paket, userId, kelola }: { paket: Paket | null;
         )}
         {kelola && !paket.postedAt && (
           <>
-            <button disabled={pending} onClick={() => jalan(() => tandaiUpload(paket.id))} className="h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
+            <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => jalan(() => tandaiUpload(paket.id))} className="h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">
               Sudah upload
-            </button>
-            <button disabled={pending} onClick={() => jalan(() => susunUlang(userId))} className="h-9 rounded-md border px-3 disabled:opacity-50">
+            </SubmitButton>
+            <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => jalan(() => susunUlang(userId))} className="h-9 rounded-md border px-3 disabled:opacity-50">
               Susun ulang
-            </button>
+            </SubmitButton>
           </>
         )}
         {msg && <span className="text-13 text-muted-foreground">{msg}</span>}
@@ -190,9 +191,9 @@ export function BahanList({ bahan, kelola, owner }: { bahan: { id: string; jenis
             {b.akhir ? <span className="text-12 text-muted-foreground"> · s.d. {b.akhir}</span> : null}
           </span>
           {kelola && (owner || ["TESTIMONI", "TIPS"].includes(b.jenis)) && (
-            <button disabled={pending} onClick={() => start(async () => void (await nonaktifMateri(b.id)))} className="h-8 rounded-md border px-2 text-13 disabled:opacity-50">
+            <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => start(async () => void (await nonaktifMateri(b.id)))} className="h-8 rounded-md border px-2 text-13 disabled:opacity-50">
               Nonaktifkan
-            </button>
+            </SubmitButton>
           )}
         </li>
       ))}
@@ -260,7 +261,7 @@ export function BahanForm({ owner, produk }: { owner: boolean; produk: { key: st
         <input type="file" name="foto" accept="image/*" className="block text-13" />
       </label>
       <div className="flex items-center gap-3 sm:col-span-2">
-        <button disabled={pending} className="h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">Simpan bahan</button>
+        <SubmitButton polos loading={!!pending} disabled={pending} className="h-9 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50">Simpan bahan</SubmitButton>
         {msg && <span className="text-muted-foreground">{msg}</span>}
       </div>
     </form>

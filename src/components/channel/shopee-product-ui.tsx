@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { boostItem, deleteShopeeItem, replyReview, unlistItem, updateShopeeItem } from "@/server/actions/shopee-product";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const btn = "inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-12 font-medium hover:bg-muted disabled:opacity-50";
 
@@ -40,9 +41,9 @@ export function ReviewReply({ id }: { id: string }) {
     <div className="space-y-2">
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={500} autoFocus className="w-full rounded-md border bg-background p-2 text-14" />
       <div className="flex gap-2">
-        <button className={btn} disabled={pending || !text.trim()} onClick={() => act(() => replyReview(id, text), undefined, () => setOpen(false))}>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending || !text.trim()} onClick={() => act(() => replyReview(id, text), undefined, () => setOpen(false))}>
           Kirim balasan
-        </button>
+        </SubmitButton>
         <button className={btn} onClick={() => setOpen(false)}>Batal</button>
       </div>
       {note}
@@ -59,18 +60,18 @@ export function ShopeeItemOps({ itemId, cooldown, writable, unlisted, name }: { 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        <button className={btn} disabled={pending || cooldown > 0} onClick={() => act(() => boostItem(itemId), "Naikkan produk ini di Shopee? (jeda 4 jam per produk)")}>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending || cooldown > 0} onClick={() => act(() => boostItem(itemId), "Naikkan produk ini di Shopee? (jeda 4 jam per produk)")}>
           {cooldown > 0 ? `Naikkan (tunggu ${Math.ceil(cooldown / 60)} mnt)` : "Naikkan produk"}
-        </button>
+        </SubmitButton>
         {writable && (
           <>
-            <button className={btn} disabled={pending} onClick={() => act(() => unlistItem(itemId, !unlisted), unlisted ? "Tampilkan lagi di Shopee?" : "Arsipkan (sembunyikan) produk ini di Shopee?")}>
+            <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => act(() => unlistItem(itemId, !unlisted), unlisted ? "Tampilkan lagi di Shopee?" : "Arsipkan (sembunyikan) produk ini di Shopee?")}>
               {unlisted ? "Tampilkan di Shopee" : "Arsipkan di Shopee"}
-            </button>
+            </SubmitButton>
             <button className={btn} onClick={() => setEdit(!edit)}>Ubah nama/deskripsi di Shopee</button>
-            <button className={`${btn} text-destructive`} disabled={pending} onClick={() => act(() => deleteShopeeItem(itemId), "HAPUS produk ini dari Shopee? Tidak bisa dikembalikan.")}>
+            <SubmitButton polos loading={!!pending} className={`${btn} text-destructive`} disabled={pending} onClick={() => act(() => deleteShopeeItem(itemId), "HAPUS produk ini dari Shopee? Tidak bisa dikembalikan.")}>
               Hapus dari Shopee
-            </button>
+            </SubmitButton>
           </>
         )}
       </div>
@@ -78,13 +79,13 @@ export function ShopeeItemOps({ itemId, cooldown, writable, unlisted, name }: { 
         <div className="space-y-2 rounded-md border p-3">
           <input value={n} onChange={(e) => setN(e.target.value)} className="h-9 w-full rounded-md border bg-background px-2 text-14" />
           <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={5} placeholder="Deskripsi baru (kosong = tidak diubah)" className="w-full rounded-md border bg-background p-2 text-14" />
-          <button
+          <SubmitButton polos loading={!!pending}
             className={btn}
             disabled={pending || (n.trim() === name && !desc.trim())}
             onClick={() => act(() => updateShopeeItem(itemId, { name: n.trim() !== name ? n.trim() : undefined, description: desc.trim() || undefined }), "Simpan perubahan ke Shopee?", () => setEdit(false))}
           >
             Simpan ke Shopee
-          </button>
+          </SubmitButton>
         </div>
       )}
       {note}

@@ -2,7 +2,6 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -13,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { ROLE_LABELS, type RoleCode } from "@/lib/roles";
 import { revokeUserSession } from "@/server/actions/sessions";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = {
   id: string;
@@ -73,9 +73,9 @@ export function SesiClient({ sessions }: { sessions: Row[] }) {
                   {s.lastActive}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button variant="ghost" size="sm" disabled={pending} onClick={() => revoke(s.id)}>
+                  <SubmitButton loading={!!pending} variant="ghost" size="sm" disabled={pending} onClick={() => revoke(s.id)}>
                     Cabut
-                  </Button>
+                  </SubmitButton>
                 </TableCell>
               </TableRow>
             ))}

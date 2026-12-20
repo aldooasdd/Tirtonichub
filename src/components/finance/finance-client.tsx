@@ -25,6 +25,7 @@ import {
   addRawItem,
 } from "@/server/actions/raw-products";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Item = {
   id: string;
@@ -194,9 +195,9 @@ export function FinanceClient({ items, isBoss }: { items: Item[]; isBoss: boolea
           <Button onClick={() => fileRef.current?.click()} disabled={busy || !brandKey}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />} Scan Nota
           </Button>
-          <Button variant="secondary" onClick={addManual} disabled={busy || !brandKey}>
+          <SubmitButton loading={!!busy} variant="secondary" onClick={addManual} disabled={busy || !brandKey}>
             <Plus className="h-4 w-4" /> Manual
-          </Button>
+          </SubmitButton>
         </div>
       </div>
       {!brandKey && <p className="text-12 text-muted-foreground">Pilih brand nota dulu sebelum scan / input manual.</p>}
@@ -453,12 +454,12 @@ function DraftBatch({ batchId, items }: { batchId: string; items: Item[] }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Badge variant="outline">Draft · {groups.length} model · {rows.length} item</Badge>
         <div className="flex gap-2">
-          <Button size="sm" disabled={pending} onClick={saveAll}>
+          <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={saveAll}>
             Kirim semua
-          </Button>
-          <Button size="sm" variant="ghost" disabled={pending} onClick={deleteAll}>
+          </SubmitButton>
+          <SubmitButton loading={!!pending} size="sm" variant="ghost" disabled={pending} onClick={deleteAll}>
             <Trash2 className="mr-1 h-4 w-4" /> Hapus semua
-          </Button>
+          </SubmitButton>
         </div>
       </div>
       {groups.map((g) => {
@@ -474,9 +475,9 @@ function DraftBatch({ batchId, items }: { batchId: string; items: Item[] }) {
                   <Input value={head.name} onChange={(e) => setShared(ids, "name", e.target.value)} placeholder="Nama barang" />
                 </Field>
               </div>
-              <Button size="sm" variant="ghost" disabled={pending} onClick={() => deleteGroup(g)} className="text-destructive" aria-label="Hapus produk">
+              <SubmitButton loading={!!pending} size="sm" variant="ghost" disabled={pending} onClick={() => deleteGroup(g)} className="text-destructive" aria-label="Hapus produk">
                 <Trash2 className="mr-1 h-4 w-4" /> Hapus produk
-              </Button>
+              </SubmitButton>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Field label="Merek">
@@ -516,16 +517,16 @@ function DraftBatch({ batchId, items }: { batchId: string; items: Item[] }) {
                     <Input type="number" className="w-16" value={row.qty} onChange={(e) => setSize(row.id, "qty", e.target.value)} placeholder="Qty" />
                     <RupiahInput symbol={currency === "IDR" ? "Rp " : "S$ "} inputMode="decimal" value={fmtDec(row.discount)} onChange={(e) => setSize(row.id, "discount", parseDec(e.target.value))} placeholder="0" />
                     <Input value={row.sku} onChange={(e) => setSize(row.id, "sku", e.target.value)} placeholder="SKU" />
-                    <Button size="icon" variant="ghost" disabled={pending} onClick={() => deleteSize(row.id)} aria-label="Hapus ukuran">
+                    <SubmitButton loading={!!pending} size="icon" variant="ghost" disabled={pending} onClick={() => deleteSize(row.id)} aria-label="Hapus ukuran">
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </SubmitButton>
                   </div>
                   <p className="pl-1 text-12 text-muted-foreground">Total Harga: {money(rowTotal(row), currency)}</p>
                 </div>
               ))}
-              <Button size="sm" variant="ghost" disabled={pending} onClick={() => addSize(head)}>
+              <SubmitButton loading={!!pending} size="sm" variant="ghost" disabled={pending} onClick={() => addSize(head)}>
                 <Plus className="mr-1 h-4 w-4" /> Tambah ukuran
-              </Button>
+              </SubmitButton>
             </div>
 
             {currency === "IDR" && (
@@ -533,15 +534,15 @@ function DraftBatch({ batchId, items }: { batchId: string; items: Item[] }) {
                 Harga jual/unit (net ×135%×115%, bulat 5rb): Rp {rupiah.format(computeSellPrice(groupNet > 0 && totalQty > 0 ? Math.round(groupNet / totalQty) : 0))}
               </p>
             )}
-            <Button size="sm" variant="secondary" className="w-full" disabled={pending} onClick={() => saveGroup(g)}>
+            <SubmitButton loading={!!pending} size="sm" variant="secondary" className="w-full" disabled={pending} onClick={() => saveGroup(g)}>
               Simpan & Kirim ke QC
-            </Button>
+            </SubmitButton>
           </div>
         );
       })}
-      <Button variant="outline" className="w-full border-dashed" disabled={pending} onClick={addProduct}>
+      <SubmitButton loading={!!pending} variant="outline" className="w-full border-dashed" disabled={pending} onClick={addProduct}>
         <Plus className="mr-1 h-4 w-4" /> Tambah produk
-      </Button>
+      </SubmitButton>
     </div>
   );
 }

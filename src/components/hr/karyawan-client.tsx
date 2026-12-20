@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/select";
 import { ROLE_PILIHAN, ROLE_LABELS, roleCls, type RoleCode } from "@/lib/roles";
 import { createEmployee, updateEmployee, setEmployeeActive, deleteEmployee } from "@/server/actions/employees";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = {
   id: string;
@@ -147,7 +148,7 @@ export function KaryawanClient({
               <Button variant="secondary" size="sm" className="flex-1" onClick={() => openEdit(u)}>
                 <Pencil className="h-4 w-4" /> Edit
               </Button>
-              <Button
+              <SubmitButton loading={!!pending}
                 variant="outline"
                 size="sm"
                 className="flex-1"
@@ -155,10 +156,10 @@ export function KaryawanClient({
                 onClick={() => toggleActive(u)}
               >
                 {u.isActive ? "Nonaktifkan" : "Aktifkan"}
-              </Button>
-              <Button variant="outline" size="sm" disabled={pending} onClick={() => hapus(u)}>
+              </SubmitButton>
+              <SubmitButton loading={!!pending} variant="outline" size="sm" disabled={pending} onClick={() => hapus(u)}>
                 <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
+              </SubmitButton>
             </div>
           </div>
         ))}
@@ -215,17 +216,17 @@ export function KaryawanClient({
                     <Button variant="ghost" size="icon" onClick={() => openEdit(u)}>
                       <Pencil className="h-4 w-4" />
                     </Button>
-                    <Button
+                    <SubmitButton loading={!!pending}
                       variant="ghost"
                       size="sm"
                       disabled={pending}
                       onClick={() => toggleActive(u)}
                     >
                       {u.isActive ? "Nonaktifkan" : "Aktifkan"}
-                    </Button>
-                    <Button variant="ghost" size="icon" disabled={pending} onClick={() => hapus(u)}>
+                    </SubmitButton>
+                    <SubmitButton loading={!!pending} variant="ghost" size="icon" disabled={pending} onClick={() => hapus(u)}>
                       <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
+                    </SubmitButton>
                   </div>
                 </TableCell>
               </TableRow>
@@ -372,9 +373,9 @@ function EmployeeDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button onClick={submit} disabled={pending}>
-            {pending ? "Menyimpan…" : "Simpan"}
-          </Button>
+          <SubmitButton loading={!!pending} onClick={submit} disabled={pending}>
+            {"Simpan"}
+          </SubmitButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

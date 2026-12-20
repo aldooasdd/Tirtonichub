@@ -10,6 +10,7 @@ import { REPORT_CATEGORIES, REPORT_LABEL } from "@/lib/sales-report";
 import type { SalesItem, SalesPayment } from "@/server/n8n-sales";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type SalesRow = {
   id: string;
@@ -116,7 +117,7 @@ function HistoryRow({ r, canViewAll }: { r: SalesRow; canViewAll: boolean }) {
           />
           {err && <p className="text-11 text-red-500">{err}</p>}
           <div className="flex gap-2">
-            <Button size="sm" disabled={busy} onClick={kirim}>{busy ? "Mengirim…" : "Kirim report"}</Button>
+            <SubmitButton loading={!!busy} gagal={!!err} size="sm" disabled={busy} onClick={kirim}>Kirim report</SubmitButton>
             <Button size="sm" variant="outline" disabled={busy} onClick={() => setOpen(false)}>Batal</Button>
           </div>
         </div>
@@ -345,9 +346,9 @@ export function SalesClient({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={submit}>
-              {busy ? "Menyimpan…" : online ? "Kirim ke Admin" : "Kirim ke Cabang"}
-            </Button>
+            <SubmitButton loading={!!busy} disabled={busy} onClick={submit}>
+              {online ? "Kirim ke Admin" : "Kirim ke Cabang"}
+            </SubmitButton>
             <Button variant="outline" disabled={busy} onClick={reset}>Batal</Button>
           </div>
         </div>

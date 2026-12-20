@@ -22,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { createBranch, updateBranch, deleteBranch } from "@/server/actions/branches";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = {
   id: string;
@@ -89,14 +90,14 @@ export function CabangClient({ branches }: { branches: Row[] }) {
               >
                 <Pencil className="h-4 w-4" /> Edit
               </Button>
-              <Button
+              <SubmitButton loading={!!pending}
                 variant="outline"
                 size="sm"
                 disabled={pending}
                 onClick={() => remove(b)}
               >
                 <Trash2 className="h-4 w-4" />
-              </Button>
+              </SubmitButton>
             </div>
           </div>
         ))}
@@ -138,14 +139,14 @@ export function CabangClient({ branches }: { branches: Row[] }) {
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
-                    <Button
+                    <SubmitButton loading={!!pending}
                       variant="ghost"
                       size="icon"
                       disabled={pending}
                       onClick={() => remove(b)}
                     >
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </SubmitButton>
                   </div>
                 </TableCell>
               </TableRow>
@@ -232,9 +233,9 @@ function CabangDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button onClick={submit} disabled={pending}>
-            {pending ? "Menyimpan…" : "Simpan"}
-          </Button>
+          <SubmitButton loading={!!pending} onClick={submit} disabled={pending}>
+            {"Simpan"}
+          </SubmitButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

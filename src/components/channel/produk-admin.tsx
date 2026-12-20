@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { renameProduct, restoreProduct, trashProduct } from "@/server/actions/produk-master";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Judul produk + ubah nama, hapus ke Sampah / pulihkan. Hanya di Tirtonichub. */
 export function ProdukAdmin({ platform, itemId, title, deleted }: { platform: string; itemId: string; title: string; deleted: boolean }) {
@@ -36,9 +37,9 @@ export function ProdukAdmin({ platform, itemId, title, deleted }: { platform: st
           }}
         >
           <input value={name} onChange={(e) => setName(e.target.value)} autoFocus aria-label="Nama produk" className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-16" />
-          <button type="submit" disabled={pending || name.trim() === title} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-40">
+          <SubmitButton polos loading={!!pending} type="submit" disabled={pending || name.trim() === title} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-40">
             Simpan
-          </button>
+          </SubmitButton>
           <button type="button" onClick={() => { setEdit(false); setName(title); }} className="h-10 rounded-md border px-3 text-14">
             Batal
           </button>
@@ -53,18 +54,18 @@ export function ProdukAdmin({ platform, itemId, title, deleted }: { platform: st
           </button>
         )}
         {deleted ? (
-          <button type="button" disabled={pending} onClick={() => run(() => restoreProduct(platform, itemId))} className={`${btn} text-emerald-600`}>
+          <SubmitButton polos loading={!!pending} type="button" disabled={pending} onClick={() => run(() => restoreProduct(platform, itemId))} className={`${btn} text-emerald-600`}>
             <RotateCcw className="size-3.5" /> Pulihkan
-          </button>
+          </SubmitButton>
         ) : (
-          <button
+          <SubmitButton polos loading={!!pending}
             type="button"
             disabled={pending}
             onClick={() => confirm("Pindahkan produk ini ke Sampah? Bisa dipulihkan lagi.") && run(() => trashProduct(platform, itemId), () => router.push("/channel/produk"))}
             className={`${btn} text-destructive`}
           >
             <Trash2 className="size-3.5" /> Hapus
-          </button>
+          </SubmitButton>
         )}
       </div>
       {msg && <p className={`text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}

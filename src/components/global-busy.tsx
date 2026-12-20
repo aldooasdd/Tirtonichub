@@ -14,11 +14,14 @@ export function GlobalBusy() {
 
   useEffect(() => {
     let lastInput = 0;
+    let dariTombol = false; // dipicu SubmitButton → tombolnya sendiri sudah beranimasi, overlay tak perlu
     let count = 0;
     let showTimer: ReturnType<typeof setTimeout> | undefined;
     let maxTimer: ReturnType<typeof setTimeout> | undefined;
-    const mark = () => {
+    const mark = (e: Event) => {
       lastInput = Date.now();
+      const el = e.type === "submit" ? (e as SubmitEvent).submitter : e.target;
+      dariTombol = !!(el instanceof Element && el.closest(".tombol-proses"));
     };
     const events = ["pointerdown", "keydown", "change", "submit"] as const;
     for (const e of events) window.addEventListener(e, mark, true);
@@ -45,6 +48,7 @@ export function GlobalBusy() {
         return (
           method !== "GET" &&
           method !== "HEAD" &&
+          !dariTombol &&
           new URL(url, location.href).origin === location.origin &&
           Date.now() - lastInput < USER_WINDOW_MS
         );

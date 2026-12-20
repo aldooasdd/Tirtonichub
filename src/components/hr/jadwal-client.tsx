@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { createSchedule, updateSchedule, deleteSchedule } from "@/server/actions/schedules";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const DAYS = [
   { n: 1, label: "Sen" },
@@ -109,9 +110,9 @@ export function JadwalClient({ schedules }: { schedules: Row[] }) {
               >
                 <Pencil className="h-4 w-4" /> Edit
               </Button>
-              <Button variant="outline" size="sm" disabled={pending} onClick={() => remove(s)}>
+              <SubmitButton loading={!!pending} variant="outline" size="sm" disabled={pending} onClick={() => remove(s)}>
                 <Trash2 className="h-4 w-4" />
-              </Button>
+              </SubmitButton>
             </div>
           </div>
         ))}
@@ -212,9 +213,9 @@ function JadwalDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button onClick={submit} disabled={pending}>
-            {pending ? "Menyimpan…" : "Simpan"}
-          </Button>
+          <SubmitButton loading={!!pending} onClick={submit} disabled={pending}>
+            {"Simpan"}
+          </SubmitButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

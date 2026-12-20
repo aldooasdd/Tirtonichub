@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { benarkanMassal, putusPasangan } from "@/server/actions/wms";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = { kode: string; acc: string; sku: string; hub: string; skor: number; stok: string; img: string | null };
 
@@ -21,7 +22,7 @@ export function CekPasangan({ rows }: { rows: Row[] }) {
   return (
     <div className="space-y-3">
     <div className="flex flex-wrap items-center gap-3 text-14">
-      <button disabled={pending || !n90} onClick={() => start(async () => { setMsg((await benarkanMassal(0.9)).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Benarkan semua mirip ≥90% ({n90})</button>
+      <SubmitButton polos loading={!!pending} disabled={pending || !n90} onClick={() => start(async () => { setMsg((await benarkanMassal(0.9)).message); router.refresh(); })} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Benarkan semua mirip ≥90% ({n90})</SubmitButton>
       {msg && <span className="text-muted-foreground">{msg}</span>}
     </div>
     <div className="divide-y rounded-lg border bg-card text-14">
@@ -47,8 +48,8 @@ export function CekPasangan({ rows }: { rows: Row[] }) {
               <p className="text-12 text-muted-foreground md:w-56">{done[k]}</p>
             ) : (
               <div className="flex gap-2">
-                <button disabled={pending} onClick={() => putus(r, true)} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Benar</button>
-                <button disabled={pending} onClick={() => putus(r, false)} className="h-10 rounded-md border px-4 disabled:opacity-50">Salah</button>
+                <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => putus(r, true)} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Benar</SubmitButton>
+                <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => putus(r, false)} className="h-10 rounded-md border px-4 disabled:opacity-50">Salah</SubmitButton>
               </div>
             )}
           </div>

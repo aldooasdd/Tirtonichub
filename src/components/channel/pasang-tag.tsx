@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Boxes, Keyboard, Minus, Pencil, Plus, Save, ScanLine, X } from "lucide-react";
 import { cariBarang, gantiSku, lookupSku, ownersOf, pairTags, pemakaiSku, simpanStok, type Barang, type SkuInfo } from "@/server/actions/rfid";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 // EPC stiker UHF = hex 24–32 huruf; barcode barang (EAN/UPC/SKU) lebih pendek → dianggap SKU.
 const isTag = (v: string) => /^[0-9A-F]{24,32}$/i.test(v);
@@ -453,8 +454,8 @@ export function PasangTag() {
         <div className="space-y-2 rounded-lg border border-amber-500 bg-amber-500/10 p-3 text-14">
           <p>Barcode <b className="font-mono">{next}</b> terbaca, tapi {drafts.length} tag untuk {sku && namaBarang(sku)} belum disimpan.</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy > 0} onClick={() => lanjut(true)} className={`${btn} bg-primary text-primary-foreground`}>Simpan {nSiap} tag, lalu ganti</button>
-            <button type="button" disabled={busy > 0} onClick={() => lanjut(false)} className={`${btn} border text-destructive`}>Buang, lalu ganti</button>
+            <SubmitButton polos loading={!!busy} type="button" disabled={busy > 0} onClick={() => lanjut(true)} className={`${btn} bg-primary text-primary-foreground`}>Simpan {nSiap} tag, lalu ganti</SubmitButton>
+            <SubmitButton polos loading={!!busy} type="button" disabled={busy > 0} onClick={() => lanjut(false)} className={`${btn} border text-destructive`}>Buang, lalu ganti</SubmitButton>
             <button type="button" onClick={() => putNext(null)} className={`${btn} border`}>Tetap di SKU ini</button>
           </div>
         </div>
@@ -478,12 +479,12 @@ export function PasangTag() {
             </div>
             {sku.name && !edit && (
               <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:justify-end">
-              <button type="button" disabled={busy > 0} onClick={(e) => { e.stopPropagation(); setEditStok(false); setEdit(true); }} className={`${btn} border`}>
+              <SubmitButton polos loading={!!busy} type="button" disabled={busy > 0} onClick={(e) => { e.stopPropagation(); setEditStok(false); setEdit(true); }} className={`${btn} border`}>
                 <Pencil className="size-4" /> Edit barang
-              </button>
-              <button type="button" disabled={busy > 0} onClick={(e) => { e.stopPropagation(); setEditStok(true); }} className={`${btn} border`}>
+              </SubmitButton>
+              <SubmitButton polos loading={!!busy} type="button" disabled={busy > 0} onClick={(e) => { e.stopPropagation(); setEditStok(true); }} className={`${btn} border`}>
                 <Boxes className="size-4" /> Edit stok
-              </button>
+              </SubmitButton>
               </div>
             )}
           </div>
@@ -495,10 +496,10 @@ export function PasangTag() {
           <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-y bg-card px-3 py-2 text-14">
             <span>Terisi <b>{isi}</b>{stok != null ? ` dari ${stok} stok` : ""} · {sku.tagList.length} tersimpan{drafts.length ? ` · ${drafts.length} belum disimpan` : ""}</span>
             <span className="flex gap-2">
-              {drafts.length > 0 && <button type="button" disabled={busy > 0} onClick={() => putDrafts([])} className={`${btn} border`}>Kosongkan</button>}
-              <button type="button" disabled={busy > 0 || nSiap === 0} onClick={klikSimpan} className={`${btn} bg-primary text-primary-foreground`}>
+              {drafts.length > 0 && <SubmitButton polos loading={!!busy} type="button" disabled={busy > 0} onClick={() => putDrafts([])} className={`${btn} border`}>Kosongkan</SubmitButton>}
+              <SubmitButton polos loading={!!busy} type="button" disabled={busy > 0 || nSiap === 0} onClick={klikSimpan} className={`${btn} bg-primary text-primary-foreground`}>
                 <Save className="size-4" /> Simpan{nSiap ? ` (${nSiap})` : ""}
-              </button>
+              </SubmitButton>
             </span>
           </div>
 
@@ -550,7 +551,7 @@ export function PasangTag() {
                               )}
                               {lebih(i)}
                             </td>
-                            <td><button type="button" disabled={busy > 0} onClick={() => hapus(d.epc)} aria-label={`Hapus tag ${d.epc}`} className="p-2 text-muted-foreground"><X className="size-4" /></button></td>
+                            <td><SubmitButton polos loading={!!busy} type="button" disabled={busy > 0} onClick={() => hapus(d.epc)} aria-label={`Hapus tag ${d.epc}`} className="p-2 text-muted-foreground"><X className="size-4" /></SubmitButton></td>
                           </tr>
                         );
                       })}

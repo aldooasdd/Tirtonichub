@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Trash2, Upload } from "lucide-react";
 import { deletePosCampaign, togglePosCampaign, uploadPosCampaign } from "@/server/actions/pos";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Campaign = { id: string; title: string; url: string; isVideo: boolean; branch: string; active: boolean };
 
@@ -91,9 +92,9 @@ export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; b
             {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
           {msg && <p className="text-14 text-destructive">{msg}</p>}
-          <button disabled={!file || pending} onClick={upload} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-50">
-            <Upload className="h-4 w-4" /> {pending ? "Mengunggah…" : "Upload"}
-          </button>
+          <SubmitButton polos loading={!!pending} disabled={!file || pending} onClick={upload} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-50">
+            <Upload className="h-4 w-4" /> {"Upload"}
+          </SubmitButton>
         </div>
         <div className="space-y-1.5">
           <label className="relative block aspect-[16/10] cursor-pointer overflow-hidden rounded-md bg-[#1a1a1a]">

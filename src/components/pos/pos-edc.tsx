@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { posSimpanEdc } from "@/server/actions/pos";
 import { BANK_EDC } from "@/lib/rekening";
 import { KONEKSI_EDC, metodeEdc, type Edc } from "@/lib/edc";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const baru = (): Edc => ({ bank: "BCA", alias: "", koneksi: "LAN", ip: "", manual: true, metode: ["Debit BCA", "Kredit BCA"] });
 const input = "h-9 rounded-sm border bg-background px-2 text-14";
@@ -87,7 +88,7 @@ function Cabang({ id, name, edc }: { id: string; name: string; edc: Edc[] }) {
         </div>
       ))}
       <div className="flex items-center gap-3">
-        <button disabled={pending || !berubah} onClick={simpan} className="h-9 rounded-sm bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-50">Simpan</button>
+        <SubmitButton polos loading={!!pending} disabled={pending || !berubah} onClick={simpan} className="h-9 rounded-sm bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-50">Simpan</SubmitButton>
         {msg && <span className="text-12 text-muted-foreground">{msg}</span>}
       </div>
     </div>

@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { connectShop, demoOff, demoOn, disconnectShop, syncNow } from "@/server/actions/channel";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type ShopCard = {
   platform: string;
@@ -59,24 +59,24 @@ export function ShopPanel({ shops, anyDemo }: { shops: ShopCard[]; anyDemo: bool
             </div>
             <div className="flex flex-wrap gap-2">
               {s.status !== "live" && (
-                <Button size="sm" disabled={pending} onClick={() => run(() => connectShop(s.platform))} title={s.apiReady ? "" : "Kunci API belum diisi di server"}>
+                <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => run(() => connectShop(s.platform))} title={s.apiReady ? "" : "Kunci API belum diisi di server"}>
                   Sambungkan
-                </Button>
+                </SubmitButton>
               )}
               {s.status !== "none" && (
-                <Button size="sm" variant="secondary" disabled={pending} onClick={() => run(() => syncNow(s.platform))}>
+                <SubmitButton loading={!!pending} size="sm" variant="secondary" disabled={pending} onClick={() => run(() => syncNow(s.platform))}>
                   Sinkron sekarang
-                </Button>
+                </SubmitButton>
               )}
               {s.status === "live" && (
-                <Button
+                <SubmitButton loading={!!pending}
                   size="sm"
                   variant="outline"
                   disabled={pending}
                   onClick={() => confirm(`Putuskan ${s.label}? Data order tetap tersimpan.`) && run(() => disconnectShop(s.platform), `${s.label} diputus.`)}
                 >
                   Putuskan
-                </Button>
+                </SubmitButton>
               )}
             </div>
             {!s.apiReady && s.status !== "live" && (
@@ -89,13 +89,13 @@ export function ShopPanel({ shops, anyDemo }: { shops: ShopCard[]; anyDemo: bool
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-3">
         <span className="text-14 text-muted-foreground">Mode Contoh: data toko palsu untuk uji coba fitur (tidak menyentuh toko asli).</span>
         {anyDemo ? (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => run(demoOff, "Data contoh dihapus.")}>
+          <SubmitButton loading={!!pending} size="sm" variant="outline" disabled={pending} onClick={() => run(demoOff, "Data contoh dihapus.")}>
             Hapus data contoh
-          </Button>
+          </SubmitButton>
         ) : (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => run(demoOn, "Toko contoh siap. Coba Sinkron, ubah stok, lihat Settlement Marketplace.")}>
+          <SubmitButton loading={!!pending} size="sm" variant="outline" disabled={pending} onClick={() => run(demoOn, "Toko contoh siap. Coba Sinkron, ubah stok, lihat Settlement Marketplace.")}>
             Mulai Mode Contoh
-          </Button>
+          </SubmitButton>
         )}
       </div>
 

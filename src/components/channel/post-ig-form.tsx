@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { buatPostIg } from "@/server/actions/instagram";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Form posting IG: foto JPG (1–10 = carousel) atau 1 video MP4 (Reels), caption, jadwal opsional (WIB). */
 export function PostIgForm() {
@@ -37,7 +38,7 @@ export function PostIgForm() {
           Jadwal (WIB, kosong = terbit sekarang)
           <input name="jadwal" type="datetime-local" className="h-10 rounded-md border bg-background px-3 text-14 text-foreground" />
         </label>
-        <button disabled={busy} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-40">{busy ? "Mengunggah…" : "Posting"}</button>
+        <SubmitButton polos loading={!!busy} disabled={busy} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-40">Posting</SubmitButton>
       </div>
       {msg && <p role="status" className={`rounded-md px-3 py-2 ${msg.ok ? "bg-emerald-500/10 text-emerald-700" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
     </form>

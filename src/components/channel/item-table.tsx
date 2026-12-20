@@ -11,6 +11,7 @@ import { bolehUbah } from "@/lib/flags";
 const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type ItemRow = { id: string; platform: string; demo: boolean; name: string; sku: string | null; price: number; stock: number; image?: string | null; inactive?: boolean };
 
@@ -85,7 +86,7 @@ export function ItemTable({ rows }: { rows: ItemRow[] }) {
                       {r.name}
                       {r.inactive && <span className="ml-1 text-12 text-muted-foreground">(nonaktif)</span>}
                     </span>
-                    <button
+                    <SubmitButton polos loading={!!pending}
                       type="button"
                       onClick={() => trash(r)}
                       disabled={pending}
@@ -94,7 +95,7 @@ export function ItemTable({ rows }: { rows: ItemRow[] }) {
                       className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
                     >
                       <Trash2 className="size-4" />
-                    </button>
+                    </SubmitButton>
                   </span>
                 </td>
                 <td className="p-3">
@@ -147,14 +148,14 @@ export function ItemTable({ rows }: { rows: ItemRow[] }) {
                   />
                 </td>
                 <td className="p-3">
-                  <button
+                  <SubmitButton polos loading={!!pending}
                     type="button"
                     onClick={() => save(r)}
                     disabled={pending || !changed}
                     className="h-9 rounded-md bg-primary px-3 text-14 font-medium text-primary-foreground disabled:opacity-40"
                   >
                     Simpan
-                  </button>
+                  </SubmitButton>
                   {msg[r.id] && <p className={msg[r.id].ok ? "mt-1 text-12 text-emerald-600" : "mt-1 text-12 text-destructive"}>{msg[r.id].text}</p>}
                 </td>
                 </>
@@ -173,7 +174,7 @@ export function TrashListingButton({ platform, itemId, count }: { platform: stri
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <button
+    <SubmitButton polos loading={!!pending}
       type="button"
       disabled={pending || count === 0}
       onClick={() =>
@@ -186,8 +187,8 @@ export function TrashListingButton({ platform, itemId, count }: { platform: stri
       }
       className="ml-2 inline-flex items-center gap-1 rounded-md border px-2 py-1 align-middle text-14 font-normal text-muted-foreground hover:border-destructive hover:text-destructive disabled:opacity-40"
     >
-      <Trash2 className="size-4" /> {pending ? "Menghapus…" : "Hapus semua"}
-    </button>
+      <Trash2 className="size-4" /> {"Hapus semua"}
+    </SubmitButton>
   );
 }
 
@@ -198,7 +199,7 @@ export function LiveSkuButton({ platform, itemId, count }: { platform: string; i
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   return (
     <span className="inline-flex flex-col gap-1">
-      <button
+      <SubmitButton polos loading={!!pending}
         type="button"
         disabled={pending || count === 0}
         title={count ? `${count} SKU belum terkirim ke Shopee / Tokopedia` : "SKU sudah sama dengan marketplace"}
@@ -212,8 +213,8 @@ export function LiveSkuButton({ platform, itemId, count }: { platform: string; i
         }
         className="inline-flex h-9 w-fit items-center gap-1.5 rounded-md bg-primary px-3 text-14 font-medium text-primary-foreground disabled:opacity-40"
       >
-        <Radio className="size-4" /> {pending ? "Mengirim…" : `Live ke marketplace${count ? ` (${count} SKU)` : ""}`}
-      </button>
+        <Radio className="size-4" /> {`Live ke marketplace${count ? ` (${count} SKU)` : ""}`}
+      </SubmitButton>
       {msg && <span className={`text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</span>}
     </span>
   );

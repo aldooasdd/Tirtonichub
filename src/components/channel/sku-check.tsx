@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Check, FileUp, ScanLine, Send, Undo2, X } from "lucide-react";
 import { confirmSaran, confirmSaranBulk, loadSkuCheckFile, markMissing, pushCheckedSkus, reopenCheck, saveNoSku, saveNoSkuAll, setScannedSku } from "@/server/actions/sku-check";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Res = { ok: boolean; message?: string };
 const toBase64 = (f: File) =>
@@ -61,9 +62,9 @@ export function SkuCheckCard(p: {
       {p.status === "pending" || p.status === "nosku" ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {p.saranUpc && (
-            <button type="button" disabled={pending} onClick={() => run(() => confirmSaran(p.groupKey))} className={`${btn} border-emerald-600 bg-emerald-600 text-white`}>
+            <SubmitButton polos loading={!!pending} type="button" disabled={pending} onClick={() => run(() => confirmSaran(p.groupKey))} className={`${btn} border-emerald-600 bg-emerald-600 text-white`}>
               <Check className="size-4" /> Benar
-            </button>
+            </SubmitButton>
           )}
           <form
             className="flex min-w-[220px] flex-1 items-center gap-2"
@@ -74,18 +75,18 @@ export function SkuCheckCard(p: {
           >
             <ScanLine className="size-4 shrink-0 text-muted-foreground" />
             <input value={scan} onChange={(e) => setScan(e.target.value)} placeholder="Scan barcode / ketik SKU" aria-label="SKU" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 font-mono text-14" />
-            <button type="submit" disabled={pending || !scan.trim()} className={`${btn} border-primary bg-primary text-primary-foreground`}>
-              {pending ? "Menyimpan…" : "Simpan"}
-            </button>
+            <SubmitButton polos loading={!!pending} type="submit" disabled={pending || !scan.trim()} className={`${btn} border-primary bg-primary text-primary-foreground`}>
+              {"Simpan"}
+            </SubmitButton>
           </form>
           {p.status === "pending" && (
-            <button type="button" disabled={pending} onClick={() => run(() => saveNoSku(p.groupKey))} className={btn}>
+            <SubmitButton polos loading={!!pending} type="button" disabled={pending} onClick={() => run(() => saveNoSku(p.groupKey))} className={btn}>
               <Archive className="size-4" /> Simpan tanpa SKU
-            </button>
+            </SubmitButton>
           )}
-          <button type="button" disabled={pending} onClick={() => run(() => markMissing(p.groupKey))} className={`${btn} text-destructive`}>
+          <SubmitButton polos loading={!!pending} type="button" disabled={pending} onClick={() => run(() => markMissing(p.groupKey))} className={`${btn} text-destructive`}>
             <X className="size-4" /> Tidak ada di toko
-          </button>
+          </SubmitButton>
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-12">
@@ -93,9 +94,9 @@ export function SkuCheckCard(p: {
             {p.status === "done" ? <>SKU <span className="font-mono font-semibold">{p.sku}</span></> : "Tidak ada di toko"}
             {p.checkedBy ? ` · dicek ${p.checkedBy}` : ""}
           </span>
-          <button type="button" disabled={pending} onClick={() => run(() => reopenCheck(p.groupKey))} className="inline-flex items-center gap-1 text-muted-foreground disabled:opacity-40">
+          <SubmitButton polos loading={!!pending} type="button" disabled={pending} onClick={() => run(() => reopenCheck(p.groupKey))} className="inline-flex items-center gap-1 text-muted-foreground disabled:opacity-40">
             <Undo2 className="size-3.5" /> Cek ulang
-          </button>
+          </SubmitButton>
         </div>
       )}
       {msg && <p className={`mt-1 text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
@@ -175,14 +176,14 @@ export function SkuCheckNoSkuAll({ count }: { count: number }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {count > 0 && (
-        <button
+        <SubmitButton polos loading={!!pending}
           type="button"
           disabled={pending}
           onClick={() => confirm(`Simpan ${count} barang yang belum dicek tanpa SKU? Barang pindah ke tab Tanpa SKU, SKU bisa diisi nanti.`) && run(() => saveNoSkuAll())}
           className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-14 font-medium disabled:opacity-40"
         >
-          <Archive className="size-4" /> {pending ? "Menyimpan…" : `Simpan semua tanpa SKU (${count})`}
-        </button>
+          <Archive className="size-4" /> {`Simpan semua tanpa SKU (${count})`}
+        </SubmitButton>
       )}
       {msg && <p className={`text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
     </div>
@@ -193,14 +194,14 @@ export function SkuCheckPush({ unpushed }: { unpushed: number }) {
   const { pending, msg, run } = useRun();
   return (
     <div className="flex flex-col items-end gap-1">
-      <button
+      <SubmitButton polos loading={!!pending}
         type="button"
         disabled={pending || unpushed === 0}
         onClick={() => confirm(`Kirim ${unpushed} SKU hasil cek ke Shopee & Tokopedia sekarang?`) && run(() => pushCheckedSkus())}
         className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-40"
       >
-        <Send className="size-4" /> {pending ? "Mengirim…" : `Kirim ke marketplace (${unpushed})`}
-      </button>
+        <Send className="size-4" /> {`Kirim ke marketplace (${unpushed})`}
+      </SubmitButton>
       {msg && <p className={`max-w-xs text-right text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
     </div>
   );

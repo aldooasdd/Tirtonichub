@@ -3,6 +3,7 @@
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { imporHargaPos } from "@/server/actions/pos-harga";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = { sku: string; name: string; price: number; sumber: string; img: string | null };
 export const LABEL_SUMBER: Record<string, { t: string; c: string }> = {
@@ -38,7 +39,7 @@ export function ProdukPos({ rows }: { rows: Row[] }) {
           <p className="text-muted-foreground">Accurate → Persediaan → Barang &amp; Jasa → Ekspor ke Excel. Pilih semua file sekaligus (maks. 1.000 barang per file).</p>
         </div>
         <input type="file" name="file" accept=".xlsx" multiple required className="text-14" />
-        <button disabled={pending} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Memproses…" : "Upload"}</button>
+        <SubmitButton polos loading={!!pending} disabled={pending} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Upload</SubmitButton>
         {msg && <p className={`w-full text-14 ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.message}</p>}
       </form>
 

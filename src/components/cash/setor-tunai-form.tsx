@@ -2,12 +2,12 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { compressImage } from "@/lib/image";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { saveCashDeposit } from "@/server/actions/cash-deposit";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type SetorRow = { id: string; tgl: string; branch: string; by: string; amount: number; photoKey: string };
 type Branch = { id: string; name: string };
@@ -99,9 +99,9 @@ export function SetorTunaiForm({ rows, akun, branches, defaultBranchId }: { rows
             className="block w-full text-14 file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-1.5"
           />
         </label>
-        <Button onClick={submit} disabled={busy} className="w-full">
-          {busy ? "Menyimpan…" : "Simpan Setor Tunai"}
-        </Button>
+        <SubmitButton loading={!!busy} onClick={submit} disabled={busy} className="w-full">
+          {"Simpan Setor Tunai"}
+        </SubmitButton>
         {msg && <p className={msg.ok ? "text-14 text-emerald-600" : "text-14 text-destructive"}>{msg.text}</p>}
       </div>
 

@@ -11,6 +11,7 @@ import { pilihanSumber, sourceLabel, type Rekening } from "@/lib/cashout-source"
 import { scanCashoutNota, saveCashout } from "@/server/actions/cashout";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type CashoutRow = {
   id: string;
@@ -132,9 +133,9 @@ export function CashoutForm({ rows, categories, branches, rekening, defaultBranc
             <Button disabled={busy || !category} onClick={() => fileRef.current?.click()}>
               {busy ? "Memindai…" : "Foto / PDF nota"}
             </Button>
-            <Button variant="outline" disabled={busy || !category} onClick={manual}>
+            <SubmitButton loading={!!busy} variant="outline" disabled={busy || !category} onClick={manual}>
               Input manual
-            </Button>
+            </SubmitButton>
           </div>
         )}
       </div>
@@ -201,9 +202,9 @@ export function CashoutForm({ rows, categories, branches, rekening, defaultBranc
           </Field>
           <p className="text-12 text-muted-foreground">Jenis: {category || "-"}</p>
           <div className="flex flex-wrap gap-2">
-            <Button disabled={busy || !category || !draft.amount || !draft.description.trim() || (draft.source === "KASIR" && !draft.branchId)} onClick={submit}>
-              {busy ? "Menyimpan…" : "Kirim ke Finance"}
-            </Button>
+            <SubmitButton loading={!!busy} disabled={busy || !category || !draft.amount || !draft.description.trim() || (draft.source === "KASIR" && !draft.branchId)} onClick={submit}>
+              {"Kirim ke Finance"}
+            </SubmitButton>
             <Button variant="outline" disabled={busy} onClick={reset}>Batal</Button>
           </div>
         </div>

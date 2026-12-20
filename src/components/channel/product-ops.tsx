@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Power } from "lucide-react";
 import { productSetActive } from "@/server/actions/channel-ops";
 import { PRODUK_KE_MARKETPLACE } from "@/lib/flags";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const btn = "inline-flex h-9 items-center gap-1.5 rounded-md border bg-background px-3 text-14 font-medium hover:bg-muted disabled:opacity-50";
 
@@ -27,9 +28,9 @@ export function ProductOps({ productId, active, variants }: { productId: string;
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         {PRODUK_KE_MARKETPLACE && (
-          <button type="button" onClick={toggle} disabled={pending} className={`${btn} ${active ? "text-destructive" : "text-emerald-600"}`}>
+          <SubmitButton polos loading={!!pending} type="button" onClick={toggle} disabled={pending} className={`${btn} ${active ? "text-destructive" : "text-emerald-600"}`}>
             <Power className="size-4" /> {active ? "Nonaktifkan" : "Aktifkan"}
-          </button>
+          </SubmitButton>
         )}
       </div>
       {msg && <p className={`text-14 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}

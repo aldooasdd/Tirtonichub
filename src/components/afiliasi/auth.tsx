@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Phone, Lock, User, MapPin, Landmark, Hash } from "lucide-react";
 import { daftarAfiliator, masukAfiliator } from "@/server/actions/afiliasi";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 // Sama dengan login Tirtonichub (liquid glass).
 const field = "h-12 w-full rounded-2xl border border-white/15 bg-white/10 pl-11 pr-4 text-white placeholder:text-white/50 outline-none backdrop-blur-xl transition focus:border-white/40 focus:bg-white/15";
@@ -57,7 +58,7 @@ export function MasukAfiliator() {
         <Isian icon={Phone} inputMode="tel" autoComplete="tel" placeholder="Nomor WA (08…)" value={wa} onChange={(e) => setWa(e.target.value)} required />
         <Isian icon={Lock} type="password" autoComplete="current-password" placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} required />
         {msg && <p className="text-14 text-red-300">{msg}</p>}
-        <button className={btn} disabled={pending}>{pending ? "Masuk…" : "Masuk"}</button>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending}>Masuk</SubmitButton>
       </form>
       <p className="mt-4 text-center text-14 text-white/70">
         Belum terdaftar? <Link href="/afiliasi/daftar" className="font-semibold text-white underline">Daftar jadi affiliator</Link>
@@ -96,7 +97,7 @@ export function DaftarAfiliator() {
         <Isian icon={Hash} inputMode="numeric" placeholder="Nomor rekening" value={d.noRekening} onChange={set("noRekening")} required />
         <Isian icon={Lock} type="password" autoComplete="new-password" placeholder="Buat password (min. 8 karakter)" minLength={8} value={d.password} onChange={set("password")} required />
         {msg && !msg.ok && <p className="text-14 text-red-300">{msg.text}</p>}
-        <button className={btn} disabled={pending}>{pending ? "Mengirim…" : "Daftar"}</button>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending}>Daftar</SubmitButton>
       </form>
       <p className="mt-4 text-center text-14 text-white/70">
         Sudah punya akun? <Link href="/afiliasi" className="font-semibold text-white underline">Masuk</Link>

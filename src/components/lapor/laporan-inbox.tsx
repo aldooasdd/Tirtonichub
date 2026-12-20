@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { resolveReport } from "@/server/actions/reports";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = {
   id: string;
@@ -43,9 +43,9 @@ export function LaporanInbox({ reports }: { reports: Row[] }) {
                 {r.resolved ? (
                   <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-11 font-medium text-emerald-600">Selesai</span>
                 ) : (
-                  <Button size="sm" disabled={busy} onClick={() => done(r.id)} className="shrink-0">
+                  <SubmitButton loading={!!busy} size="sm" disabled={busy} onClick={() => done(r.id)} className="shrink-0">
                     Tandai selesai
-                  </Button>
+                  </SubmitButton>
                 )}
               </div>
               {r.photoKey && (

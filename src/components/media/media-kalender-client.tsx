@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addEvent, updateEvent, deleteEvent, savePcal } from "@/server/actions/media-personal";
 import { PCAL_COLORS } from "@/lib/media/card";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Prod = { date: string; label: string; title: string };
 type Post = { date: string; time: string; label: string; title: string; sched: boolean };
@@ -166,8 +167,8 @@ export function MediaKalenderClient({ data, today }: { data: CalData; today: str
               <Input defaultValue={edit.note ?? ""} onChange={(e) => (edit.note = e.target.value)} />
             </label>
             <div className="flex gap-2">
-              <Button disabled={pending} onClick={() => save(edit)}>Simpan</Button>
-              {edit.id && <Button variant="outline" disabled={pending} onClick={() => remove(edit.id!)}>Hapus</Button>}
+              <SubmitButton loading={!!pending} disabled={pending} onClick={() => save(edit)}>Simpan</SubmitButton>
+              {edit.id && <SubmitButton loading={!!pending} variant="outline" disabled={pending} onClick={() => remove(edit.id!)}>Hapus</SubmitButton>}
               <Button variant="outline" disabled={pending} onClick={() => setEdit(null)}>Batal</Button>
             </div>
           </div>

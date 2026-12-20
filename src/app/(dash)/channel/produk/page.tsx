@@ -11,6 +11,7 @@ import { PRODUK_KE_MARKETPLACE, PRODUK_OFF_MSG } from "@/lib/flags";
 import { PushWebButton } from "@/components/channel/push-web-button";
 import { PilihBar } from "@/components/channel/pilih-bar";
 import { trashPicked } from "@/server/actions/produk-master";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const TAG: Record<string, string> = { SHOPEE: "bg-orange-500/15 text-orange-600", TOKOPEDIA: "bg-emerald-500/15 text-emerald-600", WEBSITE: "bg-sky-500/15 text-sky-600" };
@@ -133,9 +134,9 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
             <option value="lama">Terlama</option>
           </select>
         </label>
-        <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
+        <SubmitButton polos type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
           Terapkan
-        </button>
+        </SubmitButton>
       </form>
 
       {rows.length === 0 ? (

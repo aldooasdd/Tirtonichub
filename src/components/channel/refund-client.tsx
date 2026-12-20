@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { WebOrder, WebRefund } from "@/server/refund-web";
 import { bukaRefund, tutupRefund, setujuiRefund, tolakRefund, selesaiRefund } from "@/server/actions/refund-web";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rp = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const tgl = (s: string | null) => (s ? new Date(s).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–");
@@ -65,10 +65,10 @@ export function RefundClient({ refunds, orders, q, bos, error, beranda = false }
       {bos && r.status !== "PROSES" ? (
         <div className="flex flex-col gap-2 sm:flex-row">
           {note(r.id, "Alasan jika ditolak")}
-          <Button variant="outline" disabled={pending} onClick={() => run(() => tolakRefund(r.id, catatan[r.id] ?? ""))}>Tolak</Button>
-          <Button disabled={pending} onClick={() => run(() => setujuiRefund(r.id), r.otomatis ? `ACC refund ${rp(r.jumlah)}? Dana langsung dikembalikan lewat Midtrans dan tidak bisa dibatalkan.` : `ACC refund ${rp(r.jumlah)}? Setelah ini admin transfer manual ke ${r.tujuanNama} ${r.tujuanNomor}.`)}>
+          <SubmitButton loading={!!pending} variant="outline" disabled={pending} onClick={() => run(() => tolakRefund(r.id, catatan[r.id] ?? ""))}>Tolak</SubmitButton>
+          <SubmitButton loading={!!pending} disabled={pending} onClick={() => run(() => setujuiRefund(r.id), r.otomatis ? `ACC refund ${rp(r.jumlah)}? Dana langsung dikembalikan lewat Midtrans dan tidak bisa dibatalkan.` : `ACC refund ${rp(r.jumlah)}? Setelah ini admin transfer manual ke ${r.tujuanNama} ${r.tujuanNomor}.`)}>
             {r.status === "GAGAL" ? "Coba lagi" : "ACC refund"}
-          </Button>
+          </SubmitButton>
         </div>
       ) : (
         !bos && <p className="text-12 text-muted-foreground">Menunggu ACC Direksi/Admin.</p>
@@ -94,7 +94,7 @@ export function RefundClient({ refunds, orders, q, bos, error, beranda = false }
           <input name="bukti" type="file" accept="image/*,application/pdf" required className="block w-full text-14" />
         </label>
         <Input name="catatan" placeholder="Catatan (opsional)" className="sm:flex-1" />
-        <Button type="submit" disabled={pending}>Sudah ditransfer</Button>
+        <SubmitButton loading={!!pending} type="submit" disabled={pending}>Sudah ditransfer</SubmitButton>
       </form>
     </Kartu>
   ));
@@ -139,7 +139,7 @@ export function RefundClient({ refunds, orders, q, bos, error, beranda = false }
           <h2 className="font-semibold">Tombol refund aktif <span className="tabular-nums text-muted-foreground">{aktif.length}</span></h2>
           {aktif.map((r) => (
             <Kartu key={r.id} r={r}>
-              <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => tutupRefund(r.order.invoice))}>Matikan tombol</Button>
+              <SubmitButton loading={!!pending} size="sm" variant="outline" disabled={pending} onClick={() => run(() => tutupRefund(r.order.invoice))}>Matikan tombol</SubmitButton>
             </Kartu>
           ))}
         </section>
@@ -149,7 +149,7 @@ export function RefundClient({ refunds, orders, q, bos, error, beranda = false }
         <h2 className="font-semibold">Buka refund untuk pesanan</h2>
         <form className="flex gap-2">
           <Input name="q" defaultValue={q} placeholder="Invoice, nama, atau nomor HP pembeli" />
-          <Button type="submit" variant="outline">Cari</Button>
+          <SubmitButton type="submit" variant="outline">Cari</SubmitButton>
         </form>
         {q && !orders.length && !error && <p className="text-14 text-muted-foreground">Tidak ada pesanan lunas yang cocok.</p>}
         <div className="divide-y">
@@ -162,7 +162,7 @@ export function RefundClient({ refunds, orders, q, bos, error, beranda = false }
               {o.refund && o.refund.status !== "DITOLAK" ? (
                 <span className="text-14 text-muted-foreground">{STATUS[o.refund.status] ?? o.refund.status}</span>
               ) : (
-                <Button size="sm" disabled={pending} onClick={() => run(() => bukaRefund(o.invoice))}>Buka refund 3 hari</Button>
+                <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => run(() => bukaRefund(o.invoice))}>Buka refund 3 hari</SubmitButton>
               )}
             </div>
           ))}

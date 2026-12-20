@@ -10,6 +10,7 @@ import { fmtInt } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
 import { CATS } from "@/lib/media/schedule";
 import { DraftRfid } from "@/components/channel/draft-rfid";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -226,17 +227,17 @@ export function QcClient({ items, cabang }: { items: Item[]; cabang: { id: strin
               </div>
             </div>
             <div className="flex gap-2 pt-1">
-              <Button className="flex-1" disabled={pending} onClick={() => act(i, "STOCK")}>
+              <SubmitButton loading={!!pending} className="flex-1" disabled={pending} onClick={() => act(i, "STOCK")}>
                 Loloskan ke Stok
-              </Button>
-              <Button
+              </SubmitButton>
+              <SubmitButton loading={!!pending}
                 variant="outline"
                 className="flex-1"
                 disabled={pending}
                 onClick={() => act(i, "REJECTED")}
               >
                 Tolak
-              </Button>
+              </SubmitButton>
             </div>
           </div>
         ))}

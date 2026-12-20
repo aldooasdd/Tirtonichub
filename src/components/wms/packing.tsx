@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ScanInput } from "./scan-input";
 import { cekPacking } from "@/lib/wms";
 import { simpanPacking } from "@/server/actions/wms";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type OrderPack = { platform: string; orderSn: string; resi: string | null; buyer: string | null; kurir: string | null; packed: boolean; items: { sku: string | null; nama: string; qty: number }[] };
 
@@ -101,7 +102,7 @@ export function CekPacking({ orders, plat }: { orders: OrderPack[]; plat: Record
             </tbody>
           </table>
           <div className="flex flex-wrap items-center gap-2">
-            <button disabled={!beres || busy} onClick={selesai} className="h-11 rounded-md bg-primary px-5 text-14 font-semibold text-primary-foreground disabled:opacity-40">Selesai, cocok</button>
+            <SubmitButton polos loading={!!busy} disabled={!beres || busy} onClick={selesai} className="h-11 rounded-md bg-primary px-5 text-14 font-semibold text-primary-foreground disabled:opacity-40">Selesai, cocok</SubmitButton>
             {!beres && <span className="text-12 text-muted-foreground">Kurang: {hasil.kurang.map((k) => k.sku).join(", ") || "konfirmasi barang tanpa SKU"}</span>}
             <button onClick={() => { setScan({}); setManual(new Set()); setSalah(""); epcs.current = new Set(); }} className="h-11 rounded-md border px-3 text-14">Ulang scan</button>
             {aktif.platform === "SHOPEE" && <a href={`/api/channel/shopee-label?sn=${aktif.orderSn}`} target="_blank" rel="noreferrer" className="h-11 rounded-md border px-3 py-3 text-14">Cetak label Shopee</a>}

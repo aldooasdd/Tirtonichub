@@ -13,6 +13,7 @@ import { BlibliOrderActions } from "@/components/channel/blibli-order-actions";
 import { ShopeeMassShip, ShopeeOrderActions } from "@/components/channel/shopee-order-actions";
 import type { Prisma } from "@/generated/prisma";
 import type { OrderFinance } from "@/server/marketplace/tiktok";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const TONE = { warn: "text-amber-600", ok: "text-emerald-600", bad: "text-destructive", muted: "text-muted-foreground" };
@@ -170,9 +171,9 @@ export default async function ChannelPage({ searchParams }: { searchParams: Prom
             Sampai
             <input type="date" name="sampai" defaultValue={sampai} className={field} />
           </label>
-          <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
+          <SubmitButton polos type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
             Terapkan
-          </button>
+          </SubmitButton>
           {(q || dari || sampai || platform) && (
             <Link href={href({ q: "", dari: "", sampai: "", p: "", hal: "" })} className="h-9 px-2 text-14 leading-9 text-muted-foreground">
               Reset

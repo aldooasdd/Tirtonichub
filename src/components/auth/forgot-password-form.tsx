@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requestPasswordOtp, resetPasswordWithOtp } from "@/server/actions/auth";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function ForgotPasswordForm() {
   const router = useRouter();
@@ -75,9 +75,9 @@ export function ForgotPasswordForm() {
               />
             </div>
             {msg && <p className={`text-14 ${err ? "text-destructive" : "text-white/70"}`}>{msg}</p>}
-            <Button type="submit" className="w-full" disabled={pending}>
-              {pending ? "Mengirim…" : "Kirim OTP"}
-            </Button>
+            <SubmitButton loading={!!pending} gagal={!!err} type="submit" className="w-full" disabled={pending}>
+              {"Kirim OTP"}
+            </SubmitButton>
           </form>
         ) : (
           <form onSubmit={resetPass} className="space-y-4">
@@ -119,9 +119,9 @@ export function ForgotPasswordForm() {
               />
             </div>
             {msg && <p className={`text-14 ${err ? "text-destructive" : "text-white/70"}`}>{msg}</p>}
-            <Button type="submit" className="w-full" disabled={pending}>
-              {pending ? "Menyimpan…" : "Ganti Password"}
-            </Button>
+            <SubmitButton loading={!!pending} gagal={!!err} type="submit" className="w-full" disabled={pending}>
+              {"Ganti Password"}
+            </SubmitButton>
             <p className="text-center text-13 text-white/60">
               <button type="button" onClick={() => { setStep(1); setMsg(null); setErr(false); }} className="underline hover:text-white">
                 Kirim ulang / ganti nomor

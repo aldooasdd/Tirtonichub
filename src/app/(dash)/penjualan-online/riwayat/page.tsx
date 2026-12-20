@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireOnlineSales } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Item = { name: string; qty: number; sku?: string | null };
 type Ch = "online" | "offline";
@@ -181,9 +182,9 @@ export default async function RiwayatPenjualanPage({ searchParams }: { searchPar
             ))}
           </select>
         </label>
-        <button type="submit" className="h-9 rounded-md border bg-card px-3 text-14 font-medium">
+        <SubmitButton polos type="submit" className="h-9 rounded-md border bg-card px-3 text-14 font-medium">
           Terapkan
-        </button>
+        </SubmitButton>
         {(tanggal || cabang) && (
           <Link href={semua ? `?semua=${semua}` : "?"} className="h-9 px-2 text-14 leading-9 text-muted-foreground">
             Reset

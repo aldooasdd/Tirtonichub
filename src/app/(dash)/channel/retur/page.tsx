@@ -6,6 +6,7 @@ import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import { returnList, type ReturnRow } from "@/server/marketplace/shopee-returns";
 import { fmtWIB } from "@/lib/datetime";
 import { RETURN_STATUS } from "@/lib/return-status";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
 const at = (t: number) => (t ? fmtWIB(new Date(t * 1000)) : "-");
@@ -76,7 +77,7 @@ export default async function ReturPage({ searchParams }: { searchParams: Promis
             ))}
           </select>
         </label>
-        <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Tampilkan</button>
+        <SubmitButton polos type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Tampilkan</SubmitButton>
       </form>
       {error && <p className="rounded-md bg-destructive/10 p-3 text-14 text-destructive">{error}</p>}
       <p className="text-14 text-muted-foreground">

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Download } from "lucide-react";
 import { checkIncomeFile, makeIncomeFile } from "@/server/actions/shopee-finance";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Kind = "report" | "weekly" | "monthly";
 const STATUS: Record<number, string> = { 0: "Tidak valid", 1: "Sedang dibuat…", 2: "Siap diunduh", 3: "Sudah diunduh", 4: "Gagal" };
@@ -55,9 +56,9 @@ export function ShopeeReport() {
           Sampai
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={field} />
         </label>
-        <button type="button" onClick={make} disabled={pending || !from || !to} className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-40">
-          {pending ? "Membuat…" : "Buat laporan"}
-        </button>
+        <SubmitButton polos loading={!!pending} type="button" onClick={make} disabled={pending || !from || !to} className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-40">
+          {"Buat laporan"}
+        </SubmitButton>
       </div>
       {msg && <p className="text-14 text-destructive">{msg}</p>}
       {file && (

@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { approveCashout, rejectCashout } from "@/server/actions/cashout";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = {
   id: string;
@@ -55,12 +55,12 @@ export function CashoutApproval({ pending }: { pending: Row[] }) {
             </div>
             <p className="mt-2 text-14">{r.description}</p>
             <div className="mt-3 flex gap-2">
-              <Button className="flex-1" disabled={busy} onClick={() => act(r.id, true)}>
+              <SubmitButton loading={!!busy} className="flex-1" disabled={busy} onClick={() => act(r.id, true)}>
                 Setujui
-              </Button>
-              <Button variant="outline" className="flex-1" disabled={busy} onClick={() => act(r.id, false)}>
+              </SubmitButton>
+              <SubmitButton loading={!!busy} variant="outline" className="flex-1" disabled={busy} onClick={() => act(r.id, false)}>
                 Tolak
-              </Button>
+              </SubmitButton>
             </div>
           </div>
         ))}

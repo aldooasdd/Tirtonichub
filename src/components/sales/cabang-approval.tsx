@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X, Loader2, AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { approveSalesReport, rejectSalesReport, fixSalesReport } from "@/server/actions/sales";
 import { EditNotaModal, type NotaEdit } from "./penjualan-table";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => `Rp ${new Intl.NumberFormat("id-ID").format(n)}`;
 
@@ -135,23 +135,23 @@ export function CabangApproval({
 
                 <div className="flex gap-2">
                   {blocked ? (
-                    <Button size="sm" className="flex-1" disabled={busy || !r.edit} onClick={() => setFixId(r.id)}>
+                    <SubmitButton loading={!!busy} size="sm" className="flex-1" disabled={busy || !r.edit} onClick={() => setFixId(r.id)}>
                       <Check className="h-4 w-4" /> Benarkan & tandai beres
-                    </Button>
+                    </SubmitButton>
                   ) : (
-                    <Button size="sm" className="flex-1" disabled={busy} onClick={() => act(r.id, approveFn)}>
-                      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Setujui
-                    </Button>
+                    <SubmitButton loading={!!busy} size="sm" className="flex-1" disabled={busy} onClick={() => act(r.id, approveFn)}>
+                      {<Check className="h-4 w-4" />} Setujui
+                    </SubmitButton>
                   )}
                   {!r.fixOnly && (
-                    <Button
+                    <SubmitButton loading={!!busy}
                       size="sm"
                       variant="ghost"
                       disabled={busy}
                       onClick={() => act(r.id, rejectFn, "Tolak & hapus nota ini?")}
                     >
                       <X className="h-4 w-4" /> Tolak
-                    </Button>
+                    </SubmitButton>
                   )}
                 </div>
               </div>

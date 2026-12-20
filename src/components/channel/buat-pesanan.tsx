@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { ShoppingBag, X } from "lucide-react";
 import { useKelola } from "@/components/layout/active-role-context";
 import { buatPesananChat, cariProdukWeb, infoPesananChat, type ProdukWeb } from "@/server/actions/inbox";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 type Baris = ProdukWeb & { qty: number; catatanSenar: string };
@@ -125,9 +126,9 @@ function Panel({ threadId, onClose }: { threadId: string; onClose: () => void })
         </div>
         <div className="flex items-center justify-between gap-3 border-t p-4">
           <p className="text-14">Subtotal <b>{rp(subtotal)}</b><span className="block text-12 text-muted-foreground">Ongkir & kode unik dihitung di link</span></p>
-          <button type="button" disabled={pending || !keranjang.length || !nama.trim() || !telepon.trim()} onClick={kirim} className="h-10 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-40">
-            {pending ? "Mengirim…" : "Kirim Link"}
-          </button>
+          <SubmitButton polos loading={!!pending} type="button" disabled={pending || !keranjang.length || !nama.trim() || !telepon.trim()} onClick={kirim} className="h-10 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-40">
+            {"Kirim Link"}
+          </SubmitButton>
         </div>
       </div>
     </div>

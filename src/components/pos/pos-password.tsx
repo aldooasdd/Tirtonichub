@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { clearBranchPosPassword, setBranchPosPassword } from "@/server/actions/pos";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Atur / matikan password kasir satu cabang (di dashboard Tirtonic POS). */
 export function PosPassword({ branchId, active }: { branchId: string; active: boolean }) {
@@ -41,19 +42,19 @@ export function PosPassword({ branchId, active }: { branchId: string; active: bo
           placeholder="Password baru (min. 6)"
           className="h-8 w-44 rounded-sm border px-2 text-14"
         />
-        <button disabled={pending || !pw.trim()} onClick={() => run(() => setBranchPosPassword(branchId, pw))} className="h-8 rounded-sm bg-primary px-3 text-14 font-semibold text-primary-foreground disabled:opacity-50">
+        <SubmitButton polos loading={!!pending} disabled={pending || !pw.trim()} onClick={() => run(() => setBranchPosPassword(branchId, pw))} className="h-8 rounded-sm bg-primary px-3 text-14 font-semibold text-primary-foreground disabled:opacity-50">
           Simpan
-        </button>
+        </SubmitButton>
         <button onClick={() => { setOpen(false); setMsg(null); }} className="h-8 px-2 text-14 text-muted-foreground">Batal</button>
       </span>
       {active && (
-        <button
+        <SubmitButton polos loading={!!pending}
           disabled={pending}
           onClick={() => confirm("Matikan kasir cabang ini? Semua mesin cabang ini akan keluar.") && run(() => clearBranchPosPassword(branchId))}
           className="text-12 text-destructive"
         >
           Matikan kasir cabang ini
-        </button>
+        </SubmitButton>
       )}
       <span className="text-12 text-muted-foreground">Ganti password = semua mesin cabang ini keluar.</span>
       {msg && <span className="text-12 text-destructive">{msg}</span>}

@@ -16,6 +16,7 @@ import {
   type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
   posBukaLaci, posNotaOnline, posNotaOnlineCetak,
 } from "@/server/actions/pos";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type User = { id: string; name: string; role: string };
 type Line = PosProduct & { qty: number; stocks: BranchStock[]; from: string | null; tie: string[] | null; manual: boolean; epcs: string[] }; // epcs = stiker RFID yang di-scan
@@ -825,7 +826,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
         <div className="space-y-3">
           <input autoFocus value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && muat()} placeholder="No. nota (lihat struk)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
           {msg && <p className="text-12 text-destructive">{msg}</p>}
-          <button disabled={!no.trim() || pending} onClick={muat} className="h-11 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Cari nota</button>
+          <SubmitButton polos loading={!!pending} disabled={!no.trim() || pending} onClick={muat} className="h-11 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Cari nota</SubmitButton>
         </div>
       ) : (
         <div className="space-y-3">
@@ -856,7 +857,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
             <b>{rp(refund)}</b>
           </div>
           {msg && <p className="text-12 text-destructive">{msg}</p>}
-          <button disabled={pending || !refund || !alasan.trim()} onClick={kirim} className="h-12 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Kirim ke Stockroom (WA)</button>
+          <SubmitButton polos loading={!!pending} disabled={pending || !refund || !alasan.trim()} onClick={kirim} className="h-12 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Kirim ke Stockroom (WA)</SubmitButton>
         </div>
       )}
     </Modal>
@@ -891,7 +892,7 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
     <Modal title={jenis === "po" ? "Ambil pre-order / pesanan" : "Ambil raket stringing"} onClose={onClose}>
       <div className="mb-3 flex gap-2">
         <input autoFocus value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && cari()} inputMode="tel" placeholder="No. WA pelanggan" className="h-11 min-w-0 flex-1 rounded-md bg-muted px-3 text-14 outline-none" />
-        <button disabled={pending || !no.trim()} onClick={cari} className="h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-40">Cari</button>
+        <SubmitButton polos loading={!!pending} disabled={pending || !no.trim()} onClick={cari} className="h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-40">Cari</SubmitButton>
       </div>
       {msg && <p className={`mb-2 text-12 ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
       {data && !list?.length && <p className="text-14 text-muted-foreground">Tidak ada {jenis === "po" ? "pre-order aktif" : "raket stringing yang belum diambil"} untuk nomor ini.</p>}
@@ -902,7 +903,7 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
               <p className="font-semibold">{o.produk}</p>
               <p className="text-12 text-muted-foreground">{o.sn} · {o.nama} · Tirtonic {o.cabang} · lunas {rp(o.total)}</p>
               <p className="text-12">Pesanan chat · siap diambil</p>
-              <button disabled={pending} onClick={() => serah("order", o.sn)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Serahkan ke pelanggan</button>
+              <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => serah("order", o.sn)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Serahkan ke pelanggan</SubmitButton>
             </div>
           ))}
         {jenis === "po"
@@ -914,7 +915,7 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
                   <p className="text-12 text-muted-foreground">{o.sn} · {o.nama} · total {rp(o.total)} · DP {rp(o.dp)}</p>
                   <p className="text-12">{PO_LABEL[o.status] ?? o.status}{o.status !== "LUNAS" && o.kekurangan ? ` · kekurangan ${rp(o.kekurangan)}` : ""}{!o.tiba ? ` · barang belum tiba${o.estimasi ? ` (${o.estimasi})` : ""}` : ""}</p>
                   {o.status === "WAITING_LUNAS" && <p className="text-12 text-warning">Pelanggan lunasi dulu lewat link pelunasan dari tirtonic.com (WA), baru bisa diserahkan.</p>}
-                  {siap && <button disabled={pending} onClick={() => serah("preorder", o.sn)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Serahkan ke pelanggan</button>}
+                  {siap && <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => serah("preorder", o.sn)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Serahkan ke pelanggan</SubmitButton>}
                 </div>
               );
             })
@@ -923,7 +924,7 @@ function AmbilModal({ jenis, userId, phone, onClose }: { jenis: "po" | "senar"; 
                 <p className="font-semibold">{o.raket ?? "Raket"} · {o.senar ?? "senar"}{o.tension ? ` · ${o.tension}` : ""}</p>
                 <p className="text-12 text-muted-foreground">Kode {o.kode} · {o.nama ?? "—"} · {o.cabang}{o.stringer ? ` · ${o.stringer}` : ""}{o.harga ? ` · ${rp(o.harga)}` : ""}</p>
                 <p className="text-12">{SF_LABEL[o.status] ?? o.status}</p>
-                {o.status === "selesai" && <button disabled={pending} onClick={() => serah("stringing", o.id)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Raket sudah diambil</button>}
+                {o.status === "selesai" && <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => serah("stringing", o.id)} className="mt-2 h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Raket sudah diambil</SubmitButton>}
               </div>
             ))}
       </div>
@@ -1012,7 +1013,7 @@ function CetakModal({ onClose, onPick }: { onClose: () => void; onPick: (s: Stru
                       <div key={k} className="flex justify-between gap-3"><span className="min-w-0 truncate">{fmtQty(l.qty)}× {l.name}</span><span>{rp(nilaiBaris(l.price, l.qty))}</span></div>
                     ))}
                     {detail.discountNote && <p className="mt-1 text-12 text-success">{detail.discountNote}</p>}
-                    <button disabled={pending} onClick={() => onPick(keStruk(detail))} className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary text-14 font-semibold text-primary-foreground"><Printer className="h-4 w-4" /> Cetak ulang struk</button>
+                    <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => onPick(keStruk(detail))} className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary text-14 font-semibold text-primary-foreground"><Printer className="h-4 w-4" /> Cetak ulang struk</SubmitButton>
                   </>
                 )}
               </div>
@@ -1043,13 +1044,13 @@ function ShiftModal({ userId, onClose, onDone }: { userId: string; onClose: () =
           <input autoFocus value={uang ? Number(uang).toLocaleString("id-ID") : ""} onChange={(e) => setUang(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Uang tunai di laci (Rp)" className="h-14 w-full rounded-md border-2 px-3 text-24 font-bold outline-none" />
           <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan (opsional)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
           {msg && <p className="text-12 text-destructive">{msg.text}</p>}
-          <button
+          <SubmitButton polos loading={!!pending}
             disabled={!uang || pending}
             onClick={() => start(async () => { const r = await posTutupShift({ userId, hitung: Number(uang), catatan }); setMsg({ ok: r.ok, text: r.message ?? "" }); })}
             className="h-12 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40"
           >
             Tutup kasir & kirim laporan
-          </button>
+          </SubmitButton>
         </div>
       )}
     </Modal>
@@ -1399,7 +1400,7 @@ function Pay(p: {
         {qr ? (
           <div className="flex flex-col items-center gap-3">
             {!p.qris || p.qris.status === "EXPIRED" ? (
-              <button disabled={p.pending} onClick={p.onQris} className="h-14 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground disabled:opacity-40">{p.pending ? "Membuat QRIS…" : "Tampilkan QRIS"}</button>
+              <SubmitButton polos loading={!!(p.pending)} disabled={p.pending} onClick={p.onQris} className="h-14 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground disabled:opacity-40">Tampilkan QRIS</SubmitButton>
             ) : (
               <>
                 <QrisView url={p.qris.url} />
@@ -1423,7 +1424,7 @@ function Pay(p: {
                   </div>
                   {r.method === "QRIS" && (
                     !r.qris || r.qris.status === "EXPIRED" ? (
-                      <button disabled={p.pending || !r.amount} onClick={() => p.onQrisBaris(i)} className="h-11 rounded-md bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-40">{p.pending ? "Membuat QRIS…" : "Tampilkan QRIS"}</button>
+                      <SubmitButton polos loading={!!(p.pending)} disabled={p.pending || !r.amount} onClick={() => p.onQrisBaris(i)} className="h-11 rounded-md bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-40">Tampilkan QRIS</SubmitButton>
                     ) : r.qris.status === "PAID" ? (
                       <p className="text-14 font-semibold text-success">QRIS {rp(r.qris.amount)} lunas</p>
                     ) : (

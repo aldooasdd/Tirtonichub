@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { saveSettings } from "@/server/actions/media-settings";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type JobRow = { type: string; label: string; prod: string; tal: string; edit: string };
 const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -89,7 +89,7 @@ export function MediaPanduanClient({ settings, jobdesk, full }: { settings: { id
             </div>
           </section>
 
-          <Button disabled={pending} onClick={save}>Simpan pengaturan</Button>
+          <SubmitButton loading={!!pending} disabled={pending} onClick={save}>Simpan pengaturan</SubmitButton>
         </>
       ) : (
         <p className="text-14 text-muted-foreground">Pengaturan hanya bisa diubah admin penuh.</p>

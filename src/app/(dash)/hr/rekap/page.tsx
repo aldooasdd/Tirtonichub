@@ -5,7 +5,7 @@ import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
 import { dailyRekap, monthlyRekap } from "@/server/attendance/rekap";
 import { fileUrl } from "@/server/storage";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const STATUS_LABEL: Record<string, string> = {
   ON_TIME: "Tepat waktu",
@@ -75,9 +75,9 @@ export default async function RekapPage({
             ))}
           </select>
         </label>
-        <Button type="submit">Terapkan</Button>
+        <SubmitButton type="submit">Terapkan</SubmitButton>
         {/* Export memakai isian form saat ini, jadi tidak perlu klik Terapkan dulu. */}
-        <Button type="submit" variant="secondary" formAction="/hr/rekap/export">Export Excel</Button>
+        <SubmitButton type="submit" variant="secondary" formAction="/hr/rekap/export">Export Excel</SubmitButton>
       </form>
 
       {view === "harian" ? (

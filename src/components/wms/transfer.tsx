@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { ScanInput } from "./scan-input";
 import { batalTransfer, buatTransfer, kirimTransfer, terimaTransfer } from "@/server/actions/wms";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Cabang = { id: string; label: string };
 type Baris = { sku: string; nama: string; qty: number; stok: Record<string, number> };
@@ -65,8 +66,8 @@ export function TransferBaru({ cabang }: { cabang: Cabang[] }) {
       {lebih.length > 0 && <p className="text-12 text-warning">{lebih.length} barang melebihi stok sistem cabang asal. Tetap bisa dikirim (stok sistem jadi 0), cek fisiknya dulu.</p>}
       {msg && <p className={`text-14 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
       <div className="flex flex-wrap gap-2">
-        <button disabled={busy || !rows.length || dari === ke} onClick={() => simpan(true)} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Kirim sekarang</button>
-        <button disabled={busy || !rows.length || dari === ke} onClick={() => simpan(false)} className="h-10 rounded-md border px-4 text-14 font-medium disabled:opacity-50">Simpan draft</button>
+        <SubmitButton polos loading={!!busy} disabled={busy || !rows.length || dari === ke} onClick={() => simpan(true)} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Kirim sekarang</SubmitButton>
+        <SubmitButton polos loading={!!busy} disabled={busy || !rows.length || dari === ke} onClick={() => simpan(false)} className="h-10 rounded-md border px-4 text-14 font-medium disabled:opacity-50">Simpan draft</SubmitButton>
         {dari === ke && <span className="self-center text-12 text-destructive">Asal & tujuan harus beda.</span>}
       </div>
     </div>
@@ -81,8 +82,8 @@ export function AksiDraft({ id }: { id: string }) {
   const run = (f: (id: string) => Promise<{ ok: boolean; message: string }>) => start(async () => { const r = await f(id); setMsg(r.message); router.refresh(); });
   return (
     <div className="flex flex-wrap items-center gap-2 print:hidden">
-      <button disabled={busy} onClick={() => run(kirimTransfer)} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Kirim (potong stok asal)</button>
-      <button disabled={busy} onClick={() => run(batalTransfer)} className="h-10 rounded-md border px-4 text-14 disabled:opacity-50">Batalkan</button>
+      <SubmitButton polos loading={!!busy} disabled={busy} onClick={() => run(kirimTransfer)} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Kirim (potong stok asal)</SubmitButton>
+      <SubmitButton polos loading={!!busy} disabled={busy} onClick={() => run(batalTransfer)} className="h-10 rounded-md border px-4 text-14 disabled:opacity-50">Batalkan</SubmitButton>
       {msg && <span className="text-14">{msg}</span>}
     </div>
   );
@@ -126,7 +127,7 @@ export function TerimaTransfer({ id, items }: { id: string; items: { id: string;
       </table>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setQty(Object.fromEntries(items.map((i) => [i.id, i.qtyKirim])))} className="h-10 rounded-md border px-4 text-14">Isi semua sesuai kiriman</button>
-        <button disabled={busy} onClick={konfirmasi} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Konfirmasi terima</button>
+        <SubmitButton polos loading={!!busy} disabled={busy} onClick={konfirmasi} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">Konfirmasi terima</SubmitButton>
       </div>
       {msg && <p className={`text-14 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
     </div>

@@ -3,6 +3,7 @@ import { requireFinance } from "@/server/auth/rbac";
 import { awalWib, ringkas, transaksi, type Trx } from "@/server/penjualan-bersih";
 import { BulananChart } from "@/components/finance/bulanan-chart";
 import { fmtWIB } from "@/lib/datetime";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rp = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -59,7 +60,7 @@ export default async function MonthlySalesPage({ searchParams }: { searchParams:
         </div>
         <form method="get" className="flex flex-wrap items-end gap-2">
           <input type="month" name="bulan" defaultValue={bulan} className="h-9 rounded-lg border bg-card px-2 text-14" />
-          <button type="submit" className="h-9 rounded-lg border bg-card px-3 text-14 font-medium transition-colors hover:bg-muted">Terapkan</button>
+          <SubmitButton polos type="submit" className="h-9 rounded-lg border bg-card px-3 text-14 font-medium transition-colors hover:bg-muted">Terapkan</SubmitButton>
           <a href={`/api/finance/bulanan?bulan=${bulan}`} className="inline-flex h-9 items-center rounded-lg border bg-card px-3 text-14 font-medium transition-colors hover:bg-muted">Unduh CSV</a>
         </form>
       </div>

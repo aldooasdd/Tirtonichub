@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateOwnProfile } from "@/server/actions/profile";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 // Field tema ditunda (fokus light). Tambahkan lagi saat dark diaktifkan.
 export function ProfilForm({
@@ -49,9 +49,9 @@ export function ProfilForm({
           <Textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={280} />
         </div>
         {msg && <p className="text-14 text-muted-foreground">{msg}</p>}
-        <Button onClick={submit} disabled={pending}>
-          {pending ? "Menyimpan…" : "Simpan"}
-        </Button>
+        <SubmitButton loading={!!pending} onClick={submit} disabled={pending}>
+          {"Simpan"}
+        </SubmitButton>
       </div>
     </section>
   );

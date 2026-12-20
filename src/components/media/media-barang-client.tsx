@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CATLBL, GENDERS, GENDER_CATS, LOUIS, tierLbl } from "@/lib/media/schedule";
 import { updateItemMeta, scheduleItem, deleteItem } from "@/server/actions/media-items";
 import type { MediaTier } from "@/generated/prisma";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Item = {
   id: string;
@@ -151,9 +151,9 @@ export function MediaBarangClient({ items, canManage, full }: { items: Item[]; c
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button disabled={pending} onClick={() => save(i, true)}>Jadwalkan konten</Button>
-                  <Button variant="outline" disabled={pending} onClick={() => save(i, false)}>Simpan</Button>
-                  <Button variant="outline" disabled={pending} onClick={() => remove(i)}>Hapus</Button>
+                  <SubmitButton loading={!!pending} disabled={pending} onClick={() => save(i, true)}>Jadwalkan konten</SubmitButton>
+                  <SubmitButton loading={!!pending} variant="outline" disabled={pending} onClick={() => save(i, false)}>Simpan</SubmitButton>
+                  <SubmitButton loading={!!pending} variant="outline" disabled={pending} onClick={() => remove(i)}>Hapus</SubmitButton>
                 </div>
               </>
             ) : (

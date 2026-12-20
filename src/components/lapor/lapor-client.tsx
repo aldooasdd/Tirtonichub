@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { compressImage } from "@/lib/image";
 import { submitReport } from "@/server/actions/reports";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((res, rej) => {
@@ -72,9 +73,9 @@ export function LaporClient() {
         </div>
 
         {msg && <p className="text-12 text-muted-foreground">{msg}</p>}
-        <Button disabled={busy || !message.trim()} onClick={submit}>
-          {busy ? "Mengirim…" : "Kirim ke Admin"}
-        </Button>
+        <SubmitButton loading={!!busy} disabled={busy || !message.trim()} onClick={submit}>
+          {"Kirim ke Admin"}
+        </SubmitButton>
       </div>
     </div>
   );

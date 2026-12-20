@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ajukanLembur, ajukanReimburse, batalKlaim, kegiatanTanggal, reviewLembur } from "@/server/actions/klaim";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type KlaimRow = { id: string; nama?: string; jenis: string; tanggal: string; jam: number | null; jumlah: number | null; ket: string; kegiatan: string | null; status: string; catatan: string | null };
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
@@ -108,7 +108,7 @@ export function KlaimPanel({ milik, antrean }: { milik: KlaimRow[]; antrean: Kla
           {jenis === "LEMBUR" ? "Keterangan" : "Keperluan"}
           <Input value={ket} onChange={(e) => setKet(e.target.value)} className="mt-1" />
         </label>
-        <Button disabled={pending || (jenis === "LEMBUR" && !kegiatan?.length)} onClick={kirim}>{jenis === "LEMBUR" ? "Ajukan lembur" : "Ajukan reimbursement"}</Button>
+        <SubmitButton loading={!!pending} disabled={pending || (jenis === "LEMBUR" && !kegiatan?.length)} onClick={kirim}>{jenis === "LEMBUR" ? "Ajukan lembur" : "Ajukan reimbursement"}</SubmitButton>
         <p className="text-12 text-muted-foreground">{jenis === "LEMBUR" ? "Disetujui Kepala Cabang, lalu otomatis masuk slip gaji" : "Disetujui Finance, lalu dibayar ke rekeningmu"}</p>
       </section>
 
@@ -124,8 +124,8 @@ export function KlaimPanel({ milik, antrean }: { milik: KlaimRow[]; antrean: Kla
                     <p className="text-12 text-muted-foreground">{k.kegiatan}{k.ket !== "-" ? ` · ${k.ket}` : ""}</p>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" disabled={pending} onClick={() => jalan(() => reviewLembur(k.id, true))}>Setujui</Button>
-                    <Button size="sm" variant="ghost" disabled={pending} onClick={() => { const c = prompt("Alasan ditolak?"); if (c !== null) jalan(() => reviewLembur(k.id, false, c)); }}>Tolak</Button>
+                    <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => jalan(() => reviewLembur(k.id, true))}>Setujui</SubmitButton>
+                    <SubmitButton loading={!!pending} size="sm" variant="ghost" disabled={pending} onClick={() => { const c = prompt("Alasan ditolak?"); if (c !== null) jalan(() => reviewLembur(k.id, false, c)); }}>Tolak</SubmitButton>
                   </div>
                 </li>
               ))}

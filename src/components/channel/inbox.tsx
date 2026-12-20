@@ -6,6 +6,7 @@ import { ChevronDown, Forward, ImagePlus, Package, Reply, Send, Smile, X } from 
 import { balasChat, cariChatTujuan, cariProdukInbox, kirimProduk, simpanCatatan, tandaiDibaca, teruskanPesan } from "@/server/actions/inbox";
 import { sendChat, sendChatImage } from "@/server/actions/marketplace-chat";
 import type { ProdukChat } from "@/server/inbox-satu";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 // ponytail: daftar emoji tetap (teks biasa, aman untuk WA/IG/Shopee/Tokopedia); pakai library picker kalau butuh pencarian.
 const EMOJI = "😊 😀 😁 😄 🤗 🙏 👍 👌 👏 🙌 💪 ✨ 🎾 🏆 🔥 ❤️ 💯 ✅ 📦 🚚 🛍️ 🎁 💰 🤔 😅 😂 🥰 😍 😉 🙂 😔 😢 😮 👋 🤝 ⏰ 📍 ☺️ 🙏🏻 😁🙌".split(" ");
@@ -62,10 +63,10 @@ export function AksiPesan({ id, text, balas, kiri }: { id: string; text: string;
             <span className="block min-h-0 flex-1 overflow-y-auto">
               {hasil.length === 0 && <span className="block p-3 text-12 text-muted-foreground">Chat tidak ditemukan.</span>}
               {hasil.map((h) => (
-                <button key={h.id} type="button" disabled={busy} onClick={() => kirim(h)} className="block w-full border-b px-3 py-2 text-left text-14 hover:bg-muted disabled:opacity-40">
+                <SubmitButton polos loading={!!busy} key={h.id} type="button" disabled={busy} onClick={() => kirim(h)} className="block w-full border-b px-3 py-2 text-left text-14 hover:bg-muted disabled:opacity-40">
                   <span className="block truncate font-medium">{h.name}</span>
                   <span className="block truncate text-12 text-muted-foreground">{h.sub}</span>
-                </button>
+                </SubmitButton>
               ))}
             </span>
             {msg && <span role="status" className={`block p-2 text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.t}</span>}
@@ -192,9 +193,9 @@ export function Composer({ target, toId, nama, kanal, templates, info }: { targe
                   <p className="truncate text-12 text-muted-foreground">{p.stok}</p>
                 </div>
                 <div className="col-span-2 flex flex-wrap justify-end gap-1 sm:col-span-1">
-                  <button type="button" disabled={busy} onClick={() => produk(p.key, "foto")} className="h-8 rounded-md bg-primary px-2 text-12 font-semibold text-primary-foreground disabled:opacity-40">{kanal === "TOKOPEDIA" ? "Kartu produk" : kanal === "SHOPEE" ? "Kirim info" : "Kirim foto"}</button>
-                  <button type="button" disabled={busy} onClick={() => produk(p.key, "harga")} className="h-8 rounded-md border px-2 text-12 font-semibold disabled:opacity-40">Kirim harga</button>
-                  {kanal !== "TOKOPEDIA" && <button type="button" disabled={busy} onClick={() => produk(p.key, "link")} className="h-8 rounded-md border px-2 text-12 font-semibold disabled:opacity-40">Link</button>}
+                  <SubmitButton polos loading={!!busy} type="button" disabled={busy} onClick={() => produk(p.key, "foto")} className="h-8 rounded-md bg-primary px-2 text-12 font-semibold text-primary-foreground disabled:opacity-40">{kanal === "TOKOPEDIA" ? "Kartu produk" : kanal === "SHOPEE" ? "Kirim info" : "Kirim foto"}</SubmitButton>
+                  <SubmitButton polos loading={!!busy} type="button" disabled={busy} onClick={() => produk(p.key, "harga")} className="h-8 rounded-md border px-2 text-12 font-semibold disabled:opacity-40">Kirim harga</SubmitButton>
+                  {kanal !== "TOKOPEDIA" && <SubmitButton polos loading={!!busy} type="button" disabled={busy} onClick={() => produk(p.key, "link")} className="h-8 rounded-md border px-2 text-12 font-semibold disabled:opacity-40">Link</SubmitButton>}
                 </div>
               </div>
             ))}
@@ -240,9 +241,9 @@ export function Composer({ target, toId, nama, kanal, templates, info }: { targe
           placeholder="Ketik balasan… atau / untuk produk (Enter kirim, Shift+Enter baris baru)"
           className="min-h-10 flex-1 resize-none rounded-md border bg-background px-3 py-2 text-14"
         />
-        <button type="button" onClick={kirim} disabled={busy || (!text.trim() && !foto)} aria-label="Kirim" className="flex h-10 items-center rounded-md bg-primary px-4 text-primary-foreground disabled:opacity-40">
+        <SubmitButton polos loading={!!busy} type="button" onClick={kirim} disabled={busy || (!text.trim() && !foto)} aria-label="Kirim" className="flex h-10 items-center rounded-md bg-primary px-4 text-primary-foreground disabled:opacity-40">
           <Send className="size-4" />
-        </button>
+        </SubmitButton>
       </div>
       {msg && <p role="status" className={`text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.t}</p>}
       {info && <p className="text-12 text-muted-foreground">{info}</p>}
@@ -258,9 +259,9 @@ export function Catatan({ k, teks }: { k: string; teks: string }) {
   return (
     <div className="space-y-1">
       <textarea value={v} onChange={(e) => { setV(e.target.value); setOk(false); }} rows={4} placeholder="Mis. suka raket kontrol, grip 2, ambil di Jogja" className="w-full resize-none rounded-md border bg-background px-2 py-1.5 text-12" />
-      <button type="button" disabled={busy || v === teks} onClick={() => start(async () => { await simpanCatatan(k, v); setOk(true); })} className="h-8 rounded-md border px-3 text-12 font-semibold disabled:opacity-40">
+      <SubmitButton polos loading={!!busy} type="button" disabled={busy || v === teks} onClick={() => start(async () => { await simpanCatatan(k, v); setOk(true); })} className="h-8 rounded-md border px-3 text-12 font-semibold disabled:opacity-40">
         {ok ? "Tersimpan" : "Simpan catatan"}
-      </button>
+      </SubmitButton>
     </div>
   );
 }

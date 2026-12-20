@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { REQ_TYPE_LABEL } from "@/lib/request-labels";
 import { reviewRequest } from "@/server/actions/requests";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = {
   id: string;
@@ -71,21 +71,21 @@ export function ApprovalClient({ requests }: { requests: Row[] }) {
               onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
             />
             <div className="mt-3 flex gap-2">
-              <Button
+              <SubmitButton loading={!!pending}
                 className="flex-1"
                 disabled={pending || (!!r.swap && !r.swap.approved)}
                 onClick={() => act(r.id, "APPROVED")}
               >
                 Setujui
-              </Button>
-              <Button
+              </SubmitButton>
+              <SubmitButton loading={!!pending}
                 variant="outline"
                 className="flex-1"
                 disabled={pending}
                 onClick={() => act(r.id, "REJECTED")}
               >
                 Tolak
-              </Button>
+              </SubmitButton>
             </div>
           </div>
         ))}

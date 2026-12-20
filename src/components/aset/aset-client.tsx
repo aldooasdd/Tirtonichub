@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { pindahAset, simpanAset, type AsetInput } from "@/server/actions/aset";
 import { JENIS_ASET, PROFIL_BAWAAN, STATUS_ASET } from "@/lib/mesin-senar";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Aset = AsetInput & { id: string; branchId: string | null; counter: { nilai: number; tanggal: string } | null };
 type Branch = { id: string; name: string };
@@ -90,7 +91,7 @@ function FormAset({ a, branches, tutup }: { a: AsetInput; branches: Branch[]; tu
       <L t="Catatan"><input value={v.catatan ?? ""} onChange={(e) => set({ catatan: e.target.value })} className={field} /></L>
       {msg && <p className="text-12 text-destructive">{msg}</p>}
       <div className="flex gap-2">
-        <Button disabled={busy} onClick={simpan}>{busy ? "Menyimpan…" : "Simpan"}</Button>
+        <SubmitButton loading={!!busy} disabled={busy} onClick={simpan}>Simpan</SubmitButton>
         <Button variant="outline" onClick={tutup}>Batal</Button>
       </div>
     </div>

@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { REQ_TYPE_LABEL, REQ_STATUS_LABEL, statusBadgeVariant } from "@/lib/request-labels";
 import { createRequest, cancelRequest, respondRequest } from "@/server/actions/requests";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Emp = { id: string; fullName: string };
 type Incoming = { id: string; requester: string; label: string; date: string; reason: string };
@@ -91,12 +92,12 @@ export function PengajuanClient({
               </p>
               <p className="text-13 text-muted-foreground">{it.reason}</p>
               <div className="mt-2 flex gap-2">
-                <Button size="sm" disabled={pending} onClick={() => respond(it.id, true)}>
+                <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => respond(it.id, true)}>
                   Setuju
-                </Button>
-                <Button size="sm" variant="outline" disabled={pending} onClick={() => respond(it.id, false)}>
+                </SubmitButton>
+                <SubmitButton loading={!!pending} size="sm" variant="outline" disabled={pending} onClick={() => respond(it.id, false)}>
                   Tolak
-                </Button>
+                </SubmitButton>
               </div>
             </div>
           ))}
@@ -136,7 +137,7 @@ export function PengajuanClient({
               <p className="mt-1 text-14 text-destructive">Catatan: {r.reviewNote}</p>
             )}
             {r.status === "PENDING" && (
-              <Button
+              <SubmitButton loading={!!pending}
                 variant="ghost"
                 size="sm"
                 className="mt-2"
@@ -144,7 +145,7 @@ export function PengajuanClient({
                 onClick={() => cancel(r.id)}
               >
                 Batalkan
-              </Button>
+              </SubmitButton>
             )}
           </div>
         ))}
@@ -280,9 +281,9 @@ function AjukanDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button onClick={submit} disabled={pending || !startDate || !reason || (needsCover && !counterpartId)}>
-            {pending ? "Mengirim…" : "Kirim"}
-          </Button>
+          <SubmitButton loading={!!pending} onClick={submit} disabled={pending || !startDate || !reason || (needsCover && !counterpartId)}>
+            {"Kirim"}
+          </SubmitButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

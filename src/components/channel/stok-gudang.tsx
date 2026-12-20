@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, Warehouse } from "lucide-react";
 import { stokGudang, ubahStokGudang, type GudangRow } from "@/server/actions/stok-gudang";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const btn = "inline-flex h-9 items-center gap-1.5 rounded-md border bg-background px-3 text-14 font-medium hover:bg-muted disabled:opacity-50";
 const sm = "inline-flex size-8 items-center justify-center rounded-md border bg-background hover:bg-muted disabled:opacity-40";
@@ -45,9 +46,9 @@ export function StokGudang({ platform, productId, variants, editable }: { platfo
 
   return (
     <div className="space-y-2">
-      <button type="button" onClick={load} disabled={pending} className={btn}>
-        <Warehouse className="size-4" /> {pending && !rows ? "Memuat…" : rows ? "Muat ulang stok per gudang" : "Stok per gudang"}
-      </button>
+      <SubmitButton polos loading={!!pending} type="button" onClick={load} disabled={pending} className={btn}>
+        <Warehouse className="size-4" /> {rows ? "Muat ulang stok per gudang" : "Stok per gudang"}
+      </SubmitButton>
       {msg && <p className={`text-14 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
       {rows && (
         <div className="overflow-x-auto rounded-md border bg-card">
@@ -76,9 +77,9 @@ export function StokGudang({ platform, productId, variants, editable }: { platfo
                   {editable && (
                     <td className="p-2">
                       <span className="flex items-center gap-1.5">
-                        <button type="button" className={sm} disabled={busy.has(key(r)) || r.stock - (Number(qty[key(r)]) || 1) < 0} onClick={() => change(r, -1)} aria-label="Kurangi">
+                        <SubmitButton polos loading={!!(busy.has)} type="button" className={sm} disabled={busy.has(key(r)) || r.stock - (Number(qty[key(r)]) || 1) < 0} onClick={() => change(r, -1)} aria-label="Kurangi">
                           <Minus className="size-4" />
-                        </button>
+                        </SubmitButton>
                         <input
                           inputMode="numeric"
                           value={qty[key(r)] ?? ""}
@@ -87,9 +88,9 @@ export function StokGudang({ platform, productId, variants, editable }: { platfo
                           aria-label={`Jumlah ${variants[r.skuId] ?? r.skuId} ${r.warehouse}`}
                           className="h-8 w-16 rounded-md border bg-background px-2 text-right text-14"
                         />
-                        <button type="button" className={sm} disabled={busy.has(key(r))} onClick={() => change(r, 1)} aria-label="Tambah">
+                        <SubmitButton polos loading={!!(busy.has)} type="button" className={sm} disabled={busy.has(key(r))} onClick={() => change(r, 1)} aria-label="Tambah">
                           <Plus className="size-4" />
-                        </button>
+                        </SubmitButton>
                       </span>
                     </td>
                   )}

@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SHIFTS, SHIFT_ORDER, type ShiftCode } from "@/lib/shift";
 import { saveShifts, type Cell } from "@/server/actions/shifts";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Emp = { id: string; name: string; role: string };
 const DOW = ["Mg", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"];
@@ -95,9 +95,9 @@ export function JadwalGrid({
               <option key={b.id} value={b.id}>{b.name}</option>
             ))}
           </select>
-          <Button disabled={pending || dirty.size === 0} onClick={save}>
-            {pending ? "Menyimpan…" : dirty.size > 0 ? `Simpan (${dirty.size})` : "Simpan"}
-          </Button>
+          <SubmitButton loading={!!pending} disabled={pending || dirty.size === 0} onClick={save}>
+            {dirty.size > 0 ? `Simpan (${dirty.size})` : "Simpan"}
+          </SubmitButton>
         </div>
       </div>
 
