@@ -14,6 +14,7 @@ import { PENGUMUM } from "@/server/kalender-wa";
 import { computeBranchCash, zeroBuckets, loadBranchCashBoards, loadBranchSalesTrends, loadCashMovements, loadCashSessions, kasirShift, mustCloseCash, type Buckets } from "@/lib/cash";
 import { CashOpenForm, CashCloseForm } from "@/components/cash/cash-forms";
 import { counterBelum } from "@/server/mesin-senar";
+import { CounterSusulan } from "@/components/aset/counter-mesin-form";
 import { BranchCashBoard } from "@/components/cash/branch-cash-board";
 import { CashDashboard } from "@/components/cash/cash-dashboard";
 import { RefundClient } from "@/components/channel/refund-client";
@@ -130,6 +131,8 @@ export default async function BerandaPage() {
   // Buka saldo: wakil shift pertama (Pagi) yang sudah absen masuk & kasir belum dibuka.
   const needOpenCash = isSales && !!att?.checkInAt && myKasirShift === "PAGI" && !cashSession;
   const counterMesin = needOpenCash && ctx.branchId ? await counterBelum(ctx.branchId) : [];
+  // Kasir sudah dibuka tapi counter hari ini belum lengkap → foto susulan (POS menolak jualan sampai lengkap).
+  const counterSusulan = isSales && cashSession && !cashSession.closedAt && ctx.branchId ? await counterBelum(ctx.branchId) : [];
   // Tutup saldo: wakil shift terakhir (Siang), kasir sudah dibuka & belum ditutup, saat mau pulang.
   // Sama persis dengan penjaga absen pulang (apa pun role aktifnya), supaya tak ada yang terkunci tanpa form.
   const needCloseCash =
@@ -176,6 +179,7 @@ export default async function BerandaPage() {
       </section>
 
       {needOpenCash && <CashOpenForm mesin={counterMesin} />}
+      {counterSusulan.length > 0 && <CounterSusulan mesin={counterSusulan} />}
 
       {ABSEN_ON && (
         <section className="rounded-2xl border bg-card p-6">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { bacaCounter, simpanCounter } from "@/server/actions/aset";
 
@@ -58,5 +59,19 @@ export function SatuMesin({ m, onDone }: { m: Mesin; onDone: () => void }) {
       {peringatan && <p className="text-12 text-amber-700">{peringatan}</p>}
       {pesan && <p className="text-12 text-destructive">{pesan}</p>}
     </div>
+  );
+}
+
+/** Kasir sudah dibuka tapi counter mesin hari ini belum lengkap (mis. mesin baru didaftarkan) → foto susulan; POS terkunci sampai lengkap. */
+export function CounterSusulan({ mesin }: { mesin: Mesin[] }) {
+  const router = useRouter();
+  return (
+    <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
+      <div>
+        <h2 className="text-16 font-semibold">Foto Counter Mesin Senar</h2>
+        <p className="text-12 text-muted-foreground">Wajib sebelum jualan di POS hari ini.</p>
+      </div>
+      {mesin.map((m) => <SatuMesin key={m.id} m={m} onDone={() => router.refresh()} />)}
+    </section>
   );
 }
