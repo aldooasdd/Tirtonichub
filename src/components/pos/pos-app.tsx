@@ -431,6 +431,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
         <span className="text-18 font-bold">Tirtonichub.</span>
         <span className="rounded-sm bg-muted px-2.5 py-1 text-14 font-medium">Kasir · {branch.name}</span>
         {info && <span className="text-14 text-muted-foreground">Penjualan saya <b className="text-foreground">{rp(info.saya.total)}</b> · {info.saya.trx} trx</span>}
+        {!!info?.counter.length && <span className="rounded-md bg-destructive px-3 py-1.5 text-14 font-semibold text-white">Belum foto counter mesin senar ({info.counter.join(", ")}) · buka saldo kasir di Tirtonichub dulu</span>}
       </div>
       <div className="relative flex items-center gap-4 text-14">
         {tunda.length > 0 && (
