@@ -34,8 +34,8 @@ function AmountGrid({ v, set }: { v: Amounts; set: (a: Amounts) => void }) {
   );
 }
 
-/** Buka kasir bertahap: saldo dulu → foto counter tiap mesin senar → saldo disimpan.
- *  HP: tampil popup layar penuh. Server tetap tolak buka saldo sebelum semua counter tersimpan. */
+/** Buka kasir bertahap (popup, tak bisa ditutup): saldo dulu → foto counter tiap mesin senar → saldo disimpan.
+ *  HP: popup layar penuh. Server tetap tolak buka saldo sebelum semua counter tersimpan. */
 export function CashOpenForm({ mesin = [] }: { mesin?: Mesin[] }) {
   const router = useRouter();
   const [v, setV] = useState<Amounts>(empty);
@@ -53,7 +53,8 @@ export function CashOpenForm({ mesin = [] }: { mesin?: Mesin[] }) {
   }
   const m = step > 0 ? mesin[step - 1] : null;
   return (
-    <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30 max-sm:fixed max-sm:inset-0 max-sm:z-50 max-sm:overflow-y-auto max-sm:rounded-none max-sm:border-0 max-sm:bg-background">
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 sm:p-4">
+    <section role="dialog" aria-modal="true" className="w-full max-w-lg space-y-3 rounded-2xl border bg-background p-5 shadow-lg max-sm:min-h-full max-sm:rounded-none max-sm:border-0">
       <div>
         {total > 1 && <p className="text-12 text-muted-foreground tabular-nums">Langkah {step + 1} dari {total}</p>}
         <h2 className="text-16 font-semibold">{m ? "Foto Counter Mesin Senar" : "Buka Saldo Kasir"}</h2>
@@ -78,6 +79,7 @@ export function CashOpenForm({ mesin = [] }: { mesin?: Mesin[] }) {
         {m && msg && <Button disabled={busy} onClick={submit}>Coba buka saldo lagi</Button>}
       </div>
     </section>
+    </div>
   );
 }
 
