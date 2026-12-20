@@ -30,6 +30,7 @@ export const MENU: M[] = [
   { key: "retur", label: "Retur Shopee", href: "/channel/retur", os: m, studio: n, stock: v, finance: v },
   { key: "refund", label: "Refund Website", href: "/channel/refund", os: m, studio: n, stock: n, finance: m },
   { key: "pos", label: "Tirtonic POS", href: "/channel/pos", os: v, studio: n, stock: n, finance: v },
+  { key: "pos-banner", label: "Banner Layar POS", href: "/channel/pos/banner", os: n, studio: m, stock: n, finance: n },
   { key: "produk", label: "Produk Master", href: "/channel/produk", os: m, studio: m, stock: m, finance: v },
   { key: "cek-sku", label: "Cek SKU", href: "/channel/produk/cek-sku", os: m, studio: v, stock: m, finance: n },
   { key: "tag", label: "Pasangkan Tag", href: "/channel/produk/tag", os: m, studio: n, stock: m, finance: n },
