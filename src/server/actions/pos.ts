@@ -738,22 +738,51 @@ export async function posBukaLaci(userId: string): Promise<Res> {
 /** Pesanan online (Shopee/Tokopedia/website) yang di-reply admin grup WA dengan nama cabang ini, 14 hari terakhir. */
 export async function posNotaOnline() {
   const branch = await requireBranch();
+  const { cabangBarang } = await import("@/server/marketplace/nota-online");
+  type P = import("@/server/marketplace/nota-online").Pisah;
+  // pesanan yang sebagian produknya dipisah (reply foto grup) ke cabang ini → nota khusus produk itu
+  const pisah = new Map((await prisma.akSetting.findMany({ where: { key: { startsWith: "pisah:" } } })).map((r) => [r.key.slice(6), JSON.parse(r.value) as P]));
+  const keSini = [...pisah].filter(([, v]) => Object.values(v).some((x) => x.b === branch.id)).map(([k]) => { const [platform, ...sn] = k.split(":"); return { platform, orderSn: sn.join(":") }; });
   const os = await prisma.marketplaceOrder.findMany({
-    where: { branchId: branch.id, orderedAt: { gte: new Date(Date.now() - 14 * 86_400_000) } },
+    where: { OR: [{ branchId: branch.id }, ...keSini], orderedAt: { gte: new Date(Date.now() - 14 * 86_400_000) } },
     orderBy: { orderedAt: "desc" },
     take: 60,
   });
-  return os.map((o) => ({
-    id: o.id, platform: o.platform, orderSn: o.orderSn, buyer: o.recipient ?? o.buyer, total: o.total, payment: o.payment,
-    orderedAt: o.orderedAt.toISOString(), notaAt: o.notaAt?.toISOString() ?? null,
-    lines: ((o.items as { name?: string; qty?: number; price?: number }[] | null) ?? []).map((i) => ({ name: i.name ?? "-", qty: i.qty ?? 1, price: i.price ?? 0 })),
-  }));
+  return os.flatMap((o) => {
+    const p = pisah.get(`${o.platform}:${o.orderSn}`) ?? {};
+    const semua = ((o.items as { name?: string; qty?: number; price?: number }[] | null) ?? []).map((i) => ({ name: i.name ?? "-", qty: i.qty ?? 1, price: i.price ?? 0, c: cabangBarang(p, i.name ?? "") }));
+    const nilai = (ls: typeof semua) => ls.reduce((n, l) => n + l.price * l.qty, 0);
+    const dasar = { platform: o.platform, orderSn: o.orderSn, buyer: o.recipient ?? o.buyer, payment: o.payment, orderedAt: o.orderedAt.toISOString() };
+    const out = [];
+    if (o.branchId === branch.id) {
+      const lain = semua.filter((l) => l.c && l.c.b !== branch.id);
+      const ini = semua.filter((l) => !lain.includes(l));
+      if (ini.length) out.push({ ...dasar, id: o.id, total: o.total - nilai(lain), notaAt: o.notaAt?.toISOString() ?? null, lines: ini.map((l) => ({ name: l.name, qty: l.qty, price: l.price })) });
+    } else {
+      const ini = semua.filter((l) => l.c?.b === branch.id);
+      if (ini.length) out.push({ ...dasar, id: `${o.id}:pisah`, total: nilai(ini), notaAt: ini.find((l) => l.c?.n)?.c?.n ?? null, lines: ini.map((l) => ({ name: l.name, qty: l.qty, price: l.price })) });
+    }
+    return out;
+  });
 }
 
 /** Tandai nota online sudah dicetak. Cetak pertama = penjualan masuk rekap (cetak ulang tidak mengubah tanggal). */
 export async function posNotaOnlineCetak(id: string, userId?: string): Promise<Res> {
   const branch = await requireBranch();
-  const n = await prisma.marketplaceOrder.updateMany({ where: { id, branchId: branch.id, notaAt: null }, data: { notaAt: new Date() } });
+  let n = { count: 0 };
+  if (id.endsWith(":pisah")) {
+    // nota produk yang dipisah ke cabang ini: tandai dicetak di AkSetting pisah; rekap tetap 1 nota per pesanan
+    id = id.slice(0, -6);
+    const o = await prisma.marketplaceOrder.findUnique({ where: { id }, select: { platform: true, orderSn: true } });
+    const { bacaPisah, kunciPisah } = await import("@/server/marketplace/nota-online");
+    const p = o ? await bacaPisah(o.platform, o.orderSn) : {};
+    const baru = Object.values(p).filter((x) => x.b === branch.id && !x.n);
+    if (o && baru.length) {
+      for (const x of baru) x.n = new Date().toISOString();
+      await prisma.akSetting.update({ where: { key: kunciPisah(o.platform, o.orderSn) }, data: { value: JSON.stringify(p) } });
+      n = { count: 1 };
+    }
+  } else n = await prisma.marketplaceOrder.updateMany({ where: { id, branchId: branch.id, notaAt: null }, data: { notaAt: new Date() } });
   if (n.count) {
     const u = userId ? await pengguna(branch.id, userId) : null;
     const { notaSaatCetak } = await import("@/server/marketplace/nota-otomatis");

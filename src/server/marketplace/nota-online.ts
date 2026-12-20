@@ -59,19 +59,45 @@ async function nomorShift(branchId: string): Promise<string[]> {
 const NONAKTIF = /office|kantor|gudang/i;
 const NAMA: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Website", BLIBLI: "Blibli" };
 
-/** Reply admin di grup → tetapkan cabang pesanan. true = ditangani. */
+// ---------- Pesanan dipisah per produk (stok di cabang lain) ----------
+// Reply nama cabang ke FOTO produk di grup → produk itu saja disiapkan cabang itu; nota POS-nya terpisah.
+// AkSetting "pisah:<platform>:<sn>" = { [kunciBarang(nama)]: { b: branchId, n?: ISO dicetak } }.
+// ponytail: AkSetting (tanpa migration), semua baris "pisah:" dibaca di POS; pindah ke tabel kalau ribuan.
+export type Pisah = Record<string, { b: string; n?: string }>;
+export const kunciPisah = (platform: string, orderSn: string) => `pisah:${platform}:${orderSn}`;
+export const kunciBarang = (nama: string) => nama.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Nama di caption foto vs nama barang di pesanan (web: caption bisa tanpa/dengan varian). */
+export const samaBarang = (a: string, b: string) => { const x = kunciBarang(a), y = kunciBarang(b); return !!x && !!y && (x === y || x.startsWith(y) || y.startsWith(x)); };
+/** Cabang barang ini di pesanan: entri pisah yang cocok, kalau tidak ada → null (ikut cabang pesanan). */
+export function cabangBarang(pisah: Pisah, nama: string): { k: string; b: string; n?: string } | null {
+  for (const [k, v] of Object.entries(pisah)) if (samaBarang(k, nama)) return { k, ...v };
+  return null;
+}
+export async function bacaPisah(platform: string, orderSn: string): Promise<Pisah> {
+  const r = await prisma.akSetting.findUnique({ where: { key: kunciPisah(platform, orderSn) } });
+  return r ? (JSON.parse(r.value) as Pisah) : {};
+}
+async function simpanPisah(platform: string, orderSn: string, v: Pisah) {
+  const key = kunciPisah(platform, orderSn);
+  if (!Object.keys(v).length) await prisma.akSetting.delete({ where: { key } }).catch(() => null);
+  else await prisma.akSetting.upsert({ where: { key }, create: { key, value: JSON.stringify(v) }, update: { value: JSON.stringify(v) } });
+}
+
+const namaPendek = (n: string) => n.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").toLowerCase();
+
+/** Reply admin di grup → tetapkan cabang pesanan (notifikasi) atau cabang 1 produk (foto). true = ditangani. */
 export async function balasanGrup(p: Any): Promise<boolean> {
   const r = parseReplyGrup(p);
   if (!r) return false;
   const log = await prisma.pushLog.findFirst({ where: { key: { startsWith: `grupmsg:${r.rep}:` } } });
-  if (!log) return false;
+  if (!log) return balasanFoto(r);
   const [platform, ...sn] = log.key.slice(`grupmsg:${r.rep}:`.length).split(":");
   const orderSn = sn.join(":");
   const branches = (await prisma.branch.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } })).filter((b) => !NONAKTIF.test(b.name));
   const cabang = cocokCabang(r.text, branches);
   if (!cabang) {
     // reply ke notifikasi pesanan tapi cabang tidak dikenal → beri tahu pilihan yang ada
-    await gowaText(r.chat, `Cabang tidak dikenali. Untuk cetak nota, reply notifikasi pesanan dengan nama cabang: ${branches.map((b) => b.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").toLowerCase()).join(" / ")}`, r.id).catch(() => null);
+    await gowaText(r.chat, `Cabang tidak dikenali. Untuk cetak nota, reply notifikasi pesanan dengan nama cabang: ${branches.map((b) => namaPendek(b.name)).join(" / ")}`, r.id).catch(() => null);
     return true;
   }
   const n = await prisma.marketplaceOrder.updateMany({ where: { platform, orderSn }, data: { branchId: cabang.id, notaAt: null } });
@@ -81,4 +107,30 @@ export async function balasanGrup(p: Any): Promise<boolean> {
     await gowaText(r.chat, `✅ ${NAMA[platform] ?? platform} ${orderSn} disiapkan *${cabang.name}*.\nSilakan cetak nota di POS ${cabang.name} (tombol *Nota online*).${tag.length ? "\n" + tag.map((t) => "@" + t).join(" ") : ""}`, r.id, tag).catch(() => null);
   }
   return n.count > 0;
+}
+
+/** Reply nama cabang ke foto produk → produk itu disiapkan cabang itu (nota POS terpisah, stok pindah). */
+async function balasanFoto(r: { chat: string; rep: string; text: string; id?: string }): Promise<boolean> {
+  const log = await prisma.pushLog.findFirst({ where: { key: { startsWith: `grupfoto:${r.rep}:` } } });
+  if (!log) return false;
+  const [platform, orderSn, ...nm] = log.key.slice(`grupfoto:${r.rep}:`.length).split(":");
+  const nama = nm.join(":");
+  const branches = (await prisma.branch.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } })).filter((b) => !NONAKTIF.test(b.name));
+  const cabang = cocokCabang(r.text, branches);
+  if (!cabang) {
+    await gowaText(r.chat, `Cabang tidak dikenali. Reply foto produk dengan nama cabang yang menyiapkan produk itu: ${branches.map((b) => namaPendek(b.name)).join(" / ")}`, r.id).catch(() => null);
+    return true;
+  }
+  const o = await prisma.marketplaceOrder.findFirst({ where: { platform, orderSn }, select: { branchId: true, items: true } });
+  if (!o) return false;
+  const pisah = await bacaPisah(platform, orderSn);
+  const ada = cabangBarang(pisah, nama);
+  if (ada) delete pisah[ada.k];
+  if (cabang.id !== o.branchId) pisah[kunciBarang(nama)] = { b: cabang.id }; // sama dengan cabang pesanan → tidak perlu dipisah
+  await simpanPisah(platform, orderSn, pisah);
+  const sku = ((o.items as { name?: string; sku?: string | null }[] | null) ?? []).find((i) => samaBarang(i.name ?? "", nama))?.sku;
+  if (sku) await import("@/server/stok-hub").then((m) => m.pindahCabangBarang(platform, orderSn, sku, cabang.id)).catch((e) => console.error("[stok hub] pindah barang", e));
+  const tag = await nomorShift(cabang.id).catch(() => []);
+  await gowaText(r.chat, `✅ ${nama} (${NAMA[platform] ?? platform} ${orderSn}) disiapkan *${cabang.name}*.\nCetak nota produk ini di POS ${cabang.name} (tombol *Nota online*).${tag.length ? "\n" + tag.map((t) => "@" + t).join(" ") : ""}`, r.id, tag).catch(() => null);
+  return true;
 }

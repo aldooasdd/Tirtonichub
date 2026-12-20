@@ -167,7 +167,7 @@ export async function autoLabelTick() {
           await prisma.pushLog.delete({ where: { key: `label:${o.id}` } }).catch(() => null); // coba lagi tick berikutnya
         } else {
           await catatPesanGrup(id, o.platform, o.orderSn); // reply nama cabang → nota di POS
-          await kirimFotoBarang(to, (o.items as { name?: string; qty?: number; image?: string | null }[] | null) ?? []);
+          await kirimFotoBarang(to, (o.items as { name?: string; qty?: number; image?: string | null }[] | null) ?? [], o);
         }
       } catch (e) {
         console.error("[auto-label] label", nama, e instanceof Error ? e.message : e); // resi/label belum siap → ulang
