@@ -17,7 +17,7 @@ const toBase64 = (f: File) =>
     r.readAsDataURL(f);
   });
 
-/** Kelola campaign layar depan kasir (layar pembeli iMin D4-504: 10.1", 1280×800). */
+/** Kelola campaign layar depan kasir (layar pembeli iMin D4-504: 10.1", 1280×800; area banner 845×763). */
 export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; branches: { id: string; name: string }[] }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
@@ -37,7 +37,7 @@ export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; b
     setPreview(u);
     if (!f || !u) return;
     if (!title) setTitle(f.name.replace(/\.[^.]+$/, ""));
-    // Cek ukuran asli supaya pas di layar 1280×800.
+    // Cek ukuran asli supaya pas di area banner 845×763.
     if (f.type.startsWith("video/")) {
       const v = document.createElement("video");
       v.onloadedmetadata = () => setSize(`${v.videoWidth}×${v.videoHeight}`);
@@ -65,7 +65,7 @@ export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; b
 
   const act = (fn: () => Promise<unknown>) => start(async () => { await fn(); router.refresh(); });
   const [w, h] = size?.split("×").map(Number) ?? [];
-  const ratioOk = !size || Math.abs(w / h - 1.6) < 0.02;
+  const ratioOk = !size || Math.abs(w / h - 845 / 763) < 0.03;
 
   return (
     <section className="space-y-3">
@@ -79,10 +79,10 @@ export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; b
       <div className="grid gap-4 rounded-lg border bg-card p-4 md:grid-cols-[1fr_320px]">
         <div className="space-y-3">
           <div className="rounded-md bg-muted p-3 text-14">
-            <p className="font-semibold">Ukuran: 1280 × 800 px (landscape 16:10)</p>
-            <p className="text-muted-foreground">Layar pembeli iMin D4-504, 10.1&quot;. Boleh lebih besar asal 16:10, mis. 1920 × 1200 / 2560 × 1600.</p>
+            <p className="font-semibold">Ukuran: 845 × 763 px (hampir kotak, ±10:9)</p>
+            <p className="text-muted-foreground">Area banner di layar pembeli iMin D4-504 (kiri dipakai keranjang, bawah teks berjalan). Biar tajam pakai 2×: 1690 × 1526.</p>
             <p className="text-muted-foreground">Gambar JPG / PNG / WebP maks 5 MB · GIF maks 10 MB · Video MP4 maks 20 MB (tanpa suara).</p>
-            <p className="text-muted-foreground">Taruh teks & logo penting minimal 60 px dari tepi.</p>
+            <p className="text-muted-foreground">Taruh teks & logo penting minimal 40 px dari tepi.</p>
           </div>
           <label className="flex cursor-pointer items-center gap-3 rounded-md border-2 border-dashed px-4 py-3 hover:border-foreground">
             <ImagePlus className="h-5 w-5 shrink-0" />
@@ -101,7 +101,7 @@ export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; b
           </SubmitButton>
         </div>
         <div className="space-y-1.5">
-          <label className="relative block aspect-[16/10] cursor-pointer overflow-hidden rounded-md bg-[#1a1a1a]">
+          <label className="relative block aspect-[845/763] cursor-pointer overflow-hidden rounded-md bg-[#1a1a1a]">
             <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4" onChange={(e) => choose(e.target.files?.[0] ?? null)} className="hidden" />
             {!preview && (
               <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-14 text-white/70">
@@ -116,7 +116,7 @@ export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; b
             ))}
           </label>
           <p className={`text-12 ${ratioOk ? "text-muted-foreground" : "text-warning"}`}>
-            {size ? `File: ${size} px${ratioOk ? " · pas 16:10" : " · bukan 16:10, tepi akan terpotong"}` : "Pratinjau tampilan di layar pembeli"}
+            {size ? `File: ${size} px${ratioOk ? " · pas" : " · bukan 845 × 763, tepi akan terpotong"}` : "Pratinjau tampilan di layar pembeli"}
           </p>
         </div>
       </div>
@@ -124,7 +124,7 @@ export function PosCampaigns({ campaigns, branches }: { campaigns: Campaign[]; b
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {campaigns.map((c) => (
           <div key={c.id} className={`overflow-hidden rounded-lg border bg-card ${c.active ? "" : "opacity-50"}`}>
-            <div className="aspect-[16/10] bg-[#1a1a1a]">
+            <div className="aspect-[845/763] bg-[#1a1a1a]">
               {c.isVideo ? (
                 <video src={c.url} muted playsInline preload="metadata" className="h-full w-full object-cover" />
               ) : (
