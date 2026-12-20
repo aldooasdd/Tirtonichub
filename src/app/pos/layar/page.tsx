@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getPosBranch } from "@/server/pos";
 import { prisma } from "@/server/db";
 import { CustomerDisplay } from "@/components/pos/customer-display";
+import { versiBuild } from "@/server/versi";
 
 export const metadata: Metadata = { title: "Layar pembeli · Tirtonic" };
 
@@ -19,5 +20,5 @@ export default async function LayarPage() {
   // Campaign aktif untuk semua cabang atau cabang ini (diatur di Channel → POS → Campaign).
   const camps = await prisma.posCampaign.findMany({ where: { active: true, OR: [{ branchId: null }, { branchId: branch.id }] }, orderBy: { createdAt: "desc" } });
   const slides = camps.map((c) => ({ id: c.id, url: `/api/file?key=${encodeURIComponent(c.mediaKey)}`, isVideo: c.isVideo }));
-  return <CustomerDisplay branch={branch.name} slides={slides} />;
+  return <CustomerDisplay branch={branch.name} slides={slides} versi={versiBuild()} />;
 }
