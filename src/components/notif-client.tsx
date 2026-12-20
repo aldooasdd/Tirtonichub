@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { markNotifRead, markAllNotifRead } from "@/server/actions/notifications";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = {
   id: string;
@@ -32,7 +32,7 @@ export function NotifClient({ notifications }: { notifications: Row[] }) {
       <div className="flex items-center justify-between">
         <h1 className="text-24 font-semibold">Notifikasi</h1>
         {hasUnread && (
-          <Button
+          <SubmitButton loading={!!pending}
             variant="secondary"
             size="sm"
             disabled={pending}
@@ -42,7 +42,7 @@ export function NotifClient({ notifications }: { notifications: Row[] }) {
             })}
           >
             Tandai semua dibaca
-          </Button>
+          </SubmitButton>
         )}
       </div>
 

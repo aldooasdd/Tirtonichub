@@ -7,6 +7,7 @@ import type { CashSessionRow, Buckets } from "@/lib/cash";
 import { updateCashSession } from "@/server/actions/cash";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const total = (b: Buckets) => b.cash + b.mandiri + b.bca + b.bri;
@@ -84,9 +85,9 @@ function EditRow({ r, onDone }: { r: CashSessionRow; onDone: () => void }) {
             <button type="button" onClick={onDone} className="h-8 px-3 text-12 text-muted-foreground">
               Batal
             </button>
-            <button type="submit" disabled={pending} className="h-8 rounded-md bg-primary px-3 text-12 font-medium text-primary-foreground disabled:opacity-50">
-              {pending ? "Menyimpan…" : "Simpan koreksi"}
-            </button>
+            <SubmitButton polos loading={!!pending} gagal={!!err} type="submit" disabled={pending} className="h-8 rounded-md bg-primary px-3 text-12 font-medium text-primary-foreground disabled:opacity-50">
+              {"Simpan koreksi"}
+            </SubmitButton>
           </div>
         </form>
       </td>

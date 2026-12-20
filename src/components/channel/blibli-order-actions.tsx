@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Printer, Truck } from "lucide-react";
 import { blibliAturKirim, blibliLabelPdf } from "@/server/actions/blibli-orders";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const btn = "inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-12 font-medium hover:bg-muted disabled:opacity-50";
 
@@ -17,12 +18,12 @@ export function BlibliOrderActions({ id, status, packageId }: { id: string; stat
   return (
     <div className="flex flex-wrap items-center gap-2">
       {!packageId && (
-        <button className={btn} disabled={pending} onClick={() => start(async () => { const r = await blibliAturKirim(id); setMsg(r.message ?? ""); if (r.ok) router.refresh(); })}>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => start(async () => { const r = await blibliAturKirim(id); setMsg(r.message ?? ""); if (r.ok) router.refresh(); })}>
           <Truck className="size-4" /> Atur kirim
-        </button>
+        </SubmitButton>
       )}
       {packageId && (
-        <button
+        <SubmitButton polos loading={!!pending}
           className={btn}
           disabled={pending}
           onClick={() =>
@@ -35,7 +36,7 @@ export function BlibliOrderActions({ id, status, packageId }: { id: string; stat
           }
         >
           <Printer className="size-4" /> Label
-        </button>
+        </SubmitButton>
       )}
       {msg && <span className="text-12 text-muted-foreground">{msg}</span>}
     </div>

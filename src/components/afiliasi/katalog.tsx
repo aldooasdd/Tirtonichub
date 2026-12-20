@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Download, ShoppingBag, X } from "lucide-react";
 import { buatPesananAfiliasi } from "@/server/actions/afiliasi";
 import type { ProdukAfiliasi, VarianAfiliasi } from "@/server/afiliasi";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const file = (key: string, name?: string) => `/api/file?key=${encodeURIComponent(key)}${name ? `&name=${encodeURIComponent(name)}` : ""}`;
@@ -147,9 +148,9 @@ function Panel({ keranjang, setKeranjang, onClose }: { keranjang: Baris[]; setKe
               <p>Keuntungan kamu <b className="text-success">{rp(untung)}</b></p>
             </div>
             {msg && !msg.ok && <p className="text-14 text-destructive">{msg.text}</p>}
-            <button type="button" disabled={pending || salah || !nama.trim() || !telepon.trim()} onClick={kirim} className="h-11 rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-50">
-              {pending ? "Membuat…" : "Buat link pembayaran"}
-            </button>
+            <SubmitButton polos loading={!!pending} type="button" disabled={pending || salah || !nama.trim() || !telepon.trim()} onClick={kirim} className="h-11 rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-50">
+              {"Buat link pembayaran"}
+            </SubmitButton>
           </>
         )}
       </div>

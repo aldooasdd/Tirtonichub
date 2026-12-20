@@ -10,6 +10,7 @@ import { hapusDraft, simpanDraft } from "@/server/actions/draft-produk";
 import type { WebFormKategori } from "@/server/marketplace/website";
 import { simpanProdukWeb } from "@/server/actions/web-produk";
 import { useWebData } from "@/components/channel/web-data-fields";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const field = "h-9 w-full rounded-md border bg-background px-2 text-14";
 const label = "text-12 font-medium text-muted-foreground";
@@ -282,7 +283,7 @@ export function ProductForm({ initial, brandName, webKategori = [], draft: saved
         </p>
         <div className="flex flex-wrap gap-2">
           <input value={catQ} onChange={(e) => setCatQ(e.target.value)} placeholder="Cari kategori, mis. raket" className={`${field} max-w-xs`} />
-          <button
+          <SubmitButton polos loading={!!busy} gagal={!!err}
             type="button"
             className={btn}
             disabled={busy}
@@ -295,8 +296,8 @@ export function ProductForm({ initial, brandName, webKategori = [], draft: saved
             }
           >
             Cari
-          </button>
-          <button
+          </SubmitButton>
+          <SubmitButton polos loading={!!busy} gagal={!!err}
             type="button"
             className={btn}
             disabled={busy}
@@ -309,7 +310,7 @@ export function ProductForm({ initial, brandName, webKategori = [], draft: saved
             }
           >
             <Sparkles className="size-4" /> Rekomendasi dari judul
-          </button>
+          </SubmitButton>
         </div>
         {cats && (
           <ul className="max-h-64 divide-y overflow-y-auto rounded-md border text-14">
@@ -329,7 +330,7 @@ export function ProductForm({ initial, brandName, webKategori = [], draft: saved
           <span className={label}>Merek (opsional)</span>
           <div className="flex flex-wrap gap-2">
             <input value={brandQ} onChange={(e) => setBrandQ(e.target.value)} placeholder="Nama merek" className={`${field} max-w-xs`} />
-            <button
+            <SubmitButton polos loading={!!busy} gagal={!!err}
               type="button"
               className={btn}
               disabled={busy}
@@ -342,7 +343,7 @@ export function ProductForm({ initial, brandName, webKategori = [], draft: saved
               }
             >
               Cari merek
-            </button>
+            </SubmitButton>
             {d.brandId && (
               <button type="button" className={btn} onClick={() => (set("brandId", null), setBrandQ(""))}>
                 Tanpa merek
@@ -661,18 +662,18 @@ export function ProductForm({ initial, brandName, webKategori = [], draft: saved
       {err && <p className="rounded-md bg-destructive/10 p-3 text-14 text-destructive">{err}</p>}
 
       <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-background/95 py-3">
-        <button type="button" className={btn} disabled={busy || !!uploading} onClick={doCheck}>
+        <SubmitButton polos loading={!!busy} gagal={!!err} type="button" className={btn} disabled={busy || !!uploading} onClick={doCheck}>
           Cek kelayakan
-        </button>
+        </SubmitButton>
         {!edit && (
-          <button type="button" className={btn} disabled={busy || !!uploading} onClick={doDraft}>
+          <SubmitButton polos loading={!!busy} gagal={!!err} type="button" className={btn} disabled={busy || !!uploading} onClick={doDraft}>
             Simpan draft
-          </button>
+          </SubmitButton>
         )}
-        <button type="button" disabled={busy || !!uploading} onClick={() => doSave("LISTING")} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">
-          {busy && <Loader2 className="size-4 animate-spin" />}
+        <SubmitButton polos loading={!!busy} gagal={!!err} type="button" disabled={busy || !!uploading} onClick={() => doSave("LISTING")} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">
+          
           {edit ? "Simpan perubahan" : "Simpan & tayangkan"}
-        </button>
+        </SubmitButton>
       </div>
     </div>
   );

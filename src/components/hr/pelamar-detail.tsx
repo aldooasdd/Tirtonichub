@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { POSISI_LABEL, STATUS_PELAMAR, JALUR_LABEL, ALAMAT_CABANG, type Pelamar, type Rincian, type Karakter } from "@/lib/rekrutmen";
 import { ubahPelamar, hapusPelamar, analisisUlang, kirimInterview } from "@/server/actions/rekrutmen";
 import { SARAN_WARNA, STATUS_WARNA } from "./rekrutmen-client";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const BAGIAN: Record<string, string> = { A: "A. Situasi kerja", B: "B. Hitungan dasar", C: "C. Pengetahuan tenis (nilai tambah)", D: "D. Soal khusus posisi", E: "E. Gaya kerja (bahan interview)" };
 const waktu = (s: string | null) => (s ? new Date(s).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
@@ -86,9 +87,9 @@ export function PelamarDetail({ p, cvUrl, rincian, karakter }: { p: Pelamar; cvU
         <section className="space-y-4 rounded-lg border bg-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Analisis AI</h2>
-            <Button size="sm" variant="outline" disabled={pending} onClick={() => aksi(() => analisisUlang(p.id), p.ai ? "Analisis ulang dengan AI?" : undefined)}>
-              {pending ? "Memproses…" : p.ai ? "Analisis ulang" : "Analisis AI"}
-            </Button>
+            <SubmitButton loading={!!pending} size="sm" variant="outline" disabled={pending} onClick={() => aksi(() => analisisUlang(p.id), p.ai ? "Analisis ulang dengan AI?" : undefined)}>
+              {p.ai ? "Analisis ulang" : "Analisis AI"}
+            </SubmitButton>
           </div>
           {!p.ai ? (
             <p className="text-14 text-muted-foreground">Belum ada analisis. Biasanya otomatis 1 menit setelah pelamar selesai tes.</p>
@@ -137,9 +138,9 @@ export function PelamarDetail({ p, cvUrl, rincian, karakter }: { p: Pelamar; cvU
           </label>
         </div>
         <Input value={iv.catatan} onChange={(e) => setIv({ ...iv, catatan: e.target.value })} placeholder="Catatan untuk pelamar (opsional), mis. bawa CV cetak" />
-        <Button disabled={pending || !iv.tanggal} onClick={() => aksi(() => kirimInterview(p.id, iv), `Kirim undangan interview ke WA +${p.telepon} dari nomor Tirtonichub?`)}>
+        <SubmitButton loading={!!pending} disabled={pending || !iv.tanggal} onClick={() => aksi(() => kirimInterview(p.id, iv), `Kirim undangan interview ke WA +${p.telepon} dari nomor Tirtonichub?`)}>
           {p.interview ? "Kirim ulang jadwal" : "Kirim jadwal via WhatsApp"}
-        </Button>
+        </SubmitButton>
         <p className="text-12 text-muted-foreground">Dikirim dari nomor WhatsApp Tirtonichub. Status pelamar otomatis jadi Interview.</p>
       </section>
 
@@ -147,13 +148,13 @@ export function PelamarDetail({ p, cvUrl, rincian, karakter }: { p: Pelamar; cvU
         <h2 className="font-semibold">Status</h2>
         <div className="flex flex-wrap gap-1.5">
           {STATUS_PELAMAR.map((s) => (
-            <button key={s} type="button" disabled={pending} onClick={() => simpan({ status: s })} className={`rounded-full px-3 py-1.5 text-14 font-medium transition ${p.status === s ? STATUS_WARNA[s] + " ring-2 ring-foreground/20" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
+            <SubmitButton polos loading={!!pending} key={s} type="button" disabled={pending} onClick={() => simpan({ status: s })} className={`rounded-full px-3 py-1.5 text-14 font-medium transition ${p.status === s ? STATUS_WARNA[s] + " ring-2 ring-foreground/20" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
               {s.charAt(0) + s.slice(1).toLowerCase()}
-            </button>
+            </SubmitButton>
           ))}
         </div>
         <Textarea value={catatan} onChange={(e) => setCatatan(e.target.value)} rows={3} placeholder="Catatan HR (hasil interview, dll.)" className="mt-2" />
-        <Button size="sm" variant="outline" disabled={pending || catatan === (p.catatan ?? "")} onClick={() => simpan({ catatan })}>Simpan catatan</Button>
+        <SubmitButton loading={!!pending} size="sm" variant="outline" disabled={pending || catatan === (p.catatan ?? "")} onClick={() => simpan({ catatan })}>Simpan catatan</SubmitButton>
       </section>
 
       {isian.length > 0 && (
@@ -171,7 +172,7 @@ export function PelamarDetail({ p, cvUrl, rincian, karakter }: { p: Pelamar; cvU
               </div>
             </div>
           ))}
-          <Button size="sm" disabled={pending} onClick={() => simpan({ nilaiIsian: nilai })}>Simpan nilai</Button>
+          <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => simpan({ nilaiIsian: nilai })}>Simpan nilai</SubmitButton>
         </section>
       )}
 
@@ -228,7 +229,7 @@ export function PelamarDetail({ p, cvUrl, rincian, karakter }: { p: Pelamar; cvU
 
       <div className="flex items-center justify-between rounded-lg border border-destructive/20 p-4">
         <p className="text-14 text-muted-foreground">Hapus data pelamar dan CV (permintaan pelamar atau sudah lewat 12 bulan).</p>
-        <Button size="sm" variant="destructive" disabled={pending} onClick={hapus}>Hapus data</Button>
+        <SubmitButton loading={!!pending} size="sm" variant="destructive" disabled={pending} onClick={hapus}>Hapus data</SubmitButton>
       </div>
     </div>
   );

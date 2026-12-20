@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { simpanJurnalManual } from "@/server/actions/akuntansi";
 import { inputCls, tombolCls, tombolUtama } from "./ui";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Akun = { kode: string; nama: string };
 type Row = { akun: string; debit: string; kredit: string; ket: string };
@@ -52,7 +53,7 @@ export function JurnalForm({ akun, hari }: { akun: Akun[]; hari: string }) {
         <span className={`text-13 tabular-nums ${Math.abs(d - k) > 0.005 ? "text-red-600" : "text-muted-foreground"}`}>
           Debit {d.toLocaleString("id-ID")} · Kredit {k.toLocaleString("id-ID")}
         </span>
-        <button type="button" disabled={pending} onClick={simpan} className={`${tombolUtama} ml-auto`}>Simpan jurnal</button>
+        <SubmitButton polos loading={!!pending} type="button" disabled={pending} onClick={simpan} className={`${tombolUtama} ml-auto`}>Simpan jurnal</SubmitButton>
       </div>
       {pesan && <p className={`text-14 ${pesan.ok ? "text-emerald-600" : "text-red-600"}`}>{pesan.t}</p>}
     </div>

@@ -247,3 +247,20 @@ html {
     font-size: 16px !important;
   }
 }
+
+/* SubmitButton: susut jadi kotak + spinner → centang → melebar lagi (tahap di data-tahap, diatur lewat DOM) */
+.tombol-proses {
+  transition: width 0.3s ease-out, padding 0.3s ease-out, background-color 0.15s, color 0.15s, opacity 0.15s, transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+.tombol-proses[data-tahap] { pointer-events: none; opacity: 1 !important; }
+.tombol-proses .tp-isi { transition: opacity 0.15s; }
+.tombol-proses[data-tahap="loading"] .tp-isi,
+.tombol-proses[data-tahap="done"] .tp-isi { opacity: 0; }
+.tombol-proses .tp-spin, .tombol-proses .tp-cek { display: none; }
+.tombol-proses[data-tahap="loading"] .tp-spin, .tombol-proses[data-tahap="done"] .tp-cek { display: flex; }
+.tombol-proses[data-tahap="done"] .tp-cek path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: tombol-centang 0.35s ease-out forwards; }
+@keyframes tombol-centang { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tombol-proses { transition: none; }
+  .tombol-proses[data-tahap="done"] .tp-cek path { animation: none; stroke-dashoffset: 0; }
+}

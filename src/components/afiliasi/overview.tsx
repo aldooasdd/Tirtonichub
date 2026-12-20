@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { ajukanWithdraw } from "@/server/actions/afiliasi";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { History, ShoppingBag, Wallet } from "lucide-react";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const compact = (n: number) => (n >= 1_000_000 ? (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "jt" : n >= 1000 ? Math.round(n / 1000) + "rb" : String(n));
@@ -87,9 +88,9 @@ export function OverviewAfiliasi({ hari, saldo, tertahan, diproses, totalPenjual
             </div>
           </div>
         ))}
-        <button type="button" disabled={pending || saldo <= 0 || diproses > 0} onClick={tarik} className="h-11 w-full rounded-xl bg-white font-semibold text-blue-700 disabled:opacity-50">
-          {pending ? "Mengajukan…" : "Withdraw saldo"}
-        </button>
+        <SubmitButton polos loading={!!pending} type="button" disabled={pending || saldo <= 0 || diproses > 0} onClick={tarik} className="h-11 w-full rounded-xl bg-white font-semibold text-blue-700 disabled:opacity-50">
+          {"Withdraw saldo"}
+        </SubmitButton>
         {diproses > 0 && <p className="text-12 text-white/90">Withdraw {rp(diproses)} sedang diproses — kamu dapat WA setelah ditransfer.</p>}
         {msg && <p className={`text-12 ${msg.ok ? "text-white" : "text-red-200"}`}>{msg.text}</p>}
         <p className="text-12 text-white/70">Komisi masuk saat pelanggan transfer, bisa ditarik setelah barang sampai. Total penjualan = harga jual kamu ke pelanggan.</p>

@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { latihBotAksi, ujiBot } from "@/server/actions/bot-malam";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const btn = "h-9 rounded-md border px-3 text-14 font-medium hover:bg-muted disabled:opacity-50";
 
@@ -10,13 +11,13 @@ export function LatihBot() {
   const [msg, setMsg] = useState("");
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button
+      <SubmitButton polos loading={!!pending}
         className={btn}
         disabled={pending}
         onClick={() => start(async () => { setMsg("Membaca riwayat chat… (1–3 menit)"); setMsg((await latihBotAksi()).message); })}
       >
-        {pending ? "Melatih…" : "Latih sekarang"}
-      </button>
+        {"Latih sekarang"}
+      </SubmitButton>
       {msg && <span className="text-14 text-muted-foreground">{msg}</span>}
     </div>
   );
@@ -84,8 +85,8 @@ export function UjiBot() {
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setFoto(await kecilkan(f)); }} />
         <button className={btn} disabled={pending} onClick={() => fileRef.current?.click()}>Foto</button>
         <input value={teks} onChange={(e) => setTeks(e.target.value)} onKeyDown={(e) => e.key === "Enter" && kirim()} placeholder="Pesan pelanggan" className="h-9 flex-1 rounded-md border bg-background px-3 text-14" />
-        <button className={btn} disabled={pending} onClick={kirim}>Kirim</button>
-        <button className={btn} disabled={pending} onClick={() => setChat([])}>Ulang</button>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={kirim}>Kirim</SubmitButton>
+        <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => setChat([])}>Ulang</SubmitButton>
       </div>
     </div>
   );

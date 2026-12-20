@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { posLogin } from "@/server/actions/pos";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function PosLogin() {
   const [pw, setPw] = useState("");
@@ -57,12 +58,12 @@ export function PosLogin() {
             </div>
           </label>
           {msg && <p className="text-14 text-destructive">{msg}</p>}
-          <button
+          <SubmitButton polos loading={!!pending}
             disabled={pending || !pw}
             className="h-14 w-full rounded-md bg-primary text-18 font-semibold text-primary-foreground disabled:opacity-50"
           >
-            {pending ? "Memeriksa…" : "Masuk"}
-          </button>
+            {"Masuk"}
+          </SubmitButton>
           <p className="text-12 text-muted-foreground">
             Tiap cabang punya password sendiri, diatur di Tirtonichub → Tirtonic POS. Ganti password = mesin cabang itu keluar.
           </p>

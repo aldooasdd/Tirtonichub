@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Truck } from "lucide-react";
 import { shipWebsiteOrder } from "@/server/actions/channel";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Pesanan Tirtonic.com: isi / ubah resi → status Dikirim di web (WA resi ke pembeli dari tirtonic.com). */
 export function WebShip({ id, status, resi, kurir }: { id: string; status: string; resi: string | null; kurir: string | null }) {
@@ -42,9 +43,9 @@ export function WebShip({ id, status, resi, kurir }: { id: string; status: strin
             Nomor resi
             <input name="resi" required minLength={4} maxLength={50} defaultValue={resi ?? ""} className="h-8 w-48 rounded-md border bg-background px-2 font-mono text-14" />
           </label>
-          <button type="submit" disabled={pending} className="h-8 rounded-md bg-primary px-3 text-12 font-medium text-primary-foreground disabled:opacity-50">
-            {pending ? "Menyimpan…" : "Simpan & kirim WA"}
-          </button>
+          <SubmitButton polos loading={!!pending} gagal={!!err} type="submit" disabled={pending} className="h-8 rounded-md bg-primary px-3 text-12 font-medium text-primary-foreground disabled:opacity-50">
+            {"Simpan & kirim WA"}
+          </SubmitButton>
           <button type="button" onClick={() => setOpen(false)} className="h-8 px-2 text-12 text-muted-foreground">
             Batal
           </button>

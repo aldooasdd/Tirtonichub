@@ -6,6 +6,7 @@ import { Ban, MapPin, NotebookPen, Printer, Truck } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { shopeeBuyerCancel, shopeeCancel, shopeeNote, shopeeOrderInfo, shopeeShip, shopeeShipMany, shopeeShipParam, shopeeTrack } from "@/server/actions/shopee-orders";
 import type { ShipChoice, ShipParam } from "@/server/marketplace/shopee-logistics";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const btn = "inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-12 font-medium hover:bg-muted disabled:opacity-50";
 const field = "h-9 w-full rounded-md border bg-background px-2 text-14";
@@ -85,7 +86,7 @@ function ShipForm({ p, busy, onSubmit }: { p: ShipParam; busy: boolean; onSubmit
           <input value={tracking} onChange={(e) => setTracking(e.target.value.trim())} className={field} />
         </label>
       )}
-      <button
+      <SubmitButton polos loading={!!busy}
         type="button"
         className={primary}
         disabled={busy || (mode === "pickup" && !addr) || (needTrack && !tracking) || (mode === "dropoff" && p.needed.dropoff.includes("sender_real_name") && !sender)}
@@ -100,7 +101,7 @@ function ShipForm({ p, busy, onSubmit }: { p: ShipParam; busy: boolean; onSubmit
         }
       >
         Atur pengiriman
-      </button>
+      </SubmitButton>
     </div>
   );
 }
@@ -182,12 +183,12 @@ export function ShopeeOrderActions({ sn, status, trackingNo }: { sn: string; sta
       )}
       {inCancel && (
         <>
-          <button className={btn} disabled={pending} onClick={() => act(() => shopeeBuyerCancel(sn, true), "Terima permintaan batal dari pembeli?")}>
+          <SubmitButton polos loading={!!pending} gagal={!!err} className={btn} disabled={pending} onClick={() => act(() => shopeeBuyerCancel(sn, true), "Terima permintaan batal dari pembeli?")}>
             Terima pembatalan
-          </button>
-          <button className={`${btn} text-destructive`} disabled={pending} onClick={() => act(() => shopeeBuyerCancel(sn, false), "Tolak permintaan batal dari pembeli?")}>
+          </SubmitButton>
+          <SubmitButton polos loading={!!pending} gagal={!!err} className={`${btn} text-destructive`} disabled={pending} onClick={() => act(() => shopeeBuyerCancel(sn, false), "Tolak permintaan batal dari pembeli?")}>
             Tolak pembatalan
-          </button>
+          </SubmitButton>
         </>
       )}
       {!mode && (err || ok) && <p className={`w-full text-12 ${err ? "text-destructive" : "text-emerald-600"}`}>{err || ok}</p>}
@@ -237,7 +238,7 @@ export function ShopeeOrderActions({ sn, status, trackingNo }: { sn: string; sta
                   })}
                 </div>
               )}
-              <button
+              <SubmitButton polos loading={!!pending} gagal={!!err}
                 className={`${primary} bg-destructive`}
                 disabled={pending || (reason === "OUT_OF_STOCK" && !pick.length)}
                 onClick={() =>
@@ -248,15 +249,15 @@ export function ShopeeOrderActions({ sn, status, trackingNo }: { sn: string; sta
                 }
               >
                 Batalkan pesanan
-              </button>
+              </SubmitButton>
             </div>
           )}
           {mode === "catatan" && info && (
             <div className="space-y-3">
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={500} className="w-full rounded-md border bg-background p-2 text-14" />
-              <button className={primary} disabled={pending || note === info.note} onClick={() => act(() => shopeeNote(sn, note))}>
+              <SubmitButton polos loading={!!pending} gagal={!!err} className={primary} disabled={pending || note === info.note} onClick={() => act(() => shopeeNote(sn, note))}>
                 Simpan catatan
-              </button>
+              </SubmitButton>
             </div>
           )}
           {(err || ok) && <p className={`text-14 ${err ? "text-destructive" : "text-emerald-600"}`}>{err || ok}</p>}

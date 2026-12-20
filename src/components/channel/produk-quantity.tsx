@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState, useTransition } from "react";
 import { Search } from "lucide-react";
 import { pemakaiSku, simpanStok } from "@/server/actions/rfid";
 import { useKelola } from "@/components/layout/active-role-context";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type QtyRow = { key: string; sku: string; name: string; variant: string | null; img: string | null; price: number; per: Record<string, number>; other: number; total: number };
 
@@ -65,7 +66,7 @@ function UbahStok({ row, branches, fokus, onDone }: { row: QtyRow; branches: Cab
       </div>
       {err && <p role="alert" className="text-14 text-destructive">{err}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={simpan} disabled={pending || !pakai || !ubah.length || salah} className="h-9 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-40">{pending ? "Menyimpan…" : "Simpan stok"}</button>
+        <SubmitButton polos loading={!!pending} gagal={!!err} type="button" onClick={simpan} disabled={pending || !pakai || !ubah.length || salah} className="h-9 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-40">Simpan stok</SubmitButton>
         <button type="button" onClick={() => onDone(null)} disabled={pending} className="h-9 rounded-md border px-4 disabled:opacity-40">Tutup</button>
       </div>
     </div>

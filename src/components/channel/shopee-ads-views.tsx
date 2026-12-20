@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/server/db";
 import * as ads from "@/server/marketplace/shopee-ads";
 import { AdCreate, GmsActions } from "@/components/channel/shopee-ads-ui";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type C = { token: string; shopId: string };
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
@@ -83,7 +84,7 @@ export async function HourlyView({ c, date, today }: { c: C; date: string; today
           Tanggal
           <input type="date" name="d" defaultValue={date} max={today} className={field} />
         </label>
-        <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Tampilkan</button>
+        <SubmitButton polos type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Tampilkan</SubmitButton>
       </form>
       {e && <Err e={e} />}
       <MetricTable first="Jam" rows={rows.map((r) => ({ ...r, key: String(r.hour), label: `${String(r.hour).padStart(2, "0")}:00` }))} />

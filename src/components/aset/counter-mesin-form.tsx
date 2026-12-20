@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { bacaCounter, simpanCounter } from "@/server/actions/aset";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type Mesin = { id: string; kode: string; nama: string; petunjuk: string };
 
@@ -53,7 +53,7 @@ export function SatuMesin({ m, onDone }: { m: Mesin; onDone: () => void }) {
             <span className="block text-12 text-muted-foreground">Angka counter</span>
             <input value={nilai} onChange={(e) => { setNilai(e.target.value.replace(/\D/g, "").slice(0, 10)); setPeringatan(""); }} inputMode="numeric" className="h-9 w-40 rounded-md border bg-background px-3 text-14 tabular-nums" />
           </label>
-          <Button disabled={busy || nilai === ""} onClick={simpan}>{peringatan ? "Angka sudah benar, simpan" : "Simpan"}</Button>
+          <SubmitButton loading={!!busy} disabled={busy || nilai === ""} onClick={simpan}>{peringatan ? "Angka sudah benar, simpan" : "Simpan"}</SubmitButton>
         </div>
       )}
       {peringatan && <p className="text-12 text-amber-700">{peringatan}</p>}

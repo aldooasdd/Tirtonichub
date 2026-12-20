@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Camera, MapPin, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { checkIn, checkOut } from "@/server/actions/attendance";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Geo = { lat: number; lng: number; accuracy: number };
 
@@ -147,13 +148,13 @@ export function AbsenCapture({ mode }: { mode: "in" | "out" }) {
           <Button variant="secondary" className="flex-1" onClick={retake} disabled={pending}>
             <RefreshCw className="h-4 w-4" /> Ulangi
           </Button>
-          <Button
+          <SubmitButton loading={!!pending} gagal={!!error}
             className="flex-1"
             onClick={submit}
             disabled={pending || !geo}
           >
-            {pending ? "Mengirim…" : mode === "in" ? "Kirim Absen Masuk" : "Kirim Absen Pulang"}
-          </Button>
+            {mode === "in" ? "Kirim Absen Masuk" : "Kirim Absen Pulang"}
+          </SubmitButton>
         </div>
       )}
       <p className="text-12 text-muted-foreground">

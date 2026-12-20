@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Tombol = { label: string; action: (fd: FormData) => Promise<void>; tanya?: string; tone?: string };
 
@@ -34,14 +35,14 @@ export function PilihBar({ tombol }: { tombol: Tombol[] }) {
 function Aksi({ t, n }: { t: Tombol; n: number }) {
   const { pending } = useFormStatus();
   return (
-    <button
+    <SubmitButton polos loading={!!pending}
       type="submit"
       formAction={t.action}
       disabled={pending}
       onClick={(e) => { if (t.tanya && !confirm(t.tanya.replace("{n}", String(n)))) e.preventDefault(); }}
       className={`h-8 rounded-md border px-3 font-medium disabled:opacity-40 ${t.tone ?? ""}`}
     >
-      {pending ? "Memproses…" : `${t.label} (${n})`}
-    </button>
+      {`${t.label} (${n})`}
+    </SubmitButton>
   );
 }

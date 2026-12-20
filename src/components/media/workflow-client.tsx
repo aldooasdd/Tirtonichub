@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   STAGES, IDX, POSTED, TYPES, CATLBL, GENDERS, SLOT_TIMES, kindOf, PEOPLE, NAMES, nm, HAS_TALENT, HAS_SCRIPT,
@@ -10,6 +9,7 @@ import {
 import { deadlineFor, fileName, mine, canMove, late, MEMBER_STAGES, REASONS } from "@/lib/media/card";
 import type { Task } from "@/lib/media/schedule";
 import { setTaskStatus, updateTask, toggleCheck, markMeta, deleteTask, generateCaption } from "@/server/actions/media-tasks";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type WfTask = {
   id: string; itemId: string | null; type: string; title: string; cat: string | null; gender: string | null;
@@ -144,11 +144,11 @@ function Card({ t, canManage, code, today, view }: { t: WfTask; canManage: boole
           const ci = IDX[t.status];
           const ok = movable && s !== t.status && (canManage || MEMBER_STAGES.includes(s));
           return (
-            <button key={s} type="button" disabled={!ok || pending} onClick={() => run(() => setTaskStatus(t.id, s))}
+            <SubmitButton polos loading={!!pending} key={s} type="button" disabled={!ok || pending} onClick={() => run(() => setTaskStatus(t.id, s))}
               className={`flex-1 rounded px-1 py-1 text-10 ${i === ci ? "bg-primary text-primary-foreground" : i < ci ? "bg-primary/20" : "bg-muted"} disabled:opacity-50`}
               title={s}>
               {s === "Diproduksi" ? "Produksi" : s === "Editing" ? "Edit" : s}
-            </button>
+            </SubmitButton>
           );
         })}
       </div>
@@ -157,16 +157,16 @@ function Card({ t, canManage, code, today, view }: { t: WfTask; canManage: boole
       {t.status === "Ready" && POSTED.includes(t.type) && (
         <div className="flex flex-wrap items-center gap-2 text-11">
           {canManage && !t.meta ? (
-            <button className={`rounded border px-2 py-1 ${t.checked ? "bg-green-100 text-green-800" : ""}`} disabled={pending} onClick={() => run(() => toggleCheck(t.id))}>
+            <SubmitButton polos loading={!!pending} className={`rounded border px-2 py-1 ${t.checked ? "bg-green-100 text-green-800" : ""}`} disabled={pending} onClick={() => run(() => toggleCheck(t.id))}>
               {t.checked ? "✓ Dicek Zaki" : "Tandai sudah dicek"}
-            </button>
+            </SubmitButton>
           ) : t.checked ? <span className="text-green-700">✓ Dicek Zaki</span> : null}
           {t.meta ? (
             <span className="rounded bg-green-100 px-2 py-1 text-green-800">Terjadwal di Meta · {fmt(t.postAt)} {fmtTime(postTime)}</span>
           ) : canManage && t.postAt && postTime ? (
-            <button className="rounded bg-primary px-2 py-1 text-primary-foreground" disabled={pending} onClick={() => run(() => markMeta(t.id))}>
+            <SubmitButton polos loading={!!pending} className="rounded bg-primary px-2 py-1 text-primary-foreground" disabled={pending} onClick={() => run(() => markMeta(t.id))}>
               Sudah dijadwalkan di Meta ({fmt(t.postAt)} {fmtTime(postTime)})
-            </button>
+            </SubmitButton>
           ) : null}
         </div>
       )}
@@ -221,9 +221,9 @@ function Card({ t, canManage, code, today, view }: { t: WfTask; canManage: boole
           )}
 
           {canManage && (
-            <Button variant="outline" size="sm" disabled={pending} onClick={() => confirm("Hapus konten ini?") && run(() => deleteTask(t.id))}>
+            <SubmitButton loading={!!pending} variant="outline" size="sm" disabled={pending} onClick={() => confirm("Hapus konten ini?") && run(() => deleteTask(t.id))}>
               Hapus konten
-            </Button>
+            </SubmitButton>
           )}
         </div>
       </details>
@@ -264,7 +264,7 @@ function CaptionBox({ t }: { t: WfTask }) {
           <textarea className="w-full rounded-md border bg-background p-2 text-14" rows={3} value={src} maxLength={4000} onChange={(e) => setSrc(e.target.value)} placeholder="Tempel deskripsi produk" />
         </label>
         <div className="flex items-center gap-2">
-          <Button size="sm" disabled={pending} onClick={gen}>{caption ? "Buat ulang" : "Buat caption AI"}</Button>
+          <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={gen}>{caption ? "Buat ulang" : "Buat caption AI"}</SubmitButton>
           {msg && <span className="text-11 text-muted-foreground">{msg}</span>}
         </div>
         {caption && (

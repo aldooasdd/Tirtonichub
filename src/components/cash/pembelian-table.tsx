@@ -7,6 +7,7 @@ import { deleteCashout, toggleCashoutChecked, updateCashout } from "@/server/act
 import { fmtInt } from "@/lib/money-input";
 import { pilihanSumber, sourceLabel, type Rekening } from "@/lib/cashout-source";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const CATS = ["Keperluan Kantor", "Ongkos Kirim"]; // sama dengan form Input Pembelian
@@ -185,9 +186,9 @@ export function PembelianTable({ rows: allRows, branches, rekening }: { rows: Pe
                     <td className="p-3" />
                     <td className="p-3">
                       <div className="flex gap-2">
-                        <button type="button" onClick={save} disabled={pending} className="h-9 rounded-md bg-primary px-3 text-14 font-medium text-primary-foreground disabled:opacity-50">
-                          {pending ? "…" : "Simpan"}
-                        </button>
+                        <SubmitButton polos loading={!!pending} gagal={!!err} type="button" onClick={save} disabled={pending} className="h-9 rounded-md bg-primary px-3 text-14 font-medium text-primary-foreground disabled:opacity-50">
+                          {"Simpan"}
+                        </SubmitButton>
                         <button type="button" onClick={() => setEditId(null)} disabled={pending} className="h-9 rounded-md border px-3 text-14">
                           Batal
                         </button>
@@ -226,12 +227,12 @@ export function PembelianTable({ rows: allRows, branches, rekening }: { rows: Pe
                     </td>
                     <td className="p-3">
                       <div className="flex gap-3 whitespace-nowrap">
-                        <button type="button" onClick={() => openEdit(r)} disabled={editId !== null || pending} className="text-primary disabled:opacity-40">
+                        <SubmitButton polos loading={!!pending} gagal={!!err} type="button" onClick={() => openEdit(r)} disabled={editId !== null || pending} className="text-primary disabled:opacity-40">
                           Edit
-                        </button>
-                        <button type="button" onClick={() => remove(r)} disabled={editId !== null || pending} className="text-destructive disabled:opacity-40">
+                        </SubmitButton>
+                        <SubmitButton polos loading={!!pending} gagal={!!err} type="button" onClick={() => remove(r)} disabled={editId !== null || pending} className="text-destructive disabled:opacity-40">
                           {pending && busyId === r.id ? "…" : "Hapus"}
-                        </button>
+                        </SubmitButton>
                       </div>
                     </td>
                   </tr>

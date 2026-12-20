@@ -2,7 +2,7 @@ import { requireMenu } from "@/server/auth/akses";
 import { prisma } from "@/server/db";
 import { MENU, PERAN, LEVEL_LABEL, type Level } from "@/lib/akses";
 import { hapusIzinUser, simpanIzinUser, simpanMatriks } from "@/server/actions/akses";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const LEVELS: Level[] = ["manage", "view", "none"];
 const menus = MENU.filter((m) => m.key !== "peran");
@@ -54,7 +54,7 @@ export default async function PeranPage() {
             ))}
           </tbody>
         </table>
-        <Button type="submit">Simpan matriks</Button>
+        <SubmitButton type="submit">Simpan matriks</SubmitButton>
       </form>
 
       <section className="space-y-3 rounded-lg border bg-card p-3">
@@ -66,7 +66,7 @@ export default async function PeranPage() {
               <span>{nama.get(z.userId) ?? z.userId} · {label.get(z.menuKey) ?? z.menuKey} · <b>{LEVEL_LABEL[z.level as Level] ?? z.level}</b></span>
               <form action={hapusIzinUser}>
                 <input type="hidden" name="id" value={z.id} />
-                <Button type="submit" variant="outline" size="sm">Hapus</Button>
+                <SubmitButton type="submit" variant="outline" size="sm">Hapus</SubmitButton>
               </form>
             </li>
           ))}
@@ -83,7 +83,7 @@ export default async function PeranPage() {
           <select name="level" className={sel}>
             {LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
           </select>
-          <Button type="submit" size="sm">Tambah</Button>
+          <SubmitButton type="submit" size="sm">Tambah</SubmitButton>
         </form>
       </section>
     </div>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Globe } from "lucide-react";
 import { pushProductToWeb } from "@/server/actions/produk-master";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Export 1 produk Tokopedia / Shopee ke tirtonic.com (detail, foto, varian, stok). Kalau sudah ada di web → ditimpa. */
 export function PushWebButton({ itemId, onWeb, platform = "TOKOPEDIA" }: { itemId: string; onWeb: boolean; platform?: "TOKOPEDIA" | "SHOPEE" }) {
@@ -13,7 +14,7 @@ export function PushWebButton({ itemId, onWeb, platform = "TOKOPEDIA" }: { itemI
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   return (
     <div className="flex flex-col items-start gap-1">
-      <button
+      <SubmitButton polos loading={!!pending}
         type="button"
         disabled={pending}
         onClick={() =>
@@ -26,8 +27,8 @@ export function PushWebButton({ itemId, onWeb, platform = "TOKOPEDIA" }: { itemI
         }
         className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-md border px-2.5 text-12 font-medium text-sky-600 disabled:opacity-40"
       >
-        <Globe className="size-3.5" /> {pending ? "Mengirim…" : onWeb ? "Export ulang" : "Export ke Web"}{platform === "SHOPEE" && <span className="text-orange-600">(Shopee)</span>}
-      </button>
+        <Globe className="size-3.5" /> {onWeb ? "Export ulang" : "Export ke Web"}{platform === "SHOPEE" && <span className="text-orange-600">(Shopee)</span>}
+      </SubmitButton>
       {msg && <p className={`max-w-[160px] text-12 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
     </div>
   );

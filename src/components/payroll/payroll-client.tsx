@@ -9,6 +9,7 @@ import {
   buatPeriode, hitungUlang, ubahSlip, ubahStatusPeriode, hapusPeriode, kirimSlip, cariBarang, simpanTarget,
   simpanProfil, tambahKasbon, hapusKasbon, simpanAturan, type ProfilInput,
 } from "@/server/actions/payroll";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const sel = "h-9 rounded-md border bg-background px-2 text-14";
 const angka = (v: string) => Number(v.replace(/\D/g, "")) || 0;
@@ -47,9 +48,9 @@ export function PeriodeBaru() {
           <option value="THR">THR</option>
         </select>
       </label>
-      <Button disabled={pending} onClick={() => jalan(() => buatPeriode(bulan, jenis), (id) => router.push(`/payroll/${id}`))}>
+      <SubmitButton loading={!!pending} disabled={pending} onClick={() => jalan(() => buatPeriode(bulan, jenis), (id) => router.push(`/payroll/${id}`))}>
         Hitung {jenis === "THR" ? "THR" : "gaji"}
-      </Button>
+      </SubmitButton>
     </div>
   );
 }
@@ -87,14 +88,14 @@ export function PeriodeDetail({ periode, slips, rekening }: { periode: { id: str
         <div className="flex flex-wrap gap-2">
           {draft && (
             <>
-              <Button variant="outline" disabled={pending} onClick={() => jalan(() => hitungUlang(periode.id))}>Hitung ulang dari absen</Button>
-              <Button disabled={pending} onClick={() => confirm("Finalkan? Cicilan kasbon akan dipotong dari sisa kasbon.") && jalan(() => ubahStatusPeriode(periode.id, "FINAL"))}>Finalkan</Button>
-              <Button variant="ghost" disabled={pending} onClick={() => confirm("Hapus periode draft ini?") && jalan(() => hapusPeriode(periode.id), () => router.push("/payroll"))}>Hapus</Button>
+              <SubmitButton loading={!!pending} variant="outline" disabled={pending} onClick={() => jalan(() => hitungUlang(periode.id))}>Hitung ulang dari absen</SubmitButton>
+              <SubmitButton loading={!!pending} disabled={pending} onClick={() => confirm("Finalkan? Cicilan kasbon akan dipotong dari sisa kasbon.") && jalan(() => ubahStatusPeriode(periode.id, "FINAL"))}>Finalkan</SubmitButton>
+              <SubmitButton loading={!!pending} variant="ghost" disabled={pending} onClick={() => confirm("Hapus periode draft ini?") && jalan(() => hapusPeriode(periode.id), () => router.push("/payroll"))}>Hapus</SubmitButton>
             </>
           )}
           {!draft && (
             <>
-              <Button variant="outline" disabled={pending} onClick={() => confirm(`Kirim slip ke WA ${slips.length} karyawan?`) && jalan(() => kirimSlip(periode.id))}>Kirim semua slip WA</Button>
+              <SubmitButton loading={!!pending} variant="outline" disabled={pending} onClick={() => confirm(`Kirim slip ke WA ${slips.length} karyawan?`) && jalan(() => kirimSlip(periode.id))}>Kirim semua slip WA</SubmitButton>
               <Button variant="outline" onClick={csv}>Unduh CSV transfer</Button>
             </>
           )}
@@ -104,8 +105,8 @@ export function PeriodeDetail({ periode, slips, rekening }: { periode: { id: str
                 {rekening.map((r) => <option key={r.kode} value={r.kode}>{r.nama}</option>)}
               </select>
               <Input type="date" value={tglBayar} onChange={(e) => setTglBayar(e.target.value)} className="w-40" aria-label="Tanggal bayar" />
-              <Button disabled={pending || !rek} onClick={() => confirm(`Tandai dibayar ${rupiah(total)} dari ${rekening.find((r) => r.kode === rek)?.nama}? Saldo rekening di Kas & Bank berkurang.`) && jalan(() => ubahStatusPeriode(periode.id, "DIBAYAR", { rekening: rek, tanggal: tglBayar }))}>Tandai dibayar</Button>
-              <Button variant="ghost" disabled={pending} onClick={() => confirm("Buka lagi jadi Draft? Cicilan kasbon dikembalikan.") && jalan(() => ubahStatusPeriode(periode.id, "DRAFT"))}>Buka lagi</Button>
+              <SubmitButton loading={!!pending} disabled={pending || !rek} onClick={() => confirm(`Tandai dibayar ${rupiah(total)} dari ${rekening.find((r) => r.kode === rek)?.nama}? Saldo rekening di Kas & Bank berkurang.`) && jalan(() => ubahStatusPeriode(periode.id, "DIBAYAR", { rekening: rek, tanggal: tglBayar }))}>Tandai dibayar</SubmitButton>
+              <SubmitButton loading={!!pending} variant="ghost" disabled={pending} onClick={() => confirm("Buka lagi jadi Draft? Cicilan kasbon dikembalikan.") && jalan(() => ubahStatusPeriode(periode.id, "DRAFT"))}>Buka lagi</SubmitButton>
             </>
           )}
         </div>
@@ -218,11 +219,11 @@ function SlipRincian({ s, draft, jenis, periodeId }: { s: Slip; draft: boolean; 
             ))}
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => setManual([...manual, { nama: "", nominal: 0 }])}>+ Baris</Button>
-              <Button size="sm" disabled={pending} onClick={() => jalan(() => ubahSlip(s.id, { lemburJam: 0, lemburHari, kpiVideo, manual }))}>Simpan slip</Button>
+              <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => jalan(() => ubahSlip(s.id, { lemburJam: 0, lemburHari, kpiVideo, manual }))}>Simpan slip</SubmitButton>
             </div>
           </>
         ) : (
-          <Button variant="outline" size="sm" disabled={pending} onClick={() => jalan(() => kirimSlip(periodeId, s.id))}>Kirim slip ke WA {s.nama.split(" ")[0]}</Button>
+          <SubmitButton loading={!!pending} variant="outline" size="sm" disabled={pending} onClick={() => jalan(() => kirimSlip(periodeId, s.id))}>Kirim slip ke WA {s.nama.split(" ")[0]}</SubmitButton>
         )}
         <p className="text-12 text-muted-foreground">Rekening: {s.noRek ? `${s.bank} ${s.noRek} a.n. ${s.atasNama}` : "belum diisi"}</p>
       </div>
@@ -303,7 +304,7 @@ function ProfilForm({ r, tutup }: { r: ProfilRow; tutup: () => void }) {
         <label className={lbl}>Atas nama<Input value={p.atasNama} onChange={(e) => set({ atasNama: e.target.value })} className="mt-1" /></label>
       </div>
       <div className="flex gap-2">
-        <Button disabled={pending} onClick={() => jalan(() => simpanProfil(r.userId, p), () => { tutup(); router.refresh(); })}>Simpan</Button>
+        <SubmitButton loading={!!pending} disabled={pending} onClick={() => jalan(() => simpanProfil(r.userId, p), () => { tutup(); router.refresh(); })}>Simpan</SubmitButton>
         <Button variant="ghost" onClick={tutup}>Batal</Button>
       </div>
     </div>
@@ -331,7 +332,7 @@ export function KasbonClient({ users, rows }: { users: { id: string; nama: strin
         <Input inputMode="numeric" placeholder="Jumlah kasbon" value={f.jumlah ? f.jumlah.toLocaleString("id-ID") : ""} onChange={(e) => setF({ ...f, jumlah: angka(e.target.value) })} className="w-40" />
         <Input inputMode="numeric" placeholder="Cicilan / periode" value={f.cicilan ? f.cicilan.toLocaleString("id-ID") : ""} onChange={(e) => setF({ ...f, cicilan: angka(e.target.value) })} className="w-40" />
         <Input placeholder="Keterangan" value={f.ket} onChange={(e) => setF({ ...f, ket: e.target.value })} className="w-56" />
-        <Button disabled={pending || !f.userId} onClick={() => jalan(() => tambahKasbon(f.userId, f.jumlah, f.cicilan, f.ket), () => { setF({ userId: "", jumlah: 0, cicilan: 0, ket: "" }); router.refresh(); })}>Tambah kasbon</Button>
+        <SubmitButton loading={!!pending} disabled={pending || !f.userId} onClick={() => jalan(() => tambahKasbon(f.userId, f.jumlah, f.cicilan, f.ket), () => { setF({ userId: "", jumlah: 0, cicilan: 0, ket: "" }); router.refresh(); })}>Tambah kasbon</SubmitButton>
       </div>
       <div className="divide-y rounded-lg border bg-card">
         {!rows.length && <p className="p-6 text-center text-14 text-muted-foreground">Belum ada kasbon.</p>}
@@ -417,7 +418,7 @@ export function AturanForm({ awal, cabang }: { awal: Aturan; cabang: { id: strin
           </tbody>
         </table>
       </div>
-      <Button disabled={pending} onClick={() => jalan(() => simpanAturan(a))}>Simpan aturan</Button>
+      <SubmitButton loading={!!pending} disabled={pending} onClick={() => jalan(() => simpanAturan(a))}>Simpan aturan</SubmitButton>
     </div>
   );
 }
@@ -450,7 +451,7 @@ export function TargetForm({ bulan, staf, awal }: { bulan: string; staf: { id: s
           </tbody>
         </table>
       </div>
-      <Button disabled={pending} onClick={() => jalan(() => simpanTarget(bulan, t))}>Simpan target</Button>
+      <SubmitButton loading={!!pending} disabled={pending} onClick={() => jalan(() => simpanTarget(bulan, t))}>Simpan target</SubmitButton>
     </div>
   );
 }

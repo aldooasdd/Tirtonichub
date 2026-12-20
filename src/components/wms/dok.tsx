@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 import { ScanInput } from "./scan-input";
 import { DOK, deltaDok } from "@/lib/wms";
 import { simpanDok } from "@/server/actions/wms";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Baris = { sku: string; nama: string; qty: number; rusak: number };
 
@@ -69,9 +70,9 @@ export function DokForm({ jenis, cabang }: { jenis: string; cabang: { id: string
         </table>
       )}
       {msg && <p className={`text-14 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
-      <button disabled={busy || !rows.length || salah || !b} onClick={simpan} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">
+      <SubmitButton polos loading={!!busy} disabled={busy || !rows.length || salah || !b} onClick={simpan} className="h-10 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">
         Simpan {rows.length ? `(stok ${total > 0 ? "+" : ""}${total})` : ""}
-      </button>
+      </SubmitButton>
     </div>
   );
 }

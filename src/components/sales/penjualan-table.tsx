@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { deleteSalesReport, updateSalesReport } from "@/server/actions/sales";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => `Rp ${new Intl.NumberFormat("id-ID").format(n)}`;
 
@@ -137,13 +138,13 @@ export function PenjualanTable({ notas }: { notas: NotaRow[] }) {
                 <div className="flex shrink-0 items-center gap-3">
                   <p className="text-14 font-semibold">{rupiah(n.grandTotal)}</p>
                   <button onClick={() => setEditId(n.id)} className="text-12 text-primary hover:underline">Edit</button>
-                  <button
+                  <SubmitButton polos loading={!!pending}
                     onClick={() => hapus(n.id)}
                     disabled={pending}
                     className="text-12 text-red-500 hover:underline disabled:opacity-50"
                   >
                     Hapus
-                  </button>
+                  </SubmitButton>
                 </div>
               </div>
               {n.productPhotoKeys && n.productPhotoKeys.length > 0 && (
@@ -293,7 +294,7 @@ export function EditNotaModal({
 
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="rounded-md border px-3 py-1.5 text-14">Batal</button>
-          <button onClick={save} disabled={busy} className="rounded-md bg-primary px-3 py-1.5 text-14 text-primary-foreground disabled:opacity-50">{busy ? "Menyimpan…" : "Simpan"}</button>
+          <SubmitButton polos loading={!!busy} onClick={save} disabled={busy} className="rounded-md bg-primary px-3 py-1.5 text-14 text-primary-foreground disabled:opacity-50">Simpan</SubmitButton>
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Image from "next/image";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { loginAction } from "@/server/actions/auth";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -83,13 +84,13 @@ export function LoginForm() {
 
         {msg && <p className="text-14 text-red-300">{msg}</p>}
 
-        <button
+        <SubmitButton polos loading={!!pending}
           type="submit"
           disabled={pending}
           className="h-12 w-full rounded-2xl bg-black text-16 font-semibold text-white shadow-lg transition hover:bg-black/80 disabled:opacity-60"
         >
-          {pending ? "Memeriksa…" : "Masuk"}
-        </button>
+          {"Masuk"}
+        </SubmitButton>
       </form>
     </div>
   );

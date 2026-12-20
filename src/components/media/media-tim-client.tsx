@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { MediaRole } from "@/generated/prisma";
 import { upsertMember } from "@/server/actions/media-members";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type M = { userId: string; name: string; code: string; role: MediaRole; idcc: boolean; offDays: number[]; phone: string; exists: boolean };
 
@@ -90,7 +90,7 @@ export function MediaTimClient({ members, full }: { members: M[]; full: boolean 
                   ))}
                 </div>
               </div>
-              <Button size="sm" disabled={pending} onClick={() => save(m)}>Simpan</Button>
+              <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => save(m)}>Simpan</SubmitButton>
             </>
           ) : (
             <p className="text-14 text-muted-foreground">

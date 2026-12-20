@@ -3,6 +3,7 @@
 import { useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { unpairTags } from "@/server/actions/rfid";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 /** Kotak cari: isi lama terpilih, jadi scan stiker/barcode berikutnya langsung menimpa. */
 export function TagSearch({ value }: { value: string }) {
@@ -18,7 +19,7 @@ export function LepasTag({ epc, sku }: { epc: string; sku: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <button
+    <SubmitButton polos loading={!!pending}
       type="button"
       disabled={pending}
       className="text-12 text-destructive hover:underline disabled:opacity-40"
@@ -34,7 +35,7 @@ export function LepasTag({ epc, sku }: { epc: string; sku: string }) {
         });
       }}
     >
-      {pending ? "Melepas…" : "Lepas"}
-    </button>
+      {"Lepas"}
+    </SubmitButton>
   );
 }

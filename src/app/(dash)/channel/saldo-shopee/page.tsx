@@ -4,6 +4,7 @@ import { DEMO, activeShop, fresh } from "@/server/marketplace/sync";
 import * as fin from "@/server/marketplace/shopee-finance";
 import { ShopeeReport } from "@/components/channel/shopee-report";
 import { fmtWIB } from "@/lib/datetime";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => (n < 0 ? "-" : "") + "Rp " + new Intl.NumberFormat("id-ID").format(Math.abs(Math.round(n)));
 const at = (t: number) => (t ? fmtWIB(new Date(t * 1000)) : "-");
@@ -108,9 +109,9 @@ export default async function SaldoShopeePage({ searchParams }: { searchParams: 
         <input type="date" name="to" defaultValue={to} max={today} className={field} />
       </label>
       {extra}
-      <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
+      <SubmitButton polos type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">
         Tampilkan
-      </button>
+      </SubmitButton>
       <span className="text-12 text-muted-foreground">Maks 15 hari.</span>
     </form>
   );
@@ -254,7 +255,7 @@ export default async function SaldoShopeePage({ searchParams }: { searchParams: 
               <option value="">Akan dilepas</option>
               <option value="released">Sudah dilepas</option>
             </select>
-            <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Tampilkan</button>
+            <SubmitButton polos type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Tampilkan</SubmitButton>
           </form>
           {byHeader.size > 0 && (
             <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

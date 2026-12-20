@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { aturProdukAfiliasi, putuskanAfiliator, putuskanWithdraw } from "@/server/actions/afiliasi";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type PendaftarRow = { id: string; nama: string; alamat: string; waNumber: string; bank: string; noRekening: string; status: string; createdAt: string };
 export type ProdukRow = { key: string; nama: string; merek: string | null; gambar: string | null; diWeb: boolean; buka: boolean; diskon: number };
@@ -25,14 +26,14 @@ export function Pendaftar({ rows }: { rows: PendaftarRow[] }) {
             </div>
             {r.status === "PENDING" ? (
               <div className="flex gap-2">
-                <button disabled={pending} onClick={() => putus(r.id, true)} className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground">Setujui</button>
-                <button disabled={pending} onClick={() => putus(r.id, false)} className="h-8 rounded-md border px-3 text-12 font-semibold">Tolak</button>
+                <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => putus(r.id, true)} className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground">Setujui</SubmitButton>
+                <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => putus(r.id, false)} className="h-8 rounded-md border px-3 text-12 font-semibold">Tolak</SubmitButton>
               </div>
             ) : (
               <span className={`rounded-full px-2 py-0.5 text-12 font-semibold ${r.status === "AKTIF" ? "bg-success/15" : "bg-destructive/15"}`}>{r.status === "AKTIF" ? "Aktif" : "Ditolak"}</span>
             )}
             {r.status === "AKTIF" && (
-              <button disabled={pending} onClick={() => confirm(`Nonaktifkan ${r.nama}?`) && putus(r.id, false)} className="text-12 underline">Nonaktifkan</button>
+              <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => confirm(`Nonaktifkan ${r.nama}?`) && putus(r.id, false)} className="text-12 underline">Nonaktifkan</SubmitButton>
             )}
           </div>
         ))}
@@ -81,8 +82,8 @@ export function ProdukAfiliasiAdmin({ rows }: { rows: ProdukRow[] }) {
         <label className="ml-auto flex items-center gap-1">Diskon
           <input type="number" min={0} max={90} className="h-8 w-16 rounded-md border px-2" value={diskon} onChange={(e) => setDiskon(e.target.value)} />%
         </label>
-        <button disabled={pending || !pilih.size} onClick={() => jalan({ buka: true, diskon: Math.floor(Number(diskon) || 0) })} className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground disabled:opacity-50">Buka + terapkan diskon</button>
-        <button disabled={pending || !pilih.size} onClick={() => confirm(`Hapus ${pilih.size} produk dari afiliasi?`) && jalan({ buka: false })} className="h-8 rounded-md border border-destructive px-3 text-12 font-semibold text-destructive disabled:opacity-50">Hapus dari afiliasi</button>
+        <SubmitButton polos loading={!!pending} disabled={pending || !pilih.size} onClick={() => jalan({ buka: true, diskon: Math.floor(Number(diskon) || 0) })} className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground disabled:opacity-50">Buka + terapkan diskon</SubmitButton>
+        <SubmitButton polos loading={!!pending} disabled={pending || !pilih.size} onClick={() => confirm(`Hapus ${pilih.size} produk dari afiliasi?`) && jalan({ buka: false })} className="h-8 rounded-md border border-destructive px-3 text-12 font-semibold text-destructive disabled:opacity-50">Hapus dari afiliasi</SubmitButton>
       </div>
       {msg && <p className="text-14">{msg}</p>}
       <div className="divide-y rounded-lg border">
@@ -101,9 +102,9 @@ export function ProdukAfiliasiAdmin({ rows }: { rows: ProdukRow[] }) {
             {r.buka ? (
               <>
                 <span className="rounded-full bg-success/15 px-2 py-0.5 text-12 font-semibold">Dibuka · diskon {r.diskon}%</span>
-                <button type="button" disabled={pending} onClick={(e) => { e.preventDefault(); hapusSatu(r); }} title="Hapus dari afiliasi" className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                <SubmitButton polos loading={!!pending} type="button" disabled={pending} onClick={(e) => { e.preventDefault(); hapusSatu(r); }} title="Hapus dari afiliasi" className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="size-4" />
-                </button>
+                </SubmitButton>
               </>
             ) : <span className="text-12 text-muted-foreground">Belum dibuka</span>}
           </label>
@@ -139,8 +140,8 @@ export function Withdraw({ rows }: { rows: WithdrawRow[] }) {
             <span className="text-16 font-bold tabular-nums">{rp(r.jumlah)}</span>
             {r.status === "MENUNGGU" ? (
               <div className="flex gap-2">
-                <button disabled={pending} onClick={() => sudah(r)} className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground">Sudah transfer</button>
-                <button disabled={pending} onClick={() => tolak(r)} className="h-8 rounded-md border px-3 text-12 font-semibold">Tolak</button>
+                <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => sudah(r)} className="h-8 rounded-md bg-primary px-3 text-12 font-semibold text-primary-foreground">Sudah transfer</SubmitButton>
+                <SubmitButton polos loading={!!pending} disabled={pending} onClick={() => tolak(r)} className="h-8 rounded-md border px-3 text-12 font-semibold">Tolak</SubmitButton>
               </div>
             ) : (
               <span className={`rounded-full px-2 py-0.5 text-12 font-semibold ${r.status === "DITRANSFER" ? "bg-success/15" : "bg-destructive/15"}`}>{r.status === "DITRANSFER" ? "Ditransfer" : "Ditolak"}</span>

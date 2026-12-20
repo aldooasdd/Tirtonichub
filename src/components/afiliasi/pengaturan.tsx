@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ubahDataAfiliator } from "@/server/actions/afiliasi";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Data = { nama: string; alamat: string; wa: string; bank: string; noRekening: string };
 const field = "mt-1 h-10 w-full rounded-md border bg-background px-3 text-14";
@@ -35,7 +36,7 @@ export function Pengaturan({ awal }: { awal: Data }) {
       <hr />
       <label className="block text-12 font-medium">Password saat ini (wajib untuk menyimpan)<input className={field} type="password" autoComplete="current-password" value={d.passwordLama} onChange={set("passwordLama")} required /></label>
       {msg && <p className={`text-14 ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
-      <button disabled={pending} className="h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-50">{pending ? "Menyimpan…" : "Simpan"}</button>
+      <SubmitButton polos loading={!!pending} disabled={pending} className="h-10 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-50">Simpan</SubmitButton>
     </form>
   );
 }

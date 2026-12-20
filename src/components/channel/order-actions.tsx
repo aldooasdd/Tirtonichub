@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { orderDelivery, orderDocument, orderInvoice, orderPackage, orderProviders, orderShip, orderTracking } from "@/server/actions/channel-ops";
 import { FAIL_REASONS } from "@/lib/channel-status";
 import type { PackageInfo, TrackEvent } from "@/server/marketplace/tiktok-ops";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Mode = "lacak" | "kirim" | "antar" | "faktur";
 export type OrderActionInput = { id: string; status: string; shippingType: string | null; packageId: string | null; trackingNo: string | null };
@@ -94,12 +95,12 @@ export function OrderActions({ o }: { o: OrderActionInput }) {
       <div className="flex flex-wrap gap-2 border-t px-4 py-2.5">
         {canLabel && (
           <>
-            <button type="button" className={btn} disabled={pending} onClick={() => print("SHIPPING_LABEL")}>
+            <SubmitButton polos loading={!!pending} gagal={!!err} type="button" className={btn} disabled={pending} onClick={() => print("SHIPPING_LABEL")}>
               <Printer className="size-3.5" /> Cetak label
-            </button>
-            <button type="button" className={btn} disabled={pending} onClick={() => print("PACKING_SLIP")}>
+            </SubmitButton>
+            <SubmitButton polos loading={!!pending} gagal={!!err} type="button" className={btn} disabled={pending} onClick={() => print("PACKING_SLIP")}>
               <FileText className="size-3.5" /> Packing slip
-            </button>
+            </SubmitButton>
           </>
         )}
         {(canShip || canEditResi) && (
@@ -207,9 +208,9 @@ export function OrderActions({ o }: { o: OrderActionInput }) {
                 <span className="text-12 text-muted-foreground">Nomor resi</span>
                 <input name="resi" required minLength={4} maxLength={50} pattern="[A-Za-z0-9_\-]+" defaultValue={o.trackingNo ?? ""} className={`${field} font-mono`} />
               </label>
-              <button type="submit" disabled={pending || !providers} className="h-9 w-full rounded-md bg-primary text-14 font-medium text-primary-foreground disabled:opacity-50">
-                {pending ? "Menyimpan…" : canShip ? "Tandai dikirim" : "Simpan resi"}
-              </button>
+              <SubmitButton polos loading={!!pending} gagal={!!err} type="submit" disabled={pending || !providers} className="h-9 w-full rounded-md bg-primary text-14 font-medium text-primary-foreground disabled:opacity-50">
+                {canShip ? "Tandai dikirim" : "Simpan resi"}
+              </SubmitButton>
             </form>
           )}
 
@@ -240,9 +241,9 @@ export function OrderActions({ o }: { o: OrderActionInput }) {
                 <span className="text-12 text-muted-foreground">Bukti antar (foto JPG/PNG ≤5MB atau PDF ≤10MB)</span>
                 <input name="file" type="file" accept="image/jpeg,image/png,application/pdf" className="block w-full text-14" />
               </label>
-              <button type="submit" disabled={pending} className="h-9 w-full rounded-md bg-primary text-14 font-medium text-primary-foreground disabled:opacity-50">
-                {pending ? "Mengirim…" : "Simpan status"}
-              </button>
+              <SubmitButton polos loading={!!pending} gagal={!!err} type="submit" disabled={pending} className="h-9 w-full rounded-md bg-primary text-14 font-medium text-primary-foreground disabled:opacity-50">
+                {"Simpan status"}
+              </SubmitButton>
             </form>
           )}
 
@@ -250,9 +251,9 @@ export function OrderActions({ o }: { o: OrderActionInput }) {
             <form className="space-y-3 text-14" onSubmit={(e) => (e.preventDefault(), submit(() => orderInvoice(o.id, new FormData(e.currentTarget))))}>
               <p className="text-muted-foreground">File faktur format XML, maksimal 1MB. Dikirim ke paket pesanan ini.</p>
               <input name="file" type="file" accept=".xml,text/xml,application/xml" required className="block w-full text-14" />
-              <button type="submit" disabled={pending} className="h-9 w-full rounded-md bg-primary text-14 font-medium text-primary-foreground disabled:opacity-50">
-                {pending ? "Mengunggah…" : "Upload faktur"}
-              </button>
+              <SubmitButton polos loading={!!pending} gagal={!!err} type="submit" disabled={pending} className="h-9 w-full rounded-md bg-primary text-14 font-medium text-primary-foreground disabled:opacity-50">
+                {"Upload faktur"}
+              </SubmitButton>
             </form>
           )}
 

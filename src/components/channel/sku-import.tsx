@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { FileUp } from "lucide-react";
 import { applySkuImport, previewSkuImport, type SkuChange } from "@/server/actions/sku-import";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const toBase64 = (f: File) =>
   new Promise<string>((res, rej) => {
@@ -87,9 +88,9 @@ export function SkuImport() {
                   </tbody>
                 </table>
               </div>
-              <button type="button" onClick={save} disabled={pending || off.size === prev.changes.length} className="h-10 rounded-md bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-50">
-                {pending ? "Menyimpan…" : `Simpan ${prev.changes.length - off.size} SKU yang dicentang`}
-              </button>
+              <SubmitButton polos loading={!!pending} type="button" onClick={save} disabled={pending || off.size === prev.changes.length} className="h-10 rounded-md bg-primary px-4 text-14 font-semibold text-primary-foreground disabled:opacity-50">
+                {`Simpan ${prev.changes.length - off.size} SKU yang dicentang`}
+              </SubmitButton>
             </>
           )}
         </div>

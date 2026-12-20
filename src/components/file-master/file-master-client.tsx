@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { compressImage } from "@/lib/image";
 import { hapusFotoRil, uploadFotoRil } from "@/server/actions/file-master";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Produk = { key: string; nama: string; image: string | null; fotos: { id: string; key: string }[] };
 const src = (key: string) => `/api/file?key=${encodeURIComponent(key)}`;
@@ -93,13 +94,13 @@ export function FileMasterClient({ produk, judul = "File Master", ket = "Foto ri
                     <a href={src(f.key)} target="_blank" rel="noreferrer">
                       <img src={src(f.key)} alt="" className="aspect-square w-full rounded object-cover" />
                     </a>
-                    <button
+                    <SubmitButton polos loading={!!busy}
                       disabled={busy}
                       onClick={() => confirm("Hapus foto ini?") && start(async () => setMsg((await hapusFotoRil(f.id)).message))}
                       className="absolute right-1 top-1 rounded bg-black/60 px-2 py-0.5 text-12 text-white"
                     >
                       Hapus
-                    </button>
+                    </SubmitButton>
                   </div>
                 ))}
               </div>

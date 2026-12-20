@@ -9,6 +9,7 @@ import {
   addComment, createScript, getRevision, loadScript, pollScript, restoreRevision, reviewScript, saveScript, setComment, submitScript, type ScriptPayload,
 } from "@/server/actions/script";
 import { DOC_CSS, ReadOnlyDoc, scriptExtensions, selectText, Toolbar } from "@/components/media/script-editor";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export type ScriptListRow = {
   taskId: string; type: string; title: string; cprId: string; stage: string; item: string; thumb: string | null; campaignId: string;
@@ -453,9 +454,9 @@ function ReviewPanel({ data, status, me, canManage, full, busy, n, onSubmit, onR
         <p className="text-[12px] text-[#9AA0A9]">Terpisah dari Creative Review konten (file final) di Detail kartu. Persetujuan script tidak mengubah tahap kartu di FlowSpace.</p>
       </div>
       {(status === "draft" || status === "revision") && (
-        <button type="button" disabled={busy || wait} className="h-9 rounded-lg bg-[#222428] font-semibold text-white disabled:opacity-40" onClick={() => run(onSubmit)}>
-          {busy ? "Tunggu tersimpan…" : "Ajukan Creative Review Script"}
-        </button>
+        <SubmitButton polos loading={!!busy} gagal={!!err} type="button" disabled={busy || wait} className="h-9 rounded-lg bg-[#222428] font-semibold text-white disabled:opacity-40" onClick={() => run(onSubmit)}>
+          {"Ajukan Creative Review Script"}
+        </SubmitButton>
       )}
       {status === "review" && canManage && (
         <div className="grid gap-2 rounded-lg border border-[#E7E9ED] p-3">
@@ -538,10 +539,10 @@ function HistoryPanel({ data, n, busy, onRestore }: { data: Data; n: (id: string
           <div className="flex max-h-[92dvh] w-full max-w-[860px] flex-col rounded-xl bg-white shadow-2xl">
             <div className="flex flex-wrap items-center gap-2 border-b border-[#E7E9ED] px-4 py-3">
               <b className="flex-1">r{view.rev} · {view.title}</b>
-              <button type="button" disabled={busy} className="inline-flex h-8 items-center gap-1 rounded-md border border-[#E7E9ED] px-2.5 text-[13px] disabled:opacity-40" title={busy ? "Tunggu perubahan tersimpan" : ""}
+              <SubmitButton polos loading={!!busy} gagal={!!err} type="button" disabled={busy} className="inline-flex h-8 items-center gap-1 rounded-md border border-[#E7E9ED] px-2.5 text-[13px] disabled:opacity-40" title={busy ? "Tunggu perubahan tersimpan" : ""}
                 onClick={async () => { if (!window.confirm("Pulihkan versi r" + view.rev + "? Isi sekarang tetap tersimpan di riwayat.")) return; await onRestore(view.rev); setView(null); }}>
                 <RotateCcw className="size-3.5" />Pulihkan versi ini
-              </button>
+              </SubmitButton>
               <button type="button" className="inline-flex size-8 items-center justify-center rounded-md hover:bg-[#F2F3F5]" aria-label="Tutup" onClick={() => setView(null)}><X className="size-4" /></button>
             </div>
             <div className="min-h-0 overflow-y-auto px-5 py-6 min-[700px]:px-12"><ReadOnlyDoc content={view.content} /></div>

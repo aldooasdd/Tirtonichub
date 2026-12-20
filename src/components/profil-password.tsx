@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { changePasswordAction } from "@/server/actions/auth";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function PasswordForm() {
   const [current, setCurrent] = useState("");
@@ -48,9 +48,9 @@ export function PasswordForm() {
           <Input id="pw-conf" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
         </div>
         {msg && <p className={`text-14 ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
-        <Button type="submit" disabled={pending}>
-          {pending ? "Menyimpan…" : "Simpan password"}
-        </Button>
+        <SubmitButton loading={!!pending} type="submit" disabled={pending}>
+          {"Simpan password"}
+        </SubmitButton>
       </form>
     </section>
   );

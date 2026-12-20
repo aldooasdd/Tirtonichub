@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CABANG_WEB, JALUR_LABEL, type Lowongan } from "@/lib/rekrutmen";
 import { simpanLowongan } from "@/server/actions/rekrutmen";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const KOSONG: Lowongan = { slug: "", jalur: "sales", judul: "", divisi: "", tipe: "Penuh waktu", cabang: [...CABANG_WEB], intro: "", tugas: [], syarat: [], plus: [], portofolio: false, batas: "", aktif: true, urut: 0, kuota: null };
 const baris = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -73,7 +74,7 @@ function Form({ awal, tutup }: { awal: Lowongan; tutup: () => void }) {
         <label className="flex items-center gap-2"><input type="checkbox" checked={l.aktif} onChange={(e) => set("aktif", e.target.checked)} />Tampil di website</label>
       </div>
       <div className="flex gap-2">
-        <Button disabled={pending} onClick={simpan}>{pending ? "Menyimpan…" : "Simpan"}</Button>
+        <SubmitButton loading={!!pending} disabled={pending} onClick={simpan}>Simpan</SubmitButton>
         <Button variant="outline" disabled={pending} onClick={tutup}>Batal</Button>
       </div>
     </div>

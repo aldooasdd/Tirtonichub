@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bayarReimburse, tolakReimburse } from "@/server/actions/klaim";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = { id: string; nama: string; cabang: string; tanggal: string; jumlah: number; ket: string; fotoKey: string | null; status: string; catatan: string | null };
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
@@ -41,8 +41,8 @@ export function ReimburseList({ rows, rekening }: { rows: Row[]; rekening: { kod
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   {r.status === "PENDING" && (
                     <div className="flex justify-end gap-2">
-                      <Button size="sm" disabled={pending || !rek} onClick={() => confirm(`Bayar ${rp(r.jumlah)} ke ${r.nama} dari ${rekening.find((x) => x.kode === rek)?.nama}?`) && jalan(() => bayarReimburse(r.id, rek, tanggal))}>Bayar</Button>
-                      <Button size="sm" variant="ghost" disabled={pending} onClick={() => { const c = prompt("Alasan ditolak?"); if (c !== null) jalan(() => tolakReimburse(r.id, c)); }}>Tolak</Button>
+                      <SubmitButton loading={!!pending} size="sm" disabled={pending || !rek} onClick={() => confirm(`Bayar ${rp(r.jumlah)} ke ${r.nama} dari ${rekening.find((x) => x.kode === rek)?.nama}?`) && jalan(() => bayarReimburse(r.id, rek, tanggal))}>Bayar</SubmitButton>
+                      <SubmitButton loading={!!pending} size="sm" variant="ghost" disabled={pending} onClick={() => { const c = prompt("Alasan ditolak?"); if (c !== null) jalan(() => tolakReimburse(r.id, c)); }}>Tolak</SubmitButton>
                     </div>
                   )}
                 </td>

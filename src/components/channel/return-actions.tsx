@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { returnAccept, returnConfirm, returnDispute, returnImage, returnOffer, returnProof } from "@/server/actions/shopee-returns";
 import type { DisputeReason, Solutions } from "@/server/marketplace/shopee-returns";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(n));
 const field = "h-9 rounded-md border bg-background px-2 text-14";
@@ -54,13 +55,13 @@ export function ReturnActions({ sn, refund, solutions, reasons, canAccept }: { s
   return (
     <div className="space-y-4">
       <section className="flex flex-wrap gap-2 rounded-lg border bg-card p-4">
-        <button className={primary} disabled={pending} onClick={() => run(() => returnConfirm(sn), `Setujui retur & kembalikan dana ${rupiah(refund)} ke pembeli?`)}>
+        <SubmitButton polos loading={!!pending} className={primary} disabled={pending} onClick={() => run(() => returnConfirm(sn), `Setujui retur & kembalikan dana ${rupiah(refund)} ke pembeli?`)}>
           Setujui retur
-        </button>
+        </SubmitButton>
         {canAccept && (
-          <button className={btn} disabled={pending} onClick={() => run(() => returnAccept(sn), "Terima tawaran terakhir pembeli?")}>
+          <SubmitButton polos loading={!!pending} className={btn} disabled={pending} onClick={() => run(() => returnAccept(sn), "Terima tawaran terakhir pembeli?")}>
             Terima tawaran pembeli
-          </button>
+          </SubmitButton>
         )}
       </section>
 
@@ -78,13 +79,13 @@ export function ReturnActions({ sn, refund, solutions, reasons, canAccept }: { s
                 <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} className={`${field} w-40`} />
               </label>
             )}
-            <button
+            <SubmitButton polos loading={!!pending}
               className={btn}
               disabled={pending || (opt?.adjustable && !amount)}
               onClick={() => run(() => returnOffer(sn, sol, opt?.adjustable ? Number(amount) : undefined), "Kirim penawaran ke pembeli?")}
             >
               Kirim penawaran
-            </button>
+            </SubmitButton>
           </div>
         </section>
       )}
@@ -102,9 +103,9 @@ export function ReturnActions({ sn, refund, solutions, reasons, canAccept }: { s
         )}
         <div className="flex flex-wrap items-end gap-2">
           <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Keterangan bukti (opsional)" className={`${field} min-w-60 flex-1`} />
-          <button className={btn} disabled={pending || !photos.length} onClick={() => run(() => returnProof(sn, photos, desc || undefined), "Kirim foto bukti ke Shopee?")}>
+          <SubmitButton polos loading={!!pending} className={btn} disabled={pending || !photos.length} onClick={() => run(() => returnProof(sn, photos, desc || undefined), "Kirim foto bukti ke Shopee?")}>
             Kirim bukti
-          </button>
+          </SubmitButton>
         </div>
       </section>
 
@@ -128,7 +129,7 @@ export function ReturnActions({ sn, refund, solutions, reasons, canAccept }: { s
           ))}
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="Alasan sanggahan" className="w-full rounded-md border bg-background p-2 text-14" />
           <p className="text-12 text-muted-foreground">Foto bukti yang sudah diupload di atas ikut dikirim.</p>
-          <button
+          <SubmitButton polos loading={!!pending}
             className={`${btn} text-destructive`}
             disabled={pending || !reasonId || !email}
             onClick={() =>
@@ -146,7 +147,7 @@ export function ReturnActions({ sn, refund, solutions, reasons, canAccept }: { s
             }
           >
             Kirim sanggahan
-          </button>
+          </SubmitButton>
         </section>
       )}
       {msg && <p className={`text-14 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}

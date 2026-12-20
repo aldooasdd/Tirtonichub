@@ -7,6 +7,7 @@ import { reviews, type Review } from "@/server/marketplace/shopee-product";
 import { ReviewReply } from "@/components/channel/shopee-product-ui";
 import { shopeeNames } from "@/components/channel/shopee-ads-views";
 import { fmtWIB } from "@/lib/datetime";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const at = (t: number) => (t ? fmtWIB(new Date(t * 1000)) : "-");
 const stars = (n: number) => "★".repeat(Math.round(n)) + "☆".repeat(Math.max(0, 5 - Math.round(n)));
@@ -68,7 +69,7 @@ export default async function UlasanPage({ searchParams }: { searchParams: Promi
           <option value="">Semua</option>
           <option value="belum">Belum dibalas</option>
         </select>
-        <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Terapkan</button>
+        <SubmitButton polos type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Terapkan</SubmitButton>
       </form>
       <ul className="divide-y rounded-lg border bg-card text-14">
         {rows.map((r) => (
