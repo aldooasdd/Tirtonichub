@@ -123,26 +123,28 @@ export async function cariGrup(nama: string): Promise<string | null> {
 }
 
 /** Kirim 1 foto (URL) ke grup/nomor lewat GOWA /send/image. URL relatif ("/…") = file tirtonic.com. */
-export async function gowaImage(to: string, caption: string, url: string): Promise<boolean> {
+export async function gowaImage(to: string, caption: string, url: string): Promise<string | null> {
   const base = gowaBase();
-  if (!base || !url) return false;
+  if (!base || !url) return null;
   const src = url.startsWith("/") ? (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "") + url : url;
   const img = await fetch(src, { signal: AbortSignal.timeout(20000) }).catch(() => null);
-  if (!img?.ok) return false;
+  if (!img?.ok) return null;
   const fd = new FormData();
   fd.set("phone", tujuan(to));
   fd.set("caption", caption);
   fd.set("image", new Blob([await img.arrayBuffer()], { type: img.headers.get("content-type") || "image/jpeg" }), "produk.jpg");
   const res = await fetch(`${base}/send/image`, { method: "POST", headers: gowaAuth(process.env.GOWA_BASIC_AUTH), body: fd, signal: AbortSignal.timeout(60000) }).catch(() => null);
-  return !!res?.ok;
+  return idPesan(res);
 }
 
-/** Foto produk pesanan ke grup (bantu orang packing): 1 foto per produk, caption "2x Nama". Foto sama dilewati, maks 10. */
-export async function kirimFotoBarang(to: string, items: { name?: string | null; qty?: number | null; image?: string | null }[]) {
+/** Foto produk pesanan ke grup (bantu orang packing): 1 foto per produk, caption "2x Nama". Foto sama dilewati, maks 10.
+ *  ref = pesanan → id foto dicatat ("grupfoto:<id>:<platform>:<sn>:<nama>"): reply nama cabang ke foto = produk itu disiapkan cabang lain. */
+export async function kirimFotoBarang(to: string, items: { name?: string | null; qty?: number | null; image?: string | null }[], ref?: { platform: string; orderSn: string }) {
   const sudah = new Set<string>();
   for (const i of items) {
     if (!i.image || sudah.has(i.image) || sudah.size >= 10) continue;
     sudah.add(i.image);
-    await gowaImage(to, `${i.qty ?? 1}x ${i.name ?? "-"}`, i.image).catch(() => false);
+    const id = await gowaImage(to, `${i.qty ?? 1}x ${i.name ?? "-"}`, i.image).catch(() => null);
+    if (ref && id && id !== "ok") await (await import("@/server/db")).prisma.pushLog.create({ data: { key: `grupfoto:${id}:${ref.platform}:${ref.orderSn}:${i.name ?? "-"}` } }).catch(() => null);
   }
 }

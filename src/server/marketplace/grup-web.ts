@@ -42,7 +42,7 @@ export async function kabariGrupWeb(list: GrupWeb[]) {
     if (!id) await prisma.pushLog.delete({ where: { key } }).catch(() => null); // ulang sinkron berikutnya
     else {
       await catatPesanGrup(id, "WEBSITE", o.sn); // reply nama cabang → nota di POS
-      await kirimFotoBarang(to, o.foto);
+      await kirimFotoBarang(to, o.foto, { platform: "WEBSITE", orderSn: o.sn });
     }
   }
 }

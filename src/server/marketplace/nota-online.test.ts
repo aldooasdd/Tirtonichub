@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { cocokCabang, parseReplyGrup, pilihShift } from "./nota-online";
+import { cabangBarang, cocokCabang, parseReplyGrup, pilihShift, samaBarang } from "./nota-online";
 
 const B = [{ name: "Tirtonic Jogja" }, { name: "Tirtonic Solo" }, { name: "Tirtonic Semarang" }];
 
@@ -33,4 +33,13 @@ test("pilihShift", () => {
   assert.deepStrictEqual(pilihShift(R, "15:00").map((r) => r.u), ["a", "b", "c"]);
   assert.deepStrictEqual(pilihShift(R, "22:30").map((r) => r.u), ["a", "b", "c"]); // di luar jam → semua yang masuk
   assert.deepStrictEqual(pilihShift([{ code: "O" }], "10:00"), []);
+});
+
+test("pisah per produk: cocokkan nama foto ↔ barang pesanan", () => {
+  assert.ok(samaBarang("Sepatu Asics Gel Resolution X - 42", "Sepatu Asics Gel Resolution X - 42"));
+  assert.ok(samaBarang("Raket Babolat Pure Aero", "Raket Babolat Pure Aero (Grip 2)")); // web: caption tanpa varian
+  assert.ok(!samaBarang("Raket Babolat Pure Aero", "Senar Luxilon ALU"));
+  const p = { sepatuasicsgelresolutionx42: { b: "jogja" } };
+  assert.strictEqual(cabangBarang(p, "Sepatu Asics Gel Resolution X - 42")?.b, "jogja");
+  assert.strictEqual(cabangBarang(p, "Bola Head Tour XT"), null);
 });

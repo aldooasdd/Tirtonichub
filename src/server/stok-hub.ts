@@ -167,14 +167,22 @@ export async function stokPesanan(o: { platform: string; orderSn: string; status
 }
 
 /** Cabang penyiap pesanan ditetapkan (reply grup WA) → pindahkan potongan stok ke cabang itu. */
-export async function pindahCabangPesanan(platform: string, orderSn: string, branchId: string) {
+export async function pindahCabangPesanan(platform: string, orderSn: string, branchId: string, sku?: string) {
   if (!(await hubMulai())) return;
-  const { tulisGerak } = await import("@/server/stok-gerak");
   const ref = `${platform}:${orderSn}`;
   if (await prisma.stokGerak.count({ where: { refType: "ORDER_BATAL", refId: ref } })) return;
-  for (const g of await prisma.stokGerak.findMany({ where: { refType: "ORDER", refId: ref, branchId: { not: branchId } } })) {
+  // produk yang dipisah ke cabang lain (reply foto) tidak ikut pindah bersama pesanan
+  const { bacaPisah, samaBarang } = await import("@/server/marketplace/nota-online");
+  const items = ((await prisma.marketplaceOrder.findFirst({ where: { platform, orderSn }, select: { items: true } }))?.items as { name?: string; sku?: string | null }[] | null) ?? [];
+  const pisah = Object.keys(await bacaPisah(platform, orderSn));
+  const lain = sku ? [] : items.filter((i) => i.sku && pisah.some((k) => samaBarang(k, i.name ?? ""))).map((i) => i.sku!.toLowerCase());
+  for (const g of await prisma.stokGerak.findMany({ where: { refType: "ORDER", refId: ref, branchId: { not: branchId }, ...(sku ? { sku: { equals: sku, mode: "insensitive" as const } } : {}) } })) {
+    if (lain.includes(g.sku.toLowerCase())) continue;
     await ubahStok(g.sku, g.branchId, { qty: -g.qty }); // kembalikan ke cabang lama (qty gerak negatif)
     const s = await ubahStok(g.sku, branchId, { qty: g.qty });
     await prisma.stokGerak.update({ where: { id: g.id }, data: { branchId, sebelum: s.sebelum, sesudah: s.sesudah, catatan: `pindah cabang penyiap` } });
   }
 }
+
+/** 1 produk pesanan disiapkan cabang lain (reply foto di grup) → stok produk itu pindah cabang. */
+export const pindahCabangBarang = (platform: string, orderSn: string, sku: string, branchId: string) => pindahCabangPesanan(platform, orderSn, branchId, sku);
