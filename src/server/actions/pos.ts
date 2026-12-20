@@ -156,7 +156,7 @@ export type PosSaleInput = PosCartInput & {
 };
 export type PosSaleResult = Res & { notaNo?: string; soldAt?: string; total?: number; change?: number; points?: number; lines?: { sku: string; name: string; qty: number; price: number }[]; sub?: number; promo?: number; discount?: number; poinRp?: number };
 
-const MANUAL = ["Tunai", ...DEBIT_KASIR, ...KREDIT_KASIR, ...TRANSFER_KASIR]; // EDC & transfer wajib pilih bank/rekening
+const MANUAL = ["Tunai", ...DEBIT_KASIR, ...KREDIT_KASIR, ...TRANSFER_KASIR, "Website"]; // Website = bayar lewat Midtrans tirtonic.com → rekening WEBSITE // EDC & transfer wajib pilih bank/rekening
 const int = (v: number) => Math.max(0, Math.round(Number(v)) || 0);
 const rpx = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const awalHariWib = () => new Date(`${new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)}T00:00:00+07:00`);
@@ -522,7 +522,7 @@ export async function posMintaRetur(input: { cashierId: string; notaNo: string; 
   const u = await pengguna(branch.id, input.cashierId);
   if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
   if (!input.alasan.trim()) return { ok: false, message: "Isi alasan retur." };
-  if (!MANUAL.includes(input.method) || input.method.startsWith("Kredit ")) return { ok: false, message: "Pilih cara refund." }; // refund kartu kredit tidak lewat kasir (void EDC bank)
+  if (!MANUAL.includes(input.method) || input.method.startsWith("Kredit ") || input.method === "Website") return { ok: false, message: "Pilih cara refund." }; // refund kartu kredit tidak lewat kasir (void EDC bank)
   const nota = await posNota(input.notaNo);
   if (!nota) return { ok: false, message: "Nota tidak ditemukan di cabang ini." };
   // Qty yang sudah pernah diretur dari nota ini (disetujui / menunggu) ikut dihitung.
