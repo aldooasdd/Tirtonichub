@@ -454,7 +454,7 @@ function ReviewPanel({ data, status, me, canManage, full, busy, n, onSubmit, onR
         <p className="text-[12px] text-[#9AA0A9]">Terpisah dari Creative Review konten (file final) di Detail kartu. Persetujuan script tidak mengubah tahap kartu di FlowSpace.</p>
       </div>
       {(status === "draft" || status === "revision") && (
-        <SubmitButton polos loading={!!busy} gagal={!!err} type="button" disabled={busy || wait} className="h-9 rounded-lg bg-[#222428] font-semibold text-white disabled:opacity-40" onClick={() => run(onSubmit)}>
+        <SubmitButton polos loading={!!busy} type="button" disabled={busy || wait} className="h-9 rounded-lg bg-[#222428] font-semibold text-white disabled:opacity-40" onClick={() => run(onSubmit)}>
           {"Ajukan Creative Review Script"}
         </SubmitButton>
       )}
@@ -539,7 +539,7 @@ function HistoryPanel({ data, n, busy, onRestore }: { data: Data; n: (id: string
           <div className="flex max-h-[92dvh] w-full max-w-[860px] flex-col rounded-xl bg-white shadow-2xl">
             <div className="flex flex-wrap items-center gap-2 border-b border-[#E7E9ED] px-4 py-3">
               <b className="flex-1">r{view.rev} · {view.title}</b>
-              <SubmitButton polos loading={!!busy} gagal={!!err} type="button" disabled={busy} className="inline-flex h-8 items-center gap-1 rounded-md border border-[#E7E9ED] px-2.5 text-[13px] disabled:opacity-40" title={busy ? "Tunggu perubahan tersimpan" : ""}
+              <SubmitButton polos loading={!!busy} type="button" disabled={busy} className="inline-flex h-8 items-center gap-1 rounded-md border border-[#E7E9ED] px-2.5 text-[13px] disabled:opacity-40" title={busy ? "Tunggu perubahan tersimpan" : ""}
                 onClick={async () => { if (!window.confirm("Pulihkan versi r" + view.rev + "? Isi sekarang tetap tersimpan di riwayat.")) return; await onRestore(view.rev); setView(null); }}>
                 <RotateCcw className="size-3.5" />Pulihkan versi ini
               </SubmitButton>
