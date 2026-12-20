@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleCheck } from "lucide-react";
 
@@ -25,17 +25,24 @@ type Slide = { id: string; url: string; isVideo: boolean };
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
 /** Layar pembeli: panel belanja kiri + campaign/QRIS kanan + teks berjalan; transaksi berhasil layar penuh. */
-export function CustomerDisplay({ branch, slides }: { branch: string; slides: Slide[] }) {
+export function CustomerDisplay({ branch, slides, versi }: { branch: string; slides: Slide[]; versi: string }) {
   const [msg, setMsg] = useState<DisplayMsg>({ type: "idle" });
   const [last, setLast] = useState<Extract<DisplayMsg, { type: "cart" }> | null>(null); // keranjang tetap tampil saat QRIS
   const [i, setI] = useState(0);
   const router = useRouter();
 
   // Banner baru/nonaktif dari Channel → Banner Layar POS ikut tanpa buka ulang layar (state keranjang tetap).
+  // Deploy baru → muat ulang penuh (refresh saja tak mengganti kode lama); hanya saat tak ada keranjang/QRIS.
+  const idleRef = useRef(true);
+  useEffect(() => { idleRef.current = msg.type === "idle"; }, [msg.type]);
   useEffect(() => {
-    const t = setInterval(() => router.refresh(), 60_000);
+    const t = setInterval(async () => {
+      const v = await fetch("/api/versi", { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+      if (v && v !== versi && idleRef.current) location.reload();
+      else router.refresh();
+    }, 60_000);
     return () => clearInterval(t);
-  }, [router]);
+  }, [router, versi]);
 
   // Kasir (/pos) mengirim isi keranjang lewat BroadcastChannel di perangkat yang sama.
   useEffect(() => {
