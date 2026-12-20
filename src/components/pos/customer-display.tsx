@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CircleCheck } from "lucide-react";
 
 export type DisplayMsg =
@@ -28,6 +29,13 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
   const [msg, setMsg] = useState<DisplayMsg>({ type: "idle" });
   const [last, setLast] = useState<Extract<DisplayMsg, { type: "cart" }> | null>(null); // keranjang tetap tampil saat QRIS
   const [i, setI] = useState(0);
+  const router = useRouter();
+
+  // Banner baru/nonaktif dari Channel → Banner Layar POS ikut tanpa buka ulang layar (state keranjang tetap).
+  useEffect(() => {
+    const t = setInterval(() => router.refresh(), 60_000);
+    return () => clearInterval(t);
+  }, [router]);
 
   // Kasir (/pos) mengirim isi keranjang lewat BroadcastChannel di perangkat yang sama.
   useEffect(() => {
@@ -130,7 +138,7 @@ export function CustomerDisplay({ branch, slides }: { branch: string; slides: Sl
             </div>
           ) : cur ? (
             cur.isVideo ? (
-              <video key={cur.id} src={cur.url} autoPlay muted playsInline loop={slides.length < 2} onEnded={() => setI((n) => n + 1)} className="h-full w-full object-cover" />
+              <video key={cur.id} src={cur.url} autoPlay muted playsInline loop={slides.length < 2} onEnded={() => setI((n) => n + 1)} onError={() => setTimeout(() => setI((n) => n + 1), 3_000)} className="h-full w-full object-cover" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element -- campaign dari storage
               <img key={cur.id} src={cur.url} alt="" className="h-full w-full object-cover" />
