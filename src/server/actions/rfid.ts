@@ -197,12 +197,12 @@ export async function gantiSku(itemId: string, rawSku: string, edit = false): Pr
   // SKU baru langsung ke Shopee & Tokopedia (latar belakang; gagal → kirim ulang dari Produk Master).
   void import("@/server/marketplace/push-sku")
     .then((m) => m.pushSkus(ids.map((id) => ({ id, sku }))))
-    .then((r) => r.fail.length && console.error("[pasang tag] kirim SKU gagal", r.fail))
+    .then((r) => r.sent && r.fail.length && console.error("[pasang tag] kirim SKU gagal", r.fail))
     .catch((e) => console.error("[pasang tag] kirim SKU", e));
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "rfid_ganti_sku", entity: "MarketplaceItem", entityId: itemId, before: { skus: lama }, after: { sku, ids, tags, kosong } });
   revalidatePath("/channel/produk");
-  return { ok: true, message: `SKU ${lama.length ? `${lama.join(", ")} diganti jadi ${sku}` : `${sku} tersimpan`}, dikirim ke Shopee/Tokopedia.${tags ? ` ${tags} tag lama ikut pindah.` : ""}${kosong.length ? ` SKU di ${kosong.length} listing barang yang salah dikosongkan.` : ""}` };
+  return { ok: true, message: `SKU ${lama.length ? `${lama.join(", ")} diganti jadi ${sku}` : `${sku} tersimpan`}.${tags ? ` ${tags} tag lama ikut pindah.` : ""}${kosong.length ? ` SKU di ${kosong.length} listing barang yang salah dikosongkan.` : ""}` };
 }
 
 /** Edit stok per cabang (Pasangkan Tag & Stok Gudang) → langsung ke Shopee & Tokopedia (tirtonic.com menyusul lewat sinkron stok). */
