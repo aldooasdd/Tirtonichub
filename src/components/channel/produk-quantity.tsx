@@ -6,6 +6,9 @@ import { pemakaiSku, simpanStok } from "@/server/actions/rfid";
 import { useKelola } from "@/components/layout/active-role-context";
 import { SubmitButton } from "@/components/ui/submit-button";
 
+// "Warna: Putih, Ukuran: 42" → "Putih · 42"
+const varian = (v: string) => v.split(",").map((x) => x.replace(/^[^:]*:\s*/, "").trim()).filter(Boolean).join(" · ");
+
 export type QtyRow = { key: string; sku: string; name: string; variant: string | null; img: string | null; price: number; per: Record<string, number>; other: number; total: number };
 
 type Cabang = { id: string; name: string; bisa: boolean }; // bisa = punya gudang marketplace
@@ -32,7 +35,7 @@ function UbahStok({ row, branches, fokus, onDone }: { row: QtyRow; branches: Cab
     start(async () => {
       try {
         const r = await simpanStok(row.sku, ubah.map((b) => ({ branchId: b.id, stock: Number(val[b.id]) })));
-        if (r.ok) onDone(`${row.name}: ${r.message}`);
+        if (r.ok) onDone(`${row.name}${row.variant ? ` (${varian(row.variant)})` : ""}: ${r.message}`);
         else setErr(r.message);
       } catch {
         setErr("Gagal. Cek koneksi, muat ulang, lalu periksa stoknya sebelum mengulang.");
@@ -87,7 +90,7 @@ export function ProdukQuantity({ rows, branches }: { rows: QtyRow[]; branches: C
     const qty = (r: QtyRow) => (branch ? (r.per[branch] ?? 0) : r.total);
     return rows.filter(
       (r) =>
-        (!s || r.name.toLowerCase().includes(s) || r.sku.toLowerCase().includes(s)) &&
+        (!s || `${r.name} ${r.variant ?? ""}`.toLowerCase().includes(s) || r.sku.toLowerCase().includes(s)) &&
         (filter === "semua" || (filter === "ada" ? qty(r) > 0 : qty(r) <= 0)),
     );
   }, [rows, q, branch, filter]);
@@ -139,7 +142,10 @@ export function ProdukQuantity({ rows, branches }: { rows: QtyRow[]; branches: C
                     ) : (
                       <span className="size-10 shrink-0 rounded-md border bg-muted" />
                     )}
-                    <span className="min-w-0">{r.name}</span>
+                    <span className="min-w-0">
+                      {r.name}
+                      {r.variant && !r.name.includes(r.variant) && <span className="block text-12 font-medium text-muted-foreground">{varian(r.variant)}</span>}
+                    </span>
                   </span>
                 </td>
                 <td className="p-3 font-mono text-12 whitespace-nowrap">{r.sku}</td>
