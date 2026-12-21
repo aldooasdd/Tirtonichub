@@ -9,7 +9,7 @@ type Model = { proc: (img: unknown) => Promise<unknown>; vision: (x: unknown) =>
 const g = globalThis as { __fotoModel?: Promise<Model>; __fotoIdx?: Map<string, Float32Array>; __fotoJalan?: boolean; __fotoTotal?: number };
 
 function model(): Promise<Model> {
-  g.__fotoModel ??= (async () => {
+  g.__fotoModel ??= (async (): Promise<Model> => {
     const t = await import("@huggingface/transformers");
     const proc = await t.AutoProcessor.from_pretrained(MODEL);
     const vision = await t.CLIPVisionModelWithProjection.from_pretrained(MODEL, { dtype: "q8", session_options: { intraOpNumThreads: 2 } } as never);
