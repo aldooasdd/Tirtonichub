@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "30mb" },
   },
+  // CLIP (cari barang lewat foto) pakai binari native onnxruntime + sharp: jangan dibundel.
+  serverExternalPackages: ["@huggingface/transformers", "onnxruntime-node", "sharp"],
   async rewrites() {
     return {
       // portal.tirtonichub.com = portal affiliator: semua halaman (kecuali aset, /api, /_next) → /afiliasi/*. Halaman karyawan tak terjangkau dari host ini.

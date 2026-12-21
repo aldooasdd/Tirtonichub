@@ -120,7 +120,7 @@ async function semuaBarang() {
   // ponytail: muat semua varian lalu saring di memori; pindah ke query DB kalau terasa lambat.
   const items = await prisma.marketplaceItem.findMany({
     where: { purgedAt: null, shopId: { not: "demo" } },
-    select: { id: true, platform: true, name: true, localName: true, variant: true, image: true, sku: true, localSku: true, deletedAt: true },
+    select: { id: true, platform: true, itemId: true, name: true, localName: true, variant: true, image: true, sku: true, localSku: true, deletedAt: true },
     orderBy: { name: "asc" },
   });
   const groups = new Map<string, typeof items>();
@@ -144,14 +144,37 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
       return words.every((w) => t.includes(w));
     })
     .slice(0, 50)
-    .map((g) => ({
-      id: g[0].id,
-      name: g[0].localName ?? g[0].name,
-      variant: g[0].variant,
-      image: g.find((i) => i.image)?.image ?? null,
-      skus: [...new Set(g.map(skuOf).filter(Boolean))],
-      shops: [...new Set(g.map((i) => `${TOKO[i.platform] ?? i.platform}${i.deletedAt ? " (di Sampah)" : ""}`))],
-    }));
+    .map(keBarang);
+}
+
+const keBarang = (g: Awaited<ReturnType<typeof semuaBarang>>[number]): Barang => ({
+  id: g[0].id,
+  name: g[0].localName ?? g[0].name,
+  variant: g[0].variant,
+  image: g.find((i) => i.image)?.image ?? null,
+  skus: [...new Set(g.map(skuOf).filter(Boolean))],
+  shops: [...new Set(g.map((i) => `${TOKO[i.platform] ?? i.platform}${i.deletedAt ? " (di Sampah)" : ""}`))],
+});
+
+export type ProdukFoto = { image: string; name: string; varian: Barang[] };
+/** Foto barang (JPEG base64) → 5 produk Produk Master dengan foto paling mirip, lengkap semua variannya. */
+export async function cariFoto(b64: string): Promise<{ produk: ProdukFoto[]; siap: number; total: number }> {
+  await baca();
+  const { fotoMirip } = await import("@/server/foto-mirip");
+  const [r, groups] = await Promise.all([fotoMirip(Buffer.from(b64, "base64")), semuaBarang()]);
+  const produk: ProdukFoto[] = [];
+  const dipakai = new Set<string>();
+  for (const url of r.urls) {
+    // Produk = listing (platform+itemId) yang memakai foto ini; variannya = semua grup yang punya listing itu.
+    const listing = new Set(groups.flat().filter((i) => i.image === url).map((i) => `${i.platform}:${i.itemId}`));
+    const varian = groups.filter((g) => g.some((i) => listing.has(`${i.platform}:${i.itemId}`)));
+    const k = varian.map((g) => g[0].id).sort().join();
+    if (!varian.length || dipakai.has(k)) continue;
+    dipakai.add(k);
+    produk.push({ image: url, name: varian[0][0].localName ?? varian[0][0].name, varian: varian.map(keBarang) });
+    if (produk.length === 5) break;
+  }
+  return { produk, siap: r.siap, total: r.total };
 }
 
 /** Barang yang sekarang memakai SKU ini (Edit barang di Pasangkan Tag). */

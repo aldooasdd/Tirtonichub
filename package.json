@@ -23,6 +23,7 @@
     "@anthropic-ai/sdk": "^1.3.0",
     "@aws-sdk/client-s3": "^3.1155.0",
     "@aws-sdk/s3-request-presigner": "^3.1155.0",
+    "@huggingface/transformers": "^3.8.1",
     "@prisma/adapter-pg": "6.19.3",
     "@prisma/client": "^6.19.3",
     "@tanstack/react-table": "8.20.5",

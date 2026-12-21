@@ -5,3 +5,5 @@ allowBuilds:
   prisma: true
   "@prisma/client": true
   "@prisma/engines": true
+  onnxruntime-node: false
+  protobufjs: false

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Boxes, Keyboard, Minus, Pencil, Plus, Save, ScanLine, X } from "lucide-react";
-import { cariBarang, gantiSku, lookupSku, ownersOf, pairTags, pemakaiSku, simpanStok, type Barang, type SkuInfo } from "@/server/actions/rfid";
+import { Boxes, Camera, Keyboard, Minus, Pencil, Plus, Save, ScanLine, X } from "lucide-react";
+import { cariBarang, cariFoto, gantiSku, lookupSku, ownersOf, pairTags, pemakaiSku, simpanStok, type Barang, type ProdukFoto, type SkuInfo } from "@/server/actions/rfid";
+import { compressImage } from "@/lib/image";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 // EPC stiker UHF = hex 24–32 huruf; barcode barang (EAN/UPC/SKU) lebih pendek → dianggap SKU.
@@ -25,7 +26,20 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
   const [list, setList] = useState<Barang[] | null>(null);
   const [err, setErr] = useState(false);
   const [besar, setBesar] = useState<string | null>(null);
+  const [foto, setFoto] = useState<{ produk: ProdukFoto[]; siap: number; total: number } | "cari" | null>(null);
+  const [produk, setProduk] = useState<ProdukFoto | null>(null);
   const cur = useRef("");
+  const pilih = (b: Barang) => (edit ? setPilihan(b) : onPick(b));
+  async function dariFoto(f: File) {
+    setFoto("cari"); setProduk(null); setErr(false);
+    try {
+      const jpg = await compressImage(f, 512, 0.85);
+      const b64 = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.onerror = no; r.readAsDataURL(jpg); });
+      setFoto(await cariFoto(b64));
+    } catch {
+      setFoto(null); setErr(true);
+    }
+  }
   useEffect(() => {
     if (!edit) return;
     let on = true;
@@ -67,14 +81,56 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
           <button type="button" onClick={() => setPilihan(null)} className="h-9 rounded-md border px-4">Batal</button>
         </div>
       )}
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Cari nama barang / varian / SKU lama"
-        aria-label="Cari barang"
-        autoComplete="off"
-        className="h-10 w-full rounded-full border bg-background px-4 text-14"
-      />
+      <div className="flex gap-2">
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Cari nama barang / varian / SKU lama"
+          aria-label="Cari barang"
+          autoComplete="off"
+          className="h-10 min-w-0 flex-1 rounded-full border bg-background px-4 text-14"
+        />
+        <label className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border bg-background px-4 text-14 font-medium">
+          <Camera className="size-4" /> Foto barang
+          <input type="file" accept="image/*" capture="environment" className="hidden" disabled={foto === "cari"} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void dariFoto(f); }} />
+        </label>
+      </div>
+      {foto === "cari" && <p className="text-14 text-muted-foreground">Mencari foto yang mirip…</p>}
+      {foto && foto !== "cari" && (
+        <div className="space-y-2 rounded-md border bg-background p-2">
+          <div className="flex items-center justify-between text-12 text-muted-foreground">
+            <span>{produk ? "Pilih ukuran / varian" : "Foto paling mirip. Ketuk produknya."}{foto.siap < foto.total ? ` · indeks foto ${foto.siap}/${foto.total}` : ""}</span>
+            <button type="button" onClick={() => (produk ? setProduk(null) : setFoto(null))} className="underline">{produk ? "Kembali" : "Tutup"}</button>
+          </div>
+          {!produk ? (
+            foto.produk.length ? (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {foto.produk.map((p) => (
+                  <button key={p.image} type="button" onClick={() => (p.varian.length === 1 ? pilih(p.varian[0]) : setProduk(p))} className="rounded-md border p-1 text-left hover:border-primary">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- foto dari CDN marketplace */}
+                    <img src={p.image} alt="" className="aspect-square w-full rounded object-cover" />
+                    <span className="mt-1 line-clamp-2 block text-12 leading-snug">{p.name}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-14 text-muted-foreground">Belum ada foto yang mirip. Cari pakai nama.</p>
+            )
+          ) : (
+            <div className="space-y-2">
+              <p className="text-14 font-medium">{produk.name}</p>
+              <div className="flex flex-wrap gap-2">
+                {produk.varian.map((b) => (
+                  <button key={b.id} type="button" disabled={disabled} onClick={() => pilih(b)} className="rounded-md border px-3 py-2 text-left text-14 hover:border-primary disabled:opacity-40">
+                    <span className="block font-medium">{b.variant || "Tanpa varian"}</span>
+                    <span className="block text-12 text-muted-foreground">{b.skus.length ? `SKU ${b.skus.join(", ")}` : "Belum ada SKU"}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       {err && <p className="text-12 text-red-600">Gagal memuat. Cek koneksi lalu ketik ulang.</p>}
       {show && list && (
         <ul className="max-h-80 divide-y overflow-y-auto rounded-md border bg-background">
@@ -89,7 +145,7 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
               ) : (
                 <span className="size-12 shrink-0 rounded bg-muted" aria-hidden />
               )}
-              <button type="button" disabled={disabled} onClick={() => (edit ? setPilihan(b) : onPick(b))} className="min-w-0 flex-1 text-left disabled:opacity-40">
+              <button type="button" disabled={disabled} onClick={() => pilih(b)} className="min-w-0 flex-1 text-left disabled:opacity-40">
                 <span className="block text-14 font-medium leading-snug">{b.name}</span>
                 <span className="block text-12 text-muted-foreground">{b.variant ? `${b.variant} · ` : ""}{b.skus.length ? `SKU ${b.skus.join(", ")}` : "Belum ada SKU"} · {b.shops.join(", ")}</span>
               </button>
