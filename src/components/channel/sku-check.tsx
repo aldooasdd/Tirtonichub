@@ -40,7 +40,7 @@ export function SkuCheckCard(p: {
       <div className="flex gap-3">
         {p.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- foto dari CDN marketplace
-          <img src={p.image} alt="" className="size-16 shrink-0 rounded-md border object-cover" />
+          <img src={p.image} alt="" loading="lazy" className="size-16 shrink-0 rounded-md border object-cover" />
         ) : (
           <span className="size-16 shrink-0 rounded-md bg-muted" aria-hidden />
         )}

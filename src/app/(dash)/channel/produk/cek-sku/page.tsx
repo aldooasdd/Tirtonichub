@@ -6,8 +6,7 @@ import { prisma } from "@/server/db";
 import { SkuCheckAll, SkuCheckCard, SkuCheckLoad, SkuCheckNoSkuAll, SkuCheckPush } from "@/components/channel/sku-check";
 
 const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
-const PER_PAGE = 30;
-type SP = { q?: string; s?: string; k?: string; stok?: string; page?: string };
+type SP = { q?: string; s?: string; k?: string; stok?: string };
 
 /** Cek SKU: barang yang SKU-nya belum yakin dari Accurate. Orang toko konfirmasi saran / scan barcode (Zebra). */
 export default async function CekSkuPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -16,7 +15,6 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const status = sp.s === "done" || sp.s === "missing" || sp.s === "nosku" ? sp.s : "pending";
   const q = (sp.q ?? "").trim().toLowerCase();
-  const page = Math.max(1, Number(sp.page) || 1);
 
   const [all, unpushed] = await Promise.all([
     prisma.skuCheck.findMany({ orderBy: { groupKey: "asc" } }),
@@ -37,7 +35,7 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
     .filter((g) => g[0].status === status)
     .filter((g) => !sp.k || g[0].kind === sp.k)
     .filter((g) => !q || g[0].groupKey.includes(q) || (g[0].saranNama ?? "").toLowerCase().includes(q));
-  const pageRows = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const pageRows = shown; // ponytail: semua tampil satu halaman (user minta); pecah lagi kalau ribuan kartu terasa berat
   const items = await prisma.marketplaceItem.findMany({ where: { id: { in: pageRows.flat().map((r) => r.itemId) } } });
   const itemById = new Map(items.map((i) => [i.id, i]));
   const users = await prisma.user.findMany({ where: { id: { in: [...new Set(pageRows.map((g) => g[0].checkedById).filter(Boolean) as string[])] } }, select: { id: true, fullName: true, nickname: true } });
@@ -47,7 +45,7 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
   const pct = total ? Math.round(((done + missing + nosku) / total) * 100) : 0;
   const qs = (o: Partial<SP>) => "?" + new URLSearchParams(Object.entries({ q: sp.q, s: status, k: sp.k, stok: sp.stok, ...o }).filter(([, v]) => v) as [string, string][]).toString();
   const tab = (s: string, label: string, n: number) => (
-    <Link href={qs({ s, page: undefined })} className={`rounded-md px-3 py-1.5 text-14 font-medium ${status === s ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
+    <Link href={qs({ s })} className={`rounded-md px-3 py-1.5 text-14 font-medium ${status === s ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
       {label} {n}
     </Link>
   );
@@ -134,11 +132,7 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
             </div>
           )}
 
-          <div className="flex items-center justify-between text-14">
-            {page > 1 ? <Link href={qs({ page: String(page - 1) })} className="text-primary">← Sebelumnya</Link> : <span />}
-            <span className="text-muted-foreground">Hal. {page} / {Math.max(1, Math.ceil(shown.length / PER_PAGE))}</span>
-            {page * PER_PAGE < shown.length ? <Link href={qs({ page: String(page + 1) })} className="text-primary">Berikutnya →</Link> : <span />}
-          </div>
+          <p className="text-center text-14 text-muted-foreground">{shown.length} barang</p>
 
           <details className="rounded-lg border bg-card p-4 text-14">
             <summary className="cursor-pointer font-medium">Tambah dari file lain (antrian lama tetap)</summary>
