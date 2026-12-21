@@ -7,7 +7,7 @@ import { SkuCheckAll, SkuCheckCard, SkuCheckLoad, SkuCheckNoSkuAll, SkuCheckPush
 
 const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 const PER_PAGE = 30;
-type SP = { q?: string; s?: string; k?: string; page?: string };
+type SP = { q?: string; s?: string; k?: string; stok?: string; page?: string };
 
 /** Cek SKU: barang yang SKU-nya belum yakin dari Accurate. Orang toko konfirmasi saran / scan barcode (Zebra). */
 export default async function CekSkuPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -28,7 +28,12 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
   const list = [...groups.values()];
   const count = (st: string) => list.filter((g) => g[0].status === st).length;
 
+  // Ada stok = salah satu varian di toko mana pun stoknya > 0 (barang fisik ada, bisa di-scan).
+  const adaStok = sp.stok
+    ? new Set((await prisma.marketplaceItem.findMany({ where: { id: { in: all.map((r) => r.itemId) }, stock: { gt: 0 } }, select: { id: true } })).map((i) => i.id))
+    : null;
   const shown = list
+    .filter((g) => !adaStok || g.some((r) => adaStok.has(r.itemId)))
     .filter((g) => g[0].status === status)
     .filter((g) => !sp.k || g[0].kind === sp.k)
     .filter((g) => !q || g[0].groupKey.includes(q) || (g[0].saranNama ?? "").toLowerCase().includes(q));
@@ -40,7 +45,7 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
 
   const total = list.length, done = count("done"), missing = count("missing"), nosku = count("nosku");
   const pct = total ? Math.round(((done + missing + nosku) / total) * 100) : 0;
-  const qs = (o: Partial<SP>) => "?" + new URLSearchParams(Object.entries({ q: sp.q, s: status, k: sp.k, ...o }).filter(([, v]) => v) as [string, string][]).toString();
+  const qs = (o: Partial<SP>) => "?" + new URLSearchParams(Object.entries({ q: sp.q, s: status, k: sp.k, stok: sp.stok, ...o }).filter(([, v]) => v) as [string, string][]).toString();
   const tab = (s: string, label: string, n: number) => (
     <Link href={qs({ s, page: undefined })} className={`rounded-md px-3 py-1.5 text-14 font-medium ${status === s ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
       {label} {n}
@@ -84,6 +89,9 @@ export default async function CekSkuPage({ searchParams }: { searchParams: Promi
               <option value="RAGU">Ada saran (RAGU)</option>
               <option value="TIDAK">Tidak ketemu</option>
             </select>
+            <label className="flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-14">
+              <input type="checkbox" name="stok" value="1" defaultChecked={!!sp.stok} /> Ada stok
+            </label>
             <button className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Cari</button>
           </form>
 
