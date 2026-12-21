@@ -26,8 +26,8 @@ export async function goals(bulan?: string) {
   const jual = { gte: new Date(p.dari.getTime() - 7 * 3600_000), lt: new Date(p.sampai.getTime() + 17 * 3600_000) };
   const [staf, cap, telat, t] = await Promise.all([
     prisma.user.findMany({
-      where: { isActive: true, roles: { some: { role: { code: { in: ["SALES", "HEAD_BRANCH"] } } } } },
-      select: { id: true, fullName: true, branch: { select: { name: true } } },
+      where: { isActive: true, roles: { some: { role: { code: { in: ["SALES", "HEAD_BRANCH", "ORDER_SPECIALIST"] } } } } },
+      select: { id: true, fullName: true, branch: { select: { name: true } }, roles: { select: { role: { select: { code: true } } } } },
       orderBy: { fullName: "asc" },
     }),
     prisma.salesReport.groupBy({ by: ["salesUserId"], where: { channel: "offline", approvedAt: { not: null }, salesUserId: { not: null }, soldAt: jual }, _sum: { grandTotal: true } }),
@@ -37,8 +37,9 @@ export async function goals(bulan?: string) {
   const capaian = new Map(cap.map((c) => [c.salesUserId!, c._sum.grandTotal ?? 0]));
   const tl = new Map(telat.map((x) => [x.userId, { kali: x._count, menit: x._sum.lateMinutes ?? 0 }]));
   const target = (t ? JSON.parse(t.value) : {}) as Record<string, number>;
-  const rows = staf.map((u) => ({ id: u.id, nama: u.fullName, cabang: u.branch?.name ?? "—", target: target[u.id] ?? 0, capaian: capaian.get(u.id) ?? 0, telat: tl.get(u.id) ?? { kali: 0, menit: 0 } }));
+  // os = Order Specialist (admin marketplace): target & capaiannya hanya terlihat sesama OS.
+  const rows = staf.map((u) => ({ id: u.id, nama: u.fullName, cabang: u.branch?.name ?? "—", os: u.roles.some((r) => r.role.code === "ORDER_SPECIALIST") && !u.roles.some((r) => ["SALES", "HEAD_BRANCH"].includes(r.role.code)), target: target[u.id] ?? 0, capaian: capaian.get(u.id) ?? 0, telat: tl.get(u.id) ?? { kali: 0, menit: 0 } }));
   const nama = await prisma.user.findMany({ where: { id: { in: telat.map((x) => x.userId) } }, select: { id: true, fullName: true, branch: { select: { name: true } } } });
-  const telatSemua = nama.map((u) => ({ nama: u.fullName, cabang: u.branch?.name ?? "—", ...tl.get(u.id)! })).sort((a, b) => b.kali - a.kali || b.menit - a.menit);
+  const telatSemua = nama.map((u) => ({ id: u.id, nama: u.fullName, cabang: u.branch?.name ?? "—", ...tl.get(u.id)! })).sort((a, b) => b.kali - a.kali || b.menit - a.menit);
   return { periode: p, rows, target, telatSemua };
 }

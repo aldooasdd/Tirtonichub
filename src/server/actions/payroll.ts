@@ -19,9 +19,9 @@ const bulanNama = (b: string) => new Date(`${b}-01T00:00:00Z`).toLocaleDateStrin
 
 // Bawaan dari brief Finance (18 Des 2026): Sleman = Jogja. Upah tetap = >1 th, kontrak = 3–12 bulan.
 const CABANG_AWAL: [RegExp, AturanCabang][] = [
-  [/semarang/i, { telat30: 10_000, telat60: 20_000, upahTetap: 3_701_709, upahKontrak: 2_730_000 }],
-  [/solo|surakarta/i, { telat30: 8_000, telat60: 15_000, upahTetap: 2_570_000, upahKontrak: 1_950_000 }],
-  [/jogja|yogya|sleman/i, { telat30: 8_000, telat60: 15_000, upahTetap: 2_624_387, upahKontrak: 2_002_000 }],
+  [/semarang/i, { upahTetap: 3_701_709, upahKontrak: 2_730_000 }],
+  [/solo|surakarta/i, { upahTetap: 2_570_000, upahKontrak: 1_950_000 }],
+  [/jogja|yogya|sleman/i, { upahTetap: 2_624_387, upahKontrak: 2_002_000 }],
 ];
 
 export async function aturanPayroll(): Promise<Aturan> {
@@ -45,7 +45,7 @@ export async function simpanAturan(a: Aturan): Promise<Res> {
   const ctx = await requirePayroll();
   const ok = a.mulaiTanggal >= 1 && a.mulaiTanggal <= 28 && a.hariKerja >= 1 && ["potong", "tanggung", "tidak"].includes(a.pph21);
   if (!ok) return { ok: false, message: "Aturan tidak valid (tanggal mulai 1–28, hari kerja ≥ 1)." };
-  for (const c of Object.values(a.cabang ?? {})) if (![c.telat30, c.telat60, c.upahTetap, c.upahKontrak].every((n) => Number.isFinite(n) && n >= 0)) return { ok: false, message: "Aturan cabang tidak valid." };
+  for (const c of Object.values(a.cabang ?? {})) if (![c.upahTetap, c.upahKontrak].every((n) => Number.isFinite(n) && n >= 0)) return { ok: false, message: "Aturan cabang tidak valid." };
   const value = JSON.stringify(a);
   await prisma.akSetting.upsert({ where: { key: KUNCI }, create: { key: KUNCI, value }, update: { value } });
   await logActivity(ctx, { action: "UPDATE", entity: "PayrollAturan", entityId: KUNCI, after: a }).catch(() => null);
@@ -100,17 +100,21 @@ async function hitungPeriode(periodeId: string) {
   const lama = new Map(per.slip.map((s) => [s.userId, s.input as Input]));
 
   // Rekap absen periode (sampai hari ini kalau periode belum selesai).
-  const absen = new Map<string, { hadir: number; alpa: number; telatMenit: number; telatHarian: number[] }>();
+  const absen = new Map<string, { hadir: number; alpa: number; izin: number; telatMenit: number; telatHarian: number[]; menitJadwal: number }>();
+  const menit = (j: string) => { const [a, b] = j.split("–").map((x) => { const [h, m] = x.split(":").map(Number); return h * 60 + m; }); return Math.max(0, b - a); };
   if (per.jenis === "GAJI") {
     const hariIni = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) + "T00:00:00Z");
     const dates: Date[] = [];
     for (let d = new Date(per.mulai); d <= per.sampai && d <= hariIni; d = new Date(d.getTime() + 86_400_000)) dates.push(d);
     for (const { rows } of await rekapDays(dates)) {
       for (const r of rows) {
-        const a = absen.get(r.userId) ?? { hadir: 0, alpa: 0, telatMenit: 0, telatHarian: [] };
+        const a = absen.get(r.userId) ?? { hadir: 0, alpa: 0, izin: 0, telatMenit: 0, telatHarian: [], menitJadwal: 0 };
         if (r.lateMinutes > 0) a.telatHarian.push(r.lateMinutes);
         if (r.status === "ON_TIME" || r.status === "LATE") a.hadir++;
         if (r.status === "ABSENT") a.alpa++;
+        if (r.status === "PERMIT" || r.kode === "IZIN") a.izin++;
+        // Menit kerja terjadwal = jam shift roster (bukan jam absen); hari libur tidak dihitung.
+        if (r.jadwal && r.status !== "HOLIDAY") a.menitJadwal += menit(r.jadwal);
         a.telatMenit += r.lateMinutes;
         absen.set(r.userId, a);
       }
@@ -131,7 +135,7 @@ async function hitungPeriode(periodeId: string) {
       input = { hadir: 0, alpa: 0, telatMenit: 0, lemburJam: 0, manual: prev?.manual ?? [], kasbon: [] };
       rincian = hitungThr(profilDari(p), aturan, p.user.joinedAt ? masaKerjaBulan(p.user.joinedAt, per.sampai) : null, input.manual);
     } else {
-      const a = absen.get(p.userId) ?? { hadir: 0, alpa: 0, telatMenit: 0, telatHarian: [] };
+      const a = absen.get(p.userId) ?? { hadir: 0, alpa: 0, izin: 0, telatMenit: 0, telatHarian: [], menitJadwal: 0 };
       const kasbon = p.user.kasbon.map((k) => ({ id: k.id, nominal: Math.min(k.cicilan, k.sisa) }));
       const tetap = !p.user.joinedAt || masaKerjaBulan(p.user.joinedAt, per.sampai) >= 12;
       input = { ...a, lemburJam: prev?.lemburJam ?? 0, lemburHari: lemburAcc.get(p.userId) ?? prev?.lemburHari ?? [], kpiVideo: prev?.kpiVideo ?? [], cabangId: p.user.branchId, tetap, manual: prev?.manual ?? [], kasbon };

@@ -42,6 +42,9 @@ export async function ajukanReimburse(d: { tanggal: string; jumlah: number; ket:
   const jumlah = Math.round(Number(d.jumlah) || 0);
   if (!TGL.test(d.tanggal) || jumlah <= 0 || !d.ket.trim()) return { ok: false, message: "Isi tanggal, jumlah & keperluan." };
   if (!d.foto) return { ok: false, message: "Upload foto nota." };
+  // Revisi 2 Finance: nota maks 30 hari dari tanggal tercetak.
+  const umur = (Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) - Date.parse(d.tanggal)) / 86_400_000;
+  if (umur < 0 || umur > 30) return { ok: false, message: "Tanggal nota maksimal 30 hari yang lalu (dan tidak boleh di masa depan)." };
   const fotoKey = makeKey("nota/reimburse", d.mime.includes("png") ? "png" : "jpg");
   await putObject(fotoKey, Buffer.from(d.foto, "base64"), d.mime || "image/jpeg");
   const k = await prisma.klaim.create({ data: { userId: ctx.userId, jenis: "REIMBURSE", tanggal: hari(d.tanggal), jumlah, ket: d.ket.trim().slice(0, 300), fotoKey } });
@@ -49,6 +52,38 @@ export async function ajukanReimburse(d: { tanggal: string; jumlah: number; ket:
   await notifyRole("FINANCE", { type: "klaim", title: `Reimbursement ${u?.fullName ?? ""} ${rp(jumlah)} perlu ACC`, link: "/finance/reimburse" });
   await logActivity(ctx, { action: "CREATE", entity: "Klaim", entityId: k.id, after: { jenis: "REIMBURSE", jumlah } }).catch(() => null);
   revalidatePath("/sales/dashboard");
+  return { ok: true };
+}
+
+/** Pengajuan kasbon staf → ACC Finance → otomatis masuk Kasbon (dipotong dari gaji, bisa dicicil). jam = jumlah bulan cicilan. */
+export async function ajukanKasbon(d: { jumlah: number; bulan: number; ket: string }): Promise<Res> {
+  const ctx = await requireAuth();
+  const jumlah = Math.round(Number(d.jumlah) || 0), bulan = Math.round(Number(d.bulan) || 0);
+  if (jumlah <= 0 || bulan < 1 || bulan > 12 || !d.ket.trim()) return { ok: false, message: "Isi jumlah, cicilan (1–12 bulan) & keperluan." };
+  const hari = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) + "T00:00:00Z");
+  const k = await prisma.klaim.create({ data: { userId: ctx.userId, jenis: "KASBON", tanggal: hari, jumlah, jam: bulan, ket: d.ket.trim().slice(0, 300) } });
+  const u = await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true } });
+  await notifyRole("FINANCE", { type: "klaim", title: `Kasbon ${u?.fullName ?? ""} ${rp(jumlah)} perlu ACC`, link: "/finance/reimburse" });
+  await logActivity(ctx, { action: "CREATE", entity: "Klaim", entityId: k.id, after: { jenis: "KASBON", jumlah, bulan } }).catch(() => null);
+  revalidatePath("/sales/dashboard");
+  return { ok: true };
+}
+
+/** Finance ACC kasbon → baris Kasbon (cicilan = jumlah ÷ bulan), dipotong otomatis di slip gaji berikutnya. */
+export async function accKasbon(id: string): Promise<Res> {
+  const ctx = await requireFinance();
+  const k = await prisma.klaim.findUnique({ where: { id }, include: { user: { select: { fullName: true } } } });
+  if (!k || k.jenis !== "KASBON" || k.status !== "PENDING" || !k.jumlah) return { ok: false, message: "Pengajuan tidak ada / sudah diproses." };
+  const u = await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true } });
+  const cicilan = Math.ceil(k.jumlah / Math.max(1, k.jam ?? 1));
+  // ponytail: pencairan kasbon belum dijurnal (piutang karyawan); Finance catat manual di Akuntansi bila perlu.
+  await prisma.$transaction([
+    prisma.kasbon.create({ data: { userId: k.userId, jumlah: k.jumlah, cicilan, sisa: k.jumlah, ket: k.ket, oleh: u?.fullName } }),
+    prisma.klaim.update({ where: { id }, data: { status: "DISETUJUI", reviewBy: ctx.userId, reviewAt: new Date() } }),
+  ]);
+  await prisma.notification.create({ data: { userId: k.userId, type: "klaim", title: `Kasbon ${rp(k.jumlah)} disetujui`, body: `Dipotong ${rp(cicilan)} per gaji`, link: "/sales/dashboard" } });
+  await logActivity(ctx, { action: "UPDATE", entity: "Klaim", entityId: id, after: { status: "DISETUJUI", cicilan } }).catch(() => null);
+  revalidatePath("/finance/reimburse");
   return { ok: true };
 }
 
@@ -60,13 +95,17 @@ export async function batalKlaim(id: string): Promise<Res> {
 }
 
 /** Kepala Cabang: ACC / tolak lembur staf cabangnya. Disetujui → masuk slip gaji periode itu. */
-export async function reviewLembur(id: string, setuju: boolean, catatan = ""): Promise<Res> {
+export async function reviewLembur(id: string, setuju: boolean, catatan = "", telatMenit = 0): Promise<Res> {
   const ctx = await requireHeadBranch();
   const k = await prisma.klaim.findUnique({ where: { id }, include: { user: { select: { branchId: true } } } });
   if (!k || k.jenis !== "LEMBUR" || k.status !== "PENDING") return { ok: false, message: "Pengajuan tidak ada / sudah diproses." };
   if (!isSuperRole(ctx.activeRole) && k.user.branchId !== ctx.branchId) return { ok: false, message: "Bukan staf cabangmu." };
-  await prisma.klaim.update({ where: { id }, data: { status: setuju ? "DISETUJUI" : "DITOLAK", reviewBy: ctx.userId, reviewAt: new Date(), catatan: catatan.trim() || null } });
-  await prisma.notification.create({ data: { userId: k.userId, type: "klaim", title: `Lembur ${k.jam} jam ${setuju ? "disetujui" : "ditolak"}`, body: catatan || null, link: "/sales/dashboard" } });
+  // Telat lembur (Revisi 2): jam dibayar = jam jadwal − menit telat (upah lembur sesuai menit aktual).
+  const telat = setuju ? Math.min(Math.max(0, Math.round(Number(telatMenit) || 0)), Math.round((k.jam ?? 0) * 60)) : 0;
+  const jam = telat ? Math.max(0, (k.jam ?? 0) - telat / 60) : k.jam;
+  const cat = [telat ? `Telat ${telat} menit (jadwal ${k.jam} jam)` : "", catatan.trim()].filter(Boolean).join(" · ") || null;
+  await prisma.klaim.update({ where: { id }, data: { status: setuju ? "DISETUJUI" : "DITOLAK", jam, reviewBy: ctx.userId, reviewAt: new Date(), catatan: cat } });
+  await prisma.notification.create({ data: { userId: k.userId, type: "klaim", title: `Lembur ${k.jam} jam ${setuju ? "disetujui" : "ditolak"}`, body: cat, link: "/sales/dashboard" } });
   await logActivity(ctx, { action: "UPDATE", entity: "Klaim", entityId: id, after: { status: setuju ? "DISETUJUI" : "DITOLAK" } }).catch(() => null);
   revalidatePath("/sales/dashboard");
   return { ok: true };
@@ -100,10 +139,10 @@ export async function bayarReimburse(id: string, rekening: string, tanggal: stri
 
 export async function tolakReimburse(id: string, catatan: string): Promise<Res> {
   const ctx = await requireFinance();
-  const n = await prisma.klaim.updateMany({ where: { id, jenis: "REIMBURSE", status: "PENDING" }, data: { status: "DITOLAK", reviewBy: ctx.userId, reviewAt: new Date(), catatan: catatan.trim() || null } });
+  const n = await prisma.klaim.updateMany({ where: { id, jenis: { in: ["REIMBURSE", "KASBON"] }, status: "PENDING" }, data: { status: "DITOLAK", reviewBy: ctx.userId, reviewAt: new Date(), catatan: catatan.trim() || null } });
   if (!n.count) return { ok: false, message: "Sudah diproses." };
   const k = await prisma.klaim.findUnique({ where: { id }, select: { userId: true, jumlah: true } });
-  if (k) await prisma.notification.create({ data: { userId: k.userId, type: "klaim", title: `Reimbursement ${rp(k.jumlah ?? 0)} ditolak`, body: catatan || null, link: "/sales/dashboard" } });
+  if (k) await prisma.notification.create({ data: { userId: k.userId, type: "klaim", title: `Pengajuan ${rp(k.jumlah ?? 0)} ditolak`, body: catatan || null, link: "/sales/dashboard" } });
   revalidatePath("/finance/reimburse");
   return { ok: true };
 }

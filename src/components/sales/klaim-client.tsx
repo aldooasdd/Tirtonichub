@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
-import { ajukanLembur, ajukanReimburse, batalKlaim, kegiatanTanggal, reviewLembur } from "@/server/actions/klaim";
+import { ajukanKasbon, ajukanLembur, ajukanReimburse, batalKlaim, kegiatanTanggal, reviewLembur } from "@/server/actions/klaim";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export type KlaimRow = { id: string; nama?: string; jenis: string; tanggal: string; jam: number | null; jumlah: number | null; ket: string; kegiatan: string | null; status: string; catatan: string | null };
@@ -32,7 +32,9 @@ function useAksi() {
 
 export function KlaimPanel({ milik, antrean }: { milik: KlaimRow[]; antrean: KlaimRow[] | null }) {
   const { pending, jalan } = useAksi();
-  const [jenis, setJenis] = useState<"LEMBUR" | "REIMBURSE">("LEMBUR");
+  const [jenis, setJenis] = useState<"LEMBUR" | "REIMBURSE" | "KASBON">("LEMBUR");
+  const [bulan, setBulan] = useState("1");
+  const [telat, setTelat] = useState<Record<string, string>>({});
   const [tanggal, setTanggal] = useState(hariIni());
   const [jam, setJam] = useState("");
   const [kegiatan, setKegiatan] = useState<string[] | null>(null);
@@ -46,9 +48,10 @@ export function KlaimPanel({ milik, antrean }: { milik: KlaimRow[]; antrean: Kla
     setKegiatan(null);
     void kegiatanTanggal(t).then((k) => { setKegiatan(k); setPilih(k[0] ?? ""); });
   };
-  const reset = () => { setJam(""); setJumlah(0); setKet(""); setFoto(null); };
+  const reset = () => { setJam(""); setJumlah(0); setKet(""); setFoto(null); setBulan("1"); };
   const kirim = () => {
     if (jenis === "LEMBUR") return jalan(() => ajukanLembur({ tanggal, jam: Number(jam.replace(",", ".")), kegiatan: pilih, ket }), reset);
+    if (jenis === "KASBON") return jalan(() => ajukanKasbon({ jumlah, bulan: Number(bulan), ket }), reset);
     if (!foto) return alert("Upload foto nota.");
     jalan(async () => {
       const b64 = await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.readAsDataURL(foto); });
@@ -62,18 +65,32 @@ export function KlaimPanel({ milik, antrean }: { milik: KlaimRow[]; antrean: Kla
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-16 font-medium">Ajukan</h2>
           <div className="inline-flex rounded-xl bg-muted p-[3px] text-12">
-            {(["LEMBUR", "REIMBURSE"] as const).map((j) => (
+            {(["LEMBUR", "REIMBURSE", "KASBON"] as const).map((j) => (
               <button key={j} type="button" onClick={() => { setJenis(j); if (j === "LEMBUR") cekKegiatan(tanggal); }} className={`rounded-lg px-3 py-1 font-medium transition-colors ${jenis === j ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
-                {j === "LEMBUR" ? "Lembur" : "Reimbursement"}
+                {j === "LEMBUR" ? "Lembur" : j === "KASBON" ? "Kasbon" : "Reimbursement"}
               </button>
             ))}
           </div>
         </div>
-        <label className="block text-12 text-muted-foreground">
-          Tanggal
-          <Input type="date" value={tanggal} max={hariIni()} onChange={(e) => (jenis === "LEMBUR" ? cekKegiatan(e.target.value) : setTanggal(e.target.value))} onFocus={() => jenis === "LEMBUR" && kegiatan === null && cekKegiatan(tanggal)} className="mt-1 w-44" />
-        </label>
-        {jenis === "LEMBUR" ? (
+        {jenis !== "KASBON" && <label className="block text-12 text-muted-foreground">
+          {jenis === "REIMBURSE" ? "Tanggal di nota (maks 30 hari lalu)" : "Tanggal"}
+          <Input type="date" value={tanggal} max={hariIni()} min={jenis === "REIMBURSE" ? new Date(Date.parse(hariIni()) - 30 * 86_400_000).toISOString().slice(0, 10) : undefined} onChange={(e) => (jenis === "LEMBUR" ? cekKegiatan(e.target.value) : setTanggal(e.target.value))} onFocus={() => jenis === "LEMBUR" && kegiatan === null && cekKegiatan(tanggal)} className="mt-1 w-44" />
+        </label>}
+        {jenis === "KASBON" ? (
+          <>
+            <label className="block text-12 text-muted-foreground">
+              Jumlah
+              <Input inputMode="numeric" value={jumlah ? jumlah.toLocaleString("id-ID") : ""} onChange={(e) => setJumlah(Number(e.target.value.replace(/\D/g, "")) || 0)} className="mt-1 w-44" />
+            </label>
+            <label className="block text-12 text-muted-foreground">
+              Dicicil
+              <select value={bulan} onChange={(e) => setBulan(e.target.value)} className={`${sel} mt-1 block w-44`}>
+                {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i ? `${i + 1}× gaji` : "Langsung 1× gaji"}</option>)}
+              </select>
+              {jumlah > 0 && <span className="mt-1 block tabular-nums">Dipotong {rp(Math.ceil(jumlah / Number(bulan)))} per gaji</span>}
+            </label>
+          </>
+        ) : jenis === "LEMBUR" ? (
           <>
             <label className="block text-12 text-muted-foreground">
               Kegiatan di kalender
@@ -108,8 +125,8 @@ export function KlaimPanel({ milik, antrean }: { milik: KlaimRow[]; antrean: Kla
           {jenis === "LEMBUR" ? "Keterangan" : "Keperluan"}
           <Input value={ket} onChange={(e) => setKet(e.target.value)} className="mt-1" />
         </label>
-        <SubmitButton loading={!!pending} disabled={pending || (jenis === "LEMBUR" && !kegiatan?.length)} onClick={kirim}>{jenis === "LEMBUR" ? "Ajukan lembur" : "Ajukan reimbursement"}</SubmitButton>
-        <p className="text-12 text-muted-foreground">{jenis === "LEMBUR" ? "Disetujui Kepala Cabang, lalu otomatis masuk slip gaji" : "Disetujui Finance, lalu dibayar ke rekeningmu"}</p>
+        <SubmitButton loading={!!pending} disabled={pending || (jenis === "LEMBUR" && !kegiatan?.length)} onClick={kirim}>{jenis === "LEMBUR" ? "Ajukan lembur" : jenis === "KASBON" ? "Ajukan kasbon" : "Ajukan reimbursement"}</SubmitButton>
+        <p className="text-12 text-muted-foreground">{jenis === "LEMBUR" ? "Disetujui Kepala Cabang, lalu otomatis masuk slip gaji" : jenis === "KASBON" ? "Disetujui Finance, lalu otomatis dipotong dari gaji" : "Disetujui Finance, lalu dibayar ke rekeningmu"}</p>
       </section>
 
       <div className="space-y-5">
@@ -123,8 +140,13 @@ export function KlaimPanel({ milik, antrean }: { milik: KlaimRow[]; antrean: Kla
                     <p>{k.nama} · {tgl(k.tanggal)} · <span className="tabular-nums">{k.jam} jam</span></p>
                     <p className="text-12 text-muted-foreground">{k.kegiatan}{k.ket !== "-" ? ` · ${k.ket}` : ""}</p>
                   </div>
-                  <div className="flex gap-2">
-                    <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => jalan(() => reviewLembur(k.id, true))}>Setujui</SubmitButton>
+                  <div className="flex items-center gap-2">
+                    <label className="flex items-center gap-1 text-12 text-muted-foreground">
+                      Telat
+                      <Input inputMode="numeric" value={telat[k.id] ?? ""} placeholder="0" onChange={(e) => setTelat({ ...telat, [k.id]: e.target.value.replace(/\D/g, "") })} className="h-8 w-14" aria-label="Menit telat mulai lembur" />
+                      mnt
+                    </label>
+                    <SubmitButton loading={!!pending} size="sm" disabled={pending} onClick={() => jalan(() => reviewLembur(k.id, true, "", Number(telat[k.id]) || 0))}>Setujui</SubmitButton>
                     <SubmitButton loading={!!pending} size="sm" variant="ghost" disabled={pending} onClick={() => { const c = prompt("Alasan ditolak?"); if (c !== null) jalan(() => reviewLembur(k.id, false, c)); }}>Tolak</SubmitButton>
                   </div>
                 </li>
@@ -139,7 +161,7 @@ export function KlaimPanel({ milik, antrean }: { milik: KlaimRow[]; antrean: Kla
             {milik.map((k) => (
               <li key={k.id} className="flex items-center justify-between gap-3 border-b px-5 py-3 last:border-0">
                 <div className="min-w-0">
-                  <p>{k.jenis === "LEMBUR" ? `Lembur ${k.jam} jam` : `Reimbursement ${rp(k.jumlah ?? 0)}`} <span className="text-muted-foreground">· {tgl(k.tanggal)}</span></p>
+                  <p>{k.jenis === "LEMBUR" ? `Lembur ${Math.round((k.jam ?? 0) * 100) / 100} jam` : k.jenis === "KASBON" ? `Kasbon ${rp(k.jumlah ?? 0)} · ${k.jam}× gaji` : `Reimbursement ${rp(k.jumlah ?? 0)}`} <span className="text-muted-foreground">· {tgl(k.tanggal)}</span></p>
                   <p className="truncate text-12 text-muted-foreground">{k.kegiatan ?? k.ket}{k.catatan ? ` · ${k.catatan}` : ""}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-3 text-12">
