@@ -48,12 +48,17 @@ export async function sinkronFoto(): Promise<void> {
       where: { purgedAt: null, shopId: { not: "demo" }, image: { not: null } }, select: { image: true }, distinct: ["image"],
     })).map((i) => i.image!);
     g.__fotoTotal = urls.length;
+    console.log(`[foto mirip] mulai: ${urls.length} foto, ${idx.size} sudah ada`);
     const baru = urls.filter((u) => !idx.has(u));
     const m = await model();
     let n = 0;
     for (const u of baru) {
-      try { idx.set(u, await vektor(await m.RawImage.fromURL(u))); } catch { /* foto rusak / 404: lewati */ }
-      if (++n % 300 === 0) await simpan(idx);
+      try {
+        // fetch sendiri dengan batas waktu: CDN yang tak menjawab jangan sampai menggantung seluruh indeks.
+        const r = await fetch(u, { signal: AbortSignal.timeout(15_000) });
+        if (r.ok) idx.set(u, await vektor(await m.RawImage.fromBlob(await r.blob())));
+      } catch { /* foto rusak / 404 / timeout: lewati */ }
+      if (++n % 300 === 0) { await simpan(idx); console.log(`[foto mirip] ${n}/${baru.length}`); }
     }
     if (n) await simpan(idx);
     if (baru.length) console.log(`[foto mirip] ${n} foto baru, indeks ${idx.size}/${urls.length}`);
