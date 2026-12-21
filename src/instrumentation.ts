@@ -14,4 +14,9 @@ export async function register() {
   const { autoSyncTick } = await import("./server/marketplace/sync");
   setTimeout(() => void autoSyncTick(), 60_000).unref();
   setInterval(() => void autoSyncTick(), 10 * 60_000).unref();
+
+  // Indeks foto Produk Master (cari barang lewat foto di Pasangkan Tag): foto baru dihitung tiap 6 jam.
+  const { sinkronFoto } = await import("./server/foto-mirip");
+  setTimeout(() => void sinkronFoto(), 3 * 60_000).unref();
+  setInterval(() => void sinkronFoto(), 6 * 3600_000).unref();
 }
