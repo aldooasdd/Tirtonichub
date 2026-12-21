@@ -88,6 +88,13 @@ export async function hapusKasbon(id: string): Promise<Res> {
   return { ok: true };
 }
 
+/** Bulan kerja untuk THR. Staf Office: THR 1× upah walau belum 12 bulan (user 21 Des 2026); < 1 bulan tetap 0. */
+const bulanThr = (u: { joinedAt: Date | null; branch: { name: string } | null }, sampai: Date) => {
+  if (!u.joinedAt) return null;
+  const b = masaKerjaBulan(u.joinedAt, sampai);
+  return /office/i.test(u.branch?.name ?? "") && b >= 1 ? null : b;
+};
+
 const profilDari = (p: { gajiPokok: number; tunjangan: unknown; ptkp: string; bpjsKes: boolean; bpjsTk: boolean }): Profil => ({
   gajiPokok: p.gajiPokok, tunjangan: (p.tunjangan as Tunjangan[]) ?? [], ptkp: p.ptkp, bpjsKes: p.bpjsKes, bpjsTk: p.bpjsTk,
 });
@@ -96,7 +103,7 @@ const profilDari = (p: { gajiPokok: number; tunjangan: unknown; ptkp: string; bp
 async function hitungPeriode(periodeId: string) {
   const per = await prisma.gajiPeriode.findUniqueOrThrow({ where: { id: periodeId }, include: { slip: true } });
   const aturan = await aturanPayroll();
-  const profil = await prisma.gajiProfil.findMany({ where: { gajiPokok: { gt: 0 }, user: { isActive: true } }, include: { user: { select: { joinedAt: true, branchId: true, kasbon: { where: { sisa: { gt: 0 } }, orderBy: { tanggal: "asc" } } } } } });
+  const profil = await prisma.gajiProfil.findMany({ where: { gajiPokok: { gt: 0 }, user: { isActive: true } }, include: { user: { select: { joinedAt: true, branchId: true, branch: { select: { name: true } }, kasbon: { where: { sisa: { gt: 0 } }, orderBy: { tanggal: "asc" } } } } } });
   const lama = new Map(per.slip.map((s) => [s.userId, s.input as Input]));
 
   // Rekap absen periode (sampai hari ini kalau periode belum selesai).
@@ -133,7 +140,7 @@ async function hitungPeriode(periodeId: string) {
     let rincian: Hasil;
     if (per.jenis === "THR") {
       input = { hadir: 0, alpa: 0, telatMenit: 0, lemburJam: 0, manual: prev?.manual ?? [], kasbon: [] };
-      rincian = hitungThr(profilDari(p), aturan, p.user.joinedAt ? masaKerjaBulan(p.user.joinedAt, per.sampai) : null, input.manual);
+      rincian = hitungThr(profilDari(p), aturan, bulanThr(p.user, per.sampai), input.manual);
     } else {
       const a = absen.get(p.userId) ?? { hadir: 0, alpa: 0, izin: 0, telatMenit: 0, telatHarian: [], menitJadwal: 0 };
       const kasbon = p.user.kasbon.map((k) => ({ id: k.id, nominal: Math.min(k.cicilan, k.sisa) }));
@@ -172,7 +179,7 @@ export async function hitungUlang(periodeId: string): Promise<Res> {
 /** HR ubah lembur & baris manual (bonus +, potongan −) di satu slip Draft. */
 export async function ubahSlip(slipId: string, d: { lemburJam: number; lemburHari?: number[]; kpiVideo?: number[]; manual: Baris[] }): Promise<Res> {
   const ctx = await requirePayroll();
-  const s = await prisma.gajiSlip.findUnique({ where: { id: slipId }, include: { periode: true, user: { select: { joinedAt: true, gajiProfil: true } } } });
+  const s = await prisma.gajiSlip.findUnique({ where: { id: slipId }, include: { periode: true, user: { select: { joinedAt: true, branch: { select: { name: true } }, gajiProfil: true } } } });
   if (!s || s.periode.status !== "DRAFT") return { ok: false, message: "Slip tidak bisa diubah (periode sudah final)." };
   if (!s.user.gajiProfil) return { ok: false, message: "Profil gaji karyawan tidak ada." };
   const manual = d.manual.filter((m) => m.nama.trim() && m.nominal).map((m) => ({ nama: m.nama.trim(), nominal: Math.round(m.nominal) }));
@@ -181,7 +188,7 @@ export async function ubahSlip(slipId: string, d: { lemburJam: number; lemburHar
   const input: Input = { ...(s.input as Input), kpiVideo, lemburJam: lemburHari.length ? lemburHari.reduce((x, h) => x + h, 0) : Math.max(0, d.lemburJam || 0), lemburHari, manual };
   const aturan = await aturanPayroll();
   const p = profilDari(s.user.gajiProfil);
-  const rincian = s.periode.jenis === "THR" ? hitungThr(p, aturan, s.user.joinedAt ? masaKerjaBulan(s.user.joinedAt, s.periode.sampai) : null, manual) : hitungGaji(p, aturan, input);
+  const rincian = s.periode.jenis === "THR" ? hitungThr(p, aturan, bulanThr(s.user, s.periode.sampai), manual) : hitungGaji(p, aturan, input);
   await prisma.gajiSlip.update({ where: { id: slipId }, data: { input, rincian, neto: rincian.neto } });
   await logActivity(ctx, { action: "UPDATE", entity: "GajiSlip", entityId: slipId, after: { lemburJam: input.lemburJam, lemburHari, manual } }).catch(() => null);
   revalidatePath(`/payroll/${s.periodeId}`);
