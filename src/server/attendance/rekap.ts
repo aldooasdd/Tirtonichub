@@ -13,6 +13,7 @@ export type DailyRow = {
   lateMinutes: number;
   earlyMinutes: number; // menit masuk sebelum jam shift (absen awal, maks 60)
   jadwal: string | null; // "HH:MM–HH:MM" shift kerja hari itu
+  kode: string | null; // kode shift roster hari itu (P, S, IZIN, CUTI, …)
   checkInLat: number | null;
   checkInLng: number | null;
   checkInPhotoKey: string | null;
@@ -88,6 +89,7 @@ export async function rekapDays(dates: Date[], branchId?: string): Promise<{ dat
         lateMinutes: a?.lateMinutes ?? 0,
         earlyMinutes,
         jadwal: def?.working && def.start && def.end ? `${def.start}–${def.end}` : null,
+        kode: code ?? null,
         checkInLat: a?.checkInLat ?? null,
         checkInLng: a?.checkInLng ?? null,
         checkInPhotoKey: a?.checkInPhotoKey ?? null,

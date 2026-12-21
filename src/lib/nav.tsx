@@ -82,7 +82,8 @@ export const GROUP_COLOR: Record<string, string> = {
 
 /** Menu sidebar sesuai role aktif. (PRD §6.1) */
 export function navForRole(role: RoleCode): NavGroup[] {
-  const umum: NavItem[] = [{ label: "Beranda", href: "/beranda", icon: Home }];
+  // Dashboard (goals, telat, pengajuan lembur/reimburse/kasbon, payslip) untuk semua staf (Revisi 2 Finance).
+  const umum: NavItem[] = [{ label: "Beranda", href: "/beranda", icon: Home }, { label: "Dashboard Saya", href: "/sales/dashboard", icon: Target }];
   if (ABSEN_ON && roleAttends(role)) {
     umum.push({ label: "Absen", href: "/absen", icon: Clock });
     umum.push({ label: "Riwayat Absen", href: "/riwayat-absen", icon: ClipboardList });
@@ -159,7 +160,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
               { label: "Daily Sales", href: "/finance/kas", icon: Wallet },
               { label: "Monthly Sales", href: "/finance/bulanan", icon: Scale },
               { label: "Tutup Kasir", href: "/cabang/kontrol-kasir", icon: ShieldAlert },
-              { label: "Reimbursement", href: "/finance/reimburse", icon: Receipt },
+              { label: "Reimburse & Kasbon", href: "/finance/reimburse", icon: Receipt },
             ]
           : []),
         { label: "Kas & Bank", href: "/akuntansi/kas", icon: Landmark },
@@ -199,7 +200,6 @@ export function navForRole(role: RoleCode): NavGroup[] {
       title: "Sales",
       icon: ShoppingCart,
       items: [
-        { label: "Dashboard", href: "/sales/dashboard", icon: Target },
         { label: "Input Penjualan", href: "/sales", icon: Receipt },
         { label: "Input Pembelian", href: "/pembelian", icon: Wallet },
       ],

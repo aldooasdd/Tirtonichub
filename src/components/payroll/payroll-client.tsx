@@ -374,11 +374,7 @@ export function AturanForm({ awal, cabang }: { awal: Aturan; cabang: { id: strin
       </div>
       <div className="grid gap-4 rounded-lg border bg-card p-4 sm:grid-cols-2">
         {num("mulaiTanggal", "Tanggal mulai periode", "1 = bulan kalender. 26 = tgl 26 bulan lalu s/d 25.")}
-        {num("hariKerja", "Hari kerja / bulan", "Pembagi gaji harian untuk potong alpa.")}
-        <label className="flex items-center gap-2 text-14"><input type="checkbox" checked={a.potongAlpa} onChange={(e) => set({ potongAlpa: e.target.checked })} /> Potong gaji kalau alpa (gaji pokok ÷ hari kerja)</label>
-        <div />
-        {num("potongTelatPerMenit", "Potongan telat per menit (Rp)", "Hanya untuk cabang tanpa aturan di bawah. 0 = tidak dipotong.")}
-        {num("lemburPerJam", "Upah lembur per jam (Rp)", "Hanya untuk cabang tanpa aturan di bawah.")}
+        {num("hariKerja", "Hari kerja / bulan", "Pembagi gaji harian untuk potong alpa/izin.")}
         <label className="block text-12 text-muted-foreground">
           PPh 21
           <select value={a.pph21} onChange={(e) => set({ pph21: e.target.value as Aturan["pph21"] })} className={`${sel} mt-1 block w-full`}>
@@ -392,26 +388,35 @@ export function AturanForm({ awal, cabang }: { awal: Aturan; cabang: { id: strin
         {num("batasBpjsKes", "Batas upah BPJS Kesehatan (Rp)")}
         {num("batasJp", "Batas upah BPJS JP (Rp)", "Diperbarui BPJS tiap tahun.")}
       </div>
+      <div className="space-y-3 rounded-lg border bg-card p-4">
+        <h2 className="text-16 font-semibold">Potongan gaji</h2>
+        <div className="space-y-1 text-14">
+          <p><b className="font-medium">Telat shift</b>: gaji pokok ÷ total menit kerja terjadwal (roster, tanpa hari libur & lembur) × total menit telat, dibulatkan di akhir periode.</p>
+          <p className="text-12 text-muted-foreground">Contoh: Rp2.624.387 ÷ 9.600 menit × 25 menit telat = Rp6.834</p>
+          <p><b className="font-medium">Telat lembur</b>: upah lembur dibayar sesuai menit aktual. Kepala Cabang isi menit telat saat ACC lembur.</p>
+          <p className="text-12 text-muted-foreground">Contoh: jadwal 1 jam, telat 10 menit → dibayar 50/60 jam</p>
+        </div>
+        <label className="flex items-center gap-2 text-14"><input type="checkbox" checked={a.potongAlpa} onChange={(e) => set({ potongAlpa: e.target.checked })} /> Alpa / izin memotong gaji pegawai tidak tetap (masa kerja &lt; 1 tahun): gaji pokok ÷ hari kerja per hari</label>
+        <p className="text-12 text-muted-foreground">Pegawai tetap (masa kerja ≥ 1 tahun): gaji pokok utuh walau cuti / izin.</p>
+      </div>
       <div className="overflow-x-auto rounded-lg border bg-card">
         <div className="p-4 pb-2">
-          <h2 className="text-16 font-semibold">Per cabang</h2>
-          <p className="text-12 text-muted-foreground">Telat: tiap jam penuh = tarif 1 jam, sisa ≥30 menit = tarif 30 menit, menit lebihnya × upah per menit. Lembur: jam ke-1 ×1,5, berikutnya ×2. Upah/jam = upah ÷ 173. Tetap = masa kerja ≥ 12 bulan.</p>
+          <h2 className="text-16 font-semibold">Bonus</h2>
+          <p className="text-14"><b className="font-medium">Lembur</b>: upah per jam = dasar upah bulanan cabang ÷ 173. Jam ke-1 ×1,5, jam berikutnya ×2. Bonus penjualan & bonus video diisi di slip.</p>
         </div>
         <table className="w-full text-14">
-          <thead><tr className="border-b text-left text-12 text-muted-foreground">{["Cabang", "Telat 30 menit", "Telat 1 jam", "Upah tetap", "Upah tidak tetap", "Per menit (tetap / tidak)"].map((h) => <th key={h} className="px-3 py-2 font-normal">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b text-left text-12 text-muted-foreground">{["Cabang", "Dasar upah tetap", "Dasar upah tidak tetap", "Upah lembur/jam (tetap / tidak)"].map((h) => <th key={h} className="px-3 py-2 font-normal">{h}</th>)}</tr></thead>
           <tbody>
             {cabang.map((b) => {
-              const c = a.cabang?.[b.id] ?? { telat30: 0, telat60: 0, upahTetap: 0, upahKontrak: 0 };
+              const c = a.cabang?.[b.id] ?? { upahTetap: 0, upahKontrak: 0 };
               const setC = (x: Partial<typeof c>) => set({ cabang: { ...a.cabang, [b.id]: { ...c, ...x } } });
-              const f = (k: keyof typeof c) => <Input inputMode="numeric" value={c[k] ? c[k].toLocaleString("id-ID") : ""} onChange={(e) => setC({ [k]: angka(e.target.value) })} className="w-32" />;
+              const f = (k: "upahTetap" | "upahKontrak") => <Input inputMode="numeric" value={c[k] ? c[k].toLocaleString("id-ID") : ""} onChange={(e) => setC({ [k]: angka(e.target.value) })} className="w-32" />;
               return (
                 <tr key={b.id} className="border-b last:border-0">
                   <td className="px-3 py-2">{b.name}</td>
-                  <td className="px-3 py-2">{f("telat30")}</td>
-                  <td className="px-3 py-2">{f("telat60")}</td>
                   <td className="px-3 py-2">{f("upahTetap")}</td>
                   <td className="px-3 py-2">{f("upahKontrak")}</td>
-                  <td className="px-3 py-2 tabular-nums text-muted-foreground">{rupiah(Math.round(c.upahTetap / 173 / 60))} / {rupiah(Math.round(c.upahKontrak / 173 / 60))}</td>
+                  <td className="px-3 py-2 tabular-nums text-muted-foreground">{rupiah(Math.round(c.upahTetap / 173))} / {rupiah(Math.round(c.upahKontrak / 173))}</td>
                 </tr>
               );
             })}
