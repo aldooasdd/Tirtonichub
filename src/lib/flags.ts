@@ -10,5 +10,7 @@ export const PRODUK_OFF_MSG = "Perubahan produk ke Shopee & Tokopedia sedang dim
 export const WEB_IKUT_PRODUK_MASTER = true;
 // Harga tirtonic.com belum ikut sinkron (2026-11-17 user: "harga jangan dulu singkron"). Stok & nama tetap terkirim.
 export const WEB_HARGA = false;
+// SKU tidak dikirim ke Shopee & Tokopedia (2026-12-21 user: "gak write sku, cuma stok varian"). SKU tetap tersimpan di Hub.
+export const SKU_KE_MARKETPLACE = false;
 /** Boleh kirim perubahan produk ke platform ini? */
 export const bolehUbah = (platform: string) => PRODUK_KE_MARKETPLACE || (platform === "WEBSITE" && WEB_IKUT_PRODUK_MASTER);

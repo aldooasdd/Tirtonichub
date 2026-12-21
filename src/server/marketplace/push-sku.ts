@@ -4,12 +4,13 @@ import { prisma } from "@/server/db";
 import { DEMO, PLATFORM_LABEL, activeShop, fresh } from "@/server/marketplace/sync";
 import { call as shopeeCall } from "@/server/marketplace/shopee";
 import { productRaw, partialEditProduct } from "@/server/marketplace/tiktok-product";
-import { bolehUbah } from "@/lib/flags";
+import { SKU_KE_MARKETPLACE, bolehUbah } from "@/lib/flags";
 
 type Line = { id: string; sku: string };
 
 /** Satu produk per panggilan API. Hasil: daftar gagal ("Tokopedia Nama: alasan"). Sukses → sku marketplace ikut diperbarui di DB. */
 export async function pushSkus(lines: Line[]): Promise<{ sent: number; fail: string[] }> {
+  if (!SKU_KE_MARKETPLACE) return { sent: 0, fail: ["Kirim SKU ke Shopee/Tokopedia dimatikan sementara (SKU tetap tersimpan di Tirtonichub)."] };
   const items = await prisma.marketplaceItem.findMany({
     where: { id: { in: lines.map((l) => l.id) }, platform: { in: ["SHOPEE", "TOKOPEDIA"] }, shopId: { not: DEMO } },
     select: { id: true, platform: true, itemId: true, modelId: true, name: true },

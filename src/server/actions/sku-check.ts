@@ -9,6 +9,7 @@ import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { pushSkus } from "@/server/marketplace/push-sku";
+import { SKU_KE_MARKETPLACE } from "@/lib/flags";
 import { productKey } from "@/server/marketplace/product-groups";
 import { freeSku } from "@/server/sku-unique";
 
@@ -160,6 +161,7 @@ export async function pushCheckedSkus(): Promise<Res> {
   const ctx = await requireMenu("cek-sku");
   const rows = await prisma.skuCheck.findMany({ where: { status: "done", pushedAt: null, sku: { not: null } }, select: { id: true, itemId: true, sku: true } });
   if (!rows.length) return { ok: true, message: "Tidak ada SKU baru untuk dikirim." };
+  if (!SKU_KE_MARKETPLACE) return { ok: false, message: "Kirim SKU ke Shopee/Tokopedia dimatikan sementara." };
   const push = await pushSkus(rows.map((r) => ({ id: r.itemId, sku: r.sku! })));
   // ponytail: semua ditandai terkirim, termasuk yang gagal (pushSkus tak kasih id gagal). Gagal → ulangi dari Produk Master per varian.
   await prisma.skuCheck.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { pushedAt: new Date() } });
