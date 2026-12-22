@@ -18,6 +18,28 @@ type Draft = { epc: string; branchId: string; owner: string | null; move: boolea
 const namaBarang = (s: SkuInfo) => (s.name ? (s.variant ? `${s.name} · ${s.variant}` : s.name) : `SKU ${s.sku}`);
 const siap = (d: Draft) => !d.owner || d.move;
 
+/** Papan ketik di dalam app: jalan di iPhone/Android walau scanner Bluetooth (HID) tersambung. */
+function PapanKetik({ value, onChange, onClose }: { value: string; onChange: (v: string) => void; onClose: () => void }) {
+  const rows = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+  const tekan = (c: string) => onChange(value + c);
+  return (
+    <div className="select-none space-y-1 rounded-md border bg-muted/40 p-2" onPointerDown={(e) => e.preventDefault()}>
+      {rows.map((r) => (
+        <div key={r} className="flex justify-center gap-1">
+          {[...r].map((c) => (
+            <button key={c} type="button" onClick={() => tekan(c)} className="h-10 min-w-0 flex-1 rounded bg-background text-16 font-medium shadow-sm active:bg-primary active:text-primary-foreground">{c}</button>
+          ))}
+        </div>
+      ))}
+      <div className="flex gap-1">
+        <button type="button" onClick={() => tekan(" ")} className="h-10 flex-1 rounded bg-background text-14 shadow-sm active:bg-primary active:text-primary-foreground">spasi</button>
+        <button type="button" onClick={() => onChange(value.slice(0, -1))} className="h-10 flex-[0.4] rounded bg-background text-16 shadow-sm active:bg-primary active:text-primary-foreground">⌫</button>
+        <button type="button" onClick={onClose} className="h-10 flex-[0.4] rounded bg-foreground text-14 text-background shadow-sm">Tutup</button>
+      </div>
+    </div>
+  );
+}
+
 /** SKU belum terdaftar, atau barangnya salah (edit) → cari & pilih barang; SKU barang itu diganti SKU hasil scan. */
 function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; edit: boolean; disabled: boolean; onPick: (b: Barang) => void; onClose: () => void }) {
   const [pilihan, setPilihan] = useState<Barang | null>(null);
@@ -91,7 +113,6 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
           placeholder="Cari nama barang / varian / SKU lama"
           aria-label="Cari barang"
           autoComplete="off"
-          inputMode={kb ? "text" : undefined}
           className="h-10 min-w-0 flex-1 rounded-full border bg-background px-4 text-14"
         />
         <button
@@ -99,7 +120,7 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
           aria-label="Tampilkan keyboard"
           aria-pressed={kb}
           onPointerDown={(e) => e.preventDefault()}
-          onClick={() => { const el = cari.current; if (!el) return; el.blur(); el.inputMode = "text"; el.focus(); setKb(true); }}
+          onClick={() => setKb((v) => !v)}
           className={`grid size-10 shrink-0 place-items-center rounded-full ${kb ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
         >
           <Keyboard className="size-5" />
@@ -109,6 +130,7 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
           <input type="file" accept="image/*" capture="environment" className="hidden" disabled={foto === "cari"} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void dariFoto(f); }} />
         </label>
       </div>
+      {kb && <PapanKetik value={q} onChange={setQ} onClose={() => setKb(false)} />}
       {foto === "cari" && <p className="text-14 text-muted-foreground">Mencari foto yang mirip…</p>}
       {foto && foto !== "cari" && (
         <div className="space-y-2 rounded-md border bg-background p-2">
