@@ -85,6 +85,7 @@ export function PenjualanTable({ notas, bulan }: { notas: NotaRow[]; bulan: stri
     (n) => n.saluran === saluran && (!tgl || n.dateKey === tgl) && (!cabang || n.branch === cabang) && match(n) && (!sembunyiDicek || !dicek[n.id]),
   );
   const total = shown.reduce((s, n) => s + n.grandTotal, 0);
+  const bulanNotas = notas.filter((n) => n.saluran === saluran).length;
   const jmlDicek = notas.filter((n) => n.saluran === saluran && dicek[n.id]).length;
   const gantiBulan = (b: string) => { setTgl(""); router.push(`/finance/penjualan?bulan=${b}`); };
 
@@ -95,7 +96,10 @@ export function PenjualanTable({ notas, bulan }: { notas: NotaRow[]; bulan: stri
           <h1 className="text-24 font-semibold">Rekap Penjualan</h1>
           <p className="text-14 text-muted-foreground">Offline dari nota Sales. Online diinput Admin (marketplace).</p>
         </div>
-        <p className="text-14 font-semibold shrink-0">{rupiah(total)} <span className="text-12 font-normal text-muted-foreground">· {shown.length} nota</span></p>
+        <div className="shrink-0 text-right">
+          <p className="text-14 font-semibold">{rupiah(total)} <span className="text-12 font-normal text-muted-foreground">· {shown.length} nota</span></p>
+          <p className="text-12 text-muted-foreground">{jmlDicek} dari {bulanNotas} sudah dicek</p>
+        </div>
       </div>
 
       <div className="inline-flex rounded-lg border bg-card p-0.5 text-14">
