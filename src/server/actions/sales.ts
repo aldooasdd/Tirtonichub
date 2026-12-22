@@ -496,16 +496,24 @@ export async function deleteSalesReport(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Tandai nota sudah dicek Finance (disimpan di AkSetting "penjualan:dicek" = array id). */
+/** Tandai nota sudah dicek Finance → AkSetting "penjualan:dicek" = { id: { by, at } } (siapa & kapan, dilihat Kepala Cabang). */
 export async function tandaiDicek(id: string, dicek: boolean): Promise<ActionResult> {
-  await requireFinance();
+  const ctx = await requireFinance();
   if (!id) return { ok: false, message: "ID kosong." };
-  // ponytail: satu baris AkSetting berisi array id; cukup untuk Finance (1-2 orang). Pindah ke kolom bila jadi ribuan & sering diubah.
+  // ponytail: satu baris AkSetting berisi map id→{by,at}; cukup untuk Finance. Pindah ke kolom bila ribuan & sering diubah.
   const key = "penjualan:dicek";
-  const row = await prisma.akSetting.findUnique({ where: { key } });
-  const set = new Set<string>(row ? (JSON.parse(row.value) as string[]) : []);
-  if (dicek) set.add(id); else set.delete(id);
-  const value = JSON.stringify([...set]);
+  const map = await bacaDicek();
+  if (dicek) map[id] = { by: ctx.userId, at: new Date().toISOString() }; else delete map[id];
+  const value = JSON.stringify(map);
   await prisma.akSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
   return { ok: true };
+}
+
+/** Baca tanda dicek. Format lama (array id) dibaca sebagai dicek tanpa info siapa/kapan. */
+export async function bacaDicek(): Promise<Record<string, { by: string; at: string }>> {
+  const row = await prisma.akSetting.findUnique({ where: { key: "penjualan:dicek" } });
+  if (!row) return {};
+  const v = JSON.parse(row.value);
+  if (Array.isArray(v)) return Object.fromEntries((v as string[]).map((id) => [id, { by: "", at: "" }]));
+  return v as Record<string, { by: string; at: string }>;
 }

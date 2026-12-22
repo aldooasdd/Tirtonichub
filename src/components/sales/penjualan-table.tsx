@@ -36,6 +36,7 @@ export type NotaRow = {
   photoKey: string;
   productPhotoKeys?: string[];
   dicek?: boolean;
+  dicekInfo?: string;
   items: NotaItem[];
   edit: NotaEdit;
 };
@@ -154,6 +155,7 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
                     {" · "}
                     {n.photoKey ? <a href={`/api/file?key=${encodeURIComponent(n.photoKey)}`} target="_blank" rel="noopener" className="text-primary">Lihat nota</a> : n.saluran === "Online" ? `Otomatis dari pesanan ${n.edit.notaNo}` : "Kasir POS"}
                   </p>
+                  {dicek[n.id] && <p className="text-11 text-success">✓ Dicek Finance{n.dicekInfo ? ` · ${n.dicekInfo}` : ""}</p>}
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <p className="text-14 font-semibold">{rupiah(n.grandTotal)}</p>
