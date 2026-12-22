@@ -16,7 +16,7 @@ export default async function ProdukPosPage() {
         <Link href="/channel/pos" className="text-14 text-muted-foreground">← Tirtonic POS</Link>
         <h1 className="text-24 font-semibold">Produk POS</h1>
         <p className="text-14 text-muted-foreground">
-          Harga kasir: harga toko dari Accurate. Barang yang belum ada di Accurate memakai harga web, lalu marketplace (ditandai).{" "}
+          Harga kasir HANYA dari Accurate. Barang yang belum ada harganya tak bisa dijual di kasir — isi manual di kolom harga, atau upload ekspor Accurate.{" "}
           {toko ? `Harga Accurate terakhir diupload ${fmtWIB(new Date(toko.per))} · ${toko.n} SKU.` : "Harga Accurate belum diupload."}
         </p>
       </div>
