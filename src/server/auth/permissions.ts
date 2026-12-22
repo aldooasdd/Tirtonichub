@@ -25,6 +25,7 @@ const REPORT_ROLES: RoleCode[] = ["BOSS", "ADMIN"]; // nerima laporan error/pert
 /** Izin murni (tanpa DB/next) — bisa diuji langsung. */
 export const can = {
   manageEmployees: (role: RoleCode) => HR_ROLES.includes(role),
+  manageRecruitment: (role: RoleCode) => HR_ROLES.includes(role) || HEAD_BRANCH_ROLES.includes(role), // Rekrutmen: HR + Kepala Cabang
   manageBranchSchedule: (role: RoleCode) => HR_ROLES.includes(role),
   approveRequest: (role: RoleCode) => HR_ROLES.includes(role),
   viewAllAttendance: (role: RoleCode) => HR_ROLES.includes(role), // Head Branch TIDAK (§11.1)

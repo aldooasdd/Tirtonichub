@@ -45,6 +45,13 @@ export async function requireHr(): Promise<AuthContext> {
   return ctx;
 }
 
+/** Rekrutmen: HR atau Kepala Cabang. */
+export async function requireRecruitment(): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  assert(ctx.allRoles.some(can.manageRecruitment));
+  return ctx;
+}
+
 /** Payroll (gaji): Boss, Admin, HR. */
 export async function requirePayroll(): Promise<AuthContext> {
   const ctx = await requireAuth();
