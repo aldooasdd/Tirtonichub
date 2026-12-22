@@ -143,7 +143,7 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
       const t = g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ").toLowerCase();
       return words.every((w) => t.includes(w));
     })
-    .slice(0, 50)
+    // ponytail: tampilkan semua hasil cocok; kelompok barang (bukan varian) jadi satu, jumlahnya wajar. Batasi kalau nanti berat.
     .map(keBarang);
 }
 
