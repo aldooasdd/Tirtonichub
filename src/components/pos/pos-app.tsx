@@ -330,6 +330,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   if (!user) return <PickUser branch={branch} users={users} onPick={setUser} onLogout={() => start(async () => { await posLogout(); router.refresh(); })} />;
 
   function add(p: Addable) {
+    if (p.price <= 0 && !p.sku.startsWith("JASA-")) return; // harga belum dari Accurate → tak bisa dijual
     setCart((c) => {
       // Stiker yang sama terbaca lagi (reader UHF membaca berulang) → abaikan.
       if (p.epc && c.some((l) => l.epcs.includes(p.epc!))) return c;
@@ -1155,6 +1156,11 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
   const laris = terlaris.map((s) => bySku.get(s.toLowerCase())).filter((p): p is PosCatalogItem => !!p);
 
   function pick(p: Addable) {
+    if (p.price <= 0 && !p.sku.startsWith("JASA-")) {
+      beep(false);
+      setFlash({ ok: false, title: `${p.name}: harga belum ada di Accurate`, sub: "Isi harga di Akuntansi → Harga Toko (Accurate) dulu." });
+      return;
+    }
     onAdd(p);
     beep(true);
     setFlash({ ok: true, title: `Ditambahkan: ${p.name}`, sub: rp(p.price) });
@@ -1313,9 +1319,7 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
                 <p className="truncate text-12 text-muted-foreground">{g.length > 1 ? `${g.length} varian · ${g.map((x) => x.variant).slice(0, 4).join(" · ")}` : p.variant ?? ""}</p>
                 <div className="flex items-center justify-between">
                   <span className="text-14 font-semibold">
-                    {rp(p.price)}
-                    {/* Harga belum dari Accurate → tandai: web / marketplace */}
-                    {p.sumber && p.sumber !== "ACCURATE" && p.sumber !== "JASA" && <span className={`ml-1 rounded px-1 text-11 font-normal ${p.sumber === "WEBSITE" ? "bg-sky-500/15 text-sky-600" : "bg-amber-500/15 text-amber-600"}`}>{p.sumber === "WEBSITE" ? "web" : "MP"}</span>}
+                    {p.price > 0 || p.sku.startsWith("JASA-") ? rp(p.price) : <span className="text-12 font-normal text-destructive">Harga belum ada</span>}
                   </span>
                   {!p.sku.startsWith("JASA-") && <span className={`text-12 ${stok <= 0 ? "text-destructive" : stok <= 2 ? "text-warning" : "text-muted-foreground"}`}>{stok <= 0 ? "Habis" : `${branchStock ? "Stok cabang" : "Stok online"} ${stok}`}</span>}
                 </div>

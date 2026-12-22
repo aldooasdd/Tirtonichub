@@ -40,10 +40,10 @@ export const toProduct = (it: Item): PosProduct => ({
   stock: it.stock,
   sumber: (["WEBSITE", "TOKOPEDIA", "SHOPEE"].includes(it.platform) ? it.platform : "SHOPEE") as SumberHarga,
 });
-/** Harga toko Accurate (bila ada) menimpa harga listing. */
+/** Harga kasir HANYA dari Accurate (21 Des 2026). Tak ada harga Accurate → price 0 (tak bisa dijual sampai diisi). */
 export const pakaiHargaToko = <P extends PosProduct>(p: P, harga: Record<string, number> | undefined): P => {
   const h = harga?.[p.sku.trim().toLowerCase()];
-  return h ? { ...p, price: h, sumber: "ACCURATE" } : p;
+  return h ? { ...p, price: h, sumber: "ACCURATE" } : { ...p, price: 0 };
 };
 export const best = <T extends Item>(items: T[]): T => [...items].sort((a, b) => (RANK[a.platform] ?? 9) - (RANK[b.platform] ?? 9))[0];
 

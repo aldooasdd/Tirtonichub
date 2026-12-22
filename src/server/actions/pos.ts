@@ -193,6 +193,7 @@ async function hitungKeranjang(branchId: string, input: PosCartInput) {
     const p = harga.get(i.sku.trim().toLowerCase());
     if (!p) return { error: `SKU ${i.sku} tidak ada di Produk Master.` };
     if (!qtySah(p.name, i.qty)) return { error: `${p.name}: jumlah tidak valid${langkahQty(p.name) < 1 ? " (kelipatan 0,5)" : ""}.` };
+    if (int(p.price) <= 0) return { error: `${p.name}: harga belum ada di Accurate, belum bisa dijual.` };
     lines.push({ ...i, sku: p.sku, name: p.name, price: int(p.price), qty: i.qty });
   }
   const pct = int(input.discountPct);
