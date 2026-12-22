@@ -61,3 +61,21 @@ export async function imporHargaPos(form: FormData): Promise<{ ok: boolean; mess
   revalidatePath("/channel/pos/produk");
   return { ok: true, message: `${list.length} barang Accurate dibaca, ${n} cocok ke SKU Hub (${lewatKode} lewat barcode/kode, ${n - lewatKode - saudara} lewat nama, ${saudara} ikut harga ukuran lain; ${hubSku.size - n} tetap harga web/marketplace). Kasir memakai harga ini mulai sekarang.` };
 }
+
+/** Isi / ubah harga toko 1 SKU manual (barang yang belum ada di Accurate). price 0 = hapus harga. */
+export async function isiHargaToko(sku: string, price: number): Promise<{ ok: boolean; message?: string }> {
+  const ctx = await requireMenu("pos");
+  const s = sku.trim().toLowerCase();
+  if (!s) return { ok: false, message: "SKU kosong." };
+  const p = Math.round(Number(price) || 0);
+  if (p < 0) return { ok: false, message: "Harga tidak valid." };
+  const { hargaToko, simpanHargaToko } = await import("@/server/pos-harga");
+  const cur = await hargaToko();
+  const harga = { ...(cur?.harga ?? {}) };
+  if (p > 0) harga[s] = p; else delete harga[s];
+  await simpanHargaToko({ per: new Date().toISOString(), oleh: ctx.userId, n: Object.keys(harga).length, harga });
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "pos_harga_isi", entity: "AkSetting", entityId: "pos:harga", after: { sku: s, price: p } }).catch(() => null);
+  revalidatePath("/channel/pos/produk");
+  return { ok: true };
+}
