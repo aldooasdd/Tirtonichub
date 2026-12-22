@@ -165,7 +165,6 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
               </button>
             </li>
           ))}
-          {list.length === 50 && <li className="p-2 text-12 text-muted-foreground">Hanya 50 hasil pertama. Ketik lebih lengkap.</li>}
         </ul>
       )}
       {besar && (
