@@ -1,6 +1,7 @@
 // Data Rekap Penjualan 1 hari (WIB): dipakai Finance (bisa edit/hapus) & Kepala Cabang (lihat saja).
 import { prisma } from "@/server/db";
 import type { NotaRow } from "@/components/sales/penjualan-table";
+import { bacaDicek } from "@/server/actions/sales";
 
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -18,14 +19,24 @@ export async function rekapNotas(tglRaw?: string): Promise<{ tgl: string; notas:
   const tgl = /^\d{4}-\d{2}-\d{2}$/.test(tglRaw ?? "") ? tglRaw! : hariIniWIB();
   const mulai = new Date(`${tgl}T00:00:00+07:00`);
   const sampai = new Date(mulai.getTime() + 86_400_000);
-  const [reports, dicekRow] = await Promise.all([
+  const [reports, dicekMap] = await Promise.all([
     prisma.salesReport.findMany({
       where: { approvedAt: { not: null }, soldAt: { gte: mulai, lt: sampai } },
       orderBy: { soldAt: "desc" },
     }),
-    prisma.akSetting.findUnique({ where: { key: "penjualan:dicek" } }),
+    bacaDicek(),
   ]);
-  const dicek = new Set<string>(dicekRow ? (JSON.parse(dicekRow.value) as string[]) : []);
+  const dicek = new Set(Object.keys(dicekMap));
+  // nama Finance yang centang (untuk ditampilkan, termasuk ke Kepala Cabang)
+  const byIds = [...new Set(Object.values(dicekMap).map((d) => d.by).filter(Boolean))];
+  const nama = new Map((await prisma.user.findMany({ where: { id: { in: byIds } }, select: { id: true, nickname: true, fullName: true } })).map((u) => [u.id, u.nickname || u.fullName]));
+  const infoDicek = (id: string) => {
+    const d = dicekMap[id];
+    if (!d) return undefined;
+    const who = d.by ? nama.get(d.by) ?? "Finance" : "";
+    const when = d.at ? new Date(d.at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    return [who, when].filter(Boolean).join(" · ") || "Sudah dicek";
+  };
   // ponytail: "cash" ditandai bila ada metode bayar mengandung tunai/cash.
   const notas: NotaRow[] = reports.map((r) => {
     const items = (Array.isArray(r.items) ? r.items : []) as Item[];
@@ -44,6 +55,7 @@ export async function rekapNotas(tglRaw?: string): Promise<{ tgl: string; notas:
       photoKey: r.photoKey,
       productPhotoKeys: r.productPhotoKeys,
       dicek: dicek.has(r.id),
+      dicekInfo: infoDicek(r.id),
       items: items.map((it) => {
         const jual = it.total ?? it.price * (it.qty || 1);
         return { name: it.name || "-", qty: it.qty || 1, jual, cash: isCash ? jual : 0 };
