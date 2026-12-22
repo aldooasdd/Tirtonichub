@@ -26,6 +26,8 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
   const [list, setList] = useState<Barang[] | null>(null);
   const [err, setErr] = useState(false);
   const [besar, setBesar] = useState<string | null>(null);
+  const [kb, setKb] = useState(false);
+  const cari = useRef<HTMLInputElement>(null);
   const [foto, setFoto] = useState<{ produk: ProdukFoto[]; siap: number; total: number } | "cari" | null>(null);
   const [produk, setProduk] = useState<ProdukFoto | null>(null);
   const cur = useRef("");
@@ -83,13 +85,25 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
       )}
       <div className="flex gap-2">
         <input
+          ref={cari}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Cari nama barang / varian / SKU lama"
           aria-label="Cari barang"
           autoComplete="off"
+          inputMode={kb ? "text" : undefined}
           className="h-10 min-w-0 flex-1 rounded-full border bg-background px-4 text-14"
         />
+        <button
+          type="button"
+          aria-label="Tampilkan keyboard"
+          aria-pressed={kb}
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => { const el = cari.current; if (!el) return; el.blur(); el.inputMode = "text"; el.focus(); setKb(true); }}
+          className={`grid size-10 shrink-0 place-items-center rounded-full ${kb ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+        >
+          <Keyboard className="size-5" />
+        </button>
         <label className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border bg-background px-4 text-14 font-medium">
           <Camera className="size-4" /> Foto barang
           <input type="file" accept="image/*" capture="environment" className="hidden" disabled={foto === "cari"} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void dariFoto(f); }} />
