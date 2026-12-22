@@ -12,6 +12,12 @@ export const NAMA_MP: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "T
 /** Pesanan sejak ini masuk rekap saat nota dicetak di POS (bukan saat pesanan masuk). 19 Des 2026 00.00 WIB. */
 export const CETAK = new Date("2026-12-18T17:00:00Z");
 const tglWib = (d: Date) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+/** Pesanan online dipesan ≥ 21.00 WIB → masuk rekap 00.00 WIB hari berikutnya (toko tutup 21.00). null = jam normal. */
+export function malamBerikut(orderedAt: Date): Date | null {
+  const w = new Date(orderedAt.getTime() + 7 * 3600_000);
+  if (w.getUTCHours() < 21) return null;
+  return new Date(Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate() + 1) - 7 * 3600_000);
+}
 
 let jalan = false;
 export async function notaOtomatis() {
@@ -19,7 +25,7 @@ export async function notaOtomatis() {
   jalan = true;
   try {
     const os = await prisma.marketplaceOrder.findMany({
-      where: { platform: { in: Object.keys(NAMA_MP) }, orderedAt: { gte: MULAI, lt: CETAK }, status: { notIn: BATAL } },
+      where: { platform: { in: Object.keys(NAMA_MP) }, orderedAt: { gte: MULAI }, status: { notIn: BATAL } },
       orderBy: { orderedAt: "asc" },
       take: 2000,
     });
@@ -35,13 +41,23 @@ export async function notaOtomatis() {
     if (!boss) return;
     let n = 0;
     for (const o of baru) {
+      const lama = o.orderedAt < CETAK;
+      const malam = malamBerikut(o.orderedAt); // ≥21.00 WIB → 00.00 besok
+      // Pesanan ≥ 19 Des yang dipesan < 21.00 WIB masuk saat kasir cetak, bukan otomatis.
+      if (!lama && !malam) continue;
+      if (sn.has(o.orderSn) || tglTotal.has(`${tglWib(o.orderedAt)}|${o.total}`)) continue; // sudah diinput staf
       try {
         await prisma.pushLog.create({ data: { key: `mpnota:${o.platform}:${o.orderSn}` } });
       } catch {
         continue;
       }
-      if (sn.has(o.orderSn) || tglTotal.has(`${tglWib(o.orderedAt)}|${o.total}`)) continue; // sudah diinput staf
-      await prisma.salesReport.create({ data: { ...dataNota(o), createdById: boss.id } });
+      if (lama) {
+        // Pesanan lama: nota menunggu ACC Order Specialist (soldAt = waktu pesan).
+        await prisma.salesReport.create({ data: { ...dataNota(o), createdById: boss.id } });
+      } else {
+        // Pesanan malam (≥21.00): langsung final, tanggal 00.00 besok.
+        await prisma.salesReport.create({ data: { ...dataNota(o), soldAt: malam!, createdById: boss.id, approvedAt: malam!, approvedById: boss.id } });
+      }
       n++;
     }
     if (n) {
@@ -86,6 +102,6 @@ export async function notaSaatCetak(id: string, userId: string | null) {
   if (await prisma.salesReport.count({ where: { channel: "online", notaNo: o.orderSn } })) return; // sudah diinput staf
   const by = userId ?? (await prisma.user.findFirst({ where: { isActive: true, roles: { some: { role: { code: "BOSS" } } } }, orderBy: { createdAt: "asc" }, select: { id: true } }))?.id;
   if (!by) return;
-  const now = new Date();
-  await prisma.salesReport.create({ data: { ...dataNota(o), soldAt: now, createdById: by, approvedAt: now, approvedById: by } });
+  const soldAt = malamBerikut(o.orderedAt) ?? new Date(); // ≥21.00 WIB → masuk 00.00 besok
+  await prisma.salesReport.create({ data: { ...dataNota(o), soldAt, createdById: by, approvedAt: soldAt, approvedById: by } });
 }
