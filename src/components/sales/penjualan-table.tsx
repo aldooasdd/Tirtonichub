@@ -40,7 +40,7 @@ export type NotaRow = {
   edit: NotaEdit;
 };
 
-export function PenjualanTable({ notas, tgl }: { notas: NotaRow[]; tgl: string }) {
+export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/finance/penjualan" }: { notas: NotaRow[]; tgl: string; readOnly?: boolean; basePath?: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [dicek, setDicek] = useState<Record<string, boolean>>(() => Object.fromEntries(notas.map((n) => [n.id, !!n.dicek])));
@@ -113,7 +113,7 @@ export function PenjualanTable({ notas, tgl }: { notas: NotaRow[]; tgl: string }
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <label className="text-12 text-muted-foreground">Tanggal</label>
-          <input type="date" value={tgl} onChange={(e) => e.target.value && router.push(`/finance/penjualan?tgl=${e.target.value}`)} className="rounded-md border bg-card px-2 py-1 text-14" />
+          <input type="date" value={tgl} onChange={(e) => e.target.value && router.push(`${basePath}?tgl=${e.target.value}`)} className="rounded-md border bg-card px-2 py-1 text-14" />
         </div>
         <div className="flex items-center gap-2">
           <label className="text-12 text-muted-foreground">Cabang</label>
@@ -144,8 +144,8 @@ export function PenjualanTable({ notas, tgl }: { notas: NotaRow[]; tgl: string }
           {shown.map((n) => (
             <div key={n.id} className={`overflow-hidden rounded-lg border bg-card ${dicek[n.id] ? "opacity-60" : ""}`}>
               <div className="flex items-start justify-between gap-3 border-b bg-muted/30 px-4 py-2.5">
-                <label className="flex shrink-0 cursor-pointer items-center pt-0.5" title="Tandai sudah dicek">
-                  <input type="checkbox" checked={!!dicek[n.id]} disabled={pending} onChange={() => toggleDicek(n.id)} className="size-4" />
+                <label className={`flex shrink-0 items-center pt-0.5 ${readOnly ? "" : "cursor-pointer"}`} title={readOnly ? "Ditandai sudah dicek Finance" : "Tandai sudah dicek"}>
+                  <input type="checkbox" checked={!!dicek[n.id]} disabled={pending || readOnly} onChange={() => !readOnly && toggleDicek(n.id)} className="size-4" />
                 </label>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium truncate">{n.customer}</p>
@@ -157,14 +157,14 @@ export function PenjualanTable({ notas, tgl }: { notas: NotaRow[]; tgl: string }
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <p className="text-14 font-semibold">{rupiah(n.grandTotal)}</p>
-                  <button onClick={() => setEditId(n.id)} className="text-12 text-primary hover:underline">Edit</button>
-                  <SubmitButton polos loading={!!pending}
+                  {!readOnly && <button onClick={() => setEditId(n.id)} className="text-12 text-primary hover:underline">Edit</button>}
+                  {!readOnly && <SubmitButton polos loading={!!pending}
                     onClick={() => hapus(n.id)}
                     disabled={pending}
                     className="text-12 text-red-500 hover:underline disabled:opacity-50"
                   >
                     Hapus
-                  </SubmitButton>
+                  </SubmitButton>}
                 </div>
               </div>
               {n.productPhotoKeys && n.productPhotoKeys.length > 0 && (
