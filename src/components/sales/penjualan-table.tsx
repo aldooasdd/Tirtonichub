@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteSalesReport, updateSalesReport } from "@/server/actions/sales";
+import { deleteSalesReport, tandaiDicek, updateSalesReport } from "@/server/actions/sales";
 import { fmtInt, parseInt0 } from "@/lib/money-input";
 import { RupiahInput } from "@/components/ui/rupiah-input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -35,20 +35,32 @@ export type NotaRow = {
   grandTotal: number;
   photoKey: string;
   productPhotoKeys?: string[];
+  dicek?: boolean;
   items: NotaItem[];
   edit: NotaEdit;
 };
 
 const todayWIB = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 
-export function PenjualanTable({ notas }: { notas: NotaRow[] }) {
+export function PenjualanTable({ notas, bulan }: { notas: NotaRow[]; bulan: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [tgl, setTgl] = useState(todayWIB); // default: hari ini (WIB)
+  const [dicek, setDicek] = useState<Record<string, boolean>>(() => Object.fromEntries(notas.map((n) => [n.id, !!n.dicek])));
+  const [sembunyiDicek, setSembunyiDicek] = useState(false);
+  const [tgl, setTgl] = useState(""); // "" = semua tanggal di bulan ini
   const [cabang, setCabang] = useState(""); // "" = semua
   const [saluran, setSaluran] = useState<"Offline" | "Online">("Offline"); // pisah rekap
   const [q, setQ] = useState(""); // cari: pelanggan/nota/salesman/item
   const [editId, setEditId] = useState<string | null>(null);
+
+  function toggleDicek(id: string) {
+    const v = !dicek[id];
+    setDicek((d) => ({ ...d, [id]: v }));
+    startTransition(async () => {
+      const r = await tandaiDicek(id, v);
+      if (!r.ok) { setDicek((d) => ({ ...d, [id]: !v })); alert(r.message ?? "Gagal."); }
+    });
+  }
 
   function hapus(id: string) {
     if (!confirm("Hapus nota ini? Tidak bisa dibatalkan.")) return;
@@ -70,9 +82,11 @@ export function PenjualanTable({ notas }: { notas: NotaRow[] }) {
     [n.customer, n.branch, n.edit.notaNo, n.edit.salesman, ...n.items.map((it) => it.name)]
       .some((s) => (s ?? "").toLowerCase().includes(needle));
   const shown = notas.filter(
-    (n) => n.saluran === saluran && (!tgl || n.dateKey === tgl) && (!cabang || n.branch === cabang) && match(n),
+    (n) => n.saluran === saluran && (!tgl || n.dateKey === tgl) && (!cabang || n.branch === cabang) && match(n) && (!sembunyiDicek || !dicek[n.id]),
   );
   const total = shown.reduce((s, n) => s + n.grandTotal, 0);
+  const jmlDicek = notas.filter((n) => n.saluran === saluran && dicek[n.id]).length;
+  const gantiBulan = (b: string) => { setTgl(""); router.push(`/finance/penjualan?bulan=${b}`); };
 
   return (
     <div className="space-y-4">
@@ -98,8 +112,12 @@ export function PenjualanTable({ notas }: { notas: NotaRow[] }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
+          <label className="text-12 text-muted-foreground">Bulan</label>
+          <input type="month" value={bulan} onChange={(e) => e.target.value && gantiBulan(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14" />
+        </div>
+        <div className="flex items-center gap-2">
           <label className="text-12 text-muted-foreground">Tanggal</label>
-          <input type="date" value={tgl} onChange={(e) => setTgl(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14" />
+          <input type="date" value={tgl} min={`${bulan}-01`} onChange={(e) => setTgl(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14" />
           {tgl && <button onClick={() => setTgl("")} className="text-12 text-primary">Semua</button>}
         </div>
         <div className="flex items-center gap-2">
@@ -118,6 +136,10 @@ export function PenjualanTable({ notas }: { notas: NotaRow[] }) {
           placeholder="Cari pelanggan / nota / salesman / item…"
           className="min-w-[14rem] flex-1 rounded-md border bg-card px-3 py-1 text-14"
         />
+        <label className="flex items-center gap-1.5 text-12 text-muted-foreground">
+          <input type="checkbox" checked={sembunyiDicek} onChange={(e) => setSembunyiDicek(e.target.checked)} />
+          Sembunyikan yang dicek ({jmlDicek})
+        </label>
       </div>
 
       {shown.length === 0 ? (
@@ -125,9 +147,12 @@ export function PenjualanTable({ notas }: { notas: NotaRow[] }) {
       ) : (
         <div className="space-y-3">
           {shown.map((n) => (
-            <div key={n.id} className="overflow-hidden rounded-lg border bg-card">
+            <div key={n.id} className={`overflow-hidden rounded-lg border bg-card ${dicek[n.id] ? "opacity-60" : ""}`}>
               <div className="flex items-start justify-between gap-3 border-b bg-muted/30 px-4 py-2.5">
-                <div className="min-w-0">
+                <label className="flex shrink-0 cursor-pointer items-center pt-0.5" title="Tandai sudah dicek">
+                  <input type="checkbox" checked={!!dicek[n.id]} disabled={pending} onChange={() => toggleDicek(n.id)} className="size-4" />
+                </label>
+                <div className="min-w-0 flex-1">
                   <p className="font-medium truncate">{n.customer}</p>
                   <p className="text-12 text-muted-foreground">
                     {n.tgl} · {n.branch} · <span className="rounded-full bg-muted px-2 py-0.5 text-11">{n.saluran}</span>
