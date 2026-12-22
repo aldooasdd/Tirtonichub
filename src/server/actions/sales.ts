@@ -495,3 +495,17 @@ export async function deleteSalesReport(id: string): Promise<ActionResult> {
   await logActivity({ ...ctx, ip }, { action: "sales_report_delete", entity: "SalesReport", entityId: id });
   return { ok: true };
 }
+
+/** Tandai nota sudah dicek Finance (disimpan di AkSetting "penjualan:dicek" = array id). */
+export async function tandaiDicek(id: string, dicek: boolean): Promise<ActionResult> {
+  await requireFinance();
+  if (!id) return { ok: false, message: "ID kosong." };
+  // ponytail: satu baris AkSetting berisi array id; cukup untuk Finance (1-2 orang). Pindah ke kolom bila jadi ribuan & sering diubah.
+  const key = "penjualan:dicek";
+  const row = await prisma.akSetting.findUnique({ where: { key } });
+  const set = new Set<string>(row ? (JSON.parse(row.value) as string[]) : []);
+  if (dicek) set.add(id); else set.delete(id);
+  const value = JSON.stringify([...set]);
+  await prisma.akSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+  return { ok: true };
+}

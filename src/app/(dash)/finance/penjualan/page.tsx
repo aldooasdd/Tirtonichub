@@ -12,14 +12,26 @@ function fmtTgl(key: string) {
 type Pay = { method: string; amount: number };
 type Item = { name: string; qty: number; price: number; total: number; note: string | null };
 
-export default async function FinancePenjualanPage() {
+const pad = (n: number) => String(n).padStart(2, "0");
+const bulanIni = () => { const w = new Date(Date.now() + 7 * 3600_000); return `${w.getUTCFullYear()}-${pad(w.getUTCMonth() + 1)}`; };
+
+export default async function FinancePenjualanPage({ searchParams }: { searchParams: Promise<{ bulan?: string }> }) {
   await requireFinance();
-  // Hanya yang sudah disetujui (offline di-ACC Kepala Cabang; online auto).
-  const reports = await prisma.salesReport.findMany({
-    where: { approvedAt: { not: null } },
-    orderBy: { createdAt: "desc" },
-    take: 500,
-  });
+  const sp = await searchParams;
+  const bulan = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.bulan ?? "") ? sp.bulan! : bulanIni();
+  const [y, m] = bulan.split("-").map(Number);
+  // Batas bulan WIB (soldAt disimpan UTC): awal = 00:00 WIB tgl 1, akhir = 00:00 WIB tgl 1 bulan berikutnya.
+  const mulai = new Date(Date.UTC(y, m - 1, 1) - 7 * 3600_000);
+  const sampai = new Date(Date.UTC(y, m, 1) - 7 * 3600_000);
+  // Hanya yang sudah disetujui (offline di-ACC Kepala Cabang; online auto), seluruh bulan (tanpa batas 500).
+  const [reports, dicekRow] = await Promise.all([
+    prisma.salesReport.findMany({
+      where: { approvedAt: { not: null }, soldAt: { gte: mulai, lt: sampai } },
+      orderBy: { soldAt: "desc" },
+    }),
+    prisma.akSetting.findUnique({ where: { key: "penjualan:dicek" } }),
+  ]);
+  const dicek = new Set<string>(dicekRow ? (JSON.parse(dicekRow.value) as string[]) : []);
 
   // satu kartu per nota + total per nota. Cash = nota dibayar tunai.
   // ponytail: "cash" ditandai bila ada metode bayar mengandung tunai/cash.
@@ -40,6 +52,7 @@ export default async function FinancePenjualanPage() {
       grandTotal: r.grandTotal,
       photoKey: r.photoKey,
       productPhotoKeys: r.productPhotoKeys,
+      dicek: dicek.has(r.id),
       items: items.map((it) => {
         const jual = it.total ?? it.price * (it.qty || 1); // total net eksplisit (0 utk diskon 100%) dihormati
         return { name: it.name || "-", qty: it.qty || 1, jual, cash: isCash ? jual : 0 };
@@ -60,5 +73,5 @@ export default async function FinancePenjualanPage() {
     };
   });
 
-  return <PenjualanTable notas={notas} />;
+  return <PenjualanTable notas={notas} bulan={bulan} />;
 }
