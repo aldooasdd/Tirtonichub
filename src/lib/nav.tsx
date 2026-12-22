@@ -247,7 +247,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       items: [
         { label: "Report Salah-Input", href: "/cabang/approval-penjualan", icon: ClipboardCheck },
         { label: "Rekrutmen", href: "/hr/rekrutmen", icon: Briefcase },
-        { label: "Rekap Penjualan", href: "/sales", icon: Receipt },
+        { label: "Rekap Penjualan", href: "/cabang/penjualan", icon: Receipt },
         { label: "Setor Tunai", href: "/cabang/setor-tunai", icon: Wallet },
         { label: "Kontrol Kasir", href: "/cabang/kontrol-kasir", icon: ShieldAlert },
       ],
