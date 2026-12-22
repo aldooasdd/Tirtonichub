@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireHr } from "@/server/auth/rbac";
+import { requireRecruitment } from "@/server/auth/rbac";
 import { logActivity } from "@/server/activity-log";
 import { prisma } from "@/server/db";
 import { sendGowa, sendWa } from "@/server/wa";
@@ -12,7 +12,7 @@ import { webPelamar, webLowongan, STATUS_PELAMAR, ALAMAT_CABANG, type Lowongan, 
 type Hasil = { ok: boolean; message?: string };
 
 export async function ubahPelamar(id: string, patch: { status?: string; catatan?: string | null; nilaiIsian?: Record<string, number> }): Promise<Hasil> {
-  const ctx = await requireHr();
+  const ctx = await requireRecruitment();
   if (patch.status && !(STATUS_PELAMAR as readonly string[]).includes(patch.status)) return { ok: false, message: "Status tidak valid." };
   try {
     await webPelamar({ body: { id, ...patch } });
@@ -26,7 +26,7 @@ export async function ubahPelamar(id: string, patch: { status?: string; catatan?
 
 /** Hapus data pelamar + CV (permintaan pelamar / lewat 12 bulan). Tidak bisa dibatalkan. */
 export async function hapusPelamar(id: string): Promise<Hasil> {
-  const ctx = await requireHr();
+  const ctx = await requireRecruitment();
   try {
     await webPelamar({ body: { id, hapus: true } });
   } catch (e) {
@@ -39,7 +39,7 @@ export async function hapusPelamar(id: string): Promise<Hasil> {
 
 /** Simpan lowongan /career (tanpa slug = baru). Halaman career website langsung diperbarui. */
 export async function simpanLowongan(l: Partial<Lowongan>): Promise<Hasil & { slug?: string }> {
-  const ctx = await requireHr();
+  const ctx = await requireRecruitment();
   let slug: string;
   try {
     slug = (await webLowongan<{ slug: string }>({ body: l })).slug;
@@ -53,7 +53,7 @@ export async function simpanLowongan(l: Partial<Lowongan>): Promise<Hasil & { sl
 
 /** Jalankan ulang analisis AI (gagal otomatis / jawaban lama). */
 export async function analisisUlang(id: string): Promise<Hasil> {
-  await requireHr();
+  await requireRecruitment();
   try {
     await analisisPelamar(id);
   } catch (e) {
@@ -68,7 +68,7 @@ const HARI = (tgl: string) => new Date(`${tgl}T00:00:00+07:00`).toLocaleDateStri
 
 /** Kirim undangan interview ke WA pelamar dari nomor Tirtonichub (GOWA), status → Interview. */
 export async function kirimInterview(id: string, j: { tanggal: string; jam: string; cabang: string; catatan?: string }): Promise<Hasil> {
-  const ctx = await requireHr();
+  const ctx = await requireRecruitment();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(j.tanggal) || !/^\d{2}:\d{2}$/.test(j.jam)) return { ok: false, message: "Isi tanggal dan jam interview." };
   if (!ALAMAT_CABANG[j.cabang]) return { ok: false, message: "Pilih cabang." };
   let p: Pelamar;

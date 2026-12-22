@@ -1,11 +1,11 @@
-import { requireHr } from "@/server/auth/rbac";
+import { requireRecruitment } from "@/server/auth/rbac";
 import { webPelamar, type Pelamar } from "@/server/rekrutmen";
 import { RekrutmenClient } from "@/components/hr/rekrutmen-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function RekrutmenPage() {
-  await requireHr();
+  await requireRecruitment();
   let rows: Pelamar[] = [];
   let error: string | null = null;
   try {
