@@ -12,18 +12,16 @@ function fmtTgl(key: string) {
 type Pay = { method: string; amount: number };
 type Item = { name: string; qty: number; price: number; total: number; note: string | null };
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const bulanIni = () => { const w = new Date(Date.now() + 7 * 3600_000); return `${w.getUTCFullYear()}-${pad(w.getUTCMonth() + 1)}`; };
+const hariIniWIB = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 
-export default async function FinancePenjualanPage({ searchParams }: { searchParams: Promise<{ bulan?: string }> }) {
+export default async function FinancePenjualanPage({ searchParams }: { searchParams: Promise<{ tgl?: string }> }) {
   await requireFinance();
   const sp = await searchParams;
-  const bulan = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.bulan ?? "") ? sp.bulan! : bulanIni();
-  const [y, m] = bulan.split("-").map(Number);
-  // Batas bulan WIB (soldAt disimpan UTC): awal = 00:00 WIB tgl 1, akhir = 00:00 WIB tgl 1 bulan berikutnya.
-  const mulai = new Date(Date.UTC(y, m - 1, 1) - 7 * 3600_000);
-  const sampai = new Date(Date.UTC(y, m, 1) - 7 * 3600_000);
-  // Hanya yang sudah disetujui (offline di-ACC Kepala Cabang; online auto), seluruh bulan (tanpa batas 500).
+  const tgl = /^\d{4}-\d{2}-\d{2}$/.test(sp.tgl ?? "") ? sp.tgl! : hariIniWIB();
+  // Batas 1 hari WIB (soldAt disimpan UTC): 00:00 WIB s/d 00:00 WIB besok.
+  const mulai = new Date(`${tgl}T00:00:00+07:00`);
+  const sampai = new Date(mulai.getTime() + 86_400_000);
+  // Hanya yang sudah disetujui (offline di-ACC Kepala Cabang; online auto), 1 hari penuh (tanpa batas 500).
   const [reports, dicekRow] = await Promise.all([
     prisma.salesReport.findMany({
       where: { approvedAt: { not: null }, soldAt: { gte: mulai, lt: sampai } },
@@ -73,5 +71,5 @@ export default async function FinancePenjualanPage({ searchParams }: { searchPar
     };
   });
 
-  return <PenjualanTable notas={notas} bulan={bulan} />;
+  return <PenjualanTable notas={notas} tgl={tgl} />;
 }

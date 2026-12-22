@@ -40,14 +40,11 @@ export type NotaRow = {
   edit: NotaEdit;
 };
 
-const todayWIB = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-
-export function PenjualanTable({ notas, bulan }: { notas: NotaRow[]; bulan: string }) {
+export function PenjualanTable({ notas, tgl }: { notas: NotaRow[]; tgl: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [dicek, setDicek] = useState<Record<string, boolean>>(() => Object.fromEntries(notas.map((n) => [n.id, !!n.dicek])));
   const [sembunyiDicek, setSembunyiDicek] = useState(false);
-  const [tgl, setTgl] = useState(""); // "" = semua tanggal di bulan ini
   const [cabang, setCabang] = useState(""); // "" = semua
   const [saluran, setSaluran] = useState<"Offline" | "Online">("Offline"); // pisah rekap
   const [q, setQ] = useState(""); // cari: pelanggan/nota/salesman/item
@@ -82,12 +79,11 @@ export function PenjualanTable({ notas, bulan }: { notas: NotaRow[]; bulan: stri
     [n.customer, n.branch, n.edit.notaNo, n.edit.salesman, ...n.items.map((it) => it.name)]
       .some((s) => (s ?? "").toLowerCase().includes(needle));
   const shown = notas.filter(
-    (n) => n.saluran === saluran && (!tgl || n.dateKey === tgl) && (!cabang || n.branch === cabang) && match(n) && (!sembunyiDicek || !dicek[n.id]),
+    (n) => n.saluran === saluran && (!cabang || n.branch === cabang) && match(n) && (!sembunyiDicek || !dicek[n.id]),
   );
   const total = shown.reduce((s, n) => s + n.grandTotal, 0);
-  const bulanNotas = notas.filter((n) => n.saluran === saluran).length;
+  const hariNotas = notas.filter((n) => n.saluran === saluran).length;
   const jmlDicek = notas.filter((n) => n.saluran === saluran && dicek[n.id]).length;
-  const gantiBulan = (b: string) => { setTgl(""); router.push(`/finance/penjualan?bulan=${b}`); };
 
   return (
     <div className="space-y-4">
@@ -98,7 +94,7 @@ export function PenjualanTable({ notas, bulan }: { notas: NotaRow[]; bulan: stri
         </div>
         <div className="shrink-0 text-right">
           <p className="text-14 font-semibold">{rupiah(total)} <span className="text-12 font-normal text-muted-foreground">· {shown.length} nota</span></p>
-          <p className="text-12 text-muted-foreground">{jmlDicek} dari {bulanNotas} sudah dicek</p>
+          <p className="text-12 text-muted-foreground">{jmlDicek} dari {hariNotas} sudah dicek</p>
         </div>
       </div>
 
@@ -116,13 +112,8 @@ export function PenjualanTable({ notas, bulan }: { notas: NotaRow[]; bulan: stri
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
-          <label className="text-12 text-muted-foreground">Bulan</label>
-          <input type="month" value={bulan} onChange={(e) => e.target.value && gantiBulan(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14" />
-        </div>
-        <div className="flex items-center gap-2">
           <label className="text-12 text-muted-foreground">Tanggal</label>
-          <input type="date" value={tgl} min={`${bulan}-01`} onChange={(e) => setTgl(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14" />
-          {tgl && <button onClick={() => setTgl("")} className="text-12 text-primary">Semua</button>}
+          <input type="date" value={tgl} onChange={(e) => e.target.value && router.push(`/finance/penjualan?tgl=${e.target.value}`)} className="rounded-md border bg-card px-2 py-1 text-14" />
         </div>
         <div className="flex items-center gap-2">
           <label className="text-12 text-muted-foreground">Cabang</label>
