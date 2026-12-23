@@ -154,11 +154,42 @@ export function SalesClient({
   const [draft, setDraft] = useState<Draft | null>(null);
 
 
-  // Foto pertama = nota (dibaca AI), sisanya = foto produk (hanya diupload).
+  // Upload foto produk (ke-2 dst) → daftar key.
+  async function uploadProdukLain(arr: File[]) {
+    if (arr.length <= 1) return [];
+    setMsg(`Mengunggah ${arr.length - 1} foto produk…`);
+    const keys: string[] = [];
+    for (const f of arr.slice(1)) {
+      const pb64 = await blobToBase64(await compressImage(f));
+      const u = await uploadSalesPhoto(pb64, "image/jpeg");
+      if (u.ok && u.key) keys.push(u.key);
+    }
+    return keys;
+  }
+
+  // Online: tanpa AI — cuma unggah foto buat ngabarin Admin, data diisi manual.
   async function onCapture(files: FileList) {
     const arr = Array.from(files);
     setBusy(true);
-    setMsg(online ? "Memindai screenshot…" : "Memindai nota…");
+    if (online) {
+      setMsg("Mengunggah foto…");
+      try {
+        const fb64 = await blobToBase64(await compressImage(arr[0]));
+        const u0 = await uploadSalesPhoto(fb64, "image/jpeg");
+        if (!u0.ok || !u0.key) {
+          setMsg(u0.message ?? "Gagal unggah foto.");
+          return;
+        }
+        setPhotoKey(u0.key);
+        setProductKeys(await uploadProdukLain(arr));
+        setDraft(emptyDraft());
+        setMsg("Foto terunggah. Isi total & data, lalu kirim ke Admin.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    setMsg("Memindai nota…");
     try {
       const b64 = await blobToBase64(await compressImage(arr[0]));
       const r = await scanSalesNota(b64, "image/jpeg");
@@ -167,17 +198,7 @@ export function SalesClient({
         return;
       }
       setPhotoKey(r.photoKey);
-      // upload foto produk sisanya
-      if (arr.length > 1) {
-        setMsg(`Mengunggah ${arr.length - 1} foto produk…`);
-        const keys: string[] = [];
-        for (const f of arr.slice(1)) {
-          const pb64 = await blobToBase64(await compressImage(f));
-          const u = await uploadSalesPhoto(pb64, "image/jpeg");
-          if (u.ok && u.key) keys.push(u.key);
-        }
-        setProductKeys(keys);
-      }
+      setProductKeys(await uploadProdukLain(arr));
       const p = r.parsed!;
       setDraft({
         notaNo: p.notaNo ?? "",
@@ -274,7 +295,7 @@ export function SalesClient({
           <h1 className="text-24 font-semibold">{online ? "Rekap Penjualan Online" : "Rekap Penjualan Offline"}</h1>
           <p className="text-14 text-muted-foreground">
             {online
-              ? "Foto pertama = screenshot (dibaca AI), sisanya foto produk. Lalu kirim ke Admin."
+              ? "Foto pertama = screenshot, sisanya foto produk. Isi total & data, lalu kirim ke Admin."
               : "Foto pertama = nota (dibaca AI), sisanya foto produk. Lalu kirim ke Kepala Cabang."}
           </p>
         </div>
