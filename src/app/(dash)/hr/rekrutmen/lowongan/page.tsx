@@ -1,11 +1,11 @@
-import { requireHr } from "@/server/auth/rbac";
+import { requireRecruitment } from "@/server/auth/rbac";
 import { webLowongan, type Lowongan } from "@/server/rekrutmen";
 import { LowonganClient } from "@/components/hr/lowongan-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function LowonganPage() {
-  await requireHr();
+  await requireRecruitment();
   let rows: Lowongan[] = [];
   let error: string | null = null;
   try {
