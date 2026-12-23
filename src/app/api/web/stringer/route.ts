@@ -18,6 +18,9 @@ export async function GET(req: NextRequest) {
     select: { fullName: true, nickname: true, branch: { select: { name: true } } },
     orderBy: { fullName: "asc" },
   });
-  const stringer = users.map((u) => ({ nama: (u.nickname?.trim() || u.fullName.trim().split(/\s+/)[0]), cabang: u.branch?.name ?? null }));
+  const besar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  const stringer = users
+    .map((u) => ({ nama: besar(u.nickname?.trim() || u.fullName.trim().split(/\s+/)[0]), cabang: u.branch?.name ?? null }))
+    .sort((a, b) => a.nama.localeCompare(b.nama));
   return Response.json({ stringer });
 }
