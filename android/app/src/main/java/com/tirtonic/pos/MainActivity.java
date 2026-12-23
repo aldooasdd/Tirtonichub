@@ -258,21 +258,34 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /** ESC p 0: pulsa ke laci yang dicolok di port DK printer. */
-    static final byte[] BUKA_LACI = {0x1B, 0x70, 0x00, 0x19, (byte) 0xFA};
+    /** ESC p: pulsa ke laci di port DK printer — pin 2 (m=0) lalu pin 5 (m=1), laci beda merek beda pin. */
+    static final byte[] BUKA_LACI = {0x1B, 0x70, 0x00, 0x19, (byte) 0xFA, 0x1B, 0x70, 0x01, 0x19, (byte) 0xFA};
 
-    /** Buka laci uang: lewat printer Bluetooth (seperti Accurate), kalau tak ada lewat SDK iMin. Menutup tetap manual. */
+    /** Buka laci uang lewat semua jalur: port laci iMin (SDK openDrawer) + printer Bluetooth / USB (ESC p). Menutup tetap manual.
+     *  v1.6–1.8 hanya kirim ESC p ke printer bawaan iMin lalu berhenti → laci di port iMin / printer Bluetooth tidak terbuka. */
     private void bukaLaciNative() {
-        kirimRaw(BUKA_LACI, false);
+        String sdk = bukaLaciSdk();
+        BluetoothDevice bt = printerBt();
+        new Thread(() -> {
+            String gagalBt = bt != null ? cetakBt(bt, BUKA_LACI) : "tak ada printer Bluetooth";
+            String gagalUsb;
+            try { gagalUsb = cetakUsbRaw(BUKA_LACI); } catch (Throwable e) { gagalUsb = "USB error " + e.getMessage(); }
+            if (sdk != null && gagalBt != null && gagalUsb != null) {
+                String alasan = sdk + "; " + gagalBt + "; " + gagalUsb;
+                runOnUiThread(() -> info("Laci gagal dibuka: " + alasan));
+            }
+        }).start();
     }
 
-    private void bukaLaciSdk() {
+    /** null = perintah terkirim ke port laci iMin; selain itu alasan gagal. */
+    private String bukaLaciSdk() {
         try {
-            if (PrinterHelper.getNeoPrinterService() == null) { info("Laci: printer tidak tersambung"); return; }
+            if (PrinterHelper.getNeoPrinterService() == null) return "layanan printer iMin tidak ada";
             if (!printerSiap) nyalakanPrinter();
             PrinterHelper.getInstance().openDrawer();
+            return null;
         } catch (Throwable e) {
-            info("Laci gagal dibuka: " + e.getMessage());
+            return "iMin " + e.getMessage();
         }
     }
 
