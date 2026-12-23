@@ -194,6 +194,14 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
     return () => clearTimeout(h);
   }, [phone]);
 
+  /** Menu Buka laci: IZIN_LACI → minta izin Owner via WA; selain itu langsung buka + dicatat. */
+  function bukaLaciMenu() {
+    if (IZIN_LACI) return setModal("laci");
+    if (!posNative()?.bukaLaci) return setError("Laci hanya bisa dibuka dari APK Tirtonic POS di iMin.");
+    posNative()?.bukaLaci?.();
+    void posBukaLaci(user!.id);
+  }
+
   // Menunggu balasan "setuju" Owner untuk diskon.
   const waitId = disc?.status === "MENUNGGU" ? disc.approvalId : undefined;
   useEffect(() => {
@@ -452,7 +460,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
             {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
-            <button onClick={() => { setMenu(false); setModal("laci"); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">Buka laci</button>
+            <button onClick={() => { setMenu(false); bukaLaciMenu(); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">Buka laci</button>
           </div>
         )}
         {/* Ganti kasir di tengah transaksi: keranjang, pesanan ditahan & tahap bayar tetap; nota tercatat atas kasir yang menekan Lunas. Tutup shift tetap mengosongkan. */}
@@ -748,6 +756,9 @@ const keStruk = (n: NotaPos): StrukData => ({
 });
 
 /** Retur: kasir scan barang dari nota (RFID ditulis lagi ke SKU-nya) → WA ke Stockroom → disetujui → stok kembali. */
+// ponytail: false sementara — uji laci di iMin tanpa WA setuju Owner (23 Des). true = minta izin Owner lagi.
+const IZIN_LACI = false;
+
 /** Buka laci dari menu: minta izin Owner (WA "setuju"), laci terbuka otomatis setelah disetujui. Bayar tunai tetap membuka laci sendiri. */
 function LaciModal({ userId, onClose }: { userId: string; onClose: () => void }) {
   const [alasan, setAlasan] = useState("");
