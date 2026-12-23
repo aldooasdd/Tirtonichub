@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Printer bawaan iMin lewat Bluetooth virtual (seperti Accurate POS) -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Android 11+: bind ke layanan perangkat iMin (laci) yang nama paketnya tak didokumentasikan. ponytail: APK sideload, bukan Play Store -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <!-- Android 11+: supaya bisa bind ke layanan printer iMin -->
     <queries>
         <package android:name="com.imin.printerservice" />
     </queries>
     <application
+        tools:replace="android:icon,android:label"
         android:label="Tirtonic POS"
         android:icon="@android:drawable/sym_def_app_icon"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"
