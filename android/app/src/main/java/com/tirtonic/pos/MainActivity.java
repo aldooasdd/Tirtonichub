@@ -36,6 +36,8 @@ import android.webkit.WebViewClient;
 import com.imin.printer.INeoPrinterCallback;
 import com.imin.printer.InitPrinterCallback;
 import com.imin.printer.PrinterHelper;
+import com.device.manager.sdk.DeviceManager;
+import com.device.manager.server.aidl.IAsyncCallback;
 
 /**
  * Pembungkus kasir iMin: layar utama = /pos, layar pembeli (display kedua) = /pos/layar.
@@ -51,6 +53,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         WebView.enableSlowWholeDocumentDraw(); // WebView offscreen struk digambar utuh, bukan hanya area terlihat
+        try { DeviceManager.initialize(getApplicationContext()); } catch (Throwable ignored) {} // layanan perangkat iMin: port laci
         try {
             PrinterHelper.getInstance().initPrinterService(this, new InitPrinterCallback() {
                 @Override public void onConnected() { nyalakanPrinter(); }
@@ -264,6 +267,7 @@ public class MainActivity extends Activity {
     /** Buka laci uang lewat semua jalur: port laci iMin (SDK openDrawer + ESC p ke printer bawaan) + printer Bluetooth / USB.
      *  ponytail: hasil tiap jalur selalu ditampilkan (diagnostik uji iMin, v1.10); diamkan lagi kalau laci sudah terbukti jalan. */
     private void bukaLaciNative() {
+        bukaLaciPerangkat();
         String sdk = bukaLaciSdk();
         String raw = bukaLaciRawImin();
         BluetoothDevice bt = printerBt();
@@ -293,6 +297,19 @@ public class MainActivity extends Activity {
             return null;
         } catch (Throwable e) {
             return e.getMessage();
+        }
+    }
+
+    /** Port laci RJ11 di badan iMin: layanan perangkat iMin (IminDeviceLibrary, docs oss-sg.imin.sg SDK 3.2.5).
+     *  Ini jalur utama — iMin tanpa layanan printer V2 tidak membuka laci lewat printer. Hasil ditampilkan. */
+    private void bukaLaciPerangkat() {
+        try {
+            DeviceManager dm = DeviceManager.getDeviceManager(getApplicationContext());
+            dm.sendAMCommandAsyn("{\"peripheralConfig\":{\"openCashBox\":true}}", new IAsyncCallback.Stub() {
+                @Override public void onResult(String r) { runOnUiThread(() -> info("Laci iMin: " + r)); }
+            });
+        } catch (Throwable e) {
+            info("Laci iMin gagal: " + e);
         }
     }
 
