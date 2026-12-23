@@ -739,16 +739,18 @@ export async function posMintaLaci(userId: string, alasan: string): Promise<Res 
   return { ok: true, id: r.id, message: r.terkirim ? "WA terkirim ke Owner. Menunggu balasan…" : "WA gagal terkirim — minta Owner setujui dari Tirtonichub (menu Kontrol Kasir)." };
 }
 
-/** Laci dibuka setelah izin disetujui: izin dipakai sekali (SETUJU → DIPAKAI) lalu dicatat. */
-export async function posBukaLaci(userId: string, approvalId: string): Promise<Res> {
+/** Catat buka laci. Dengan approvalId: izin Owner dipakai sekali (SETUJU → DIPAKAI). Tanpa: mode uji (IZIN_LACI=false di POS). */
+export async function posBukaLaci(userId: string, approvalId?: string): Promise<Res> {
   const branch = await requireBranch();
   const u = await pengguna(branch.id, userId);
   if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
-  const pakai = await prisma.posApproval.updateMany({ where: { id: approvalId, kind: "LACI", branchId: branch.id, status: "SETUJU" }, data: { status: "DIPAKAI" } });
-  if (!pakai.count) return { ok: false, message: "Izin buka laci tidak ada / sudah dipakai." };
+  if (approvalId) {
+    const pakai = await prisma.posApproval.updateMany({ where: { id: approvalId, kind: "LACI", branchId: branch.id, status: "SETUJU" }, data: { status: "DIPAKAI" } });
+    if (!pakai.count) return { ok: false, message: "Izin buka laci tidak ada / sudah dipakai." };
+  }
   const role = u.roles[0]?.role.code;
   const { ip } = await clientMeta();
-  if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_buka_laci", entity: "PosApproval", entityId: approvalId });
+  if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_buka_laci", entity: approvalId ? "PosApproval" : "Branch", entityId: approvalId ?? branch.id });
   return { ok: true };
 }
 
