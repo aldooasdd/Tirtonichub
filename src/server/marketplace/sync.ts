@@ -201,6 +201,7 @@ export async function syncOrders(platform: Platform, days = 7): Promise<{ total:
   const baru = await upsertOrders(platform, shop.shopId, orders, true);
   if (grupWeb.length) await (await import("@/server/marketplace/grup-web")).kabariGrupWeb(grupWeb).catch((e) => console.error("[grup-web]", e));
   if (beli.length) await kirimPurchase(beli).catch((e) => console.error("[ga4]", e));
+  if (beli.length) await (await import("@/server/openai-ads")).kirimOpenai(beli).catch((e) => console.error("[openai-ads]", e));
   if (beli.length) await (await import("@/server/google-ads")).uploadPembelian(beli).catch((e) => console.error("[google-ads]", e));
 
   if (shop.shopId !== DEMO && platform === "SHOPEE") {

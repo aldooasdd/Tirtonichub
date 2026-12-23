@@ -9,6 +9,7 @@ export type Purchase = {
   gclid?: string | null; // upload konversi Google Ads "Pembelian"
   email?: string | null;
   phone?: string | null;
+  oai?: { oppref?: string | null; obref?: string | null; ip?: string | null; ua?: string | null } | null; // OpenAI Ads (iklan ChatGPT)
   items: { item_id: string; item_name: string; price: number; quantity: number }[];
 };
 
