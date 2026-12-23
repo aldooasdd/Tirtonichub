@@ -6,5 +6,5 @@ import { rekapNotas } from "@/server/rekap-penjualan";
 export default async function CabangPenjualanPage({ searchParams }: { searchParams: Promise<{ tgl?: string }> }) {
   await requireHeadBranch();
   const { tgl, notas } = await rekapNotas((await searchParams).tgl);
-  return <PenjualanTable notas={notas} tgl={tgl} readOnly basePath="/cabang/penjualan" />;
+  return <PenjualanTable key={tgl} notas={notas} tgl={tgl} readOnly basePath="/cabang/penjualan" />;
 }
