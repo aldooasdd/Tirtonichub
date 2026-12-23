@@ -7,6 +7,7 @@ import { metaAds, metaHarian } from "@/server/meta-ads";
 import { googleAds, googleAdsSiap, googleHarian, googleIstilah } from "@/server/google-ads";
 import { tiktokAdsSiap, tiktokHarian, tiktokKampanye } from "@/server/tiktok-ads";
 import { ga4Siap } from "@/server/ga4";
+import { openaiAdsSiap, openaiHarian, perKampanye } from "@/server/openai-ads-read";
 import { MARGIN_AWAL, type Istilah, type Kamp, type Kanal, type Margin } from "@/lib/iklan";
 
 export type Hari = { date: string; biaya: number; omzet: number; order: number };
@@ -122,6 +123,25 @@ async function tokped(n: number): Promise<DataKanal> {
   }
 }
 
+async function openai(n: number): Promise<DataKanal> {
+  const base = { kanal: "openai" as const, link: "https://ads.openai.com/manage/campaigns", hari: [], lalu: null, kampanye: [] };
+  const siap = openaiAdsSiap();
+  if (siap) return { ...base, ok: false, error: siap };
+  const p = periode(n);
+  try {
+    const { hari, rows } = await openaiHarian(p.prevFrom, p.to);
+    return {
+      ...base,
+      ok: true,
+      hari: hari.filter((d) => d.date >= p.from),
+      lalu: jumlah(hari.filter((d) => d.date < p.from)),
+      kampanye: perKampanye(rows, p.from).map((k) => ({ kanal: "openai", ...k })),
+    };
+  } catch (e) {
+    return { ...base, ok: false, error: errMsg(e) };
+  }
+}
+
 /** Order tirtonic.com lunas di periode ini + berapa yang sudah terkirim ke GA4 → Google Ads. */
 export type DataWeb = { order: number; omzet: number; ga4: number; siap: boolean };
 
@@ -139,15 +159,16 @@ export type DataIklan = { n: number; kanal: Record<Kanal, DataKanal>; istilah: I
 export function ambilIklan(n: number): Promise<DataIklan> {
   return cached(`iklan:${n}`, 10 * 60_000, async () => {
     const p = periode(n);
-    const [g, m, s, t, ist, w] = await Promise.all([
+    const [g, m, s, t, o, ist, w] = await Promise.all([
       google(n),
       meta(n),
       shopee(n),
       tokped(n),
+      openai(n),
       googleAdsSiap() ? Promise.resolve({ v: [] as Istilah[], e: undefined }) : googleIstilah(p.from, p.to).then((v) => ({ v, e: undefined }), (e) => ({ v: [] as Istilah[], e: errMsg(e) })),
       web(n),
     ]);
-    return { n, kanal: { google: g, meta: m, shopee: s, tokped: t }, istilah: ist.v, istilahError: ist.e, web: w };
+    return { n, kanal: { google: g, meta: m, shopee: s, tokped: t, openai: o }, istilah: ist.v, istilahError: ist.e, web: w };
   });
 }
 

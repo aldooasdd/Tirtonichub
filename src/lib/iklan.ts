@@ -1,5 +1,5 @@
 // Logika murni dashboard Iklan: sinyal untung/rugi, laba setelah iklan, saran tindakan, saran pembagian anggaran.
-export type Kanal = "google" | "meta" | "shopee" | "tokped";
+export type Kanal = "google" | "meta" | "shopee" | "tokped" | "openai";
 export type Sinyal = "up" | "hold" | "watch" | "loss";
 export type Margin = Record<Kanal, number>;
 
@@ -8,9 +8,10 @@ export const KANAL: Record<Kanal, { nama: string; warna: string; tempat: string;
   meta: { nama: "Instagram/Facebook", warna: "#3B82F6", tempat: "Meta Ads Manager", link: "https://adsmanager.facebook.com/adsmanager/manage/campaigns" },
   shopee: { nama: "Shopee", warna: "#F97316", tempat: "Shopee Seller Centre", link: "https://seller.shopee.co.id/portal/marketing/pas/index" },
   tokped: { nama: "Tokopedia/TikTok", warna: "#10B981", tempat: "Seller Center Tokopedia", link: "https://seller-id.tokopedia.com" },
+  openai: { nama: "ChatGPT", warna: "#A3A3A3", tempat: "OpenAI Ads Manager", link: "https://ads.openai.com/manage/campaigns" },
 };
-export const URUT: Kanal[] = ["google", "meta", "shopee", "tokped"];
-export const MARGIN_AWAL: Margin = { google: 0.3, meta: 0.3, shopee: 0.22, tokped: 0.22 };
+export const URUT: Kanal[] = ["google", "meta", "shopee", "tokped", "openai"];
+export const MARGIN_AWAL: Margin = { google: 0.3, meta: 0.3, shopee: 0.22, tokped: 0.22, openai: 0.3 };
 export const SINYAL: Record<Sinyal, string> = { up: "Naikkan", hold: "Pertahankan", watch: "Awasi", loss: "Rugi" };
 
 /** Laba per Rp1 omzet = margin → impas ROAS = 1/margin. Sinyal dari ROAS × margin. Biaya 0 → tanpa sinyal. */
