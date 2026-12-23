@@ -261,20 +261,39 @@ public class MainActivity extends Activity {
     /** ESC p: pulsa ke laci di port DK printer — pin 2 (m=0) lalu pin 5 (m=1), laci beda merek beda pin. */
     static final byte[] BUKA_LACI = {0x1B, 0x70, 0x00, 0x19, (byte) 0xFA, 0x1B, 0x70, 0x01, 0x19, (byte) 0xFA};
 
-    /** Buka laci uang lewat semua jalur: port laci iMin (SDK openDrawer) + printer Bluetooth / USB (ESC p). Menutup tetap manual.
-     *  v1.6–1.8 hanya kirim ESC p ke printer bawaan iMin lalu berhenti → laci di port iMin / printer Bluetooth tidak terbuka. */
+    /** Buka laci uang lewat semua jalur: port laci iMin (SDK openDrawer + ESC p ke printer bawaan) + printer Bluetooth / USB.
+     *  ponytail: hasil tiap jalur selalu ditampilkan (diagnostik uji iMin, v1.10); diamkan lagi kalau laci sudah terbukti jalan. */
     private void bukaLaciNative() {
         String sdk = bukaLaciSdk();
+        String raw = bukaLaciRawImin();
         BluetoothDevice bt = printerBt();
         new Thread(() -> {
-            String gagalBt = bt != null ? cetakBt(bt, BUKA_LACI) : "tak ada printer Bluetooth";
+            String gagalBt = bt != null ? cetakBt(bt, BUKA_LACI) : "tak ada printer BT";
             String gagalUsb;
             try { gagalUsb = cetakUsbRaw(BUKA_LACI); } catch (Throwable e) { gagalUsb = "USB error " + e.getMessage(); }
-            if (sdk != null && gagalBt != null && gagalUsb != null) {
-                String alasan = sdk + "; " + gagalBt + "; " + gagalUsb;
-                runOnUiThread(() -> info("Laci gagal dibuka: " + alasan));
-            }
+            String hasil = "Laci v" + versi()
+                + " | iMin openDrawer: " + (sdk == null ? "OK" : sdk)
+                + " | iMin ESC p: " + (raw == null ? "OK" : raw)
+                + " | BT" + (bt != null ? " " + bt.getName() : "") + ": " + (gagalBt == null ? "OK" : gagalBt)
+                + " | USB: " + (gagalUsb == null ? "OK" : gagalUsb);
+            runOnUiThread(() -> info(hasil));
         }).start();
+    }
+
+    private String versi() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable e) { return "?"; }
+    }
+
+    /** ESC p langsung ke printer bawaan iMin (sendRAWData). null = terkirim. */
+    private String bukaLaciRawImin() {
+        try {
+            if (PrinterHelper.getNeoPrinterService() == null) return "layanan printer tidak ada";
+            if (!printerSiap) nyalakanPrinter();
+            PrinterHelper.getInstance().sendRAWData(BUKA_LACI, LAPOR);
+            return null;
+        } catch (Throwable e) {
+            return e.getMessage();
+        }
     }
 
     /** null = perintah terkirim ke port laci iMin; selain itu alasan gagal. */
