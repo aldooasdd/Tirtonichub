@@ -262,7 +262,12 @@ public class MainActivity extends Activity {
     }
 
     /** ESC p: pulsa ke laci di port DK printer — pin 2 (m=0) lalu pin 5 (m=1), laci beda merek beda pin. */
-    static final byte[] BUKA_LACI = {0x1B, 0x70, 0x00, 0x19, (byte) 0xFA, 0x1B, 0x70, 0x01, 0x19, (byte) 0xFA};
+    static final byte[] BUKA_LACI = {
+        0x1B, 0x40,                                   // ESC @ reset
+        0x1B, 0x70, 0x00, 0x32, (byte) 0xFA,          // ESC p pin 2, pulsa 100 ms
+        0x1B, 0x70, 0x01, 0x32, (byte) 0xFA,          // ESC p pin 5
+        0x10, 0x14, 0x01, 0x00, 0x05,                 // DLE DC4 pin 2 (printer EPPOS/Xprinter klon)
+        0x10, 0x14, 0x01, 0x01, 0x05 };               // DLE DC4 pin 5
 
     /** Buka laci uang lewat semua jalur: port laci iMin (SDK openDrawer + ESC p ke printer bawaan) + printer Bluetooth / USB.
      *  ponytail: hasil tiap jalur selalu ditampilkan (diagnostik uji iMin, v1.10); diamkan lagi kalau laci sudah terbukti jalan. */
@@ -279,7 +284,7 @@ public class MainActivity extends Activity {
                 + " | iMin openDrawer: " + (sdk == null ? "OK" : sdk)
                 + " | iMin ESC p: " + (raw == null ? "OK" : raw)
                 + " | BT" + (bt != null ? " " + bt.getName() : "") + ": " + (gagalBt == null ? "OK" : gagalBt)
-                + " | USB: " + (gagalUsb == null ? "OK" : gagalUsb);
+                + " | USB: " + (gagalUsb == null ? "terkirim ke " + usbTerakhir : gagalUsb);
             runOnUiThread(() -> info(hasil));
         }).start();
     }
@@ -362,6 +367,8 @@ public class MainActivity extends Activity {
         return cetakUsbRaw(escpos(bmp));
     }
 
+    String usbTerakhir = "";
+
     private String cetakUsbRaw(byte[] data) {
         UsbManager um = (UsbManager) getSystemService(Context.USB_SERVICE);
         if (um == null) return "tanpa USB";
@@ -379,9 +386,9 @@ public class MainActivity extends Activity {
                     int f = android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
                     runOnUiThread(() -> {
                         um.requestPermission(d, PendingIntent.getBroadcast(this, 0, new Intent(IZIN_USB).setPackage(getPackageName()), f));
-                        info("Izinkan akses printer (centang 'selalu'), lalu tekan Cetak struk lagi");
+                        info("Izinkan akses printer (centang 'selalu'), lalu ulangi");
                     });
-                    return null;
+                    return "minta izin USB " + d.getProductName();
                 }
                 UsbDeviceConnection con = um.openDevice(d);
                 if (con == null) return "gagal buka USB";
@@ -393,6 +400,7 @@ public class MainActivity extends Activity {
                         System.arraycopy(data, o, part, 0, n);
                         if (con.bulkTransfer(out, part, n, 2000) < 0) return "kirim USB gagal (" + d.getVendorId() + ":" + d.getProductId() + ")";
                     }
+                    usbTerakhir = d.getProductName() + " " + d.getVendorId() + ":" + d.getProductId();
                     return null;
                 } finally {
                     con.releaseInterface(itf);
