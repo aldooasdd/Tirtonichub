@@ -2,7 +2,7 @@ import { aksesSaya, requireMenu } from "@/server/auth/akses";
 import { ModeLihat } from "@/components/channel/mode-lihat";
 
 import Link from "next/link";
-import { Barcode, FilePen, PackagePlus, Plus, Trash2 } from "lucide-react";
+import { Barcode, FilePen, PackagePlus, Plus, Tag, Trash2 } from "lucide-react";
 import { prisma } from "@/server/db";
 import { PLATFORM_LABEL } from "@/server/marketplace/sync";
 import { loadProductGroups } from "@/server/marketplace/product-groups";
@@ -85,6 +85,9 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
         </Link>
         <Link href="/channel/produk/sku" className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-14 font-medium">
           <Barcode className="size-4" /> Isi SKU massal
+        </Link>
+        <Link href="/channel/produk/tanpa-harga" className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-14 font-medium">
+          <Tag className="size-4" /> Produk tanpa harga
         </Link>
         <Link href="/channel/produk/sampah" className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-14 font-medium">
           <Trash2 className="size-4" /> Sampah{sampah.length ? ` (${sampah.length})` : ""}
