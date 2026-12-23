@@ -14,7 +14,7 @@ import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
   posAmbilCari, posAmbilSerah, posQris, posQrisCek, posSave, posTags, posTutupShift,
   type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
-  posBukaLaci, posNotaOnline, posNotaOnlineCetak,
+  posBukaLaci, posMintaLaci, posNotaOnline, posNotaOnlineCetak,
 } from "@/server/actions/pos";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -74,7 +74,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [member, setMember] = useState<Member>(null);
-  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | "antrian" | null>(null);
+  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | "antrian" | "laci" | null>(null);
   const [online, setOnline] = useState<Awaited<ReturnType<typeof posNotaOnline>>>([]);
   // Nota pesanan online (reply nama cabang di grup WA): cek tiap menit.
   useEffect(() => {
@@ -452,9 +452,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
             {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
-            {posNative()?.bukaLaci && (
-              <button onClick={() => { setMenu(false); posNative()?.bukaLaci?.(); void posBukaLaci(user.id); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">Buka laci</button>
-            )}
+            <button onClick={() => { setMenu(false); setModal("laci"); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">Buka laci</button>
           </div>
         )}
         {/* Ganti kasir di tengah transaksi: keranjang, pesanan ditahan & tahap bayar tetap; nota tercatat atas kasir yang menekan Lunas. Tutup shift tetap mengosongkan. */}
@@ -485,6 +483,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
       )}
       {modal === "antrian" && <AntrianModal list={tunda} onClose={() => setModal(null)} />}
       {modal === "retur" && <ReturModal userId={user.id} onClose={() => setModal(null)} />}
+      {modal === "laci" && <LaciModal userId={user.id} onClose={() => setModal(null)} />}
       {(modal === "po" || modal === "senar") && <AmbilModal jenis={modal} userId={user.id} phone={phone} onClose={() => setModal(null)} />}
       {modal === "online" && (
         <OnlineModal
@@ -749,6 +748,50 @@ const keStruk = (n: NotaPos): StrukData => ({
 });
 
 /** Retur: kasir scan barang dari nota (RFID ditulis lagi ke SKU-nya) → WA ke Stockroom → disetujui → stok kembali. */
+/** Buka laci dari menu: minta izin Owner (WA "setuju"), laci terbuka otomatis setelah disetujui. Bayar tunai tetap membuka laci sendiri. */
+function LaciModal({ userId, onClose }: { userId: string; onClose: () => void }) {
+  const [alasan, setAlasan] = useState("");
+  const [wait, setWait] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  useEffect(() => {
+    if (!wait) return;
+    const h = setInterval(async () => {
+      const s = await posCekSetuju(wait).catch(() => "");
+      if (!s || s === "MENUNGGU") return;
+      setWait(null);
+      if (s !== "SETUJU") return setMsg(s === "TOLAK" ? "Ditolak Owner." : "Permintaan kedaluwarsa.");
+      const r = await posBukaLaci(userId, wait).catch(() => ({ ok: false, message: "Gagal mencatat buka laci." }));
+      if (!r.ok) return setMsg(r.message ?? "Gagal.");
+      if (!posNative()?.bukaLaci) return setMsg("Disetujui, tapi laci hanya bisa dibuka dari APK Tirtonic POS di iMin.");
+      posNative()?.bukaLaci?.();
+      onClose();
+    }, 3000);
+    return () => clearInterval(h);
+  }, [wait, userId, onClose]);
+
+  const minta = () =>
+    start(async () => {
+      const r = await posMintaLaci(userId, alasan);
+      setMsg(r.message ?? null);
+      if (r.ok && r.id) setWait(r.id);
+    });
+
+  return (
+    <Modal title="Buka laci" onClose={onClose}>
+      <div className="space-y-3">
+        <p className="text-14 text-muted-foreground">Laci terbuka otomatis setelah Owner membalas <b>setuju</b> di WhatsApp.</p>
+        <input autoFocus value={alasan} onChange={(e) => setAlasan(e.target.value)} disabled={!!wait} placeholder="Alasan (mis. tukar uang kecil)" className="h-12 w-full rounded-md border px-3 text-16 outline-none" />
+        {msg && <p className="text-14">{msg}</p>}
+        <button onClick={minta} disabled={pending || !!wait || !alasan.trim()} className="flex h-12 w-full items-center justify-center rounded-md bg-primary text-16 font-semibold text-primary-foreground disabled:opacity-50">
+          {wait ? "Menunggu persetujuan Owner…" : "Minta izin buka laci"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }) {
   const [no, setNo] = useState("");
   const [nota, setNota] = useState<NotaPos | null>(null);

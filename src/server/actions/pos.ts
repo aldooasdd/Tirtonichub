@@ -724,13 +724,31 @@ export async function deletePosCampaign(id: string): Promise<Res> {
 }
 
 /** Buka laci manual dari menu kasir (APK): dicatat di log aktivitas. */
-export async function posBukaLaci(userId: string): Promise<Res> {
+/** Kasir minta izin buka laci (menu POS) → WA ke Owner; laci baru terbuka setelah "setuju" (posBukaLaci). */
+export async function posMintaLaci(userId: string, alasan: string): Promise<Res & { id?: string }> {
   const branch = await requireBranch();
   const u = await pengguna(branch.id, userId);
   if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  if (!alasan.trim()) return { ok: false, message: "Isi alasan buka laci." };
+  const r = await mintaSetuju("LACI", branch.id, u.id, { alasan: alasan.trim().slice(0, 200) }, [
+    `🔓 Buka laci kasir ${branch.name}`,
+    `Kasir: ${u.nickname || u.fullName}`,
+    `Alasan: ${alasan.trim().slice(0, 200)}`,
+  ].join("\n"));
+  if ("error" in r) return { ok: false, message: r.error };
+  return { ok: true, id: r.id, message: r.terkirim ? "WA terkirim ke Owner. Menunggu balasan…" : "WA gagal terkirim — minta Owner setujui dari Tirtonichub (menu Kontrol Kasir)." };
+}
+
+/** Laci dibuka setelah izin disetujui: izin dipakai sekali (SETUJU → DIPAKAI) lalu dicatat. */
+export async function posBukaLaci(userId: string, approvalId: string): Promise<Res> {
+  const branch = await requireBranch();
+  const u = await pengguna(branch.id, userId);
+  if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  const pakai = await prisma.posApproval.updateMany({ where: { id: approvalId, kind: "LACI", branchId: branch.id, status: "SETUJU" }, data: { status: "DIPAKAI" } });
+  if (!pakai.count) return { ok: false, message: "Izin buka laci tidak ada / sudah dipakai." };
   const role = u.roles[0]?.role.code;
   const { ip } = await clientMeta();
-  if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_buka_laci", entity: "Branch", entityId: branch.id });
+  if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_buka_laci", entity: "PosApproval", entityId: approvalId });
   return { ok: true };
 }
 

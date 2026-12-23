@@ -1,6 +1,7 @@
 // Persetujuan kasir lewat WA (GOWA_URL, nomor berita/OTP):
 //   DISKON > 5% → Owner (POS_DISKON_WA, kosong = KEAMANAN_WA)
 //   RETUR       → semua user Stockroom aktif (nomor WA di HR)
+//   LACI        → Owner (sama dengan DISKON): kasir minta buka laci dari menu POS, laci terbuka setelah disetujui
 // Penyetuju balas "setuju" / "tolak" → webhook GOWA ?akun=otp → balasanWa(). Cadangan: tombol di /cabang/kontrol-kasir.
 import { prisma } from "@/server/db";
 import { sendGowa } from "@/server/wa";
@@ -10,30 +11,31 @@ import { qtyStok } from "@/server/pos-stock";
 import { keputusanWa, normPhone } from "@/lib/pos-rules";
 import type { Prisma } from "@/generated/prisma";
 
-export type Kind = "DISKON" | "RETUR";
+export type Kind = "DISKON" | "RETUR" | "LACI";
 export type ReturLine = { sku: string; name: string; price: number; qty: number; epcs: string[] };
 export type ReturData = { notaNo: string; lines: ReturLine[]; alasan: string; refund: number; method: string };
 export type DiskonData = { pct: number; reason: string; subtotal: number; rp?: number }; // rp = potongan harga khusus
+export type LaciData = { alasan: string };
 
 const BERLAKU_MS = 30 * 60_000; // permintaan kedaluwarsa 30 menit
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
 async function nomorPenyetuju(kind: Kind): Promise<string[]> {
-  if (kind === "DISKON")
+  if (kind !== "RETUR")
     return (process.env.POS_DISKON_WA || process.env.KEAMANAN_WA || "").split(",").map((s) => normPhone(s)).filter((s): s is string => !!s);
   const us = await prisma.user.findMany({ where: { isActive: true, roles: { some: { role: { code: "STOCK_ROOM" } } } }, select: { waNumber: true } });
   return [...new Set(us.map((u) => normPhone(u.waNumber)).filter((s): s is string => !!s))];
 }
 
-export async function mintaSetuju(kind: Kind, branchId: string, cashierId: string, data: DiskonData | ReturData, pesan: string) {
+export async function mintaSetuju(kind: Kind, branchId: string, cashierId: string, data: DiskonData | ReturData | LaciData, pesan: string) {
   const phones = await nomorPenyetuju(kind);
-  if (!phones.length) return { error: kind === "DISKON" ? "Nomor WA Owner belum diatur (POS_DISKON_WA / KEAMANAN_WA)." : "Belum ada user Stockroom dengan nomor WA di HR." };
+  if (!phones.length) return { error: kind !== "RETUR" ? "Nomor WA Owner belum diatur (POS_DISKON_WA / KEAMANAN_WA)." : "Belum ada user Stockroom dengan nomor WA di HR." };
   const a = await prisma.posApproval.create({ data: { kind, branchId, cashierId, phones, data: data as Prisma.InputJsonValue } });
   const teks = `${pesan}\n\nBalas *setuju* atau *tolak* (berlaku 30 menit).`;
   let terkirim = 0;
   for (const p of phones) if (await sendGowa(p, teks).catch(() => false)) terkirim++;
   const n = { type: "pos_setuju", title: pesan.split("\n")[0], link: "/cabang/kontrol-kasir" };
-  if (kind === "DISKON") await notifyBosses(n);
+  if (kind !== "RETUR") await notifyBosses(n);
   else await notifyRole("STOCK_ROOM", n);
   return { id: a.id, terkirim };
 }
@@ -80,6 +82,6 @@ export async function balasanWa(phone: string, text: string): Promise<boolean> {
   });
   if (!a) return false;
   const r = await putuskan(a.id, k, { phone: p });
-  await sendGowa(p, r.ok ? `✓ ${k === "SETUJU" ? "Disetujui" : "Ditolak"}: ${a.kind === "DISKON" ? "diskon" : "retur"} kasir. ${r.message}` : r.message).catch(() => false);
+  await sendGowa(p, r.ok ? `✓ ${k === "SETUJU" ? "Disetujui" : "Ditolak"}: ${({ DISKON: "diskon", RETUR: "retur", LACI: "buka laci" } as Record<string, string>)[a.kind] ?? a.kind} kasir. ${r.message}` : r.message).catch(() => false);
   return true;
 }
