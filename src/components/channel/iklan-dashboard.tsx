@@ -163,7 +163,7 @@ export async function IklanDashboard({ sp, owner, kelola = true }: { sp: SP; own
         <span><Chip s="loss" /> di bawah impas</span>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Per platform">
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Per platform">
         {URUT.map((k) => {
           const d = K[k];
           const t = tot[k];
