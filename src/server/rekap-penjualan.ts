@@ -54,6 +54,7 @@ export async function rekapNotas(tglRaw?: string): Promise<{ tgl: string; notas:
       grandTotal: r.grandTotal,
       photoKey: r.photoKey,
       productPhotoKeys: r.productPhotoKeys,
+      metode: [...new Set(pays.map((p) => p.method?.trim()).filter(Boolean))].join(", "),
       dicek: dicek.has(r.id),
       dicekInfo: infoDicek(r.id),
       items: items.map((it) => {
