@@ -7,4 +7,6 @@ WORKDIR /app
 RUN python -c "from ultralytics import YOLO; YOLO('yolov8n.pt'); YOLO('yolov8n-pose.pt')" && pip install --no-cache-dir lap
 COPY robot.py .
 # Chrome dengan layar virtual (xvfb): video WebRTC portal Bardi lebih andal daripada headless.
-CMD ["xvfb-run", "-a", "-s", "-screen 0 1600x1000x24", "python", "-u", "robot.py"]
+# ponytail: xvfb-run macet di kontainer (python tak pernah start) → nyalakan Xvfb sendiri.
+ENV DISPLAY=:99
+CMD ["sh", "-c", "Xvfb :99 -screen 0 1600x1000x24 -nolisten tcp & sleep 2; exec python -u robot.py"]
