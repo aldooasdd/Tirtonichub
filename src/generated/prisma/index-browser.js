@@ -1651,6 +1651,26 @@ exports.Prisma.ProdukAccurateScalarFieldEnum = {
   syncedAt: 'syncedAt'
 };
 
+exports.Prisma.CctvMenitScalarFieldEnum = {
+  kamera: 'kamera',
+  at: 'at',
+  maks: 'maks',
+  rata: 'rata'
+};
+
+exports.Prisma.CctvKejadianScalarFieldEnum = {
+  id: 'id',
+  cabang: 'cabang',
+  kamera: 'kamera',
+  mulai: 'mulai',
+  detik: 'detik',
+  duduk: 'duduk',
+  fotoKeys: 'fotoKeys',
+  status: 'status',
+  dicekOleh: 'dicekOleh',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1872,7 +1892,9 @@ exports.Prisma.ModelName = {
   Kasbon: 'Kasbon',
   Klaim: 'Klaim',
   PackingReport: 'PackingReport',
-  ProdukAccurate: 'ProdukAccurate'
+  ProdukAccurate: 'ProdukAccurate',
+  CctvMenit: 'CctvMenit',
+  CctvKejadian: 'CctvKejadian'
 };
 
 /**
