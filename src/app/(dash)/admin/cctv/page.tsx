@@ -1,8 +1,78 @@
 import Link from "next/link";
 import { requireReports } from "@/server/auth/rbac";
 import { JAM, TOKO, simulasi, type Toko } from "@/lib/cctv-simulasi";
+import { prisma } from "@/server/db";
+import { kameraDepan, kunciFoto, perJam, type StatusCctv } from "@/lib/cctv";
+import { MuatUlang } from "@/components/admin/muat-ulang";
 
 const WARNA = { tunggu: "bg-amber-500/15 text-amber-700 dark:text-amber-400", kasir: "bg-red-500/15 text-red-700 dark:text-red-400", ramai: "bg-sky-500/15 text-sky-700 dark:text-sky-400" };
+const awalHariWIB = () => new Date(new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) + "T00:00:00+07:00");
+const umur = (iso: string) => Date.now() - Date.parse(iso);
+const foto = (k: string, at: string) => `/api/file?key=${encodeURIComponent(kunciFoto(k))}&t=${encodeURIComponent(at)}`;
+
+/** Data asli Jogja dari robot `cctv` (portal Bardi + deteksi orang). */
+async function DataJogja() {
+  const s = await prisma.akSetting.findUnique({ where: { key: "cctv:status" } });
+  const st = s ? (JSON.parse(s.value) as StatusCctv) : null;
+  const rows = await prisma.cctvMenit.findMany({ where: { at: { gte: awalHariWIB() } }, orderBy: { at: "asc" } });
+  const jam = perJam(rows);
+  const kamera = [...new Set(rows.map((r) => r.kamera))];
+  const mati = st ? umur(st.at) > 5 * 60_000 : true;
+  const mx = Math.max(1, ...jam.map((j) => Math.max(j.dalam, j.depan)));
+  return (
+    <section className="space-y-3 rounded-lg border bg-card p-4">
+      <MuatUlang detik={st && !st.login ? 10 : 60} />
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-16 font-semibold">Data asli Jogja (uji coba)</h2>
+        <span className="text-12 text-muted-foreground">
+          {!st ? "Robot CCTV belum pernah lapor." : mati ? `Robot tidak lapor sejak ${new Date(st.at).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" })}.` : st.login ? `Robot jalan · ${st.kamera.length} kamera` : "Menunggu login Bardi"}
+          {st?.pesan ? ` · ${st.pesan}` : ""}
+        </span>
+      </div>
+      {st && !st.login && !mati && (
+        <div className="space-y-2">
+          <p className="text-14">Robot belum login ke portal Bardi. Kalau layar di bawah menampilkan QR, scan pakai app Bardi (Me → ikon scan). Layar diperbarui tiap 10 detik.</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- layar robot dari S3 */}
+          <img src={foto("login", st.at)} alt="Layar login portal Bardi di robot" className="max-w-full rounded-md border" />
+        </div>
+      )}
+      {kamera.length > 0 && (
+        <>
+          <div className="space-y-1.5">
+            <p className="text-12 text-muted-foreground">Rata-rata orang terlihat per jam hari ini (dalam toko = jumlah kamera dalam; depan = kamera depan)</p>
+            {jam.map((j) => (
+              <div key={j.jam} className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2 text-12">
+                <span className="tabular-nums text-muted-foreground">{j.jam}.00</span>
+                <span className="space-y-0.5">
+                  <span className="block h-2 rounded-full bg-primary" style={{ width: `${(j.dalam / mx) * 100}%` }} title={`Dalam toko ${j.dalam.toFixed(1)}`} />
+                  <span className="block h-2 rounded-full bg-muted-foreground/40" style={{ width: `${(j.depan / mx) * 100}%` }} title={`Depan ${j.depan.toFixed(1)}`} />
+                </span>
+                <span className="text-right tabular-nums">{j.dalam.toLocaleString("id-ID", { maximumFractionDigits: 1 })}</span>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {kamera.map((k) => {
+              const r = rows.filter((x) => x.kamera === k);
+              const akhir = r[r.length - 1];
+              return (
+                <figure key={k} className="space-y-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- gambar kamera terakhir dari S3 */}
+                  <img src={foto(k, st?.at ?? "")} alt={`Kamera ${k}`} loading="lazy" className="aspect-video w-full rounded-md border object-cover" />
+                  <figcaption className="text-12">
+                    <b>{k}</b>{kameraDepan(k) ? " (depan)" : ""}
+                    <span className="block text-muted-foreground">Sekarang {akhir?.maks ?? 0} orang · maks hari ini {Math.max(0, ...r.map((x) => x.maks))}</span>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 const hariIni = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10); // tanggal WIB
 const LABEL = { tunggu: "Belum disapa", kasir: "Kasir kosong", ramai: "Kurang staf" };
 
@@ -31,8 +101,10 @@ export default async function CctvSimulasiPage({ searchParams }: { searchParams:
         </div>
       </div>
 
+      {toko === "Jogja" && <DataJogja />}
+
       <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-14">
-        <b>Simulasi.</b> Semua angka di halaman ini data contoh, belum dari kamera. Nama staf disamarkan.
+        <b>Simulasi.</b> Semua angka di bawah ini data contoh, belum dari kamera. Nama staf disamarkan.
       </p>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">

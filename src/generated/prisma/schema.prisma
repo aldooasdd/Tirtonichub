@@ -2118,3 +2118,14 @@ model ProdukAccurate {
 
   @@index([upc])
 }
+
+/// CCTV (uji Jogja): jumlah orang terdeteksi per kamera per menit, dikirim robot `cctv` (portal Bardi + YOLO).
+model CctvMenit {
+  kamera String
+  at     DateTime // awal menit
+  maks   Int
+  rata   Float
+
+  @@id([kamera, at])
+  @@index([at])
+}

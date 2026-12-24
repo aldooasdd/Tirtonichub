@@ -35,5 +35,25 @@ services:
     ports:
       - "18765:80" # cloudflared figcraft.tirtonichub.com -> host.docker.internal:18765
 
+  # Robot CCTV uji Jogja (lihat cctv/robot.py). Diam kalau CCTV_TOKEN belum diisi di .env.
+  cctv:
+    build: ./cctv
+    restart: unless-stopped
+    environment:
+      CCTV_TOKEN: ${CCTV_TOKEN:-}
+      CCTV_KAMERA: ${CCTV_KAMERA:-}
+      BARDI_EMAIL: ${BARDI_EMAIL:-}
+      BARDI_PASSWORD: ${BARDI_PASSWORD:-}
+      HUB_URL: http://web:3000
+    volumes:
+      - cctvdata:/data
+    shm_size: 1gb
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 3g
+
 volumes:
   pgdata:
+  cctvdata:
