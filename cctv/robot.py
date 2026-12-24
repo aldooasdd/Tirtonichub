@@ -141,9 +141,11 @@ AMBIL = """() => [...document.querySelectorAll('video')].map(v => {
 
 async def jalan():
     async with async_playwright() as p:
-        ctx = await p.chromium.launch_persistent_context("/data/profile", headless=False, viewport={"width": 1600, "height": 1000}, args=["--autoplay-policy=no-user-gesture-required", "--no-sandbox"])
+        ctx = await p.chromium.launch_persistent_context("/data/profile", channel="chrome", headless=False, viewport={"width": 1600, "height": 1000}, args=["--autoplay-policy=no-user-gesture-required", "--no-sandbox"])
         page = ctx.pages[0] if ctx.pages else await ctx.new_page()
         await buka(page)
+        print("kamera dibuka:", KAMERA, flush=True)
+        kosong = 0
         mulai, menit, hitung, foto, waktu, diam = time.time(), None, {}, {}, {}, {}
         while time.time() - mulai < 30 * 60:  # muat ulang portal tiap 30 menit
             frames = await page.evaluate(AMBIL)
@@ -152,6 +154,11 @@ async def jalan():
                 kirim({"status": {"login": True}, "menit": [{"kamera": k, "at": menit.isoformat(), "maks": max(v), "rata": sum(v) / len(v)} for k, v in hitung.items()], "foto": foto})
                 hitung, foto = {}, {}
             menit = sekarang
+            kosong = 0 if any(frames) else kosong + 1
+            if kosong and kosong % 15 == 0:  # ±30 detik tanpa video → kirim layar supaya kelihatan masalahnya
+                shot = await page.screenshot(type="jpeg", quality=60)
+                kirim({"status": {"login": True, "pesan": f"video belum tampil ({len(frames)} elemen video)"}, "layar": base64.b64encode(shot).decode()})
+                print("video belum tampil", len(frames), flush=True)
             imgs, nama = [], []
             for i, f in enumerate(frames[: len(KAMERA)]):
                 if not f:
