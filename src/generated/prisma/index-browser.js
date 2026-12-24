@@ -1627,6 +1627,17 @@ exports.Prisma.KlaimScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.PackingReportScalarFieldEnum = {
+  id: 'id',
+  createdById: 'createdById',
+  createdBy: 'createdBy',
+  branchId: 'branchId',
+  photoKeys: 'photoKeys',
+  note: 'note',
+  cek: 'cek',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1846,7 +1857,8 @@ exports.Prisma.ModelName = {
   GajiPeriode: 'GajiPeriode',
   GajiSlip: 'GajiSlip',
   Kasbon: 'Kasbon',
-  Klaim: 'Klaim'
+  Klaim: 'Klaim',
+  PackingReport: 'PackingReport'
 };
 
 /**

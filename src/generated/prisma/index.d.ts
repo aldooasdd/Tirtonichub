@@ -646,6 +646,11 @@ export type Kasbon = $Result.DefaultSelection<Prisma.$KasbonPayload>
  * masuk slip gaji) dan REIMBURSE (upload nota, ACC Finance → dibayar dari rekening, jurnal Kas & Bank).
  */
 export type Klaim = $Result.DefaultSelection<Prisma.$KlaimPayload>
+/**
+ * Model PackingReport
+ * Rekap foto packing dari Sales → dicrosscheck Order Specialist (centang per foto, tersimpan).
+ */
+export type PackingReport = $Result.DefaultSelection<Prisma.$PackingReportPayload>
 
 /**
  * Enums
@@ -2131,6 +2136,16 @@ export class PrismaClient<
     * ```
     */
   get klaim(): Prisma.KlaimDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.packingReport`: Exposes CRUD operations for the **PackingReport** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PackingReports
+    * const packingReports = await prisma.packingReport.findMany()
+    * ```
+    */
+  get packingReport(): Prisma.PackingReportDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2695,7 +2710,8 @@ export namespace Prisma {
     GajiPeriode: 'GajiPeriode',
     GajiSlip: 'GajiSlip',
     Kasbon: 'Kasbon',
-    Klaim: 'Klaim'
+    Klaim: 'Klaim',
+    PackingReport: 'PackingReport'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2714,7 +2730,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -11894,6 +11910,80 @@ export namespace Prisma {
           }
         }
       }
+      PackingReport: {
+        payload: Prisma.$PackingReportPayload<ExtArgs>
+        fields: Prisma.PackingReportFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PackingReportFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PackingReportFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>
+          }
+          findFirst: {
+            args: Prisma.PackingReportFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PackingReportFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>
+          }
+          findMany: {
+            args: Prisma.PackingReportFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>[]
+          }
+          create: {
+            args: Prisma.PackingReportCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>
+          }
+          createMany: {
+            args: Prisma.PackingReportCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PackingReportCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>[]
+          }
+          delete: {
+            args: Prisma.PackingReportDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>
+          }
+          update: {
+            args: Prisma.PackingReportUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>
+          }
+          deleteMany: {
+            args: Prisma.PackingReportDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PackingReportUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PackingReportUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>[]
+          }
+          upsert: {
+            args: Prisma.PackingReportUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PackingReportPayload>
+          }
+          aggregate: {
+            args: Prisma.PackingReportAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePackingReport>
+          }
+          groupBy: {
+            args: Prisma.PackingReportGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PackingReportGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PackingReportCountArgs<ExtArgs>
+            result: $Utils.Optional<PackingReportCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -12114,6 +12204,7 @@ export namespace Prisma {
     gajiSlip?: GajiSlipOmit
     kasbon?: KasbonOmit
     klaim?: KlaimOmit
+    packingReport?: PackingReportOmit
   }
 
   /* Types for Logging */
@@ -149760,6 +149851,1032 @@ export namespace Prisma {
 
 
   /**
+   * Model PackingReport
+   */
+
+  export type AggregatePackingReport = {
+    _count: PackingReportCountAggregateOutputType | null
+    _min: PackingReportMinAggregateOutputType | null
+    _max: PackingReportMaxAggregateOutputType | null
+  }
+
+  export type PackingReportMinAggregateOutputType = {
+    id: string | null
+    createdById: string | null
+    createdBy: string | null
+    branchId: string | null
+    note: string | null
+    createdAt: Date | null
+  }
+
+  export type PackingReportMaxAggregateOutputType = {
+    id: string | null
+    createdById: string | null
+    createdBy: string | null
+    branchId: string | null
+    note: string | null
+    createdAt: Date | null
+  }
+
+  export type PackingReportCountAggregateOutputType = {
+    id: number
+    createdById: number
+    createdBy: number
+    branchId: number
+    photoKeys: number
+    note: number
+    cek: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PackingReportMinAggregateInputType = {
+    id?: true
+    createdById?: true
+    createdBy?: true
+    branchId?: true
+    note?: true
+    createdAt?: true
+  }
+
+  export type PackingReportMaxAggregateInputType = {
+    id?: true
+    createdById?: true
+    createdBy?: true
+    branchId?: true
+    note?: true
+    createdAt?: true
+  }
+
+  export type PackingReportCountAggregateInputType = {
+    id?: true
+    createdById?: true
+    createdBy?: true
+    branchId?: true
+    photoKeys?: true
+    note?: true
+    cek?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PackingReportAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PackingReport to aggregate.
+     */
+    where?: PackingReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PackingReports to fetch.
+     */
+    orderBy?: PackingReportOrderByWithRelationInput | PackingReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PackingReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PackingReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PackingReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PackingReports
+    **/
+    _count?: true | PackingReportCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PackingReportMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PackingReportMaxAggregateInputType
+  }
+
+  export type GetPackingReportAggregateType<T extends PackingReportAggregateArgs> = {
+        [P in keyof T & keyof AggregatePackingReport]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePackingReport[P]>
+      : GetScalarType<T[P], AggregatePackingReport[P]>
+  }
+
+
+
+
+  export type PackingReportGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PackingReportWhereInput
+    orderBy?: PackingReportOrderByWithAggregationInput | PackingReportOrderByWithAggregationInput[]
+    by: PackingReportScalarFieldEnum[] | PackingReportScalarFieldEnum
+    having?: PackingReportScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PackingReportCountAggregateInputType | true
+    _min?: PackingReportMinAggregateInputType
+    _max?: PackingReportMaxAggregateInputType
+  }
+
+  export type PackingReportGroupByOutputType = {
+    id: string
+    createdById: string
+    createdBy: string
+    branchId: string | null
+    photoKeys: string[]
+    note: string | null
+    cek: JsonValue
+    createdAt: Date
+    _count: PackingReportCountAggregateOutputType | null
+    _min: PackingReportMinAggregateOutputType | null
+    _max: PackingReportMaxAggregateOutputType | null
+  }
+
+  type GetPackingReportGroupByPayload<T extends PackingReportGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PackingReportGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PackingReportGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PackingReportGroupByOutputType[P]>
+            : GetScalarType<T[P], PackingReportGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PackingReportSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    createdById?: boolean
+    createdBy?: boolean
+    branchId?: boolean
+    photoKeys?: boolean
+    note?: boolean
+    cek?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["packingReport"]>
+
+  export type PackingReportSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    createdById?: boolean
+    createdBy?: boolean
+    branchId?: boolean
+    photoKeys?: boolean
+    note?: boolean
+    cek?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["packingReport"]>
+
+  export type PackingReportSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    createdById?: boolean
+    createdBy?: boolean
+    branchId?: boolean
+    photoKeys?: boolean
+    note?: boolean
+    cek?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["packingReport"]>
+
+  export type PackingReportSelectScalar = {
+    id?: boolean
+    createdById?: boolean
+    createdBy?: boolean
+    branchId?: boolean
+    photoKeys?: boolean
+    note?: boolean
+    cek?: boolean
+    createdAt?: boolean
+  }
+
+  export type PackingReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "createdById" | "createdBy" | "branchId" | "photoKeys" | "note" | "cek" | "createdAt", ExtArgs["result"]["packingReport"]>
+
+  export type $PackingReportPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PackingReport"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      createdById: string
+      createdBy: string
+      branchId: string | null
+      photoKeys: string[]
+      note: string | null
+      cek: Prisma.JsonValue
+      createdAt: Date
+    }, ExtArgs["result"]["packingReport"]>
+    composites: {}
+  }
+
+  type PackingReportGetPayload<S extends boolean | null | undefined | PackingReportDefaultArgs> = $Result.GetResult<Prisma.$PackingReportPayload, S>
+
+  type PackingReportCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PackingReportFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PackingReportCountAggregateInputType | true
+    }
+
+  export interface PackingReportDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PackingReport'], meta: { name: 'PackingReport' } }
+    /**
+     * Find zero or one PackingReport that matches the filter.
+     * @param {PackingReportFindUniqueArgs} args - Arguments to find a PackingReport
+     * @example
+     * // Get one PackingReport
+     * const packingReport = await prisma.packingReport.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PackingReportFindUniqueArgs>(args: SelectSubset<T, PackingReportFindUniqueArgs<ExtArgs>>): Prisma__PackingReportClient<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PackingReport that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PackingReportFindUniqueOrThrowArgs} args - Arguments to find a PackingReport
+     * @example
+     * // Get one PackingReport
+     * const packingReport = await prisma.packingReport.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PackingReportFindUniqueOrThrowArgs>(args: SelectSubset<T, PackingReportFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PackingReportClient<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PackingReport that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingReportFindFirstArgs} args - Arguments to find a PackingReport
+     * @example
+     * // Get one PackingReport
+     * const packingReport = await prisma.packingReport.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PackingReportFindFirstArgs>(args?: SelectSubset<T, PackingReportFindFirstArgs<ExtArgs>>): Prisma__PackingReportClient<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PackingReport that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingReportFindFirstOrThrowArgs} args - Arguments to find a PackingReport
+     * @example
+     * // Get one PackingReport
+     * const packingReport = await prisma.packingReport.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PackingReportFindFirstOrThrowArgs>(args?: SelectSubset<T, PackingReportFindFirstOrThrowArgs<ExtArgs>>): Prisma__PackingReportClient<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PackingReports that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingReportFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PackingReports
+     * const packingReports = await prisma.packingReport.findMany()
+     * 
+     * // Get first 10 PackingReports
+     * const packingReports = await prisma.packingReport.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const packingReportWithIdOnly = await prisma.packingReport.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PackingReportFindManyArgs>(args?: SelectSubset<T, PackingReportFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PackingReport.
+     * @param {PackingReportCreateArgs} args - Arguments to create a PackingReport.
+     * @example
+     * // Create one PackingReport
+     * const PackingReport = await prisma.packingReport.create({
+     *   data: {
+     *     // ... data to create a PackingReport
+     *   }
+     * })
+     * 
+     */
+    create<T extends PackingReportCreateArgs>(args: SelectSubset<T, PackingReportCreateArgs<ExtArgs>>): Prisma__PackingReportClient<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PackingReports.
+     * @param {PackingReportCreateManyArgs} args - Arguments to create many PackingReports.
+     * @example
+     * // Create many PackingReports
+     * const packingReport = await prisma.packingReport.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PackingReportCreateManyArgs>(args?: SelectSubset<T, PackingReportCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PackingReports and returns the data saved in the database.
+     * @param {PackingReportCreateManyAndReturnArgs} args - Arguments to create many PackingReports.
+     * @example
+     * // Create many PackingReports
+     * const packingReport = await prisma.packingReport.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PackingReports and only return the `id`
+     * const packingReportWithIdOnly = await prisma.packingReport.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PackingReportCreateManyAndReturnArgs>(args?: SelectSubset<T, PackingReportCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PackingReport.
+     * @param {PackingReportDeleteArgs} args - Arguments to delete one PackingReport.
+     * @example
+     * // Delete one PackingReport
+     * const PackingReport = await prisma.packingReport.delete({
+     *   where: {
+     *     // ... filter to delete one PackingReport
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PackingReportDeleteArgs>(args: SelectSubset<T, PackingReportDeleteArgs<ExtArgs>>): Prisma__PackingReportClient<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PackingReport.
+     * @param {PackingReportUpdateArgs} args - Arguments to update one PackingReport.
+     * @example
+     * // Update one PackingReport
+     * const packingReport = await prisma.packingReport.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PackingReportUpdateArgs>(args: SelectSubset<T, PackingReportUpdateArgs<ExtArgs>>): Prisma__PackingReportClient<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PackingReports.
+     * @param {PackingReportDeleteManyArgs} args - Arguments to filter PackingReports to delete.
+     * @example
+     * // Delete a few PackingReports
+     * const { count } = await prisma.packingReport.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PackingReportDeleteManyArgs>(args?: SelectSubset<T, PackingReportDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PackingReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingReportUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PackingReports
+     * const packingReport = await prisma.packingReport.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PackingReportUpdateManyArgs>(args: SelectSubset<T, PackingReportUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PackingReports and returns the data updated in the database.
+     * @param {PackingReportUpdateManyAndReturnArgs} args - Arguments to update many PackingReports.
+     * @example
+     * // Update many PackingReports
+     * const packingReport = await prisma.packingReport.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PackingReports and only return the `id`
+     * const packingReportWithIdOnly = await prisma.packingReport.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PackingReportUpdateManyAndReturnArgs>(args: SelectSubset<T, PackingReportUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PackingReport.
+     * @param {PackingReportUpsertArgs} args - Arguments to update or create a PackingReport.
+     * @example
+     * // Update or create a PackingReport
+     * const packingReport = await prisma.packingReport.upsert({
+     *   create: {
+     *     // ... data to create a PackingReport
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PackingReport we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PackingReportUpsertArgs>(args: SelectSubset<T, PackingReportUpsertArgs<ExtArgs>>): Prisma__PackingReportClient<$Result.GetResult<Prisma.$PackingReportPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PackingReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingReportCountArgs} args - Arguments to filter PackingReports to count.
+     * @example
+     * // Count the number of PackingReports
+     * const count = await prisma.packingReport.count({
+     *   where: {
+     *     // ... the filter for the PackingReports we want to count
+     *   }
+     * })
+    **/
+    count<T extends PackingReportCountArgs>(
+      args?: Subset<T, PackingReportCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PackingReportCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PackingReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingReportAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PackingReportAggregateArgs>(args: Subset<T, PackingReportAggregateArgs>): Prisma.PrismaPromise<GetPackingReportAggregateType<T>>
+
+    /**
+     * Group by PackingReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PackingReportGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PackingReportGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PackingReportGroupByArgs['orderBy'] }
+        : { orderBy?: PackingReportGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PackingReportGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPackingReportGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PackingReport model
+   */
+  readonly fields: PackingReportFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PackingReport.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PackingReportClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PackingReport model
+   */
+  interface PackingReportFieldRefs {
+    readonly id: FieldRef<"PackingReport", 'String'>
+    readonly createdById: FieldRef<"PackingReport", 'String'>
+    readonly createdBy: FieldRef<"PackingReport", 'String'>
+    readonly branchId: FieldRef<"PackingReport", 'String'>
+    readonly photoKeys: FieldRef<"PackingReport", 'String[]'>
+    readonly note: FieldRef<"PackingReport", 'String'>
+    readonly cek: FieldRef<"PackingReport", 'Json'>
+    readonly createdAt: FieldRef<"PackingReport", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PackingReport findUnique
+   */
+  export type PackingReportFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingReport to fetch.
+     */
+    where: PackingReportWhereUniqueInput
+  }
+
+  /**
+   * PackingReport findUniqueOrThrow
+   */
+  export type PackingReportFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingReport to fetch.
+     */
+    where: PackingReportWhereUniqueInput
+  }
+
+  /**
+   * PackingReport findFirst
+   */
+  export type PackingReportFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingReport to fetch.
+     */
+    where?: PackingReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PackingReports to fetch.
+     */
+    orderBy?: PackingReportOrderByWithRelationInput | PackingReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PackingReports.
+     */
+    cursor?: PackingReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PackingReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PackingReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PackingReports.
+     */
+    distinct?: PackingReportScalarFieldEnum | PackingReportScalarFieldEnum[]
+  }
+
+  /**
+   * PackingReport findFirstOrThrow
+   */
+  export type PackingReportFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingReport to fetch.
+     */
+    where?: PackingReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PackingReports to fetch.
+     */
+    orderBy?: PackingReportOrderByWithRelationInput | PackingReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PackingReports.
+     */
+    cursor?: PackingReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PackingReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PackingReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PackingReports.
+     */
+    distinct?: PackingReportScalarFieldEnum | PackingReportScalarFieldEnum[]
+  }
+
+  /**
+   * PackingReport findMany
+   */
+  export type PackingReportFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * Filter, which PackingReports to fetch.
+     */
+    where?: PackingReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PackingReports to fetch.
+     */
+    orderBy?: PackingReportOrderByWithRelationInput | PackingReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PackingReports.
+     */
+    cursor?: PackingReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PackingReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PackingReports.
+     */
+    skip?: number
+    distinct?: PackingReportScalarFieldEnum | PackingReportScalarFieldEnum[]
+  }
+
+  /**
+   * PackingReport create
+   */
+  export type PackingReportCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PackingReport.
+     */
+    data: XOR<PackingReportCreateInput, PackingReportUncheckedCreateInput>
+  }
+
+  /**
+   * PackingReport createMany
+   */
+  export type PackingReportCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PackingReports.
+     */
+    data: PackingReportCreateManyInput | PackingReportCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PackingReport createManyAndReturn
+   */
+  export type PackingReportCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * The data used to create many PackingReports.
+     */
+    data: PackingReportCreateManyInput | PackingReportCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PackingReport update
+   */
+  export type PackingReportUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PackingReport.
+     */
+    data: XOR<PackingReportUpdateInput, PackingReportUncheckedUpdateInput>
+    /**
+     * Choose, which PackingReport to update.
+     */
+    where: PackingReportWhereUniqueInput
+  }
+
+  /**
+   * PackingReport updateMany
+   */
+  export type PackingReportUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PackingReports.
+     */
+    data: XOR<PackingReportUpdateManyMutationInput, PackingReportUncheckedUpdateManyInput>
+    /**
+     * Filter which PackingReports to update
+     */
+    where?: PackingReportWhereInput
+    /**
+     * Limit how many PackingReports to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PackingReport updateManyAndReturn
+   */
+  export type PackingReportUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * The data used to update PackingReports.
+     */
+    data: XOR<PackingReportUpdateManyMutationInput, PackingReportUncheckedUpdateManyInput>
+    /**
+     * Filter which PackingReports to update
+     */
+    where?: PackingReportWhereInput
+    /**
+     * Limit how many PackingReports to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PackingReport upsert
+   */
+  export type PackingReportUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PackingReport to update in case it exists.
+     */
+    where: PackingReportWhereUniqueInput
+    /**
+     * In case the PackingReport found by the `where` argument doesn't exist, create a new PackingReport with this data.
+     */
+    create: XOR<PackingReportCreateInput, PackingReportUncheckedCreateInput>
+    /**
+     * In case the PackingReport was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PackingReportUpdateInput, PackingReportUncheckedUpdateInput>
+  }
+
+  /**
+   * PackingReport delete
+   */
+  export type PackingReportDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+    /**
+     * Filter which PackingReport to delete.
+     */
+    where: PackingReportWhereUniqueInput
+  }
+
+  /**
+   * PackingReport deleteMany
+   */
+  export type PackingReportDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PackingReports to delete
+     */
+    where?: PackingReportWhereInput
+    /**
+     * Limit how many PackingReports to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PackingReport without action
+   */
+  export type PackingReportDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PackingReport
+     */
+    select?: PackingReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PackingReport
+     */
+    omit?: PackingReportOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -151649,6 +152766,20 @@ export namespace Prisma {
   };
 
   export type KlaimScalarFieldEnum = (typeof KlaimScalarFieldEnum)[keyof typeof KlaimScalarFieldEnum]
+
+
+  export const PackingReportScalarFieldEnum: {
+    id: 'id',
+    createdById: 'createdById',
+    createdBy: 'createdBy',
+    branchId: 'branchId',
+    photoKeys: 'photoKeys',
+    note: 'note',
+    cek: 'cek',
+    createdAt: 'createdAt'
+  };
+
+  export type PackingReportScalarFieldEnum = (typeof PackingReportScalarFieldEnum)[keyof typeof PackingReportScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -161365,6 +162496,73 @@ export namespace Prisma {
     reviewAt?: DateTimeNullableWithAggregatesFilter<"Klaim"> | Date | string | null
     catatan?: StringNullableWithAggregatesFilter<"Klaim"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Klaim"> | Date | string
+  }
+
+  export type PackingReportWhereInput = {
+    AND?: PackingReportWhereInput | PackingReportWhereInput[]
+    OR?: PackingReportWhereInput[]
+    NOT?: PackingReportWhereInput | PackingReportWhereInput[]
+    id?: StringFilter<"PackingReport"> | string
+    createdById?: StringFilter<"PackingReport"> | string
+    createdBy?: StringFilter<"PackingReport"> | string
+    branchId?: StringNullableFilter<"PackingReport"> | string | null
+    photoKeys?: StringNullableListFilter<"PackingReport">
+    note?: StringNullableFilter<"PackingReport"> | string | null
+    cek?: JsonFilter<"PackingReport">
+    createdAt?: DateTimeFilter<"PackingReport"> | Date | string
+  }
+
+  export type PackingReportOrderByWithRelationInput = {
+    id?: SortOrder
+    createdById?: SortOrder
+    createdBy?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    photoKeys?: SortOrder
+    note?: SortOrderInput | SortOrder
+    cek?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PackingReportWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PackingReportWhereInput | PackingReportWhereInput[]
+    OR?: PackingReportWhereInput[]
+    NOT?: PackingReportWhereInput | PackingReportWhereInput[]
+    createdById?: StringFilter<"PackingReport"> | string
+    createdBy?: StringFilter<"PackingReport"> | string
+    branchId?: StringNullableFilter<"PackingReport"> | string | null
+    photoKeys?: StringNullableListFilter<"PackingReport">
+    note?: StringNullableFilter<"PackingReport"> | string | null
+    cek?: JsonFilter<"PackingReport">
+    createdAt?: DateTimeFilter<"PackingReport"> | Date | string
+  }, "id">
+
+  export type PackingReportOrderByWithAggregationInput = {
+    id?: SortOrder
+    createdById?: SortOrder
+    createdBy?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    photoKeys?: SortOrder
+    note?: SortOrderInput | SortOrder
+    cek?: SortOrder
+    createdAt?: SortOrder
+    _count?: PackingReportCountOrderByAggregateInput
+    _max?: PackingReportMaxOrderByAggregateInput
+    _min?: PackingReportMinOrderByAggregateInput
+  }
+
+  export type PackingReportScalarWhereWithAggregatesInput = {
+    AND?: PackingReportScalarWhereWithAggregatesInput | PackingReportScalarWhereWithAggregatesInput[]
+    OR?: PackingReportScalarWhereWithAggregatesInput[]
+    NOT?: PackingReportScalarWhereWithAggregatesInput | PackingReportScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PackingReport"> | string
+    createdById?: StringWithAggregatesFilter<"PackingReport"> | string
+    createdBy?: StringWithAggregatesFilter<"PackingReport"> | string
+    branchId?: StringNullableWithAggregatesFilter<"PackingReport"> | string | null
+    photoKeys?: StringNullableListFilter<"PackingReport">
+    note?: StringNullableWithAggregatesFilter<"PackingReport"> | string | null
+    cek?: JsonWithAggregatesFilter<"PackingReport">
+    createdAt?: DateTimeWithAggregatesFilter<"PackingReport"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -172056,6 +173254,83 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PackingReportCreateInput = {
+    id?: string
+    createdById: string
+    createdBy: string
+    branchId?: string | null
+    photoKeys?: PackingReportCreatephotoKeysInput | string[]
+    note?: string | null
+    cek?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type PackingReportUncheckedCreateInput = {
+    id?: string
+    createdById: string
+    createdBy: string
+    branchId?: string | null
+    photoKeys?: PackingReportCreatephotoKeysInput | string[]
+    note?: string | null
+    cek?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type PackingReportUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    photoKeys?: PackingReportUpdatephotoKeysInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    cek?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PackingReportUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    photoKeys?: PackingReportUpdatephotoKeysInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    cek?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PackingReportCreateManyInput = {
+    id?: string
+    createdById: string
+    createdBy: string
+    branchId?: string | null
+    photoKeys?: PackingReportCreatephotoKeysInput | string[]
+    note?: string | null
+    cek?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type PackingReportUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    photoKeys?: PackingReportUpdatephotoKeysInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    cek?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PackingReportUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    photoKeys?: PackingReportUpdatephotoKeysInput | string[]
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    cek?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -178237,6 +179512,35 @@ export namespace Prisma {
     jumlah?: SortOrder
   }
 
+  export type PackingReportCountOrderByAggregateInput = {
+    id?: SortOrder
+    createdById?: SortOrder
+    createdBy?: SortOrder
+    branchId?: SortOrder
+    photoKeys?: SortOrder
+    note?: SortOrder
+    cek?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PackingReportMaxOrderByAggregateInput = {
+    id?: SortOrder
+    createdById?: SortOrder
+    createdBy?: SortOrder
+    branchId?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PackingReportMinOrderByAggregateInput = {
+    id?: SortOrder
+    createdById?: SortOrder
+    createdBy?: SortOrder
+    branchId?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -181152,6 +182456,15 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutKlaimInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutKlaimInput, UserUpdateWithoutKlaimInput>, UserUncheckedUpdateWithoutKlaimInput>
+  }
+
+  export type PackingReportCreatephotoKeysInput = {
+    set: string[]
+  }
+
+  export type PackingReportUpdatephotoKeysInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
