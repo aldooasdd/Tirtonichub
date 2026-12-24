@@ -1,7 +1,7 @@
 "use server";
 
 // Pasangkan Tag (Tirtonic Channel): scan barcode SKU → muncul baris sebanyak stok → sapu stiker, baris terisi → Simpan. Reader HC-YK947 mode keyboard: tiap tag = kode + Enter.
-import { namaAccGrup, namaAccUpc } from "@/lib/accurate-nama";
+import { AMBANG_CARI, kataCari, namaAccGrup, namaAccUpc, skorCari } from "@/lib/accurate-nama";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
 import { requireAuth, requireGudang } from "@/server/auth/rbac";
@@ -155,18 +155,17 @@ async function namaAccurate(groups: Grup[]): Promise<Map<string, string>> {
 /** Cari barang untuk dipasangi SKU baru. Semua kata harus cocok: nama Accurate dulu (nama marketplace, varian, SKU lama tetap ikut sebagai cadangan). */
 export async function cariBarang(raw: string): Promise<Barang[]> {
   await baca();
-  const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = kataCari(raw);
   if (!words.length) return [];
   const groups = await semuaBarang();
   const acc = await namaAccurate(groups);
+  // Semua kata cocok = paling atas; sisanya cukup mirip (nama Accurate ≠ marketplace, mis. warna beda), urut skor.
   return groups
-    .filter((g) => {
-      const t = `${acc.get(g[0].id) ?? ""} ${g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ")}`.toLowerCase();
-      return words.every((w) => t.includes(w));
-    })
-    // Hasil yang punya nama Accurate di atas.
-    .sort((a, b) => Number(acc.has(b[0].id)) - Number(acc.has(a[0].id)))
-    // ponytail: tampilkan semua hasil cocok; kelompok barang (bukan varian) jadi satu, jumlahnya wajar. Batasi kalau nanti berat.
+    .map((g) => ({ g, skor: skorCari(words, `${acc.get(g[0].id) ?? ""} ${g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ")}`) }))
+    .filter((x) => x.skor >= AMBANG_CARI)
+    .sort((a, b) => b.skor - a.skor || Number(acc.has(b.g[0].id)) - Number(acc.has(a.g[0].id)))
+    .slice(0, 60) // ponytail: hasil longgar bisa ramai → 60 teratas
+    .map(({ g }) => g)
     .map((g) => keBarang(g, acc.get(g[0].id)));
 }
 
