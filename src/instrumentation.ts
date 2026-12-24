@@ -19,4 +19,9 @@ export async function register() {
   const { sinkronFoto } = await import("./server/foto-mirip");
   setTimeout(() => void sinkronFoto(), 3 * 60_000).unref();
   setInterval(() => void sinkronFoto(), 6 * 3600_000).unref();
+
+  // Produk Accurate (API Token): cek tiap jam, sinkron bila terakhir > 12 jam lalu.
+  const { sinkronBilaPerlu } = await import("./server/produk-accurate");
+  setTimeout(() => void sinkronBilaPerlu(), 5 * 60_000).unref();
+  setInterval(() => void sinkronBilaPerlu(), 3600_000).unref();
 }

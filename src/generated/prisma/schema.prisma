@@ -2102,3 +2102,19 @@ model PackingReport {
 
   @@index([createdAt])
 }
+
+/// Katalog barang langsung dari Accurate Online (API Token), disinkron tiap ~12 jam. Foto disalin ke S3.
+model ProdukAccurate {
+  id       Int      @id // id item Accurate
+  no       String // Kode Barang Accurate (SKU sementara bila belum ada barcode)
+  upc      String? // barcode = SKU Hub
+  name     String
+  harga    Int?
+  stok     Json     @default("{}") // { "Gudang Jogja": 3, ... } hanya yang ≠ 0
+  fotoAcc  String? // path foto di Accurate (tanda foto berganti)
+  fotoKey  String? // salinan foto di S3
+  aktif    Boolean  @default(true)
+  syncedAt DateTime @default(now())
+
+  @@index([upc])
+}

@@ -330,7 +330,7 @@ export function navForRoles(roles: RoleCode[], akses?: Record<string, Level>): N
 
 const MENU_ICON: Record<string, LucideIcon> = {
   pesanan: Store, inbox: MessageSquare, "status-wa": CircleDashed, instagram: Camera, ulasan: Star, retur: Undo2, refund: Undo2, pos: ShoppingCart,
-  produk: Boxes, "cek-sku": ClipboardCheck, tag: Tag, "data-tag": ScrollText, "stok-gudang": Warehouse, gudang: Warehouse,
+  produk: Boxes, "produk-accurate": Boxes, "cek-sku": ClipboardCheck, tag: Tag, "data-tag": ScrollText, "stok-gudang": Warehouse, gudang: Warehouse,
   settlement: Wallet, saldo: Wallet, iklan: Megaphone, artikel: BookOpen, "cek-transfer": ClipboardCheck, rekap: ScrollText,
 };
 

@@ -48,6 +48,11 @@ async function namaSku(skus: string[]) {
   }
   return out;
 }
+/** Produk Accurate (sinkron API) per barcode huruf kecil → nama + foto. Kosong sebelum sinkron pertama → pakai snapshot JSON. */
+async function accPerUpc(): Promise<Map<string, { name: string; foto: string | null }>> {
+  const rows = await prisma.produkAccurate.findMany({ where: { aktif: true, upc: { not: null } }, select: { upc: true, name: true, fotoKey: true } });
+  return new Map(rows.map((r) => [r.upc!.toLowerCase(), { name: r.name, foto: r.fotoKey ? `/api/file?key=${encodeURIComponent(r.fotoKey)}` : null }]));
+}
 const label = (nama: Map<string, string>, sku: string) => nama.get(sku.trim().toLowerCase()) ?? `SKU ${sku} (tidak ada di Produk Master)`;
 
 /** Barang + stok sistem (per cabang, sama seperti Stok Gudang) + tag yang sudah terpasang. */
@@ -56,14 +61,14 @@ export async function lookupSku(raw: string): Promise<SkuInfo> {
   const sku = raw.trim();
   const toko = await tokoGudang();
   // ponytail: muat katalog penuh per scan barcode (sekali per barang); cache kalau terasa lambat.
-  const [cat, tagList] = await Promise.all([buildCatalog(null, toko), tagsOf(sku)]);
+  const [cat, tagList, acc] = await Promise.all([buildCatalog(null, toko), tagsOf(sku), prisma.produkAccurate.findFirst({ where: { aktif: true, upc: same(sku) }, select: { name: true, fotoKey: true } })]);
   const it = cat.items.find((x) => x.key === sku.toLowerCase());
   return {
     sku: it?.sku ?? sku,
     name: it?.name ?? null,
-    acc: namaAccUpc(sku),
+    acc: acc?.name ?? namaAccUpc(sku),
     variant: it?.variant ?? null,
-    image: it?.img ?? null,
+    image: (acc?.fotoKey ? `/api/file?key=${encodeURIComponent(acc.fotoKey)}` : null) ?? it?.img ?? null, // foto Accurate dulu: foto marketplace sering beda warna
     tagList,
     stock: it ? it.stock : null,
     stocks: it?.stocks.map((s) => ({ label: s.label, stock: s.stock, branchId: s.branchId })) ?? [],
@@ -136,18 +141,22 @@ async function semuaBarang() {
 const skuOf = (it: { sku: string | null; localSku: string | null }) => (it.localSku ?? it.sku ?? "").trim();
 
 type Grup = Awaited<ReturnType<typeof semuaBarang>>[number];
-/** Nama Accurate per grup (kunci = id item pertama): SKU = UPC Accurate, saran Cek SKU, atau HPP Accurate. */
-async function namaAccurate(groups: Grup[]): Promise<Map<string, string>> {
-  const [saran, hpp] = await Promise.all([
+type Acc = { name: string; foto: string | null };
+/** Nama (+ foto) Accurate per grup (kunci = id item pertama): SKU = UPC Accurate, saran Cek SKU, atau HPP Accurate. */
+async function namaAccurate(groups: Grup[]): Promise<Map<string, Acc>> {
+  const [saran, hpp, db] = await Promise.all([
     prisma.skuCheck.findMany({ select: { itemId: true, saranUpc: true, saranNama: true } }),
     prisma.akHpp.findMany({ where: { status: "OK" }, select: { sku: true, namaAcc: true } }),
+    accPerUpc(),
   ]);
+  const perUpc = (u: string | null) => (u ? db.get(u.trim().toLowerCase())?.name ?? namaAccUpc(u) : null);
   const perItem = new Map(saran.map((x) => [x.itemId, { upc: x.saranUpc, nama: x.saranNama }]));
   const perSku = new Map(hpp.map((h) => [h.sku.toLowerCase(), h.namaAcc]));
-  const out = new Map<string, string>();
+  const out = new Map<string, Acc>();
   for (const g of groups) {
-    const n = namaAccGrup([...new Set(g.map(skuOf).filter(Boolean))], g.flatMap((i) => perItem.get(i.id) ?? []), perSku);
-    if (n) out.set(g[0].id, n);
+    const skus = [...new Set(g.map(skuOf).filter(Boolean))];
+    const n = namaAccGrup(skus, g.flatMap((i) => perItem.get(i.id) ?? []), perSku, perUpc);
+    if (n) out.set(g[0].id, { name: n, foto: skus.map((s) => db.get(s.toLowerCase())?.foto).find(Boolean) ?? null });
   }
   return out;
 }
@@ -161,7 +170,7 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
   const acc = await namaAccurate(groups);
   // Semua kata cocok = paling atas; sisanya cukup mirip (nama Accurate ≠ marketplace, mis. warna beda), urut skor.
   return groups
-    .map((g) => ({ g, skor: skorCari(words, `${acc.get(g[0].id) ?? ""} ${g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ")}`) }))
+    .map((g) => ({ g, skor: skorCari(words, `${acc.get(g[0].id)?.name ?? ""} ${g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ")}`) }))
     .filter((x) => x.skor >= AMBANG_CARI)
     .sort((a, b) => b.skor - a.skor || Number(acc.has(b.g[0].id)) - Number(acc.has(a.g[0].id)))
     .slice(0, 60) // ponytail: hasil longgar bisa ramai → 60 teratas
@@ -169,12 +178,12 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
     .map((g) => keBarang(g, acc.get(g[0].id)));
 }
 
-const keBarang = (g: Grup, acc?: string): Barang => ({
+const keBarang = (g: Grup, acc?: Acc): Barang => ({
   id: g[0].id,
-  name: acc ?? g[0].localName ?? g[0].name,
+  name: acc?.name ?? g[0].localName ?? g[0].name,
   mpName: acc ? g[0].localName ?? g[0].name : null,
   variant: g[0].variant,
-  image: g.find((i) => i.image)?.image ?? null,
+  image: acc?.foto ?? g.find((i) => i.image)?.image ?? null,
   skus: [...new Set(g.map(skuOf).filter(Boolean))],
   shops: [...new Set(g.map((i) => `${TOKO[i.platform] ?? i.platform}${i.deletedAt ? " (di Sampah)" : ""}`))],
 });
@@ -195,7 +204,7 @@ export async function cariFoto(b64: string): Promise<{ produk: ProdukFoto[]; sia
     const k = varian.map((g) => g[0].id).sort().join();
     if (!varian.length || dipakai.has(k)) continue;
     dipakai.add(k);
-    produk.push({ image: url, name: acc.get(varian[0][0].id) ?? varian[0][0].localName ?? varian[0][0].name, varian: varian.map((g) => keBarang(g, acc.get(g[0].id))) });
+    produk.push({ image: url, name: acc.get(varian[0][0].id)?.name ?? varian[0][0].localName ?? varian[0][0].name, varian: varian.map((g) => keBarang(g, acc.get(g[0].id))) });
     if (produk.length === 5) break;
   }
   return { produk, siap: r.siap, total: r.total };
