@@ -102,6 +102,8 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
     (n) => n.saluran === saluran && (saluran !== "Offline" || !cabang || n.branch === cabang) && (!reMetode || reMetode.test(n.metode ?? "")) && match(n) && (!sembunyiDicek || !dicek[n.id]),
   );
   const total = shown.reduce((s, n) => s + n.grandTotal, 0);
+  const sudah = shown.filter((n) => dicek[n.id]);
+  const totalDicek = sudah.reduce((s, n) => s + n.grandTotal, 0);
   const hariNotas = notas.filter((n) => n.saluran === saluran).length;
   const jmlDicek = notas.filter((n) => n.saluran === saluran && dicek[n.id]).length;
 
@@ -112,9 +114,15 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
           <h1 className="text-24 font-semibold">Rekap Penjualan</h1>
           <p className="text-14 text-muted-foreground">Offline dari nota Sales. Online diinput Admin (marketplace).</p>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="flex shrink-0 gap-6 text-right">
+        <div>
+          <p className="text-14 font-semibold">{rupiah(totalDicek)} <span className="text-12 font-normal text-muted-foreground">· {sudah.length} nota</span></p>
+          <p className="text-12 text-muted-foreground">Total sudah dicek</p>
+        </div>
+        <div>
           <p className="text-14 font-semibold">{rupiah(total)} <span className="text-12 font-normal text-muted-foreground">· {shown.length} nota</span></p>
           <p className="text-12 text-muted-foreground">{jmlDicek} dari {hariNotas} sudah dicek</p>
+        </div>
         </div>
       </div>
 
