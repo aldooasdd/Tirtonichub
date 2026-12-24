@@ -5,7 +5,7 @@ import asyncio, base64, json, os, re, time, urllib.request
 from datetime import datetime, timezone
 from io import BytesIO
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageStat
 from playwright.async_api import async_playwright
 from ultralytics import YOLO
 
@@ -161,7 +161,7 @@ async def jalan():
             pass
     print("buka Chrome", flush=True)
     async with async_playwright() as p:
-        ctx = await p.chromium.launch_persistent_context("/data/profile", channel="chrome", headless=False, viewport={"width": 1600, "height": 1000}, args=["--autoplay-policy=no-user-gesture-required", "--no-sandbox"])
+        ctx = await p.chromium.launch_persistent_context("/data/profile", channel="chrome", headless=False, viewport={"width": 1600, "height": 1000}, args=["--autoplay-policy=no-user-gesture-required", "--no-sandbox", "--disable-gpu", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"])
         # ponytail: grid portal 4 kotak → 1 tab per 4 kamera.
         grup = [KAMERA[i : i + 4] for i in range(0, len(KAMERA), 4)]
         pages = [ctx.pages[0] if ctx.pages else await ctx.new_page()] + [await ctx.new_page() for _ in grup[1:]]
@@ -170,7 +170,7 @@ async def jalan():
             print("kamera dibuka:", kam, flush=True)
         page = pages[0]
         kosong = 0
-        mulai, menit, hitung, foto, waktu, diam = time.time(), None, {}, {}, {}, {}
+        mulai, menit, hitung, foto, waktu, diam, hitam = time.time(), None, {}, {}, {}, {}, {}
         while time.time() - mulai < 30 * 60:  # muat ulang portal tiap 30 menit
             frames, kenal = [], set()
             for pg, kam in zip(pages, grup):
@@ -195,9 +195,17 @@ async def jalan():
                 k = f["k"]
                 diam[k] = diam.get(k, 0) + 1 if waktu.get(k) == f["t"] else 0
                 waktu[k] = f["t"]
-                imgs.append(Image.open(BytesIO(base64.b64decode(f["img"].split(",", 1)[1]))).convert("RGB"))
+                im = Image.open(BytesIO(base64.b64decode(f["img"].split(",", 1)[1]))).convert("RGB")
+                if max(ImageStat.Stat(im).extrema[0][1], 0) < 12:  # frame hitam (tab di belakang / dekode GPU) → lewati
+                    hitam[k] = hitam.get(k, 0) + 1
+                    continue
+                hitam[k] = 0
+                imgs.append(im)
                 nama.append(k)
                 foto[k] = f["img"].split(",", 1)[1]
+            if any(v > 30 for v in hitam.values()):  # ±1 menit hitam terus → muat ulang
+                print("frame hitam:", hitam, flush=True)
+                break
             if any(v > 15 for v in diam.values()):  # video beku ±30 detik → muat ulang
                 print("video beku, muat ulang", flush=True)
                 break
