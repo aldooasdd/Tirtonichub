@@ -11,7 +11,7 @@ from ultralytics import YOLO
 
 HUB = os.environ.get("HUB_URL") or "http://web:3000"
 TOKEN = os.environ.get("CCTV_TOKEN", "")
-KAMERA = [k.strip() for k in (os.environ.get("CCTV_KAMERA") or "TRT JOG - Store 2,TRT JOG - Store 3,TRT JOG - Store 5,TRT JOG - Depan 2").split(",") if k.strip()]
+KAMERA = [k.strip() for k in (os.environ.get("CCTV_KAMERA") or "TRT JOG - Store 2,TRT JOG - Store 3,TRT JOG - Store 4,TRT JOG - Store 5,TRT - JOG 1,TRT JOG - 2,TRT JOG - Koridor,TRT - JOG Depan 1,TRT JOG - Depan 2,TL - JOG Kantor Lama").split(",") if k.strip()]
 GRUP = os.environ.get("CCTV_GRUP") or "Tirtonic"
 JEDA = float(os.environ.get("CCTV_JEDA") or "2")  # detik antar ambil gambar
 URL = "https://ipc.bardi.co.id/playback"
@@ -112,7 +112,7 @@ async def login(page):
     return False
 
 
-async def buka(page):
+async def buka(page, kamera):
     await page.goto(URL, wait_until="domcontentloaded")
     await page.wait_for_timeout(5000)
     if not await login(page):
@@ -122,8 +122,7 @@ async def buka(page):
         await page.wait_for_timeout(2000)
     await page.get_by_text(GRUP).first.click()
     await page.wait_for_timeout(1500)
-    # ponytail: urutan dobel-klik = urutan kotak grid (slot 1..4), dipakai untuk memetakan <video> ke nama kamera.
-    for k in KAMERA:
+    for k in kamera:
         el = page.get_by_text(k, exact=True).first
         await el.scroll_into_view_if_needed()
         await el.dblclick()
@@ -131,11 +130,18 @@ async def buka(page):
     await page.wait_for_timeout(8000)
 
 
-AMBIL = """() => [...document.querySelectorAll('video')].map(v => {
+# Nama kamera dicari dari teks kotak video (naik ke induk), bukan urutan slot: kamera offline tidak menggeser pemetaan.
+AMBIL = """(nama) => [...document.querySelectorAll('video')].map(v => {
   if (!v.videoWidth) return null;
+  let el = v, k = null;
+  for (let i = 0; i < 8 && el && !k; i++, el = el.parentElement) {
+    const t = el.innerText || '';
+    k = nama.filter(n => t.includes(n)).sort((a, b) => b.length - a.length)[0] || null;
+    if (nama.filter(n => t.includes(n)).length > 1) { k = null; break; }  // sudah naik terlalu tinggi (grid)
+  }
   const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
   c.getContext('2d').drawImage(v, 0, 0);
-  return { t: v.currentTime, img: c.toDataURL('image/jpeg', 0.7) };
+  return { k, t: v.currentTime, img: c.toDataURL('image/jpeg', 0.7) };
 })"""
 
 
@@ -149,13 +155,24 @@ async def jalan():
     print("buka Chrome", flush=True)
     async with async_playwright() as p:
         ctx = await p.chromium.launch_persistent_context("/data/profile", channel="chrome", headless=False, viewport={"width": 1600, "height": 1000}, args=["--autoplay-policy=no-user-gesture-required", "--no-sandbox"])
-        page = ctx.pages[0] if ctx.pages else await ctx.new_page()
-        await buka(page)
-        print("kamera dibuka:", KAMERA, flush=True)
+        # ponytail: grid portal 4 kotak → 1 tab per 4 kamera.
+        grup = [KAMERA[i : i + 4] for i in range(0, len(KAMERA), 4)]
+        pages = [ctx.pages[0] if ctx.pages else await ctx.new_page()] + [await ctx.new_page() for _ in grup[1:]]
+        for page, kam in zip(pages, grup):
+            await buka(page, kam)
+            print("kamera dibuka:", kam, flush=True)
+        page = pages[0]
         kosong = 0
         mulai, menit, hitung, foto, waktu, diam = time.time(), None, {}, {}, {}, {}
         while time.time() - mulai < 30 * 60:  # muat ulang portal tiap 30 menit
-            frames = await page.evaluate(AMBIL)
+            frames, kenal = [], set()
+            for pg, kam in zip(pages, grup):
+                for i, f in enumerate(await pg.evaluate(AMBIL, kam)):
+                    if f:
+                        f["k"] = f["k"] or (kam[i] if i < len(kam) else None)
+                        if f["k"] and f["k"] not in kenal:
+                            kenal.add(f["k"])
+                            frames.append(f)
             sekarang = datetime.now(timezone.utc).replace(second=0, microsecond=0)
             if menit and sekarang != menit and hitung:
                 kirim({"status": {"login": True}, "menit": [{"kamera": k, "at": menit.isoformat(), "maks": max(v), "rata": sum(v) / len(v)} for k, v in hitung.items()], "foto": foto})
@@ -167,10 +184,8 @@ async def jalan():
                 kirim({"status": {"login": True, "pesan": f"video belum tampil ({len(frames)} elemen video)"}, "layar": base64.b64encode(shot).decode()})
                 print("video belum tampil", len(frames), flush=True)
             imgs, nama = [], []
-            for i, f in enumerate(frames[: len(KAMERA)]):
-                if not f:
-                    continue
-                k = KAMERA[i]
+            for f in frames:
+                k = f["k"]
                 diam[k] = diam.get(k, 0) + 1 if waktu.get(k) == f["t"] else 0
                 waktu[k] = f["t"]
                 imgs.append(Image.open(BytesIO(base64.b64decode(f["img"].split(",", 1)[1]))).convert("RGB"))
