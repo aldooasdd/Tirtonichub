@@ -217,11 +217,12 @@ export async function IklanDashboard({ sp, owner, kelola = true }: { sp: SP; own
                 <div className="absolute -top-1 h-4 w-0.5 bg-foreground" style={{ left: `${Math.min((impas / 8) * 100, 100)}%` }} title="impas" />
               </div>
               <Spark hari={d.hari} impas={impas} warna={KANAL[k].warna} />
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-12">
-                <span className="text-muted-foreground">Biaya</span><b className="text-right tabular-nums">{jt(t.biaya)}</b>
-                <span className="text-muted-foreground">Omzet</span><b className="text-right tabular-nums">{jt(t.omzet)}</b>
-                <span className="text-muted-foreground">Order</span><b className="text-right tabular-nums">{Math.round(t.order)}</b>
-                <span className="text-muted-foreground">Laba</span><b className={`text-right tabular-nums ${pf >= 0 ? "text-emerald-600" : "text-red-600"}`}>{jt(pf)}</b>
+              <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1 text-12">
+                <span /><span className="text-right text-muted-foreground">{n} hari</span><span className="text-right text-muted-foreground">per hari</span>
+                <span className="text-muted-foreground">Biaya</span><b className="text-right tabular-nums">{jt(t.biaya)}</b><span className="text-right tabular-nums">{jt(t.biaya / n)}</span>
+                <span className="text-muted-foreground">Omzet</span><b className="text-right tabular-nums">{jt(t.omzet)}</b><span className="text-right tabular-nums">{jt(t.omzet / n)}</span>
+                <span className="text-muted-foreground">Order</span><b className="text-right tabular-nums">{Math.round(t.order)}</b><span className="text-right tabular-nums">{(t.order / n).toLocaleString("id-ID", { maximumFractionDigits: 1 })}</span>
+                <span className="text-muted-foreground">Laba</span><b className={`text-right tabular-nums ${pf >= 0 ? "text-emerald-600" : "text-red-600"}`}>{jt(pf)}</b><span className={`text-right tabular-nums ${pf >= 0 ? "text-emerald-600" : "text-red-600"}`}>{jt(pf / n)}</span>
               </div>
               {webInfo}
             </Link>
