@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 
 type Item = { name: string; qty: number; sku?: string | null };
 type Ch = "online" | "offline";
-type SP = { semua?: string; tanggal?: string; cabang?: string };
+type SP = { bayar?: string; semua?: string; tanggal?: string; cabang?: string };
 
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const ymd = (s?: string) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "");
@@ -43,11 +43,25 @@ async function indeksFoto() {
 } // ponytail: "tampilkan semua" dibatasi 500 baris; tambah paginasi kalau sering lewat
 
 /** Riwayat penjualan yang sudah disetujui: online & offline di kartu terpisah, 5 terbaru + tampilkan semua. */
+/** Filter metode bayar (offline): teks metode di nota tidak seragam → pola ILIKE per kelompok. */
+const METODE: Record<string, string[]> = {
+  Tunai: ["%tunai%", "%cash%"],
+  QRIS: ["%qris%"],
+  "QRIS BCA": ["%qris%bca%"],
+  "QRIS Mandiri": ["%qris%mandiri%"],
+  "QRIS BRI": ["%qris%bri%"],
+  Debit: ["%debit%"],
+  Transfer: ["%transfer%"],
+  "Kartu kredit": ["cc %", "%kredit%"],
+  Website: ["%web%"],
+};
+
 export default async function RiwayatPenjualanPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requireOnlineSales();
   const sp = await searchParams;
   const tanggal = ymd(sp.tanggal);
   const cabang = sp.cabang ?? "";
+  const bayar = sp.bayar && METODE[sp.bayar] ? sp.bayar : "";
   const semua: Ch | null = sp.semua === "online" || sp.semua === "offline" ? sp.semua : null;
 
   // Filter tanggal = hari disetujui (WIB).
@@ -55,10 +69,16 @@ export default async function RiwayatPenjualanPage({ searchParams }: { searchPar
   const approvedAt = { not: null, ...(day ? { gte: day, lt: new Date(day.getTime() + 86400_000) } : {}) };
 
   const branches = await prisma.branch.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
+  // ponytail: ambil id nota offline yang cocok lalu IN — cukup untuk ribuan nota; pindah ke kolom metode kalau lambat
+  const idBayar = bayar
+    ? (
+        await prisma.$queryRaw<{ id: string }[]>`select r.id from "SalesReport" r where r.channel = 'offline' and r."approvedAt" is not null and jsonb_typeof(r.payments::jsonb) = 'array' and exists (select 1 from jsonb_array_elements(r.payments::jsonb) p where trim(p->>'method') ilike any(${METODE[bayar]}))`
+      ).map((r) => r.id)
+    : null;
 
   const load = (ch: Ch) =>
     prisma.salesReport.findMany({
-      where: { channel: ch, approvedAt, ...(ch === "offline" && cabang ? { branchId: cabang } : {}) },
+      where: { channel: ch, approvedAt, ...(ch === "offline" && cabang ? { branchId: cabang } : {}), ...(ch === "offline" && idBayar ? { id: { in: idBayar } } : {}) },
       orderBy: { approvedAt: "desc" },
       take: semua === ch ? ALL_CAP : semua ? 0 : 5,
       select: { id: true, soldAt: true, customer: true, branchName: true, grandTotal: true, items: true, approvedAt: true, approvedById: true, notaNo: true, salesman: true, salesUserId: true, employee: true, payments: true, productPhotoKeys: true },
@@ -86,7 +106,7 @@ export default async function RiwayatPenjualanPage({ searchParams }: { searchPar
   const sales = (r: (typeof online)[number]) => r.salesman || (r.salesUserId && nameOf.get(r.salesUserId)) || r.employee || "-";
 
   const qs = (extra: Record<string, string>) => {
-    const p = new URLSearchParams({ ...(tanggal && { tanggal }), ...(cabang && { cabang }), ...extra });
+    const p = new URLSearchParams({ ...(tanggal && { tanggal }), ...(cabang && { cabang }), ...(bayar && { bayar }), ...extra });
     const s = p.toString();
     return s ? `?${s}` : "?";
   };
@@ -182,10 +202,21 @@ export default async function RiwayatPenjualanPage({ searchParams }: { searchPar
             ))}
           </select>
         </label>
+        <label className="flex flex-col gap-1 text-12 text-muted-foreground">
+          Metode bayar (offline)
+          <select name="bayar" defaultValue={bayar} className="h-9 rounded-md border bg-card px-2 text-14">
+            <option value="">Semua metode</option>
+            {Object.keys(METODE).map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </label>
         <SubmitButton polos type="submit" className="h-9 rounded-md border bg-card px-3 text-14 font-medium">
           Terapkan
         </SubmitButton>
-        {(tanggal || cabang) && (
+        {(tanggal || cabang || bayar) && (
           <Link href={semua ? `?semua=${semua}` : "?"} className="h-9 px-2 text-14 leading-9 text-muted-foreground">
             Reset
           </Link>
