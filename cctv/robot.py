@@ -96,7 +96,8 @@ def kirim(body):
 async def login(page):
     """Tunggu sampai daftar perangkat muncul. Selama belum login: kirim screenshot (QR) ke Hub tiap 10 detik."""
     for i in range(360):  # ~1 jam
-        if await page.get_by_text("All Devices").count():
+        # Sudah login = tab "Share" ada (daftar rumah bisa masih tertutup).
+        if await page.get_by_text("Share", exact=True).count():
             return True
         if i == 2 and os.environ.get("BARDI_PASSWORD"):
             try:
@@ -116,6 +117,9 @@ async def buka(page):
     await page.wait_for_timeout(5000)
     if not await login(page):
         raise RuntimeError("belum login 1 jam")
+    if not await page.get_by_text(GRUP).count():
+        await page.get_by_text("My Home").first.click()  # buka daftar rumah
+        await page.wait_for_timeout(2000)
     await page.get_by_text(GRUP).first.click()
     await page.wait_for_timeout(1500)
     # ponytail: urutan dobel-klik = urutan kotak grid (slot 1..4), dipakai untuk memetakan <video> ke nama kamera.
