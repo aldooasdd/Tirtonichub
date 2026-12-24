@@ -50,9 +50,15 @@ const METODE: [string, RegExp][] = [
   ["QRIS BRI", /qris.*bri/i],
   ["QRIS lain", /qris(?!.*(bca|mandiri|bri))/i],
   ["Debit", /debit/i],
-  ["Transfer", /transfer/i],
-  ["Kartu kredit", /\bcc\b|kredit/i],
+  ["Transfer", /transfer|echannel/i],
+  ["Kartu kredit", /\bcc\b|kredit|credit/i],
+  ["PayLater", /paylater/i],
+  ["E-wallet", /shopeepay|gopay|wallet|ovo|dana\b/i],
+  // online: marketplace
+  ["Shopee", /shopee/i],
+  ["Tokopedia", /tokopedia|tokped|tiktok/i],
   ["Website", /web/i],
+  ["Blibli", /blibli/i],
 ];
 
 export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/finance/penjualan" }: { notas: NotaRow[]; tgl: string; readOnly?: boolean; basePath?: string }) {
