@@ -120,12 +120,19 @@ async def buka(page, kamera):
     if not await page.get_by_text(GRUP).count():
         await page.get_by_text("My Home").first.click()  # buka daftar rumah
         await page.wait_for_timeout(2000)
-    await page.get_by_text(GRUP).first.click()
-    await page.wait_for_timeout(1500)
+    if not await page.get_by_text(kamera[0], exact=True).count():  # grup belum terbuka (klik lagi = menutup)
+        await page.get_by_text(GRUP).first.click()
+        await page.wait_for_timeout(1500)
     for k in kamera:
-        el = page.get_by_text(k, exact=True).first
-        await el.scroll_into_view_if_needed()
-        await el.dblclick()
+        for coba in range(3):  # daftar bisa digambar ulang → elemen lepas; ambil ulang
+            try:
+                el = page.get_by_text(k, exact=True).first
+                await el.scroll_into_view_if_needed(timeout=5000)
+                await el.dblclick(timeout=5000)
+                break
+            except Exception as e:
+                print("klik", k, "gagal:", str(e)[:80], flush=True)
+                await page.wait_for_timeout(1500)
         await page.wait_for_timeout(3000)
     await page.wait_for_timeout(8000)
 
