@@ -140,6 +140,13 @@ AMBIL = """() => [...document.querySelectorAll('video')].map(v => {
 
 
 async def jalan():
+    # Kunci profil Chrome dari kontainer lama (hostname beda) bikin Chrome menggantung → hapus dulu.
+    for f in ("SingletonLock", "SingletonCookie", "SingletonSocket"):
+        try:
+            os.remove(f"/data/profile/{f}")
+        except FileNotFoundError:
+            pass
+    print("buka Chrome", flush=True)
     async with async_playwright() as p:
         ctx = await p.chromium.launch_persistent_context("/data/profile", channel="chrome", headless=False, viewport={"width": 1600, "height": 1000}, args=["--autoplay-policy=no-user-gesture-required", "--no-sandbox"])
         page = ctx.pages[0] if ctx.pages else await ctx.new_page()
