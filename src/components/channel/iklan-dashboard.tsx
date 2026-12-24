@@ -55,7 +55,7 @@ function Spark({ hari, impas, warna }: { hari: Hari[]; impas: number; warna: str
 
 /** Dashboard Iklan gabungan (baca + saran). Data platform di-cache 10 menit. */
 export async function IklanDashboard({ sp, owner, kelola = true }: { sp: SP; owner: boolean; kelola?: boolean }) {
-  const n = sp.per === "7" ? 7 : 30;
+  const n = sp.per === "1" ? 1 : sp.per === "7" ? 7 : 30;
   const tab = TABS.some((t) => t.key === sp.t) ? sp.t! : "act";
   const filt = URUT.includes(sp.k as Kanal) ? (sp.k as Kanal) : null;
   const q = (o: Partial<SP>) => {
@@ -100,9 +100,9 @@ export async function IklanDashboard({ sp, owner, kelola = true }: { sp: SP; own
         </div>
         <div className="flex flex-wrap items-center gap-2 text-14">
           <div className="inline-flex rounded-md border p-0.5">
-            {[7, 30].map((d) => (
+            {[1, 7, 30].map((d) => (
               <Link key={d} href={q({ per: String(d) })} className={`rounded px-3 py-1 font-medium ${n === d ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
-                {d} hari
+                {d === 1 ? "Hari ini" : `${d} hari`}
               </Link>
             ))}
           </div>
@@ -448,8 +448,8 @@ function TrenAlokasi({ K, ok, n, m, filt, hapusFilter }: { K: Record<Kanal, Data
     perTgl.set(d.date, { biaya: v.biaya + d.biaya, omzet: v.omzet + d.omzet });
   }
   const hari = [...perTgl.entries()].sort(([a], [b]) => a.localeCompare(b));
-  const grup = n === 7 ? hari.map(([d, v]) => ({ label: d.slice(8) + "/" + d.slice(5, 7), ...v })) : [];
-  if (n !== 7)
+  const grup = n <= 7 ? hari.map(([d, v]) => ({ label: d.slice(8) + "/" + d.slice(5, 7), ...v })) : [];
+  if (n > 7)
     for (let i = 0; i < hari.length; i += 7) {
       const c = hari.slice(i, i + 7);
       grup.push({ label: `${c[0][0].slice(8)}/${c[0][0].slice(5, 7)}`, biaya: c.reduce((s, [, v]) => s + v.biaya, 0), omzet: c.reduce((s, [, v]) => s + v.omzet, 0) });
