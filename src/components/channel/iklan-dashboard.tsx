@@ -25,6 +25,7 @@ const BAR: Record<Sinyal, string> = { up: "bg-emerald-500", hold: "bg-sky-500", 
 const nowDate = () => new Date();
 const jt = (n: number) => {
   const a = Math.abs(n);
+  if (a < 500) return "Rp0";
   const s = a >= 1e6 ? `${(a / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt` : `${Math.round(a / 1e3).toLocaleString("id-ID")} rb`;
   return `${n < 0 ? "−" : ""}Rp${s}`;
 };
@@ -182,8 +183,8 @@ export async function IklanDashboard({ sp, owner, kelola = true }: { sp: SP; own
           );
           const head = (
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 font-semibold"><i className="size-2.5 rounded-full" style={{ background: KANAL[k].warna }} />{KANAL[k].nama}</span>
-              {d.ok && <Chip s={s} />}
+              <span className="flex min-w-0 items-center gap-2 font-semibold"><i className="size-2.5 shrink-0 rounded-full" style={{ background: KANAL[k].warna }} /><span className="truncate" title={KANAL[k].nama}>{KANAL[k].nama}</span></span>
+              {d.ok && s && <span className="shrink-0"><Chip s={s} /></span>}
             </div>
           );
           if (!d.ok)
@@ -193,6 +194,14 @@ export async function IklanDashboard({ sp, owner, kelola = true }: { sp: SP; own
                 <p className="text-muted-foreground">{d.error}</p>
                 {d.sambungGoogle && <a href="/api/google-ads/login" className="inline-flex h-9 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground">Sambungkan Google</a>}
                 {d.sambungTiktok && <a href="/api/tiktok-ads/login" className="inline-flex h-9 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground">Sambungkan TikTok</a>}
+                {webInfo}
+              </div>
+            );
+          if (!t.biaya && !t.omzet)
+            return (
+              <div key={k} className="space-y-3 rounded-lg border bg-card p-4 text-14">
+                {head}
+                <p className="text-muted-foreground">Tersambung. Belum ada iklan berjalan di {n} hari ini.</p>
                 {webInfo}
               </div>
             );
