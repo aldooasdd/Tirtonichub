@@ -24,6 +24,7 @@ import {
   Warehouse,
   Megaphone,
   Handshake,
+  Cctv,
   Undo2,
   Star,
   AlertCircle,
@@ -106,6 +107,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         ...(role === "BOSS" ? [{ label: "Keamanan Chat", href: "/admin/keamanan-chat", icon: ShieldAlert }] : []),
         { label: "Hak Akses Peran", href: "/admin/peran", icon: ShieldAlert },
         { label: "Afiliator", href: "/admin/afiliator", icon: Handshake },
+        { label: "Kinerja CCTV (simulasi)", href: "/admin/cctv", icon: Cctv },
         { label: "Aset", href: "/admin/aset", icon: Wrench },
       ],
     });
