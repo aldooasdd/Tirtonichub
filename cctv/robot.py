@@ -5,7 +5,7 @@ import asyncio, base64, json, os, re, time, urllib.request
 from datetime import datetime, timezone
 from io import BytesIO
 
-from PIL import Image
+from PIL import Image, ImageDraw
 from playwright.async_api import async_playwright
 from ultralytics import YOLO
 
@@ -16,7 +16,73 @@ GRUP = os.environ.get("CCTV_GRUP") or "Tirtonic"
 JEDA = float(os.environ.get("CCTV_JEDA") or "2")  # detik antar ambil gambar
 URL = "https://ipc.bardi.co.id/playback"
 
-model = YOLO("yolov8n.pt")
+model = YOLO("yolov8n.pt")  # orang (0) + HP (67)
+pose = {k: YOLO("yolov8n-pose.pt") for k in KAMERA}  # 1 model per kamera: pelacak (track id) terpisah
+HP_MENIT = float(os.environ.get("CCTV_HP_MENIT") or "5")
+JEDA_PUTUS = 30  # detik tanpa terlihat pegang HP sebelum kejadian dianggap selesai
+
+
+def pegang_hp(box, kp, kc, phones):
+    """HP terdeteksi di dalam kotak orang, ATAU kedua pergelangan tangan berdekatan di depan badan (pose lihat HP)."""
+    x1, y1, x2, y2 = box
+    mx, my = (x2 - x1) * 0.1, (y2 - y1) * 0.1
+    if any(x1 - mx <= (a + c) / 2 <= x2 + mx and y1 - my <= (b + d) / 2 <= y2 + my for a, b, c, d in phones):
+        return True
+    # ponytail: aturan pose sederhana (keypoint COCO: 5/6 bahu, 9/10 pergelangan, 11/12 pinggul); ganti model terlatih kalau sudah ada contoh berlabel.
+    if min(kc[5], kc[6], kc[9], kc[10], kc[11], kc[12]) < 0.5:
+        return False
+    bahu, pinggul = (kp[5][1] + kp[6][1]) / 2, (kp[11][1] + kp[12][1]) / 2
+    dekat = abs(kp[9][0] - kp[10][0]) + abs(kp[9][1] - kp[10][1]) < 0.25 * (y2 - y1)
+    return dekat and min(bahu, pinggul) <= (kp[9][1] + kp[10][1]) / 2 <= max(bahu, pinggul)
+
+
+def duduk(kp, kc):
+    """Paha mendatar: lutut hampir sejajar pinggul (dibanding panjang badan)."""
+    if min(kc[5], kc[6], kc[11], kc[12], kc[13], kc[14]) < 0.5:
+        return False
+    bahu, pinggul, lutut = (kp[5][1] + kp[6][1]) / 2, (kp[11][1] + kp[12][1]) / 2, (kp[13][1] + kp[14][1]) / 2
+    return abs(lutut - pinggul) < 0.35 * abs(pinggul - bahu)
+
+
+def tandai(img, box):
+    im = img.copy()
+    ImageDraw.Draw(im).rectangle(box, outline=(255, 40, 40), width=3)
+    buf = BytesIO()
+    im.save(buf, "JPEG", quality=75)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+S = {}  # (kamera, track id) → kejadian berjalan
+
+
+def cek_hp(k, img, det, t):
+    phones = [b.tolist() for b, c in zip(det.boxes.xyxy, det.boxes.cls) if int(c) == 67]
+    r = pose[k].track(img, persist=True, conf=0.4, verbose=False)[0]
+    if r.boxes is None or r.boxes.id is None or r.keypoints is None:
+        return
+    for box, tid, kp, kc in zip(r.boxes.xyxy.tolist(), r.boxes.id.int().tolist(), r.keypoints.xy.tolist(), r.keypoints.conf.tolist()):
+        if not pegang_hp(box, kp, kc, phones):
+            continue
+        e = S.setdefault((k, tid), {"id": f"{k}-{tid}-{int(t)}", "mulai": t, "akhir": t, "n": 0, "duduk": 0, "foto": [], "kirim": False})
+        e["akhir"], e["n"], e["duduk"] = t, e["n"] + 1, e["duduk"] + duduk(kp, kc)
+        dur = t - e["mulai"]
+        batas = HP_MENIT * 60
+        if (len(e["foto"]) == 0) or (len(e["foto"]) == 1 and dur >= batas / 2) or (len(e["foto"]) == 2 and dur >= batas):
+            e["foto"].append(tandai(img, box))
+        if not e["kirim"] and dur >= batas:
+            e["kirim"] = True
+            lapor_hp(k, e, e["foto"])
+    for key in [x for x, e in S.items() if x[0] == k and t - e["akhir"] > JEDA_PUTUS]:
+        e = S.pop(key)
+        if e["kirim"]:
+            lapor_hp(k, e, None)  # perbarui durasi akhir
+
+
+def lapor_hp(k, e, foto):
+    item = {"id": e["id"], "kamera": k, "mulai": datetime.fromtimestamp(e["mulai"], timezone.utc).isoformat(), "detik": e["akhir"] - e["mulai"], "duduk": e["duduk"] > e["n"] / 2}
+    if foto:
+        item["foto"] = foto
+    kirim({"status": {"login": True}, "kejadian": [item]})
 
 
 def kirim(body):
@@ -96,8 +162,10 @@ async def jalan():
                 print("video beku, muat ulang", flush=True)
                 break
             if imgs:
-                for k, r in zip(nama, model(imgs, classes=[0], conf=0.35, verbose=False)):
-                    hitung.setdefault(k, []).append(len(r.boxes))
+                t = time.time()
+                for k, img, r in zip(nama, imgs, model(imgs, classes=[0, 67], conf=0.3, verbose=False)):
+                    hitung.setdefault(k, []).append(sum(1 for c in r.boxes.cls if int(c) == 0))
+                    cek_hp(k, img, r, t)
             await asyncio.sleep(JEDA)
         await ctx.close()
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kunciFoto, perJam } from "./cctv";
+import { cabangKamera, kunciFoto, perJam } from "./cctv";
 
 test("ringkasan per jam WIB: kamera dalam dijumlah per menit lalu dirata-rata", () => {
   const at = (h: number, m: number) => new Date(Date.UTC(2026, 11, 24, h - 7, m));
@@ -12,4 +12,10 @@ test("ringkasan per jam WIB: kamera dalam dijumlah per menit lalu dirata-rata", 
   ]);
   assert.deepEqual(r, [{ jam: 10, dalam: 2, depan: 4 }]);
   assert.equal(kunciFoto("TRT JOG - Store 2"), "cctv/trt-jog-store-2.jpg");
+});
+
+test("cabang dari nama kamera", () => {
+  assert.equal(cabangKamera("TRT - JOG Depan 1"), "Jogja");
+  assert.equal(cabangKamera("TRT SOC - Store 3"), "Solo");
+  assert.equal(cabangKamera("TRT SMG - 2"), "Semarang");
 });

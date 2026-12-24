@@ -20,3 +20,6 @@ export function perJam(rows: { kamera: string; at: Date; maks: number; rata: num
   const avg = (m: Map<number, number>) => (m.size ? [...m.values()].reduce((a, b) => a + b, 0) / m.size : 0);
   return [...jam.entries()].sort((a, b) => a[0] - b[0]).map(([j, g]) => ({ jam: j, dalam: avg(g.menit), depan: avg(g.depan) }));
 }
+
+/** Cabang dari nama kamera Bardi: "TRT JOG - …" → Jogja, SOC → Solo, SMG → Semarang. */
+export const cabangKamera = (k: string) => (/\bJOG\b/i.test(k) ? "Jogja" : /\bSOC\b/i.test(k) ? "Solo" : /\bSMG\b/i.test(k) ? "Semarang" : "Lain");

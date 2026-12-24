@@ -4,6 +4,7 @@ import { JAM, TOKO, simulasi, type Toko } from "@/lib/cctv-simulasi";
 import { prisma } from "@/server/db";
 import { kameraDepan, kunciFoto, perJam, type StatusCctv } from "@/lib/cctv";
 import { MuatUlang } from "@/components/admin/muat-ulang";
+import { tandaiKejadian } from "@/server/actions/cctv";
 
 const WARNA = { tunggu: "bg-amber-500/15 text-amber-700 dark:text-amber-400", kasir: "bg-red-500/15 text-red-700 dark:text-red-400", ramai: "bg-sky-500/15 text-sky-700 dark:text-sky-400" };
 const awalHariWIB = () => new Date(new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) + "T00:00:00+07:00");
@@ -73,6 +74,55 @@ async function DataJogja() {
   );
 }
 
+const fileUrl = (k: string) => `/api/file?key=${encodeURIComponent(k)}`;
+const jamWIB = (d: Date) => d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** Rekap pegang HP ≥ 5 menit per cabang (7 hari terakhir), cek manual Benar/Bukan. */
+async function RekapHp({ toko }: { toko: Toko }) {
+  const list = await prisma.cctvKejadian.findMany({ where: { cabang: toko }, orderBy: { mulai: "desc" }, take: 100 });
+  const belum = list.filter((k) => !k.status).length;
+  return (
+    <section className="space-y-3 rounded-lg border bg-card p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-16 font-semibold">Pegang HP 5 menit atau lebih · {toko}</h2>
+        <span className="text-12 text-muted-foreground">{list.length} kejadian · {belum} belum dicek · belum dibedakan staf/pelanggan</span>
+      </div>
+      {list.length === 0 ? (
+        <p className="py-6 text-center text-14 text-muted-foreground">Belum ada kejadian.</p>
+      ) : (
+        <ul className="divide-y">
+          {list.map((k) => (
+            <li key={k.id} className="space-y-2 py-3 text-14">
+              <div className="flex flex-wrap items-center gap-2">
+                <b className="tabular-nums">{jamWIB(k.mulai)}</b>
+                <span className="text-muted-foreground">{k.kamera}</span>
+                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-12 font-semibold text-amber-700 dark:text-amber-400">{Math.round(k.detik / 60)} menit{k.duduk ? " · duduk" : ""}</span>
+                {k.status ? (
+                  <span className="text-12 text-muted-foreground">{k.status === "BENAR" ? "Benar main HP" : "Bukan / kerja"} · {k.dicekOleh}</span>
+                ) : (
+                  <form action={tandaiKejadian} className="ml-auto flex gap-2">
+                    <input type="hidden" name="id" value={k.id} />
+                    <button name="status" value="BENAR" className="h-8 rounded-md border border-red-500/40 px-3 text-12 font-medium text-red-600">Benar main HP</button>
+                    <button name="status" value="BUKAN" className="h-8 rounded-md border px-3 text-12 font-medium">Bukan / kerja</button>
+                  </form>
+                )}
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {k.fotoKeys.map((f, i) => (
+                  <a key={f} href={fileUrl(f)} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- screenshot kejadian dari S3 */}
+                    <img src={fileUrl(f)} alt={`Screenshot ${["awal", "tengah", "menit ke-5"][i] ?? i + 1}`} loading="lazy" className="aspect-video w-full rounded-md border object-cover" />
+                  </a>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 const hariIni = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10); // tanggal WIB
 const LABEL = { tunggu: "Belum disapa", kasir: "Kasir kosong", ramai: "Kurang staf" };
 
@@ -102,6 +152,7 @@ export default async function CctvSimulasiPage({ searchParams }: { searchParams:
       </div>
 
       {toko === "Jogja" && <DataJogja />}
+      <RekapHp toko={toko} />
 
       <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-14">
         <b>Simulasi.</b> Semua angka di bawah ini data contoh, belum dari kamera. Nama staf disamarkan.

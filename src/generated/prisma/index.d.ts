@@ -661,6 +661,11 @@ export type ProdukAccurate = $Result.DefaultSelection<Prisma.$ProdukAccuratePayl
  * CCTV (uji Jogja): jumlah orang terdeteksi per kamera per menit, dikirim robot `cctv` (portal Bardi + YOLO).
  */
 export type CctvMenit = $Result.DefaultSelection<Prisma.$CctvMenitPayload>
+/**
+ * Model CctvKejadian
+ * CCTV: kejadian "pegang HP ≥ 5 menit" (opsional duduk) per orang terlacak, + 3 screenshot. Dicek manual Benar/Bukan.
+ */
+export type CctvKejadian = $Result.DefaultSelection<Prisma.$CctvKejadianPayload>
 
 /**
  * Enums
@@ -2176,6 +2181,16 @@ export class PrismaClient<
     * ```
     */
   get cctvMenit(): Prisma.CctvMenitDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.cctvKejadian`: Exposes CRUD operations for the **CctvKejadian** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CctvKejadians
+    * const cctvKejadians = await prisma.cctvKejadian.findMany()
+    * ```
+    */
+  get cctvKejadian(): Prisma.CctvKejadianDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2743,7 +2758,8 @@ export namespace Prisma {
     Klaim: 'Klaim',
     PackingReport: 'PackingReport',
     ProdukAccurate: 'ProdukAccurate',
-    CctvMenit: 'CctvMenit'
+    CctvMenit: 'CctvMenit',
+    CctvKejadian: 'CctvKejadian'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2762,7 +2778,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate" | "cctvMenit"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate" | "cctvMenit" | "cctvKejadian"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -12164,6 +12180,80 @@ export namespace Prisma {
           }
         }
       }
+      CctvKejadian: {
+        payload: Prisma.$CctvKejadianPayload<ExtArgs>
+        fields: Prisma.CctvKejadianFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CctvKejadianFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CctvKejadianFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>
+          }
+          findFirst: {
+            args: Prisma.CctvKejadianFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CctvKejadianFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>
+          }
+          findMany: {
+            args: Prisma.CctvKejadianFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>[]
+          }
+          create: {
+            args: Prisma.CctvKejadianCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>
+          }
+          createMany: {
+            args: Prisma.CctvKejadianCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CctvKejadianCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>[]
+          }
+          delete: {
+            args: Prisma.CctvKejadianDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>
+          }
+          update: {
+            args: Prisma.CctvKejadianUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>
+          }
+          deleteMany: {
+            args: Prisma.CctvKejadianDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CctvKejadianUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CctvKejadianUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>[]
+          }
+          upsert: {
+            args: Prisma.CctvKejadianUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CctvKejadianPayload>
+          }
+          aggregate: {
+            args: Prisma.CctvKejadianAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCctvKejadian>
+          }
+          groupBy: {
+            args: Prisma.CctvKejadianGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CctvKejadianGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CctvKejadianCountArgs<ExtArgs>
+            result: $Utils.Optional<CctvKejadianCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -12387,6 +12477,7 @@ export namespace Prisma {
     packingReport?: PackingReportOmit
     produkAccurate?: ProdukAccurateOmit
     cctvMenit?: CctvMenitOmit
+    cctvKejadian?: CctvKejadianOmit
   }
 
   /* Types for Logging */
@@ -153173,6 +153264,1096 @@ export namespace Prisma {
 
 
   /**
+   * Model CctvKejadian
+   */
+
+  export type AggregateCctvKejadian = {
+    _count: CctvKejadianCountAggregateOutputType | null
+    _avg: CctvKejadianAvgAggregateOutputType | null
+    _sum: CctvKejadianSumAggregateOutputType | null
+    _min: CctvKejadianMinAggregateOutputType | null
+    _max: CctvKejadianMaxAggregateOutputType | null
+  }
+
+  export type CctvKejadianAvgAggregateOutputType = {
+    detik: number | null
+  }
+
+  export type CctvKejadianSumAggregateOutputType = {
+    detik: number | null
+  }
+
+  export type CctvKejadianMinAggregateOutputType = {
+    id: string | null
+    cabang: string | null
+    kamera: string | null
+    mulai: Date | null
+    detik: number | null
+    duduk: boolean | null
+    status: string | null
+    dicekOleh: string | null
+    createdAt: Date | null
+  }
+
+  export type CctvKejadianMaxAggregateOutputType = {
+    id: string | null
+    cabang: string | null
+    kamera: string | null
+    mulai: Date | null
+    detik: number | null
+    duduk: boolean | null
+    status: string | null
+    dicekOleh: string | null
+    createdAt: Date | null
+  }
+
+  export type CctvKejadianCountAggregateOutputType = {
+    id: number
+    cabang: number
+    kamera: number
+    mulai: number
+    detik: number
+    duduk: number
+    fotoKeys: number
+    status: number
+    dicekOleh: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type CctvKejadianAvgAggregateInputType = {
+    detik?: true
+  }
+
+  export type CctvKejadianSumAggregateInputType = {
+    detik?: true
+  }
+
+  export type CctvKejadianMinAggregateInputType = {
+    id?: true
+    cabang?: true
+    kamera?: true
+    mulai?: true
+    detik?: true
+    duduk?: true
+    status?: true
+    dicekOleh?: true
+    createdAt?: true
+  }
+
+  export type CctvKejadianMaxAggregateInputType = {
+    id?: true
+    cabang?: true
+    kamera?: true
+    mulai?: true
+    detik?: true
+    duduk?: true
+    status?: true
+    dicekOleh?: true
+    createdAt?: true
+  }
+
+  export type CctvKejadianCountAggregateInputType = {
+    id?: true
+    cabang?: true
+    kamera?: true
+    mulai?: true
+    detik?: true
+    duduk?: true
+    fotoKeys?: true
+    status?: true
+    dicekOleh?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type CctvKejadianAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CctvKejadian to aggregate.
+     */
+    where?: CctvKejadianWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CctvKejadians to fetch.
+     */
+    orderBy?: CctvKejadianOrderByWithRelationInput | CctvKejadianOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CctvKejadianWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CctvKejadians from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CctvKejadians.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CctvKejadians
+    **/
+    _count?: true | CctvKejadianCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CctvKejadianAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CctvKejadianSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CctvKejadianMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CctvKejadianMaxAggregateInputType
+  }
+
+  export type GetCctvKejadianAggregateType<T extends CctvKejadianAggregateArgs> = {
+        [P in keyof T & keyof AggregateCctvKejadian]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCctvKejadian[P]>
+      : GetScalarType<T[P], AggregateCctvKejadian[P]>
+  }
+
+
+
+
+  export type CctvKejadianGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CctvKejadianWhereInput
+    orderBy?: CctvKejadianOrderByWithAggregationInput | CctvKejadianOrderByWithAggregationInput[]
+    by: CctvKejadianScalarFieldEnum[] | CctvKejadianScalarFieldEnum
+    having?: CctvKejadianScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CctvKejadianCountAggregateInputType | true
+    _avg?: CctvKejadianAvgAggregateInputType
+    _sum?: CctvKejadianSumAggregateInputType
+    _min?: CctvKejadianMinAggregateInputType
+    _max?: CctvKejadianMaxAggregateInputType
+  }
+
+  export type CctvKejadianGroupByOutputType = {
+    id: string
+    cabang: string
+    kamera: string
+    mulai: Date
+    detik: number
+    duduk: boolean
+    fotoKeys: string[]
+    status: string | null
+    dicekOleh: string | null
+    createdAt: Date
+    _count: CctvKejadianCountAggregateOutputType | null
+    _avg: CctvKejadianAvgAggregateOutputType | null
+    _sum: CctvKejadianSumAggregateOutputType | null
+    _min: CctvKejadianMinAggregateOutputType | null
+    _max: CctvKejadianMaxAggregateOutputType | null
+  }
+
+  type GetCctvKejadianGroupByPayload<T extends CctvKejadianGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CctvKejadianGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CctvKejadianGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CctvKejadianGroupByOutputType[P]>
+            : GetScalarType<T[P], CctvKejadianGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CctvKejadianSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cabang?: boolean
+    kamera?: boolean
+    mulai?: boolean
+    detik?: boolean
+    duduk?: boolean
+    fotoKeys?: boolean
+    status?: boolean
+    dicekOleh?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["cctvKejadian"]>
+
+  export type CctvKejadianSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cabang?: boolean
+    kamera?: boolean
+    mulai?: boolean
+    detik?: boolean
+    duduk?: boolean
+    fotoKeys?: boolean
+    status?: boolean
+    dicekOleh?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["cctvKejadian"]>
+
+  export type CctvKejadianSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cabang?: boolean
+    kamera?: boolean
+    mulai?: boolean
+    detik?: boolean
+    duduk?: boolean
+    fotoKeys?: boolean
+    status?: boolean
+    dicekOleh?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["cctvKejadian"]>
+
+  export type CctvKejadianSelectScalar = {
+    id?: boolean
+    cabang?: boolean
+    kamera?: boolean
+    mulai?: boolean
+    detik?: boolean
+    duduk?: boolean
+    fotoKeys?: boolean
+    status?: boolean
+    dicekOleh?: boolean
+    createdAt?: boolean
+  }
+
+  export type CctvKejadianOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "cabang" | "kamera" | "mulai" | "detik" | "duduk" | "fotoKeys" | "status" | "dicekOleh" | "createdAt", ExtArgs["result"]["cctvKejadian"]>
+
+  export type $CctvKejadianPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CctvKejadian"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      cabang: string
+      kamera: string
+      mulai: Date
+      detik: number
+      duduk: boolean
+      fotoKeys: string[]
+      status: string | null
+      dicekOleh: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["cctvKejadian"]>
+    composites: {}
+  }
+
+  type CctvKejadianGetPayload<S extends boolean | null | undefined | CctvKejadianDefaultArgs> = $Result.GetResult<Prisma.$CctvKejadianPayload, S>
+
+  type CctvKejadianCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CctvKejadianFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CctvKejadianCountAggregateInputType | true
+    }
+
+  export interface CctvKejadianDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CctvKejadian'], meta: { name: 'CctvKejadian' } }
+    /**
+     * Find zero or one CctvKejadian that matches the filter.
+     * @param {CctvKejadianFindUniqueArgs} args - Arguments to find a CctvKejadian
+     * @example
+     * // Get one CctvKejadian
+     * const cctvKejadian = await prisma.cctvKejadian.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CctvKejadianFindUniqueArgs>(args: SelectSubset<T, CctvKejadianFindUniqueArgs<ExtArgs>>): Prisma__CctvKejadianClient<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CctvKejadian that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CctvKejadianFindUniqueOrThrowArgs} args - Arguments to find a CctvKejadian
+     * @example
+     * // Get one CctvKejadian
+     * const cctvKejadian = await prisma.cctvKejadian.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CctvKejadianFindUniqueOrThrowArgs>(args: SelectSubset<T, CctvKejadianFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CctvKejadianClient<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CctvKejadian that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CctvKejadianFindFirstArgs} args - Arguments to find a CctvKejadian
+     * @example
+     * // Get one CctvKejadian
+     * const cctvKejadian = await prisma.cctvKejadian.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CctvKejadianFindFirstArgs>(args?: SelectSubset<T, CctvKejadianFindFirstArgs<ExtArgs>>): Prisma__CctvKejadianClient<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CctvKejadian that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CctvKejadianFindFirstOrThrowArgs} args - Arguments to find a CctvKejadian
+     * @example
+     * // Get one CctvKejadian
+     * const cctvKejadian = await prisma.cctvKejadian.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CctvKejadianFindFirstOrThrowArgs>(args?: SelectSubset<T, CctvKejadianFindFirstOrThrowArgs<ExtArgs>>): Prisma__CctvKejadianClient<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CctvKejadians that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CctvKejadianFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CctvKejadians
+     * const cctvKejadians = await prisma.cctvKejadian.findMany()
+     * 
+     * // Get first 10 CctvKejadians
+     * const cctvKejadians = await prisma.cctvKejadian.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const cctvKejadianWithIdOnly = await prisma.cctvKejadian.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CctvKejadianFindManyArgs>(args?: SelectSubset<T, CctvKejadianFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CctvKejadian.
+     * @param {CctvKejadianCreateArgs} args - Arguments to create a CctvKejadian.
+     * @example
+     * // Create one CctvKejadian
+     * const CctvKejadian = await prisma.cctvKejadian.create({
+     *   data: {
+     *     // ... data to create a CctvKejadian
+     *   }
+     * })
+     * 
+     */
+    create<T extends CctvKejadianCreateArgs>(args: SelectSubset<T, CctvKejadianCreateArgs<ExtArgs>>): Prisma__CctvKejadianClient<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CctvKejadians.
+     * @param {CctvKejadianCreateManyArgs} args - Arguments to create many CctvKejadians.
+     * @example
+     * // Create many CctvKejadians
+     * const cctvKejadian = await prisma.cctvKejadian.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CctvKejadianCreateManyArgs>(args?: SelectSubset<T, CctvKejadianCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CctvKejadians and returns the data saved in the database.
+     * @param {CctvKejadianCreateManyAndReturnArgs} args - Arguments to create many CctvKejadians.
+     * @example
+     * // Create many CctvKejadians
+     * const cctvKejadian = await prisma.cctvKejadian.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CctvKejadians and only return the `id`
+     * const cctvKejadianWithIdOnly = await prisma.cctvKejadian.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CctvKejadianCreateManyAndReturnArgs>(args?: SelectSubset<T, CctvKejadianCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CctvKejadian.
+     * @param {CctvKejadianDeleteArgs} args - Arguments to delete one CctvKejadian.
+     * @example
+     * // Delete one CctvKejadian
+     * const CctvKejadian = await prisma.cctvKejadian.delete({
+     *   where: {
+     *     // ... filter to delete one CctvKejadian
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CctvKejadianDeleteArgs>(args: SelectSubset<T, CctvKejadianDeleteArgs<ExtArgs>>): Prisma__CctvKejadianClient<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CctvKejadian.
+     * @param {CctvKejadianUpdateArgs} args - Arguments to update one CctvKejadian.
+     * @example
+     * // Update one CctvKejadian
+     * const cctvKejadian = await prisma.cctvKejadian.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CctvKejadianUpdateArgs>(args: SelectSubset<T, CctvKejadianUpdateArgs<ExtArgs>>): Prisma__CctvKejadianClient<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CctvKejadians.
+     * @param {CctvKejadianDeleteManyArgs} args - Arguments to filter CctvKejadians to delete.
+     * @example
+     * // Delete a few CctvKejadians
+     * const { count } = await prisma.cctvKejadian.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CctvKejadianDeleteManyArgs>(args?: SelectSubset<T, CctvKejadianDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CctvKejadians.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CctvKejadianUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CctvKejadians
+     * const cctvKejadian = await prisma.cctvKejadian.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CctvKejadianUpdateManyArgs>(args: SelectSubset<T, CctvKejadianUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CctvKejadians and returns the data updated in the database.
+     * @param {CctvKejadianUpdateManyAndReturnArgs} args - Arguments to update many CctvKejadians.
+     * @example
+     * // Update many CctvKejadians
+     * const cctvKejadian = await prisma.cctvKejadian.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CctvKejadians and only return the `id`
+     * const cctvKejadianWithIdOnly = await prisma.cctvKejadian.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CctvKejadianUpdateManyAndReturnArgs>(args: SelectSubset<T, CctvKejadianUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CctvKejadian.
+     * @param {CctvKejadianUpsertArgs} args - Arguments to update or create a CctvKejadian.
+     * @example
+     * // Update or create a CctvKejadian
+     * const cctvKejadian = await prisma.cctvKejadian.upsert({
+     *   create: {
+     *     // ... data to create a CctvKejadian
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CctvKejadian we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CctvKejadianUpsertArgs>(args: SelectSubset<T, CctvKejadianUpsertArgs<ExtArgs>>): Prisma__CctvKejadianClient<$Result.GetResult<Prisma.$CctvKejadianPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CctvKejadians.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CctvKejadianCountArgs} args - Arguments to filter CctvKejadians to count.
+     * @example
+     * // Count the number of CctvKejadians
+     * const count = await prisma.cctvKejadian.count({
+     *   where: {
+     *     // ... the filter for the CctvKejadians we want to count
+     *   }
+     * })
+    **/
+    count<T extends CctvKejadianCountArgs>(
+      args?: Subset<T, CctvKejadianCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CctvKejadianCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CctvKejadian.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CctvKejadianAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CctvKejadianAggregateArgs>(args: Subset<T, CctvKejadianAggregateArgs>): Prisma.PrismaPromise<GetCctvKejadianAggregateType<T>>
+
+    /**
+     * Group by CctvKejadian.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CctvKejadianGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CctvKejadianGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CctvKejadianGroupByArgs['orderBy'] }
+        : { orderBy?: CctvKejadianGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CctvKejadianGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCctvKejadianGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CctvKejadian model
+   */
+  readonly fields: CctvKejadianFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CctvKejadian.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CctvKejadianClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CctvKejadian model
+   */
+  interface CctvKejadianFieldRefs {
+    readonly id: FieldRef<"CctvKejadian", 'String'>
+    readonly cabang: FieldRef<"CctvKejadian", 'String'>
+    readonly kamera: FieldRef<"CctvKejadian", 'String'>
+    readonly mulai: FieldRef<"CctvKejadian", 'DateTime'>
+    readonly detik: FieldRef<"CctvKejadian", 'Int'>
+    readonly duduk: FieldRef<"CctvKejadian", 'Boolean'>
+    readonly fotoKeys: FieldRef<"CctvKejadian", 'String[]'>
+    readonly status: FieldRef<"CctvKejadian", 'String'>
+    readonly dicekOleh: FieldRef<"CctvKejadian", 'String'>
+    readonly createdAt: FieldRef<"CctvKejadian", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CctvKejadian findUnique
+   */
+  export type CctvKejadianFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * Filter, which CctvKejadian to fetch.
+     */
+    where: CctvKejadianWhereUniqueInput
+  }
+
+  /**
+   * CctvKejadian findUniqueOrThrow
+   */
+  export type CctvKejadianFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * Filter, which CctvKejadian to fetch.
+     */
+    where: CctvKejadianWhereUniqueInput
+  }
+
+  /**
+   * CctvKejadian findFirst
+   */
+  export type CctvKejadianFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * Filter, which CctvKejadian to fetch.
+     */
+    where?: CctvKejadianWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CctvKejadians to fetch.
+     */
+    orderBy?: CctvKejadianOrderByWithRelationInput | CctvKejadianOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CctvKejadians.
+     */
+    cursor?: CctvKejadianWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CctvKejadians from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CctvKejadians.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CctvKejadians.
+     */
+    distinct?: CctvKejadianScalarFieldEnum | CctvKejadianScalarFieldEnum[]
+  }
+
+  /**
+   * CctvKejadian findFirstOrThrow
+   */
+  export type CctvKejadianFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * Filter, which CctvKejadian to fetch.
+     */
+    where?: CctvKejadianWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CctvKejadians to fetch.
+     */
+    orderBy?: CctvKejadianOrderByWithRelationInput | CctvKejadianOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CctvKejadians.
+     */
+    cursor?: CctvKejadianWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CctvKejadians from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CctvKejadians.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CctvKejadians.
+     */
+    distinct?: CctvKejadianScalarFieldEnum | CctvKejadianScalarFieldEnum[]
+  }
+
+  /**
+   * CctvKejadian findMany
+   */
+  export type CctvKejadianFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * Filter, which CctvKejadians to fetch.
+     */
+    where?: CctvKejadianWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CctvKejadians to fetch.
+     */
+    orderBy?: CctvKejadianOrderByWithRelationInput | CctvKejadianOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CctvKejadians.
+     */
+    cursor?: CctvKejadianWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CctvKejadians from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CctvKejadians.
+     */
+    skip?: number
+    distinct?: CctvKejadianScalarFieldEnum | CctvKejadianScalarFieldEnum[]
+  }
+
+  /**
+   * CctvKejadian create
+   */
+  export type CctvKejadianCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * The data needed to create a CctvKejadian.
+     */
+    data: XOR<CctvKejadianCreateInput, CctvKejadianUncheckedCreateInput>
+  }
+
+  /**
+   * CctvKejadian createMany
+   */
+  export type CctvKejadianCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CctvKejadians.
+     */
+    data: CctvKejadianCreateManyInput | CctvKejadianCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CctvKejadian createManyAndReturn
+   */
+  export type CctvKejadianCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * The data used to create many CctvKejadians.
+     */
+    data: CctvKejadianCreateManyInput | CctvKejadianCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CctvKejadian update
+   */
+  export type CctvKejadianUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * The data needed to update a CctvKejadian.
+     */
+    data: XOR<CctvKejadianUpdateInput, CctvKejadianUncheckedUpdateInput>
+    /**
+     * Choose, which CctvKejadian to update.
+     */
+    where: CctvKejadianWhereUniqueInput
+  }
+
+  /**
+   * CctvKejadian updateMany
+   */
+  export type CctvKejadianUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CctvKejadians.
+     */
+    data: XOR<CctvKejadianUpdateManyMutationInput, CctvKejadianUncheckedUpdateManyInput>
+    /**
+     * Filter which CctvKejadians to update
+     */
+    where?: CctvKejadianWhereInput
+    /**
+     * Limit how many CctvKejadians to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CctvKejadian updateManyAndReturn
+   */
+  export type CctvKejadianUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * The data used to update CctvKejadians.
+     */
+    data: XOR<CctvKejadianUpdateManyMutationInput, CctvKejadianUncheckedUpdateManyInput>
+    /**
+     * Filter which CctvKejadians to update
+     */
+    where?: CctvKejadianWhereInput
+    /**
+     * Limit how many CctvKejadians to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CctvKejadian upsert
+   */
+  export type CctvKejadianUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * The filter to search for the CctvKejadian to update in case it exists.
+     */
+    where: CctvKejadianWhereUniqueInput
+    /**
+     * In case the CctvKejadian found by the `where` argument doesn't exist, create a new CctvKejadian with this data.
+     */
+    create: XOR<CctvKejadianCreateInput, CctvKejadianUncheckedCreateInput>
+    /**
+     * In case the CctvKejadian was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CctvKejadianUpdateInput, CctvKejadianUncheckedUpdateInput>
+  }
+
+  /**
+   * CctvKejadian delete
+   */
+  export type CctvKejadianDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+    /**
+     * Filter which CctvKejadian to delete.
+     */
+    where: CctvKejadianWhereUniqueInput
+  }
+
+  /**
+   * CctvKejadian deleteMany
+   */
+  export type CctvKejadianDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CctvKejadians to delete
+     */
+    where?: CctvKejadianWhereInput
+    /**
+     * Limit how many CctvKejadians to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CctvKejadian without action
+   */
+  export type CctvKejadianDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CctvKejadian
+     */
+    select?: CctvKejadianSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CctvKejadian
+     */
+    omit?: CctvKejadianOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -155102,6 +156283,22 @@ export namespace Prisma {
   };
 
   export type CctvMenitScalarFieldEnum = (typeof CctvMenitScalarFieldEnum)[keyof typeof CctvMenitScalarFieldEnum]
+
+
+  export const CctvKejadianScalarFieldEnum: {
+    id: 'id',
+    cabang: 'cabang',
+    kamera: 'kamera',
+    mulai: 'mulai',
+    detik: 'detik',
+    duduk: 'duduk',
+    fotoKeys: 'fotoKeys',
+    status: 'status',
+    dicekOleh: 'dicekOleh',
+    createdAt: 'createdAt'
+  };
+
+  export type CctvKejadianScalarFieldEnum = (typeof CctvKejadianScalarFieldEnum)[keyof typeof CctvKejadianScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -165014,6 +166211,85 @@ export namespace Prisma {
     at?: DateTimeWithAggregatesFilter<"CctvMenit"> | Date | string
     maks?: IntWithAggregatesFilter<"CctvMenit"> | number
     rata?: FloatWithAggregatesFilter<"CctvMenit"> | number
+  }
+
+  export type CctvKejadianWhereInput = {
+    AND?: CctvKejadianWhereInput | CctvKejadianWhereInput[]
+    OR?: CctvKejadianWhereInput[]
+    NOT?: CctvKejadianWhereInput | CctvKejadianWhereInput[]
+    id?: StringFilter<"CctvKejadian"> | string
+    cabang?: StringFilter<"CctvKejadian"> | string
+    kamera?: StringFilter<"CctvKejadian"> | string
+    mulai?: DateTimeFilter<"CctvKejadian"> | Date | string
+    detik?: IntFilter<"CctvKejadian"> | number
+    duduk?: BoolFilter<"CctvKejadian"> | boolean
+    fotoKeys?: StringNullableListFilter<"CctvKejadian">
+    status?: StringNullableFilter<"CctvKejadian"> | string | null
+    dicekOleh?: StringNullableFilter<"CctvKejadian"> | string | null
+    createdAt?: DateTimeFilter<"CctvKejadian"> | Date | string
+  }
+
+  export type CctvKejadianOrderByWithRelationInput = {
+    id?: SortOrder
+    cabang?: SortOrder
+    kamera?: SortOrder
+    mulai?: SortOrder
+    detik?: SortOrder
+    duduk?: SortOrder
+    fotoKeys?: SortOrder
+    status?: SortOrderInput | SortOrder
+    dicekOleh?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CctvKejadianWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CctvKejadianWhereInput | CctvKejadianWhereInput[]
+    OR?: CctvKejadianWhereInput[]
+    NOT?: CctvKejadianWhereInput | CctvKejadianWhereInput[]
+    cabang?: StringFilter<"CctvKejadian"> | string
+    kamera?: StringFilter<"CctvKejadian"> | string
+    mulai?: DateTimeFilter<"CctvKejadian"> | Date | string
+    detik?: IntFilter<"CctvKejadian"> | number
+    duduk?: BoolFilter<"CctvKejadian"> | boolean
+    fotoKeys?: StringNullableListFilter<"CctvKejadian">
+    status?: StringNullableFilter<"CctvKejadian"> | string | null
+    dicekOleh?: StringNullableFilter<"CctvKejadian"> | string | null
+    createdAt?: DateTimeFilter<"CctvKejadian"> | Date | string
+  }, "id">
+
+  export type CctvKejadianOrderByWithAggregationInput = {
+    id?: SortOrder
+    cabang?: SortOrder
+    kamera?: SortOrder
+    mulai?: SortOrder
+    detik?: SortOrder
+    duduk?: SortOrder
+    fotoKeys?: SortOrder
+    status?: SortOrderInput | SortOrder
+    dicekOleh?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: CctvKejadianCountOrderByAggregateInput
+    _avg?: CctvKejadianAvgOrderByAggregateInput
+    _max?: CctvKejadianMaxOrderByAggregateInput
+    _min?: CctvKejadianMinOrderByAggregateInput
+    _sum?: CctvKejadianSumOrderByAggregateInput
+  }
+
+  export type CctvKejadianScalarWhereWithAggregatesInput = {
+    AND?: CctvKejadianScalarWhereWithAggregatesInput | CctvKejadianScalarWhereWithAggregatesInput[]
+    OR?: CctvKejadianScalarWhereWithAggregatesInput[]
+    NOT?: CctvKejadianScalarWhereWithAggregatesInput | CctvKejadianScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CctvKejadian"> | string
+    cabang?: StringWithAggregatesFilter<"CctvKejadian"> | string
+    kamera?: StringWithAggregatesFilter<"CctvKejadian"> | string
+    mulai?: DateTimeWithAggregatesFilter<"CctvKejadian"> | Date | string
+    detik?: IntWithAggregatesFilter<"CctvKejadian"> | number
+    duduk?: BoolWithAggregatesFilter<"CctvKejadian"> | boolean
+    fotoKeys?: StringNullableListFilter<"CctvKejadian">
+    status?: StringNullableWithAggregatesFilter<"CctvKejadian"> | string | null
+    dicekOleh?: StringNullableWithAggregatesFilter<"CctvKejadian"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"CctvKejadian"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -175922,6 +177198,97 @@ export namespace Prisma {
     rata?: FloatFieldUpdateOperationsInput | number
   }
 
+  export type CctvKejadianCreateInput = {
+    id: string
+    cabang: string
+    kamera: string
+    mulai: Date | string
+    detik: number
+    duduk?: boolean
+    fotoKeys?: CctvKejadianCreatefotoKeysInput | string[]
+    status?: string | null
+    dicekOleh?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CctvKejadianUncheckedCreateInput = {
+    id: string
+    cabang: string
+    kamera: string
+    mulai: Date | string
+    detik: number
+    duduk?: boolean
+    fotoKeys?: CctvKejadianCreatefotoKeysInput | string[]
+    status?: string | null
+    dicekOleh?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CctvKejadianUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cabang?: StringFieldUpdateOperationsInput | string
+    kamera?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    detik?: IntFieldUpdateOperationsInput | number
+    duduk?: BoolFieldUpdateOperationsInput | boolean
+    fotoKeys?: CctvKejadianUpdatefotoKeysInput | string[]
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    dicekOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CctvKejadianUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cabang?: StringFieldUpdateOperationsInput | string
+    kamera?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    detik?: IntFieldUpdateOperationsInput | number
+    duduk?: BoolFieldUpdateOperationsInput | boolean
+    fotoKeys?: CctvKejadianUpdatefotoKeysInput | string[]
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    dicekOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CctvKejadianCreateManyInput = {
+    id: string
+    cabang: string
+    kamera: string
+    mulai: Date | string
+    detik: number
+    duduk?: boolean
+    fotoKeys?: CctvKejadianCreatefotoKeysInput | string[]
+    status?: string | null
+    dicekOleh?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CctvKejadianUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cabang?: StringFieldUpdateOperationsInput | string
+    kamera?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    detik?: IntFieldUpdateOperationsInput | number
+    duduk?: BoolFieldUpdateOperationsInput | boolean
+    fotoKeys?: CctvKejadianUpdatefotoKeysInput | string[]
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    dicekOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CctvKejadianUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cabang?: StringFieldUpdateOperationsInput | string
+    kamera?: StringFieldUpdateOperationsInput | string
+    mulai?: DateTimeFieldUpdateOperationsInput | Date | string
+    detik?: IntFieldUpdateOperationsInput | number
+    duduk?: BoolFieldUpdateOperationsInput | boolean
+    fotoKeys?: CctvKejadianUpdatefotoKeysInput | string[]
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    dicekOleh?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -182215,6 +183582,51 @@ export namespace Prisma {
     rata?: SortOrder
   }
 
+  export type CctvKejadianCountOrderByAggregateInput = {
+    id?: SortOrder
+    cabang?: SortOrder
+    kamera?: SortOrder
+    mulai?: SortOrder
+    detik?: SortOrder
+    duduk?: SortOrder
+    fotoKeys?: SortOrder
+    status?: SortOrder
+    dicekOleh?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CctvKejadianAvgOrderByAggregateInput = {
+    detik?: SortOrder
+  }
+
+  export type CctvKejadianMaxOrderByAggregateInput = {
+    id?: SortOrder
+    cabang?: SortOrder
+    kamera?: SortOrder
+    mulai?: SortOrder
+    detik?: SortOrder
+    duduk?: SortOrder
+    status?: SortOrder
+    dicekOleh?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CctvKejadianMinOrderByAggregateInput = {
+    id?: SortOrder
+    cabang?: SortOrder
+    kamera?: SortOrder
+    mulai?: SortOrder
+    detik?: SortOrder
+    duduk?: SortOrder
+    status?: SortOrder
+    dicekOleh?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CctvKejadianSumOrderByAggregateInput = {
+    detik?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -185137,6 +186549,15 @@ export namespace Prisma {
   }
 
   export type PackingReportUpdatephotoKeysInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type CctvKejadianCreatefotoKeysInput = {
+    set: string[]
+  }
+
+  export type CctvKejadianUpdatefotoKeysInput = {
     set?: string[]
     push?: string | string[]
   }
