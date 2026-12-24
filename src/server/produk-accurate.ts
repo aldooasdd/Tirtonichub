@@ -50,6 +50,19 @@ export async function statusSinkron(): Promise<StatusSinkron | null> {
 const simpanStatus = (v: StatusSinkron) =>
   prisma.akSetting.upsert({ where: { key: KUNCI }, create: { key: KUNCI, value: JSON.stringify(v) }, update: { value: JSON.stringify(v) } });
 
+// ponytail: barang yang dihapus user di Hub (sudah tidak ada) = daftar id di AkSetting; sinkron tetap jalan, halaman & Pasangkan Tag menyembunyikannya.
+const KUNCI_HAPUS = "produk-accurate:hapus";
+export async function idDihapus(): Promise<number[]> {
+  const s = await prisma.akSetting.findUnique({ where: { key: KUNCI_HAPUS } });
+  return s ? (JSON.parse(s.value) as number[]) : [];
+}
+export async function setDihapus(ids: number[], hapus: boolean): Promise<void> {
+  const now = new Set(await idDihapus());
+  for (const id of ids) if (hapus) now.add(id); else now.delete(id);
+  const value = JSON.stringify([...now]);
+  await prisma.akSetting.upsert({ where: { key: KUNCI_HAPUS }, create: { key: KUNCI_HAPUS, value }, update: { value } });
+}
+
 let jalan = false;
 
 /** Sinkron penuh. ~70 halaman barang + 3 gudang × ~70 halaman stok, lalu unduh foto yang baru/berganti saja. */

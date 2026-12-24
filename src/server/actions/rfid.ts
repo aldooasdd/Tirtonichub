@@ -50,7 +50,8 @@ async function namaSku(skus: string[]) {
 }
 /** Produk Accurate (sinkron API) per barcode huruf kecil → nama + foto. Kosong sebelum sinkron pertama → pakai snapshot JSON. */
 async function accPerUpc(): Promise<Map<string, { name: string; foto: string | null }>> {
-  const rows = await prisma.produkAccurate.findMany({ where: { aktif: true, upc: { not: null } }, select: { upc: true, name: true, fotoKey: true } });
+  const { idDihapus } = await import("@/server/produk-accurate");
+  const rows = await prisma.produkAccurate.findMany({ where: { aktif: true, upc: { not: null }, id: { notIn: await idDihapus() } }, select: { upc: true, name: true, fotoKey: true } });
   return new Map(rows.map((r) => [r.upc!.toLowerCase(), { name: r.name, foto: r.fotoKey ? `/api/file?key=${encodeURIComponent(r.fotoKey)}` : null }]));
 }
 const label = (nama: Map<string, string>, sku: string) => nama.get(sku.trim().toLowerCase()) ?? `SKU ${sku} (tidak ada di Produk Master)`;

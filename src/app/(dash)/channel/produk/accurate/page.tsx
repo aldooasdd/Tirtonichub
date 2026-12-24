@@ -5,36 +5,38 @@ import { requireMenu } from "@/server/auth/akses";
 import { fmtWIB } from "@/lib/datetime";
 import { kataCari } from "@/lib/accurate-nama";
 import { skuAcc } from "@/lib/produk-accurate";
-import { statusSinkron } from "@/server/produk-accurate";
-import { mulaiSinkronAccurate } from "@/server/actions/produk-accurate";
+import { idDihapus, statusSinkron } from "@/server/produk-accurate";
+import { hapusProdukAccurate, mulaiSinkronAccurate } from "@/server/actions/produk-accurate";
+import { PilihHapus } from "@/components/channel/produk-accurate";
 
-const PER_PAGE = 60;
 const GUDANG = ["Gudang Jogja", "Gudang Solo", "Gudang Semarang"];
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
-type SP = { q?: string; f?: string; page?: string };
+type SP = { q?: string; f?: string };
 
 /** Produk Accurate: semua barang aktif di Accurate Online (nama, barcode, harga, stok per gudang, foto). */
 export default async function ProdukAccuratePage({ searchParams }: { searchParams: Promise<SP> }) {
   await requireMenu("produk-accurate", "view");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
+  const hapus = await idDihapus();
+  const dihapus = sp.f === "dihapus";
+  const tampil = { aktif: true, id: { notIn: hapus } };
   const where: Prisma.ProdukAccurateWhereInput = {
     aktif: true,
+    id: dihapus ? { in: hapus } : { notIn: hapus },
     AND: kataCari(q).map((w) => ({ OR: [{ name: { contains: w, mode: "insensitive" as const } }, { upc: { contains: w, mode: "insensitive" as const } }, { no: { contains: w, mode: "insensitive" as const } }] })),
     ...(sp.f === "tanpa-barcode" ? { upc: null } : sp.f === "tanpa-foto" ? { fotoAcc: null } : {}),
   };
-  const [total, semua, tanpaBarcode, tanpaFoto, status] = await Promise.all([
-    prisma.produkAccurate.count({ where }),
-    prisma.produkAccurate.count({ where: { aktif: true } }),
-    prisma.produkAccurate.count({ where: { aktif: true, upc: null } }),
-    prisma.produkAccurate.count({ where: { aktif: true, fotoAcc: null } }),
+  // ponytail: semua baris sekaligus (permintaan user, ±7 ribu, foto lazy); kembalikan halaman kalau terasa berat.
+  const [rows, semua, tanpaBarcode, tanpaFoto, status] = await Promise.all([
+    prisma.produkAccurate.findMany({ where, orderBy: { name: "asc" } }),
+    prisma.produkAccurate.count({ where: tampil }),
+    prisma.produkAccurate.count({ where: { ...tampil, upc: null } }),
+    prisma.produkAccurate.count({ where: { ...tampil, fotoAcc: null } }),
     statusSinkron(),
   ]);
-  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
-  const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
-  const rows = await prisma.produkAccurate.findMany({ where, orderBy: { name: "asc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE });
   const qs = (o: Partial<SP>) => "?" + new URLSearchParams(Object.entries({ q, f: sp.f, ...o }).filter(([, v]) => v) as [string, string][]).toString();
-  const filter: [string, string, number][] = [["", "Semua", semua], ["tanpa-barcode", "Belum ada barcode", tanpaBarcode], ["tanpa-foto", "Tanpa foto", tanpaFoto]];
+  const filter: [string, string, number][] = [["", "Semua", semua], ["tanpa-barcode", "Belum ada barcode", tanpaBarcode], ["tanpa-foto", "Tanpa foto", tanpaFoto], ["dihapus", "Dihapus", hapus.length]];
 
   return (
     <div className="space-y-4">
@@ -54,7 +56,7 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
 
       <div className="flex flex-wrap gap-2">
         {filter.map(([f, label, n]) => (
-          <Link key={f} href={qs({ f, page: undefined })} className={`rounded-md border px-3 py-1.5 text-14 ${(sp.f ?? "") === f ? "border-primary text-primary" : ""}`}>
+          <Link key={f} href={qs({ f })} className={`rounded-md border px-3 py-1.5 text-14 ${(sp.f ?? "") === f ? "border-primary text-primary" : ""}`}>
             {label} <span className="tabular-nums text-muted-foreground">{n}</span>
           </Link>
         ))}
@@ -66,6 +68,14 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
         <button type="submit" className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground">Cari</button>
       </form>
 
+      {rows.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-14 text-muted-foreground">{rows.length} barang</span>
+          <PilihHapus form="pilih-acc" balik={dihapus} />
+        </div>
+      )}
+      <form id="pilih-acc" action={hapusProdukAccurate} className="hidden">{dihapus && <input type="hidden" name="balik" value="1" />}</form>
+
       {rows.length === 0 ? (
         <p className="rounded-lg border bg-card py-10 text-center text-muted-foreground">{semua ? "Tidak ada barang yang cocok." : "Belum ada data. Tekan Sinkron sekarang."}</p>
       ) : (
@@ -73,6 +83,7 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
           <table className="w-full text-14">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
+                <th className="w-10 p-3"><span className="sr-only">Pilih</span></th>
                 <th className="p-3">Barang</th>
                 <th className="p-3">SKU</th>
                 <th className="p-3 text-right">Harga</th>
@@ -86,6 +97,7 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
                 const lain = Object.entries(stok).filter(([g]) => !GUDANG.includes(g)).reduce((a, [, n]) => a + n, 0);
                 return (
                   <tr key={p.id} className="align-top">
+                    <td className="p-3"><input type="checkbox" name="id" value={p.id} form="pilih-acc" aria-label={`Pilih ${p.name}`} className="size-4" /></td>
                     <td className="p-3">
                       <span className="flex items-center gap-3">
                         {p.fotoKey ? (
@@ -114,15 +126,6 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
         </div>
       )}
 
-      {pages > 1 && (
-        <div className="flex items-center justify-between text-14">
-          <span className="text-muted-foreground">{total} barang · halaman {page} dari {pages}</span>
-          <span className="flex gap-2">
-            {page > 1 && <Link href={qs({ page: String(page - 1) })} className="rounded-md border px-3 py-1.5">Sebelumnya</Link>}
-            {page < pages && <Link href={qs({ page: String(page + 1) })} className="rounded-md border px-3 py-1.5">Berikutnya</Link>}
-          </span>
-        </div>
-      )}
     </div>
   );
 }
