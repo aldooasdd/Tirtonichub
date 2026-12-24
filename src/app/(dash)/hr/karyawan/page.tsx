@@ -33,6 +33,8 @@ export default async function KaryawanPage() {
       schedules={schedules.map((s) => ({ id: s.id, name: s.name }))}
       canAssignBossHr={isSuperRole(ctx.activeRole)}
       selfId={ctx.userId}
+      bolehLoginSebagai={isSuperRole(ctx.activeRole)}
+      activeRole={ctx.activeRole}
     />
   );
 }

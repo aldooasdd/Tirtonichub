@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/select";
 import { ROLE_PILIHAN, ROLE_LABELS, roleCls, type RoleCode } from "@/lib/roles";
 import { createEmployee, updateEmployee, setEmployeeActive, deleteEmployee } from "@/server/actions/employees";
+import { loginSebagai } from "@/server/actions/login-sebagai";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 type Row = {
@@ -56,12 +57,16 @@ export function KaryawanClient({
   schedules,
   canAssignBossHr,
   selfId,
+  bolehLoginSebagai = false,
+  activeRole,
 }: {
   users: Row[];
   branches: Ref[];
   schedules: Ref[];
   canAssignBossHr: boolean;
   selfId: string;
+  bolehLoginSebagai?: boolean;
+  activeRole?: RoleCode;
 }) {
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Row | null>(null);
@@ -88,6 +93,15 @@ export function KaryawanClient({
       const r = await setEmployeeActive(row.id, !row.isActive);
       if (!r.ok) alert(r.message);
       router.refresh();
+    });
+  }
+  // Tampilan saja; izin sebenarnya dicek ulang di server (loginSebagai).
+  const tampilLogin = (u: Row) => bolehLoginSebagai && u.id !== selfId && u.isActive && !(activeRole === "ADMIN" && u.roleCodes.includes("BOSS"));
+  function masukSebagai(row: Row) {
+    if (!confirm(`Masuk ke akun ${row.fullName}? Aktivitas dicatat. Kembali lewat tombol di atas layar.`)) return;
+    start(async () => {
+      const r = await loginSebagai(row.id);
+      if (r && !r.ok) alert(r.message);
     });
   }
   function hapus(row: Row) {
@@ -148,6 +162,11 @@ export function KaryawanClient({
               <Button variant="secondary" size="sm" className="flex-1" onClick={() => openEdit(u)}>
                 <Pencil className="h-4 w-4" /> Edit
               </Button>
+              {tampilLogin(u) && (
+                <SubmitButton loading={!!pending} variant="outline" size="sm" disabled={pending} onClick={() => masukSebagai(u)} title="Login sebagai">
+                  <LogIn className="h-4 w-4" />
+                </SubmitButton>
+              )}
               <SubmitButton loading={!!pending}
                 variant="outline"
                 size="sm"
@@ -216,6 +235,11 @@ export function KaryawanClient({
                     <Button variant="ghost" size="icon" onClick={() => openEdit(u)}>
                       <Pencil className="h-4 w-4" />
                     </Button>
+                    {tampilLogin(u) && (
+                      <SubmitButton loading={!!pending} variant="ghost" size="sm" disabled={pending} onClick={() => masukSebagai(u)}>
+                        <LogIn className="h-4 w-4" /> Login sebagai
+                      </SubmitButton>
+                    )}
                     <SubmitButton loading={!!pending}
                       variant="ghost"
                       size="sm"
