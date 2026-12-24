@@ -52,13 +52,7 @@ const METODE: [string, RegExp][] = [
   ["Debit", /debit/i],
   ["Transfer", /transfer|echannel/i],
   ["Kartu kredit", /\bcc\b|kredit|credit/i],
-  ["PayLater", /paylater/i],
-  ["E-wallet", /shopeepay|gopay|wallet|ovo|dana\b/i],
-  // online: marketplace
-  ["Shopee", /shopee/i],
-  ["Tokopedia", /tokopedia|tokped|tiktok/i],
   ["Website", /web/i],
-  ["Blibli", /blibli/i],
 ];
 
 export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/finance/penjualan" }: { notas: NotaRow[]; tgl: string; readOnly?: boolean; basePath?: string }) {
@@ -95,7 +89,7 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
     [notas],
   );
 
-  const reMetode = METODE.find(([k]) => k === metode)?.[1];
+  const reMetode = saluran === "Offline" ? METODE.find(([k]) => k === metode)?.[1] : undefined; // filter metode hanya Offline
   const metodeOpts = METODE.filter(([, re]) => notas.some((n) => n.saluran === saluran && re.test(n.metode ?? "")));
 
   const needle = q.trim().toLowerCase();
@@ -149,7 +143,7 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
             ))}
           </select>
         </div>
-        <div className="flex items-center gap-2">
+        {saluran === "Offline" && <div className="flex items-center gap-2">
           <label className="text-12 text-muted-foreground">Metode bayar</label>
           <select value={metode} onChange={(e) => setMetode(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14">
             <option value="">Semua</option>
@@ -157,7 +151,7 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
               <option key={k} value={k}>{k}</option>
             ))}
           </select>
-        </div>
+        </div>}
         <input
           type="search"
           value={q}
