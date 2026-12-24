@@ -84,8 +84,9 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
     });
   }
 
+  // Offline: cabang toko saja (Jogja, Solo, Semarang) — Office/Online bukan cabang penjualan.
   const cabangOpts = useMemo(
-    () => Array.from(new Set(notas.map((n) => n.branch).filter((b) => b && b !== "-"))).sort(),
+    () => Array.from(new Set(notas.filter((n) => n.saluran === "Offline").map((n) => n.branch).filter((b) => b && b !== "-" && !/office|online/i.test(b)))).sort(),
     [notas],
   );
 
@@ -98,7 +99,7 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
     [n.customer, n.branch, n.edit.notaNo, n.edit.salesman, ...n.items.map((it) => it.name)]
       .some((s) => (s ?? "").toLowerCase().includes(needle));
   const shown = notas.filter(
-    (n) => n.saluran === saluran && (!cabang || n.branch === cabang) && (!reMetode || reMetode.test(n.metode ?? "")) && match(n) && (!sembunyiDicek || !dicek[n.id]),
+    (n) => n.saluran === saluran && (saluran !== "Offline" || !cabang || n.branch === cabang) && (!reMetode || reMetode.test(n.metode ?? "")) && match(n) && (!sembunyiDicek || !dicek[n.id]),
   );
   const total = shown.reduce((s, n) => s + n.grandTotal, 0);
   const hariNotas = notas.filter((n) => n.saluran === saluran).length;
@@ -134,7 +135,7 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
           <label className="text-12 text-muted-foreground">Tanggal</label>
           <input type="date" value={tgl} onChange={(e) => e.target.value && router.push(`${basePath}?tgl=${e.target.value}`)} className="rounded-md border bg-card px-2 py-1 text-14" />
         </div>
-        <div className="flex items-center gap-2">
+        {saluran === "Offline" && <div className="flex items-center gap-2">
           <label className="text-12 text-muted-foreground">Cabang</label>
           <select value={cabang} onChange={(e) => setCabang(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14">
             <option value="">Semua</option>
@@ -142,7 +143,7 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
               <option key={b} value={b}>{b}</option>
             ))}
           </select>
-        </div>
+        </div>}
         {saluran === "Offline" && <div className="flex items-center gap-2">
           <label className="text-12 text-muted-foreground">Metode bayar</label>
           <select value={metode} onChange={(e) => setMetode(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14">
