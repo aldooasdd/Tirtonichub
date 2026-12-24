@@ -1638,6 +1638,19 @@ exports.Prisma.PackingReportScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.ProdukAccurateScalarFieldEnum = {
+  id: 'id',
+  no: 'no',
+  upc: 'upc',
+  name: 'name',
+  harga: 'harga',
+  stok: 'stok',
+  fotoAcc: 'fotoAcc',
+  fotoKey: 'fotoKey',
+  aktif: 'aktif',
+  syncedAt: 'syncedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1858,7 +1871,8 @@ exports.Prisma.ModelName = {
   GajiSlip: 'GajiSlip',
   Kasbon: 'Kasbon',
   Klaim: 'Klaim',
-  PackingReport: 'PackingReport'
+  PackingReport: 'PackingReport',
+  ProdukAccurate: 'ProdukAccurate'
 };
 
 /**

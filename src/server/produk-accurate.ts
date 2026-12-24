@@ -1,0 +1,114 @@
+// Produk Accurate: tarik semua barang (nama, barcode, harga, stok per gudang, foto) dari Accurate Online lewat API Token.
+// Env: ACCURATE_API_TOKEN + ACCURATE_SIGNATURE_SECRET (Area Developer → Aplikasi Tirtonichub → API Token).
+import { createHmac } from "node:crypto";
+import { prisma } from "@/server/db";
+import { putObject } from "@/server/storage";
+import { gabungAccurate, type ItemAcc, type Baris } from "@/lib/produk-accurate";
+
+const KUNCI = "produk-accurate:sinkron";
+// ponytail: host data usaha Tirtonic tetap (hasil api-token.do); baca ulang dari api-token.do kalau Accurate memindah DB.
+const HOST = process.env.ACCURATE_HOST ?? "https://iris.accurate.id";
+
+function header() {
+  const ts = String(Date.now());
+  return {
+    Authorization: `Bearer ${process.env.ACCURATE_API_TOKEN}`,
+    "X-Api-Timestamp": ts,
+    "X-Api-Signature": createHmac("sha256", process.env.ACCURATE_SIGNATURE_SECRET ?? "").update(ts).digest("base64"),
+  };
+}
+
+// ponytail: panggilan berurutan + jeda 150 ms = jauh di bawah batas Accurate (8/detik).
+const jeda = () => new Promise((r) => setTimeout(r, 150));
+async function api<T>(path: string): Promise<{ d: T; sp?: { pageCount: number } }> {
+  for (let coba = 1; ; coba++) {
+    await jeda();
+    const r = await fetch(`${HOST}/accurate/api${path}`, { headers: header() });
+    const j = await r.json().catch(() => null);
+    if (r.ok && j?.s) return j;
+    if (coba >= 3) throw new Error(`Accurate ${path.split("?")[0]}: ${r.status} ${JSON.stringify(j?.d ?? "").slice(0, 200)}`);
+    await new Promise((res) => setTimeout(res, 2000 * coba));
+  }
+}
+
+async function semuaHalaman<T>(path: string): Promise<T[]> {
+  const out: T[] = [];
+  for (let page = 1, total = 1; page <= total; page++) {
+    const j = await api<T[]>(`${path}&sp.pageSize=100&sp.page=${page}`);
+    out.push(...j.d);
+    total = j.sp?.pageCount ?? 1;
+  }
+  return out;
+}
+
+export type StatusSinkron = { at: string; jalan?: boolean; jumlah?: number; foto?: number; error?: string };
+
+export async function statusSinkron(): Promise<StatusSinkron | null> {
+  const s = await prisma.akSetting.findUnique({ where: { key: KUNCI } });
+  return s ? (JSON.parse(s.value) as StatusSinkron) : null;
+}
+const simpanStatus = (v: StatusSinkron) =>
+  prisma.akSetting.upsert({ where: { key: KUNCI }, create: { key: KUNCI, value: JSON.stringify(v) }, update: { value: JSON.stringify(v) } });
+
+let jalan = false;
+
+/** Sinkron penuh. ~70 halaman barang + 3 gudang × ~70 halaman stok, lalu unduh foto yang baru/berganti saja. */
+export async function sinkronProdukAccurate(): Promise<void> {
+  if (jalan || !process.env.ACCURATE_API_TOKEN || !process.env.ACCURATE_SIGNATURE_SECRET) return;
+  jalan = true;
+  const mulai = new Date().toISOString();
+  try {
+    await simpanStatus({ at: mulai, jalan: true });
+    const items = await semuaHalaman<ItemAcc>("/item/list.do?fields=id,no,name,upcNo,unitPrice,detailItemImage&filter.suspended=false");
+    const gudang = (await api<{ id: number; name: string; suspended: boolean }[]>("/warehouse/list.do?fields=id,name,suspended&sp.pageSize=100")).d.filter((g) => !g.suspended);
+    const stok: { gudang: string; id: number; quantity: number }[] = [];
+    for (const g of gudang) {
+      for (const s of await semuaHalaman<{ id: number; quantity: number }>(`/item/list-stock.do?warehouseId=${g.id}`)) if (s.quantity) stok.push({ gudang: g.name, id: s.id, quantity: s.quantity });
+    }
+    const baris = gabungAccurate(items, stok);
+
+    const lama = new Map((await prisma.produkAccurate.findMany({ select: { id: true, fotoAcc: true, fotoKey: true } })).map((p) => [p.id, p]));
+    const now = new Date();
+    // ponytail: tulis ulang semua baris per 200 dalam transaksi; cukup untuk ~7 ribu barang.
+    for (let i = 0; i < baris.length; i += 200) {
+      await prisma.$transaction(
+        baris.slice(i, i + 200).map((b) => {
+          const l = lama.get(b.id);
+          const data = { ...dataBaris(b), fotoKey: l && l.fotoAcc === b.fotoAcc ? l.fotoKey : null, aktif: true, syncedAt: now };
+          return prisma.produkAccurate.upsert({ where: { id: b.id }, create: { id: b.id, ...data }, update: data });
+        }),
+      );
+    }
+    await prisma.produkAccurate.updateMany({ where: { syncedAt: { lt: now } }, data: { aktif: false } }); // dinonaktifkan/dihapus di Accurate
+
+    // Foto: hanya yang belum punya salinan.
+    const perlu = await prisma.produkAccurate.findMany({ where: { aktif: true, fotoAcc: { not: null }, fotoKey: null }, select: { id: true, fotoAcc: true } });
+    let foto = 0;
+    for (const p of perlu) {
+      try {
+        await jeda();
+        const r = await fetch(HOST + p.fotoAcc!, { headers: header() });
+        if (!r.ok) continue;
+        const key = `produk-accurate/${p.id}-${p.fotoAcc!.split("/").pop()}`;
+        await putObject(key, Buffer.from(await r.arrayBuffer()), r.headers.get("content-type") ?? "image/jpeg");
+        await prisma.produkAccurate.update({ where: { id: p.id }, data: { fotoKey: key } });
+        foto++;
+      } catch { /* foto gagal → dicoba lagi sinkron berikutnya */ }
+    }
+    await simpanStatus({ at: new Date().toISOString(), jumlah: baris.length, foto });
+  } catch (e) {
+    console.error("[produk-accurate]", e);
+    await simpanStatus({ at: mulai, error: e instanceof Error ? e.message : String(e) }).catch(() => {});
+  } finally {
+    jalan = false;
+  }
+}
+
+const dataBaris = (b: Baris) => ({ no: b.no, upc: b.upc, name: b.name, harga: b.harga, stok: b.stok, fotoAcc: b.fotoAcc });
+
+/** Dipanggil tiap jam dari instrumentation: sinkron bila terakhir berhasil > 12 jam lalu. */
+export async function sinkronBilaPerlu(): Promise<void> {
+  const s = await statusSinkron().catch(() => null);
+  if (s && !s.error && !s.jalan && Date.now() - Date.parse(s.at) < 12 * 3600_000) return;
+  await sinkronProdukAccurate();
+}

@@ -651,6 +651,11 @@ export type Klaim = $Result.DefaultSelection<Prisma.$KlaimPayload>
  * Rekap foto packing dari Sales → dicrosscheck Order Specialist (centang per foto, tersimpan).
  */
 export type PackingReport = $Result.DefaultSelection<Prisma.$PackingReportPayload>
+/**
+ * Model ProdukAccurate
+ * Katalog barang langsung dari Accurate Online (API Token), disinkron tiap ~12 jam. Foto disalin ke S3.
+ */
+export type ProdukAccurate = $Result.DefaultSelection<Prisma.$ProdukAccuratePayload>
 
 /**
  * Enums
@@ -2146,6 +2151,16 @@ export class PrismaClient<
     * ```
     */
   get packingReport(): Prisma.PackingReportDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.produkAccurate`: Exposes CRUD operations for the **ProdukAccurate** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ProdukAccurates
+    * const produkAccurates = await prisma.produkAccurate.findMany()
+    * ```
+    */
+  get produkAccurate(): Prisma.ProdukAccurateDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2711,7 +2726,8 @@ export namespace Prisma {
     GajiSlip: 'GajiSlip',
     Kasbon: 'Kasbon',
     Klaim: 'Klaim',
-    PackingReport: 'PackingReport'
+    PackingReport: 'PackingReport',
+    ProdukAccurate: 'ProdukAccurate'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2730,7 +2746,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -11984,6 +12000,80 @@ export namespace Prisma {
           }
         }
       }
+      ProdukAccurate: {
+        payload: Prisma.$ProdukAccuratePayload<ExtArgs>
+        fields: Prisma.ProdukAccurateFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ProdukAccurateFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ProdukAccurateFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>
+          }
+          findFirst: {
+            args: Prisma.ProdukAccurateFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ProdukAccurateFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>
+          }
+          findMany: {
+            args: Prisma.ProdukAccurateFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>[]
+          }
+          create: {
+            args: Prisma.ProdukAccurateCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>
+          }
+          createMany: {
+            args: Prisma.ProdukAccurateCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ProdukAccurateCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>[]
+          }
+          delete: {
+            args: Prisma.ProdukAccurateDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>
+          }
+          update: {
+            args: Prisma.ProdukAccurateUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>
+          }
+          deleteMany: {
+            args: Prisma.ProdukAccurateDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ProdukAccurateUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ProdukAccurateUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>[]
+          }
+          upsert: {
+            args: Prisma.ProdukAccurateUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProdukAccuratePayload>
+          }
+          aggregate: {
+            args: Prisma.ProdukAccurateAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateProdukAccurate>
+          }
+          groupBy: {
+            args: Prisma.ProdukAccurateGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ProdukAccurateGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ProdukAccurateCountArgs<ExtArgs>
+            result: $Utils.Optional<ProdukAccurateCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -12205,6 +12295,7 @@ export namespace Prisma {
     kasbon?: KasbonOmit
     klaim?: KlaimOmit
     packingReport?: PackingReportOmit
+    produkAccurate?: ProdukAccurateOmit
   }
 
   /* Types for Logging */
@@ -150877,6 +150968,1100 @@ export namespace Prisma {
 
 
   /**
+   * Model ProdukAccurate
+   */
+
+  export type AggregateProdukAccurate = {
+    _count: ProdukAccurateCountAggregateOutputType | null
+    _avg: ProdukAccurateAvgAggregateOutputType | null
+    _sum: ProdukAccurateSumAggregateOutputType | null
+    _min: ProdukAccurateMinAggregateOutputType | null
+    _max: ProdukAccurateMaxAggregateOutputType | null
+  }
+
+  export type ProdukAccurateAvgAggregateOutputType = {
+    id: number | null
+    harga: number | null
+  }
+
+  export type ProdukAccurateSumAggregateOutputType = {
+    id: number | null
+    harga: number | null
+  }
+
+  export type ProdukAccurateMinAggregateOutputType = {
+    id: number | null
+    no: string | null
+    upc: string | null
+    name: string | null
+    harga: number | null
+    fotoAcc: string | null
+    fotoKey: string | null
+    aktif: boolean | null
+    syncedAt: Date | null
+  }
+
+  export type ProdukAccurateMaxAggregateOutputType = {
+    id: number | null
+    no: string | null
+    upc: string | null
+    name: string | null
+    harga: number | null
+    fotoAcc: string | null
+    fotoKey: string | null
+    aktif: boolean | null
+    syncedAt: Date | null
+  }
+
+  export type ProdukAccurateCountAggregateOutputType = {
+    id: number
+    no: number
+    upc: number
+    name: number
+    harga: number
+    stok: number
+    fotoAcc: number
+    fotoKey: number
+    aktif: number
+    syncedAt: number
+    _all: number
+  }
+
+
+  export type ProdukAccurateAvgAggregateInputType = {
+    id?: true
+    harga?: true
+  }
+
+  export type ProdukAccurateSumAggregateInputType = {
+    id?: true
+    harga?: true
+  }
+
+  export type ProdukAccurateMinAggregateInputType = {
+    id?: true
+    no?: true
+    upc?: true
+    name?: true
+    harga?: true
+    fotoAcc?: true
+    fotoKey?: true
+    aktif?: true
+    syncedAt?: true
+  }
+
+  export type ProdukAccurateMaxAggregateInputType = {
+    id?: true
+    no?: true
+    upc?: true
+    name?: true
+    harga?: true
+    fotoAcc?: true
+    fotoKey?: true
+    aktif?: true
+    syncedAt?: true
+  }
+
+  export type ProdukAccurateCountAggregateInputType = {
+    id?: true
+    no?: true
+    upc?: true
+    name?: true
+    harga?: true
+    stok?: true
+    fotoAcc?: true
+    fotoKey?: true
+    aktif?: true
+    syncedAt?: true
+    _all?: true
+  }
+
+  export type ProdukAccurateAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProdukAccurate to aggregate.
+     */
+    where?: ProdukAccurateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProdukAccurates to fetch.
+     */
+    orderBy?: ProdukAccurateOrderByWithRelationInput | ProdukAccurateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ProdukAccurateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProdukAccurates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProdukAccurates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ProdukAccurates
+    **/
+    _count?: true | ProdukAccurateCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ProdukAccurateAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ProdukAccurateSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ProdukAccurateMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ProdukAccurateMaxAggregateInputType
+  }
+
+  export type GetProdukAccurateAggregateType<T extends ProdukAccurateAggregateArgs> = {
+        [P in keyof T & keyof AggregateProdukAccurate]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateProdukAccurate[P]>
+      : GetScalarType<T[P], AggregateProdukAccurate[P]>
+  }
+
+
+
+
+  export type ProdukAccurateGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProdukAccurateWhereInput
+    orderBy?: ProdukAccurateOrderByWithAggregationInput | ProdukAccurateOrderByWithAggregationInput[]
+    by: ProdukAccurateScalarFieldEnum[] | ProdukAccurateScalarFieldEnum
+    having?: ProdukAccurateScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ProdukAccurateCountAggregateInputType | true
+    _avg?: ProdukAccurateAvgAggregateInputType
+    _sum?: ProdukAccurateSumAggregateInputType
+    _min?: ProdukAccurateMinAggregateInputType
+    _max?: ProdukAccurateMaxAggregateInputType
+  }
+
+  export type ProdukAccurateGroupByOutputType = {
+    id: number
+    no: string
+    upc: string | null
+    name: string
+    harga: number | null
+    stok: JsonValue
+    fotoAcc: string | null
+    fotoKey: string | null
+    aktif: boolean
+    syncedAt: Date
+    _count: ProdukAccurateCountAggregateOutputType | null
+    _avg: ProdukAccurateAvgAggregateOutputType | null
+    _sum: ProdukAccurateSumAggregateOutputType | null
+    _min: ProdukAccurateMinAggregateOutputType | null
+    _max: ProdukAccurateMaxAggregateOutputType | null
+  }
+
+  type GetProdukAccurateGroupByPayload<T extends ProdukAccurateGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ProdukAccurateGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ProdukAccurateGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ProdukAccurateGroupByOutputType[P]>
+            : GetScalarType<T[P], ProdukAccurateGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ProdukAccurateSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    upc?: boolean
+    name?: boolean
+    harga?: boolean
+    stok?: boolean
+    fotoAcc?: boolean
+    fotoKey?: boolean
+    aktif?: boolean
+    syncedAt?: boolean
+  }, ExtArgs["result"]["produkAccurate"]>
+
+  export type ProdukAccurateSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    upc?: boolean
+    name?: boolean
+    harga?: boolean
+    stok?: boolean
+    fotoAcc?: boolean
+    fotoKey?: boolean
+    aktif?: boolean
+    syncedAt?: boolean
+  }, ExtArgs["result"]["produkAccurate"]>
+
+  export type ProdukAccurateSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    no?: boolean
+    upc?: boolean
+    name?: boolean
+    harga?: boolean
+    stok?: boolean
+    fotoAcc?: boolean
+    fotoKey?: boolean
+    aktif?: boolean
+    syncedAt?: boolean
+  }, ExtArgs["result"]["produkAccurate"]>
+
+  export type ProdukAccurateSelectScalar = {
+    id?: boolean
+    no?: boolean
+    upc?: boolean
+    name?: boolean
+    harga?: boolean
+    stok?: boolean
+    fotoAcc?: boolean
+    fotoKey?: boolean
+    aktif?: boolean
+    syncedAt?: boolean
+  }
+
+  export type ProdukAccurateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "no" | "upc" | "name" | "harga" | "stok" | "fotoAcc" | "fotoKey" | "aktif" | "syncedAt", ExtArgs["result"]["produkAccurate"]>
+
+  export type $ProdukAccuratePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ProdukAccurate"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      no: string
+      upc: string | null
+      name: string
+      harga: number | null
+      stok: Prisma.JsonValue
+      fotoAcc: string | null
+      fotoKey: string | null
+      aktif: boolean
+      syncedAt: Date
+    }, ExtArgs["result"]["produkAccurate"]>
+    composites: {}
+  }
+
+  type ProdukAccurateGetPayload<S extends boolean | null | undefined | ProdukAccurateDefaultArgs> = $Result.GetResult<Prisma.$ProdukAccuratePayload, S>
+
+  type ProdukAccurateCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ProdukAccurateFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ProdukAccurateCountAggregateInputType | true
+    }
+
+  export interface ProdukAccurateDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ProdukAccurate'], meta: { name: 'ProdukAccurate' } }
+    /**
+     * Find zero or one ProdukAccurate that matches the filter.
+     * @param {ProdukAccurateFindUniqueArgs} args - Arguments to find a ProdukAccurate
+     * @example
+     * // Get one ProdukAccurate
+     * const produkAccurate = await prisma.produkAccurate.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ProdukAccurateFindUniqueArgs>(args: SelectSubset<T, ProdukAccurateFindUniqueArgs<ExtArgs>>): Prisma__ProdukAccurateClient<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ProdukAccurate that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ProdukAccurateFindUniqueOrThrowArgs} args - Arguments to find a ProdukAccurate
+     * @example
+     * // Get one ProdukAccurate
+     * const produkAccurate = await prisma.produkAccurate.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ProdukAccurateFindUniqueOrThrowArgs>(args: SelectSubset<T, ProdukAccurateFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProdukAccurateClient<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProdukAccurate that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProdukAccurateFindFirstArgs} args - Arguments to find a ProdukAccurate
+     * @example
+     * // Get one ProdukAccurate
+     * const produkAccurate = await prisma.produkAccurate.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ProdukAccurateFindFirstArgs>(args?: SelectSubset<T, ProdukAccurateFindFirstArgs<ExtArgs>>): Prisma__ProdukAccurateClient<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProdukAccurate that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProdukAccurateFindFirstOrThrowArgs} args - Arguments to find a ProdukAccurate
+     * @example
+     * // Get one ProdukAccurate
+     * const produkAccurate = await prisma.produkAccurate.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ProdukAccurateFindFirstOrThrowArgs>(args?: SelectSubset<T, ProdukAccurateFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProdukAccurateClient<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ProdukAccurates that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProdukAccurateFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ProdukAccurates
+     * const produkAccurates = await prisma.produkAccurate.findMany()
+     * 
+     * // Get first 10 ProdukAccurates
+     * const produkAccurates = await prisma.produkAccurate.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const produkAccurateWithIdOnly = await prisma.produkAccurate.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ProdukAccurateFindManyArgs>(args?: SelectSubset<T, ProdukAccurateFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ProdukAccurate.
+     * @param {ProdukAccurateCreateArgs} args - Arguments to create a ProdukAccurate.
+     * @example
+     * // Create one ProdukAccurate
+     * const ProdukAccurate = await prisma.produkAccurate.create({
+     *   data: {
+     *     // ... data to create a ProdukAccurate
+     *   }
+     * })
+     * 
+     */
+    create<T extends ProdukAccurateCreateArgs>(args: SelectSubset<T, ProdukAccurateCreateArgs<ExtArgs>>): Prisma__ProdukAccurateClient<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ProdukAccurates.
+     * @param {ProdukAccurateCreateManyArgs} args - Arguments to create many ProdukAccurates.
+     * @example
+     * // Create many ProdukAccurates
+     * const produkAccurate = await prisma.produkAccurate.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ProdukAccurateCreateManyArgs>(args?: SelectSubset<T, ProdukAccurateCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ProdukAccurates and returns the data saved in the database.
+     * @param {ProdukAccurateCreateManyAndReturnArgs} args - Arguments to create many ProdukAccurates.
+     * @example
+     * // Create many ProdukAccurates
+     * const produkAccurate = await prisma.produkAccurate.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ProdukAccurates and only return the `id`
+     * const produkAccurateWithIdOnly = await prisma.produkAccurate.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ProdukAccurateCreateManyAndReturnArgs>(args?: SelectSubset<T, ProdukAccurateCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ProdukAccurate.
+     * @param {ProdukAccurateDeleteArgs} args - Arguments to delete one ProdukAccurate.
+     * @example
+     * // Delete one ProdukAccurate
+     * const ProdukAccurate = await prisma.produkAccurate.delete({
+     *   where: {
+     *     // ... filter to delete one ProdukAccurate
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ProdukAccurateDeleteArgs>(args: SelectSubset<T, ProdukAccurateDeleteArgs<ExtArgs>>): Prisma__ProdukAccurateClient<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ProdukAccurate.
+     * @param {ProdukAccurateUpdateArgs} args - Arguments to update one ProdukAccurate.
+     * @example
+     * // Update one ProdukAccurate
+     * const produkAccurate = await prisma.produkAccurate.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ProdukAccurateUpdateArgs>(args: SelectSubset<T, ProdukAccurateUpdateArgs<ExtArgs>>): Prisma__ProdukAccurateClient<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ProdukAccurates.
+     * @param {ProdukAccurateDeleteManyArgs} args - Arguments to filter ProdukAccurates to delete.
+     * @example
+     * // Delete a few ProdukAccurates
+     * const { count } = await prisma.produkAccurate.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ProdukAccurateDeleteManyArgs>(args?: SelectSubset<T, ProdukAccurateDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProdukAccurates.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProdukAccurateUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ProdukAccurates
+     * const produkAccurate = await prisma.produkAccurate.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ProdukAccurateUpdateManyArgs>(args: SelectSubset<T, ProdukAccurateUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProdukAccurates and returns the data updated in the database.
+     * @param {ProdukAccurateUpdateManyAndReturnArgs} args - Arguments to update many ProdukAccurates.
+     * @example
+     * // Update many ProdukAccurates
+     * const produkAccurate = await prisma.produkAccurate.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ProdukAccurates and only return the `id`
+     * const produkAccurateWithIdOnly = await prisma.produkAccurate.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ProdukAccurateUpdateManyAndReturnArgs>(args: SelectSubset<T, ProdukAccurateUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ProdukAccurate.
+     * @param {ProdukAccurateUpsertArgs} args - Arguments to update or create a ProdukAccurate.
+     * @example
+     * // Update or create a ProdukAccurate
+     * const produkAccurate = await prisma.produkAccurate.upsert({
+     *   create: {
+     *     // ... data to create a ProdukAccurate
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ProdukAccurate we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ProdukAccurateUpsertArgs>(args: SelectSubset<T, ProdukAccurateUpsertArgs<ExtArgs>>): Prisma__ProdukAccurateClient<$Result.GetResult<Prisma.$ProdukAccuratePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ProdukAccurates.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProdukAccurateCountArgs} args - Arguments to filter ProdukAccurates to count.
+     * @example
+     * // Count the number of ProdukAccurates
+     * const count = await prisma.produkAccurate.count({
+     *   where: {
+     *     // ... the filter for the ProdukAccurates we want to count
+     *   }
+     * })
+    **/
+    count<T extends ProdukAccurateCountArgs>(
+      args?: Subset<T, ProdukAccurateCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ProdukAccurateCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ProdukAccurate.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProdukAccurateAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ProdukAccurateAggregateArgs>(args: Subset<T, ProdukAccurateAggregateArgs>): Prisma.PrismaPromise<GetProdukAccurateAggregateType<T>>
+
+    /**
+     * Group by ProdukAccurate.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProdukAccurateGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ProdukAccurateGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ProdukAccurateGroupByArgs['orderBy'] }
+        : { orderBy?: ProdukAccurateGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ProdukAccurateGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetProdukAccurateGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ProdukAccurate model
+   */
+  readonly fields: ProdukAccurateFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ProdukAccurate.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ProdukAccurateClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ProdukAccurate model
+   */
+  interface ProdukAccurateFieldRefs {
+    readonly id: FieldRef<"ProdukAccurate", 'Int'>
+    readonly no: FieldRef<"ProdukAccurate", 'String'>
+    readonly upc: FieldRef<"ProdukAccurate", 'String'>
+    readonly name: FieldRef<"ProdukAccurate", 'String'>
+    readonly harga: FieldRef<"ProdukAccurate", 'Int'>
+    readonly stok: FieldRef<"ProdukAccurate", 'Json'>
+    readonly fotoAcc: FieldRef<"ProdukAccurate", 'String'>
+    readonly fotoKey: FieldRef<"ProdukAccurate", 'String'>
+    readonly aktif: FieldRef<"ProdukAccurate", 'Boolean'>
+    readonly syncedAt: FieldRef<"ProdukAccurate", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ProdukAccurate findUnique
+   */
+  export type ProdukAccurateFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * Filter, which ProdukAccurate to fetch.
+     */
+    where: ProdukAccurateWhereUniqueInput
+  }
+
+  /**
+   * ProdukAccurate findUniqueOrThrow
+   */
+  export type ProdukAccurateFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * Filter, which ProdukAccurate to fetch.
+     */
+    where: ProdukAccurateWhereUniqueInput
+  }
+
+  /**
+   * ProdukAccurate findFirst
+   */
+  export type ProdukAccurateFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * Filter, which ProdukAccurate to fetch.
+     */
+    where?: ProdukAccurateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProdukAccurates to fetch.
+     */
+    orderBy?: ProdukAccurateOrderByWithRelationInput | ProdukAccurateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProdukAccurates.
+     */
+    cursor?: ProdukAccurateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProdukAccurates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProdukAccurates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProdukAccurates.
+     */
+    distinct?: ProdukAccurateScalarFieldEnum | ProdukAccurateScalarFieldEnum[]
+  }
+
+  /**
+   * ProdukAccurate findFirstOrThrow
+   */
+  export type ProdukAccurateFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * Filter, which ProdukAccurate to fetch.
+     */
+    where?: ProdukAccurateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProdukAccurates to fetch.
+     */
+    orderBy?: ProdukAccurateOrderByWithRelationInput | ProdukAccurateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProdukAccurates.
+     */
+    cursor?: ProdukAccurateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProdukAccurates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProdukAccurates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProdukAccurates.
+     */
+    distinct?: ProdukAccurateScalarFieldEnum | ProdukAccurateScalarFieldEnum[]
+  }
+
+  /**
+   * ProdukAccurate findMany
+   */
+  export type ProdukAccurateFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * Filter, which ProdukAccurates to fetch.
+     */
+    where?: ProdukAccurateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProdukAccurates to fetch.
+     */
+    orderBy?: ProdukAccurateOrderByWithRelationInput | ProdukAccurateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ProdukAccurates.
+     */
+    cursor?: ProdukAccurateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProdukAccurates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProdukAccurates.
+     */
+    skip?: number
+    distinct?: ProdukAccurateScalarFieldEnum | ProdukAccurateScalarFieldEnum[]
+  }
+
+  /**
+   * ProdukAccurate create
+   */
+  export type ProdukAccurateCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ProdukAccurate.
+     */
+    data: XOR<ProdukAccurateCreateInput, ProdukAccurateUncheckedCreateInput>
+  }
+
+  /**
+   * ProdukAccurate createMany
+   */
+  export type ProdukAccurateCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ProdukAccurates.
+     */
+    data: ProdukAccurateCreateManyInput | ProdukAccurateCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ProdukAccurate createManyAndReturn
+   */
+  export type ProdukAccurateCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * The data used to create many ProdukAccurates.
+     */
+    data: ProdukAccurateCreateManyInput | ProdukAccurateCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ProdukAccurate update
+   */
+  export type ProdukAccurateUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ProdukAccurate.
+     */
+    data: XOR<ProdukAccurateUpdateInput, ProdukAccurateUncheckedUpdateInput>
+    /**
+     * Choose, which ProdukAccurate to update.
+     */
+    where: ProdukAccurateWhereUniqueInput
+  }
+
+  /**
+   * ProdukAccurate updateMany
+   */
+  export type ProdukAccurateUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ProdukAccurates.
+     */
+    data: XOR<ProdukAccurateUpdateManyMutationInput, ProdukAccurateUncheckedUpdateManyInput>
+    /**
+     * Filter which ProdukAccurates to update
+     */
+    where?: ProdukAccurateWhereInput
+    /**
+     * Limit how many ProdukAccurates to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProdukAccurate updateManyAndReturn
+   */
+  export type ProdukAccurateUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * The data used to update ProdukAccurates.
+     */
+    data: XOR<ProdukAccurateUpdateManyMutationInput, ProdukAccurateUncheckedUpdateManyInput>
+    /**
+     * Filter which ProdukAccurates to update
+     */
+    where?: ProdukAccurateWhereInput
+    /**
+     * Limit how many ProdukAccurates to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProdukAccurate upsert
+   */
+  export type ProdukAccurateUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ProdukAccurate to update in case it exists.
+     */
+    where: ProdukAccurateWhereUniqueInput
+    /**
+     * In case the ProdukAccurate found by the `where` argument doesn't exist, create a new ProdukAccurate with this data.
+     */
+    create: XOR<ProdukAccurateCreateInput, ProdukAccurateUncheckedCreateInput>
+    /**
+     * In case the ProdukAccurate was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ProdukAccurateUpdateInput, ProdukAccurateUncheckedUpdateInput>
+  }
+
+  /**
+   * ProdukAccurate delete
+   */
+  export type ProdukAccurateDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+    /**
+     * Filter which ProdukAccurate to delete.
+     */
+    where: ProdukAccurateWhereUniqueInput
+  }
+
+  /**
+   * ProdukAccurate deleteMany
+   */
+  export type ProdukAccurateDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProdukAccurates to delete
+     */
+    where?: ProdukAccurateWhereInput
+    /**
+     * Limit how many ProdukAccurates to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProdukAccurate without action
+   */
+  export type ProdukAccurateDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProdukAccurate
+     */
+    select?: ProdukAccurateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProdukAccurate
+     */
+    omit?: ProdukAccurateOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -152780,6 +153965,22 @@ export namespace Prisma {
   };
 
   export type PackingReportScalarFieldEnum = (typeof PackingReportScalarFieldEnum)[keyof typeof PackingReportScalarFieldEnum]
+
+
+  export const ProdukAccurateScalarFieldEnum: {
+    id: 'id',
+    no: 'no',
+    upc: 'upc',
+    name: 'name',
+    harga: 'harga',
+    stok: 'stok',
+    fotoAcc: 'fotoAcc',
+    fotoKey: 'fotoKey',
+    aktif: 'aktif',
+    syncedAt: 'syncedAt'
+  };
+
+  export type ProdukAccurateScalarFieldEnum = (typeof ProdukAccurateScalarFieldEnum)[keyof typeof ProdukAccurateScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -162563,6 +163764,85 @@ export namespace Prisma {
     note?: StringNullableWithAggregatesFilter<"PackingReport"> | string | null
     cek?: JsonWithAggregatesFilter<"PackingReport">
     createdAt?: DateTimeWithAggregatesFilter<"PackingReport"> | Date | string
+  }
+
+  export type ProdukAccurateWhereInput = {
+    AND?: ProdukAccurateWhereInput | ProdukAccurateWhereInput[]
+    OR?: ProdukAccurateWhereInput[]
+    NOT?: ProdukAccurateWhereInput | ProdukAccurateWhereInput[]
+    id?: IntFilter<"ProdukAccurate"> | number
+    no?: StringFilter<"ProdukAccurate"> | string
+    upc?: StringNullableFilter<"ProdukAccurate"> | string | null
+    name?: StringFilter<"ProdukAccurate"> | string
+    harga?: IntNullableFilter<"ProdukAccurate"> | number | null
+    stok?: JsonFilter<"ProdukAccurate">
+    fotoAcc?: StringNullableFilter<"ProdukAccurate"> | string | null
+    fotoKey?: StringNullableFilter<"ProdukAccurate"> | string | null
+    aktif?: BoolFilter<"ProdukAccurate"> | boolean
+    syncedAt?: DateTimeFilter<"ProdukAccurate"> | Date | string
+  }
+
+  export type ProdukAccurateOrderByWithRelationInput = {
+    id?: SortOrder
+    no?: SortOrder
+    upc?: SortOrderInput | SortOrder
+    name?: SortOrder
+    harga?: SortOrderInput | SortOrder
+    stok?: SortOrder
+    fotoAcc?: SortOrderInput | SortOrder
+    fotoKey?: SortOrderInput | SortOrder
+    aktif?: SortOrder
+    syncedAt?: SortOrder
+  }
+
+  export type ProdukAccurateWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: ProdukAccurateWhereInput | ProdukAccurateWhereInput[]
+    OR?: ProdukAccurateWhereInput[]
+    NOT?: ProdukAccurateWhereInput | ProdukAccurateWhereInput[]
+    no?: StringFilter<"ProdukAccurate"> | string
+    upc?: StringNullableFilter<"ProdukAccurate"> | string | null
+    name?: StringFilter<"ProdukAccurate"> | string
+    harga?: IntNullableFilter<"ProdukAccurate"> | number | null
+    stok?: JsonFilter<"ProdukAccurate">
+    fotoAcc?: StringNullableFilter<"ProdukAccurate"> | string | null
+    fotoKey?: StringNullableFilter<"ProdukAccurate"> | string | null
+    aktif?: BoolFilter<"ProdukAccurate"> | boolean
+    syncedAt?: DateTimeFilter<"ProdukAccurate"> | Date | string
+  }, "id">
+
+  export type ProdukAccurateOrderByWithAggregationInput = {
+    id?: SortOrder
+    no?: SortOrder
+    upc?: SortOrderInput | SortOrder
+    name?: SortOrder
+    harga?: SortOrderInput | SortOrder
+    stok?: SortOrder
+    fotoAcc?: SortOrderInput | SortOrder
+    fotoKey?: SortOrderInput | SortOrder
+    aktif?: SortOrder
+    syncedAt?: SortOrder
+    _count?: ProdukAccurateCountOrderByAggregateInput
+    _avg?: ProdukAccurateAvgOrderByAggregateInput
+    _max?: ProdukAccurateMaxOrderByAggregateInput
+    _min?: ProdukAccurateMinOrderByAggregateInput
+    _sum?: ProdukAccurateSumOrderByAggregateInput
+  }
+
+  export type ProdukAccurateScalarWhereWithAggregatesInput = {
+    AND?: ProdukAccurateScalarWhereWithAggregatesInput | ProdukAccurateScalarWhereWithAggregatesInput[]
+    OR?: ProdukAccurateScalarWhereWithAggregatesInput[]
+    NOT?: ProdukAccurateScalarWhereWithAggregatesInput | ProdukAccurateScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"ProdukAccurate"> | number
+    no?: StringWithAggregatesFilter<"ProdukAccurate"> | string
+    upc?: StringNullableWithAggregatesFilter<"ProdukAccurate"> | string | null
+    name?: StringWithAggregatesFilter<"ProdukAccurate"> | string
+    harga?: IntNullableWithAggregatesFilter<"ProdukAccurate"> | number | null
+    stok?: JsonWithAggregatesFilter<"ProdukAccurate">
+    fotoAcc?: StringNullableWithAggregatesFilter<"ProdukAccurate"> | string | null
+    fotoKey?: StringNullableWithAggregatesFilter<"ProdukAccurate"> | string | null
+    aktif?: BoolWithAggregatesFilter<"ProdukAccurate"> | boolean
+    syncedAt?: DateTimeWithAggregatesFilter<"ProdukAccurate"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -173331,6 +174611,97 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProdukAccurateCreateInput = {
+    id: number
+    no: string
+    upc?: string | null
+    name: string
+    harga?: number | null
+    stok?: JsonNullValueInput | InputJsonValue
+    fotoAcc?: string | null
+    fotoKey?: string | null
+    aktif?: boolean
+    syncedAt?: Date | string
+  }
+
+  export type ProdukAccurateUncheckedCreateInput = {
+    id: number
+    no: string
+    upc?: string | null
+    name: string
+    harga?: number | null
+    stok?: JsonNullValueInput | InputJsonValue
+    fotoAcc?: string | null
+    fotoKey?: string | null
+    aktif?: boolean
+    syncedAt?: Date | string
+  }
+
+  export type ProdukAccurateUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    no?: StringFieldUpdateOperationsInput | string
+    upc?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    harga?: NullableIntFieldUpdateOperationsInput | number | null
+    stok?: JsonNullValueInput | InputJsonValue
+    fotoAcc?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProdukAccurateUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    no?: StringFieldUpdateOperationsInput | string
+    upc?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    harga?: NullableIntFieldUpdateOperationsInput | number | null
+    stok?: JsonNullValueInput | InputJsonValue
+    fotoAcc?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProdukAccurateCreateManyInput = {
+    id: number
+    no: string
+    upc?: string | null
+    name: string
+    harga?: number | null
+    stok?: JsonNullValueInput | InputJsonValue
+    fotoAcc?: string | null
+    fotoKey?: string | null
+    aktif?: boolean
+    syncedAt?: Date | string
+  }
+
+  export type ProdukAccurateUpdateManyMutationInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    no?: StringFieldUpdateOperationsInput | string
+    upc?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    harga?: NullableIntFieldUpdateOperationsInput | number | null
+    stok?: JsonNullValueInput | InputJsonValue
+    fotoAcc?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProdukAccurateUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    no?: StringFieldUpdateOperationsInput | string
+    upc?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    harga?: NullableIntFieldUpdateOperationsInput | number | null
+    stok?: JsonNullValueInput | InputJsonValue
+    fotoAcc?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    aktif?: BoolFieldUpdateOperationsInput | boolean
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -179539,6 +180910,53 @@ export namespace Prisma {
     branchId?: SortOrder
     note?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type ProdukAccurateCountOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    upc?: SortOrder
+    name?: SortOrder
+    harga?: SortOrder
+    stok?: SortOrder
+    fotoAcc?: SortOrder
+    fotoKey?: SortOrder
+    aktif?: SortOrder
+    syncedAt?: SortOrder
+  }
+
+  export type ProdukAccurateAvgOrderByAggregateInput = {
+    id?: SortOrder
+    harga?: SortOrder
+  }
+
+  export type ProdukAccurateMaxOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    upc?: SortOrder
+    name?: SortOrder
+    harga?: SortOrder
+    fotoAcc?: SortOrder
+    fotoKey?: SortOrder
+    aktif?: SortOrder
+    syncedAt?: SortOrder
+  }
+
+  export type ProdukAccurateMinOrderByAggregateInput = {
+    id?: SortOrder
+    no?: SortOrder
+    upc?: SortOrder
+    name?: SortOrder
+    harga?: SortOrder
+    fotoAcc?: SortOrder
+    fotoKey?: SortOrder
+    aktif?: SortOrder
+    syncedAt?: SortOrder
+  }
+
+  export type ProdukAccurateSumOrderByAggregateInput = {
+    id?: SortOrder
+    harga?: SortOrder
   }
 
   export type BranchCreateNestedOneWithoutUsersInput = {
