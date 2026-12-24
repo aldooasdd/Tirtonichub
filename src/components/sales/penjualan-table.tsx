@@ -42,12 +42,26 @@ export type NotaRow = {
   edit: NotaEdit;
 };
 
+/** Kelompok metode bayar: teks metode di nota tidak seragam (QRIS BCA / Qris bca / tunai ...). */
+const METODE: [string, RegExp][] = [
+  ["Tunai", /tunai|cash/i],
+  ["QRIS BCA", /qris.*bca/i],
+  ["QRIS Mandiri", /qris.*mandiri/i],
+  ["QRIS BRI", /qris.*bri/i],
+  ["QRIS lain", /qris(?!.*(bca|mandiri|bri))/i],
+  ["Debit", /debit/i],
+  ["Transfer", /transfer/i],
+  ["Kartu kredit", /\bcc\b|kredit/i],
+  ["Website", /web/i],
+];
+
 export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/finance/penjualan" }: { notas: NotaRow[]; tgl: string; readOnly?: boolean; basePath?: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [dicek, setDicek] = useState<Record<string, boolean>>(() => Object.fromEntries(notas.map((n) => [n.id, !!n.dicek])));
   const [sembunyiDicek, setSembunyiDicek] = useState(false);
   const [cabang, setCabang] = useState(""); // "" = semua
+  const [metode, setMetode] = useState(""); // "" = semua
   const [saluran, setSaluran] = useState<"Offline" | "Online">("Offline"); // pisah rekap
   const [q, setQ] = useState(""); // cari: pelanggan/nota/salesman/item
   const [editId, setEditId] = useState<string | null>(null);
@@ -75,13 +89,16 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
     [notas],
   );
 
+  const reMetode = METODE.find(([k]) => k === metode)?.[1];
+  const metodeOpts = METODE.filter(([, re]) => notas.some((n) => n.saluran === saluran && re.test(n.metode ?? "")));
+
   const needle = q.trim().toLowerCase();
   const match = (n: NotaRow) =>
     !needle ||
     [n.customer, n.branch, n.edit.notaNo, n.edit.salesman, ...n.items.map((it) => it.name)]
       .some((s) => (s ?? "").toLowerCase().includes(needle));
   const shown = notas.filter(
-    (n) => n.saluran === saluran && (!cabang || n.branch === cabang) && match(n) && (!sembunyiDicek || !dicek[n.id]),
+    (n) => n.saluran === saluran && (!cabang || n.branch === cabang) && (!reMetode || reMetode.test(n.metode ?? "")) && match(n) && (!sembunyiDicek || !dicek[n.id]),
   );
   const total = shown.reduce((s, n) => s + n.grandTotal, 0);
   const hariNotas = notas.filter((n) => n.saluran === saluran).length;
@@ -123,6 +140,15 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
             <option value="">Semua</option>
             {cabangOpts.map((b) => (
               <option key={b} value={b}>{b}</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-12 text-muted-foreground">Metode bayar</label>
+          <select value={metode} onChange={(e) => setMetode(e.target.value)} className="rounded-md border bg-card px-2 py-1 text-14">
+            <option value="">Semua</option>
+            {metodeOpts.map(([k]) => (
+              <option key={k} value={k}>{k}</option>
             ))}
           </select>
         </div>
