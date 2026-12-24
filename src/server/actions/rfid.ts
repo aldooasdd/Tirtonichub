@@ -1,6 +1,7 @@
 "use server";
 
 // Pasangkan Tag (Tirtonic Channel): scan barcode SKU → muncul baris sebanyak stok → sapu stiker, baris terisi → Simpan. Reader HC-YK947 mode keyboard: tiap tag = kode + Enter.
+import { namaAccGrup, namaAccUpc } from "@/lib/accurate-nama";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
 import { requireAuth, requireGudang } from "@/server/auth/rbac";
@@ -18,7 +19,7 @@ import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 
 export type SkuInfo = {
-  sku: string; name: string | null; variant: string | null; image: string | null;
+  sku: string; name: string | null; acc: string | null /* nama barang di Accurate (UPC = SKU) */; variant: string | null; image: string | null;
   tagList: Tag[]; stock: number | null; stocks: { label: string; stock: number; branchId: string | null }[];
   cabang: { id: string; label: string; stock: number | null; bisa: boolean }[]; // bisa = punya gudang marketplace, stoknya bisa diubah
 };
@@ -60,6 +61,7 @@ export async function lookupSku(raw: string): Promise<SkuInfo> {
   return {
     sku: it?.sku ?? sku,
     name: it?.name ?? null,
+    acc: namaAccUpc(sku),
     variant: it?.variant ?? null,
     image: it?.img ?? null,
     tagList,
@@ -111,7 +113,7 @@ export async function ownersOf(epcs: string[]): Promise<{ epc: string; name: str
   return tags.map((t) => ({ epc: t.epc, name: label(nama, t.sku) }));
 }
 
-export type Barang = { id: string; name: string; variant: string | null; image: string | null; skus: string[]; shops: string[] };
+export type Barang = { id: string; name: string; mpName: string | null; variant: string | null; image: string | null; skus: string[]; shops: string[] };
 const TOKO: Record<string, string> = { SHOPEE: "Shopee", TOKOPEDIA: "Tokopedia", WEBSITE: "Tirtonic.com", BLIBLI: "Blibli" };
 
 /** Varian sama di Shopee/Tokopedia/Tirtonic.com = 1 barang (nama + varian sama, seperti Cek SKU).
@@ -133,23 +135,45 @@ async function semuaBarang() {
 }
 const skuOf = (it: { sku: string | null; localSku: string | null }) => (it.localSku ?? it.sku ?? "").trim();
 
-/** Cari barang untuk dipasangi SKU baru. Semua kata harus cocok (nama, varian, atau SKU lama). */
+type Grup = Awaited<ReturnType<typeof semuaBarang>>[number];
+/** Nama Accurate per grup (kunci = id item pertama): SKU = UPC Accurate, saran Cek SKU, atau HPP Accurate. */
+async function namaAccurate(groups: Grup[]): Promise<Map<string, string>> {
+  const [saran, hpp] = await Promise.all([
+    prisma.skuCheck.findMany({ select: { itemId: true, saranUpc: true, saranNama: true } }),
+    prisma.akHpp.findMany({ where: { status: "OK" }, select: { sku: true, namaAcc: true } }),
+  ]);
+  const perItem = new Map(saran.map((x) => [x.itemId, { upc: x.saranUpc, nama: x.saranNama }]));
+  const perSku = new Map(hpp.map((h) => [h.sku.toLowerCase(), h.namaAcc]));
+  const out = new Map<string, string>();
+  for (const g of groups) {
+    const n = namaAccGrup([...new Set(g.map(skuOf).filter(Boolean))], g.flatMap((i) => perItem.get(i.id) ?? []), perSku);
+    if (n) out.set(g[0].id, n);
+  }
+  return out;
+}
+
+/** Cari barang untuk dipasangi SKU baru. Semua kata harus cocok: nama Accurate dulu (nama marketplace, varian, SKU lama tetap ikut sebagai cadangan). */
 export async function cariBarang(raw: string): Promise<Barang[]> {
   await baca();
   const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-  return (await semuaBarang())
+  const groups = await semuaBarang();
+  const acc = await namaAccurate(groups);
+  return groups
     .filter((g) => {
-      const t = g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ").toLowerCase();
+      const t = `${acc.get(g[0].id) ?? ""} ${g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ")}`.toLowerCase();
       return words.every((w) => t.includes(w));
     })
+    // Hasil yang punya nama Accurate di atas.
+    .sort((a, b) => Number(acc.has(b[0].id)) - Number(acc.has(a[0].id)))
     // ponytail: tampilkan semua hasil cocok; kelompok barang (bukan varian) jadi satu, jumlahnya wajar. Batasi kalau nanti berat.
-    .map(keBarang);
+    .map((g) => keBarang(g, acc.get(g[0].id)));
 }
 
-const keBarang = (g: Awaited<ReturnType<typeof semuaBarang>>[number]): Barang => ({
+const keBarang = (g: Grup, acc?: string): Barang => ({
   id: g[0].id,
-  name: g[0].localName ?? g[0].name,
+  name: acc ?? g[0].localName ?? g[0].name,
+  mpName: acc ? g[0].localName ?? g[0].name : null,
   variant: g[0].variant,
   image: g.find((i) => i.image)?.image ?? null,
   skus: [...new Set(g.map(skuOf).filter(Boolean))],
@@ -162,6 +186,7 @@ export async function cariFoto(b64: string): Promise<{ produk: ProdukFoto[]; sia
   await baca();
   const { fotoMirip } = await import("@/server/foto-mirip");
   const [r, groups] = await Promise.all([fotoMirip(Buffer.from(b64, "base64")), semuaBarang()]);
+  const acc = await namaAccurate(groups);
   const produk: ProdukFoto[] = [];
   const dipakai = new Set<string>();
   for (const url of r.urls) {
@@ -171,7 +196,7 @@ export async function cariFoto(b64: string): Promise<{ produk: ProdukFoto[]; sia
     const k = varian.map((g) => g[0].id).sort().join();
     if (!varian.length || dipakai.has(k)) continue;
     dipakai.add(k);
-    produk.push({ image: url, name: varian[0][0].localName ?? varian[0][0].name, varian: varian.map(keBarang) });
+    produk.push({ image: url, name: acc.get(varian[0][0].id) ?? varian[0][0].localName ?? varian[0][0].name, varian: varian.map((g) => keBarang(g, acc.get(g[0].id))) });
     if (produk.length === 5) break;
   }
   return { produk, siap: r.siap, total: r.total };

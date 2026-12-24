@@ -41,10 +41,10 @@ function PapanKetik({ value, onChange, onClose }: { value: string; onChange: (v:
 }
 
 /** SKU belum terdaftar, atau barangnya salah (edit) → cari & pilih barang; SKU barang itu diganti SKU hasil scan. */
-function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; edit: boolean; disabled: boolean; onPick: (b: Barang) => void; onClose: () => void }) {
+function PilihBarang({ sku, acc, edit, disabled, onPick, onClose }: { sku: string; acc: string | null; edit: boolean; disabled: boolean; onPick: (b: Barang) => void; onClose: () => void }) {
   const [pilihan, setPilihan] = useState<Barang | null>(null);
   const [pakai, setPakai] = useState<string[] | null>(null);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(edit ? "" : (acc ?? "")); // SKU = UPC Accurate → kotak cari langsung terisi nama Accurate
   const [list, setList] = useState<Barang[] | null>(null);
   const [err, setErr] = useState(false);
   const [besar, setBesar] = useState<string | null>(null);
@@ -96,7 +96,10 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
           <button type="button" onClick={onClose} className="shrink-0 underline">Batal</button>
         </div>
       ) : (
-        <p className="text-14">SKU <b className="font-mono">{sku}</b> belum ada di Produk Master. Pilih barangnya, SKU barang itu langsung diganti dengan SKU ini.</p>
+        <div className="text-14">
+          <p>SKU <b className="font-mono">{sku}</b> belum ada di Produk Master. Pilih barangnya, SKU barang itu langsung diganti dengan SKU ini.</p>
+          {acc ? <p className="mt-1">Di Accurate: <b>{acc}</b></p> : <p className="mt-1 text-12 text-muted-foreground">Barcode ini tidak ada di Accurate. Cari pakai nama Accurate barangnya.</p>}
+        </div>
       )}
       {pilihan && (
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-primary p-2 text-14">
@@ -110,7 +113,7 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
           ref={cari}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Cari nama barang / varian / SKU lama"
+          placeholder="Cari nama barang (Accurate) / varian / SKU lama"
           aria-label="Cari barang"
           autoComplete="off"
           className="h-10 min-w-0 flex-1 rounded-full border bg-background px-4 text-14"
@@ -183,6 +186,7 @@ function PilihBarang({ sku, edit, disabled, onPick, onClose }: { sku: string; ed
               )}
               <button type="button" disabled={disabled} onClick={() => pilih(b)} className="min-w-0 flex-1 text-left disabled:opacity-40">
                 <span className="block text-14 font-medium leading-snug">{b.name}</span>
+                {b.mpName && b.mpName !== b.name && <span className="block text-12 leading-snug text-muted-foreground">Marketplace: {b.mpName}</span>}
                 <span className="block text-12 text-muted-foreground">{b.variant ? `${b.variant} · ` : ""}{b.skus.length ? `SKU ${b.skus.join(", ")}` : "Belum ada SKU"} · {b.shops.join(", ")}</span>
               </button>
             </li>
@@ -580,7 +584,7 @@ export function PasangTag() {
             )}
           </div>
 
-          {(!sku.name || edit) && <PilihBarang key={`${sku.sku}|${edit}`} sku={sku.sku} edit={edit} disabled={busy > 0} onPick={pilih} onClose={() => setEdit(false)} />}
+          {(!sku.name || edit) && <PilihBarang key={`${sku.sku}|${edit}`} sku={sku.sku} acc={sku.acc} edit={edit} disabled={busy > 0} onPick={pilih} onClose={() => setEdit(false)} />}
 
           {editStok && <EditStok key={sku.sku} info={sku} disabled={busy > 0} onSave={ubahStok} onClose={() => setEditStok(false)} />}
 
