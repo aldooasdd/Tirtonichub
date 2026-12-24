@@ -337,8 +337,9 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
 
   if (!user) return <PickUser branch={branch} users={users} onPick={setUser} onLogout={() => start(async () => { await posLogout(); router.refresh(); })} />;
 
-  function add(p: Addable) {
-    if (p.price <= 0 && !p.sku.startsWith("JASA-")) return; // harga belum dari Accurate → tak bisa dijual
+  /** false = tak masuk keranjang (harga belum ada). */
+  function add(p: Addable): boolean {
+    if (p.price <= 0 && !p.sku.startsWith("JASA-")) return false; // harga belum dari Accurate → tak bisa dijual
     setCart((c) => {
       // Stiker yang sama terbaca lagi (reader UHF membaca berulang) → abaikan.
       if (p.epc && c.some((l) => l.epcs.includes(p.epc!))) return c;
@@ -349,6 +350,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
       n[i] = withSource({ ...n[i], qty: n[i].qty + 1, epcs: [...n[i].epcs, ...tag] });
       return n;
     });
+    return true;
   }
   // Qty dikurangi / dihapus → stiker RFID terakhir ikut keluar dari daftar.
   const setQty = (sku: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.sku !== sku) : c.map((l) => (l.sku === sku ? withSource({ ...l, qty, epcs: l.epcs.slice(0, Math.ceil(qty)) }) : l))));
@@ -1164,7 +1166,7 @@ function useCatalog() {
   return { items, bySku, branchStock: cat?.branchStock ?? false };
 }
 
-function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; onAdd: (p: Addable) => void }) {
+function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; onAdd: (p: Addable) => boolean }) {
   const ref = useRef<HTMLInputElement>(null);
   const { items, bySku, branchStock } = cat;
   const [q, setQ] = useState(""); // teks cari (ditunda); isi kolom tidak di-render ulang tiap huruf, supaya scan cepat di iMin
@@ -1229,12 +1231,18 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
       const found = await posTags(list);
       const sku = new Map(found.map((t) => [t.epc, t.sku]));
       let added = 0;
+      const tanpaHarga: string[] = [];
       for (const epc of list) {
         const p = sku.has(epc) ? (bySku.get(sku.get(epc)!.toLowerCase()) ?? (await posLookup(sku.get(epc)!))) : null;
-        if (p) {
-          onAdd({ ...p, epc });
-          added++;
-        }
+        if (!p) continue;
+        if (onAdd({ ...p, epc })) added++;
+        else tanpaHarga.push(p.name);
+      }
+      if (tanpaHarga.length) {
+        // Dulu dihitung "masuk" padahal add() menolak barang tanpa harga → keranjang kosong tapi pesan sukses.
+        beep(false);
+        setFlash({ ok: false, title: `${[...new Set(tanpaHarga)].join(", ")}: harga belum ada`, sub: `Isi harga di Akuntansi → Harga Toko dulu.${added ? ` ${added} barang lain masuk keranjang.` : ""}` });
+        return;
       }
       const miss = list.length - added;
       beep(!miss);
