@@ -2088,3 +2088,17 @@ model Klaim {
   @@index([userId, jenis])
   @@index([jenis, status])
 }
+
+/// Rekap foto packing dari Sales → dicrosscheck Order Specialist (centang per foto, tersimpan).
+model PackingReport {
+  id          String   @id @default(cuid())
+  createdById String
+  createdBy   String // nama pengirim (snapshot)
+  branchId    String?
+  photoKeys   String[]
+  note        String?
+  cek         Json     @default("{}") // { [photoKey]: { by: nama, at: ISO } } — foto yang sudah dicrosscheck
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}

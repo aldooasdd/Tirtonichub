@@ -202,6 +202,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       items: [
         { label: "Input Penjualan", href: "/sales", icon: Receipt },
         { label: "Input Pembelian", href: "/pembelian", icon: Wallet },
+        { label: "Foto Packing", href: "/sales/packing", icon: Camera },
       ],
     });
   }
@@ -213,6 +214,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       items: [
         { label: "Approval Online", href: "/penjualan-online", icon: ClipboardCheck },
         { label: "Riwayat Penjualan", href: "/penjualan-online/riwayat", icon: Receipt },
+        { label: "Cek Foto Packing", href: "/penjualan-online/packing", icon: PackageCheck },
         { label: "Inbox", href: "/channel/inbox", icon: MessageSquare },
       ],
     });
