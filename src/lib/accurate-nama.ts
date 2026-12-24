@@ -19,3 +19,16 @@ export function namaAccGrup(
   for (const s of skus) { const n = hpp.get(s.toLowerCase()); if (n) return n; }
   return null;
 }
+
+/** Kata cari: huruf kecil, tanpa tanda baca ("-", "/", "(39)" → "39"). */
+export const kataCari = (raw: string) => raw.toLowerCase().split(/[^\p{L}\p{N}.]+/u).map((w) => w.replace(/^\.+|\.+$/g, "")).filter(Boolean);
+
+/** Skor 0–1 = porsi kata cari yang ada di teks. Nama Accurate & marketplace sering beda (warna, "Court", "Tenis"),
+ *  jadi hasil cukup mirip tetap muncul. ponytail: ambang 0,6 + minimal 2 kata; naikkan kalau hasil terlalu ramai. */
+export function skorCari(kata: string[], teks: string): number {
+  if (!kata.length) return 0;
+  const t = new Set(kataCari(teks));
+  const cocok = kata.filter((w) => t.has(w) || [...t].some((x) => x.length > 3 && w.length > 3 && (x.startsWith(w) || w.startsWith(x)))).length;
+  return cocok >= Math.min(2, kata.length) ? cocok / kata.length : 0;
+}
+export const AMBANG_CARI = 0.6;
