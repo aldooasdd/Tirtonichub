@@ -14,7 +14,7 @@ import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
   posAmbilCari, posAmbilSerah, posQris, posQrisCek, posSave, posTags, posTutupShift,
   type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
-  posBukaLaci, posMintaLaci, posNotaOnline, posNotaOnlineCetak,
+  posBukaLaci, posMintaLaci, posNotaOnline, posNotaOnlineCetak, posIsiHarga,
 } from "@/server/actions/pos";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -569,7 +569,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
       {header}
       {modals}
       <div className="flex min-h-0 flex-1 print:hidden">
-        <CatalogPanel cat={cat} terlaris={info?.terlaris ?? []} onAdd={add} />
+        <CatalogPanel cat={cat} terlaris={info?.terlaris ?? []} onAdd={add} userId={user.id} />
         <div className="flex w-[420px] shrink-0 flex-col border-l">
           <div className="space-y-2 p-5 pb-3">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -692,6 +692,31 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
         {children}
       </div>
     </div>
+  );
+}
+
+/** Barang belum ada harga → kasir isi harga jual; tersimpan ke harga toko (Accurate) di Produk Master. */
+function IsiHargaModal({ p, userId, onClose, onDone }: { p: Addable; userId: string; onClose: () => void; onDone: (price: number) => void }) {
+  const [v, setV] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const price = Number(v.replace(/\D/g, "")) || 0;
+  const simpan = () =>
+    start(async () => {
+      const r = await posIsiHarga(userId, p.sku, price).catch(() => ({ ok: false, message: "Gagal menyimpan. Cek koneksi." }));
+      if (r.ok) onDone(price);
+      else setErr(r.message ?? "Gagal menyimpan.");
+    });
+  return (
+    <Modal title="Harga belum ada" onClose={onClose}>
+      <p className="text-16 font-semibold">{p.name}</p>
+      <p className="mb-3 text-14 text-muted-foreground">{p.sku} · harga yang diisi langsung tersimpan sebagai harga toko (Accurate) di Produk Master.</p>
+      <form onSubmit={(e) => { e.preventDefault(); if (price >= 1000) simpan(); }} className="space-y-3">
+        <input autoFocus inputMode="numeric" value={price ? price.toLocaleString("id-ID") : ""} onChange={(e) => { setV(e.target.value); setErr(null); }} placeholder="Harga jual (Rp)" className="h-12 w-full rounded-md border bg-background px-4 text-18 tabular-nums" />
+        {err && <p className="text-14 text-destructive">{err}</p>}
+        <SubmitButton polos loading={pending} disabled={pending || price < 1000} className="h-12 w-full rounded-md bg-primary text-16 font-semibold text-primary-foreground disabled:opacity-40">Simpan harga & masukkan</SubmitButton>
+      </form>
+    </Modal>
   );
 }
 
@@ -1166,7 +1191,7 @@ function useCatalog() {
   return { items, bySku, branchStock: cat?.branchStock ?? false };
 }
 
-function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; onAdd: (p: Addable) => boolean }) {
+function CatalogPanel({ cat, terlaris, onAdd, userId }: { cat: Cat; terlaris: string[]; onAdd: (p: Addable) => boolean; userId: string }) {
   const ref = useRef<HTMLInputElement>(null);
   const { items, bySku, branchStock } = cat;
   const [q, setQ] = useState(""); // teks cari (ditunda); isi kolom tidak di-render ulang tiap huruf, supaya scan cepat di iMin
@@ -1177,6 +1202,7 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
   const [varian, setVarian] = useState<PosCatalogItem[] | null>(null);
   const [kb, setKb] = useState(false); // keyboard layar hanya kalau diminta
   const [flash, setFlash] = useState<Flash>(null);
+  const [isiHarga, setIsiHarga] = useState<Addable | null>(null); // barang belum berharga → kasir isi manual
   const dq = useDeferredValue(q);
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const tags = useRef<string[]>([]);
@@ -1214,7 +1240,7 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
   function pick(p: Addable) {
     if (p.price <= 0 && !p.sku.startsWith("JASA-")) {
       beep(false);
-      setFlash({ ok: false, title: `${p.name}: harga belum ada di Accurate`, sub: "Isi harga di Akuntansi → Harga Toko (Accurate) dulu." });
+      setIsiHarga(p);
       return;
     }
     onAdd(p);
@@ -1297,6 +1323,19 @@ function CatalogPanel({ cat, terlaris, onAdd }: { cat: Cat; terlaris: string[]; 
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-3 bg-muted p-6">
+      {isiHarga && (
+        <IsiHargaModal
+          p={isiHarga}
+          userId={userId}
+          onClose={() => setIsiHarga(null)}
+          onDone={(price) => {
+            const c = bySku.get(isiHarga.sku.toLowerCase());
+            if (c) c.price = price; // ponytail: katalog di perangkat ikut harga baru tanpa muat ulang
+            setIsiHarga(null);
+            pick({ ...isiHarga, price });
+          }}
+        />
+      )}
       <form onSubmit={submit} className="flex h-[52px] items-center gap-3 rounded-md border bg-background px-4">
         <ScanBarcode className="h-5 w-5 text-muted-foreground" />
         <input

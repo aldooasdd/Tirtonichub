@@ -12,7 +12,7 @@ import { notifyBranchHeads } from "@/server/notify";
 import { makeKey, putObject } from "@/server/storage";
 import { deductPosStock } from "@/server/pos-stock";
 import { best, buildCatalog, cocokSku, jasaDari, pakaiHargaToko, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
-import { hargaToko } from "@/server/pos-harga";
+import { hargaToko, simpanHargaToko } from "@/server/pos-harga";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
 import { NOTA_OFFLINE } from "@/lib/pos-offline";
 import { notifyBosses, notifyRole } from "@/server/notify";
@@ -108,6 +108,25 @@ export async function posLookup(code: string): Promise<PosProduct | null> {
     },
   });
   return items.length ? pakaiHargaToko(toProduct(best(items)), (await hargaToko())?.harga) : null;
+}
+
+/** Kasir isi harga barang yang belum berharga → disimpan ke harga toko (Accurate) Produk Master. Harga yang sudah ada tidak bisa diubah dari kasir. */
+export async function posIsiHarga(cashierId: string, sku: string, price: number): Promise<Res> {
+  const b = await requireBranch();
+  const u = await pengguna(b.id, cashierId);
+  if (!u) return { ok: false, message: "Kasir tidak dikenal." };
+  const p = Math.round(Number(price) || 0);
+  if (p < 1000 || p > 100_000_000) return { ok: false, message: "Harga tidak valid." };
+  const cur = (await hargaResmi([sku])).get(sku.trim().toLowerCase());
+  if (!cur) return { ok: false, message: "SKU tidak ada di Produk Master." };
+  if (int(cur.price) > 0) return { ok: false, message: `Harga sudah ada: ${rpx(int(cur.price))}.` };
+  const toko = await hargaToko();
+  const harga = { ...(toko?.harga ?? {}), [cur.sku.toLowerCase()]: p };
+  await simpanHargaToko({ per: new Date().toISOString(), oleh: u.id, n: Object.keys(harga).length, harga });
+  const { ip } = await clientMeta();
+  const role = u.roles[0]?.role.code;
+  if (role) await logActivity({ userId: u.id, activeRole: role, ip }, { action: "pos_harga_isi", entity: "AkSetting", entityId: "pos:harga", after: { sku: cur.sku, name: cur.name, price: p, dari: "kasir", cabang: b.name } }).catch(() => null);
+  return { ok: true };
 }
 
 /** Stiker RFID → SKU barangnya (tag yang belum dipasangkan tidak ada di hasil). */
