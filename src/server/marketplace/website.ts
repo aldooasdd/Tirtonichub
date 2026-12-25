@@ -173,6 +173,16 @@ export async function websiteImport(product: WebImportProduct): Promise<{ create
   return hub<{ created: boolean; skipped?: boolean }>({ body: { action: "import", product } });
 }
 
+/** Buat / perbarui produk Pre-Order di tirtonic.com (upsert per `ref`). po=false → PO di web dinonaktifkan. */
+export async function websiteImportPo(product: WebImportProduct & { po: boolean; daysToShip: number | null }): Promise<{ created: boolean }> {
+  return hub<{ created: boolean }>({ body: { action: "importPo", product } });
+}
+
+/** Ref PO di tirtonic.com yang berasal dari hub (mis. "SHOPEE:<itemId>"). */
+export async function websitePoRefs(): Promise<string[]> {
+  return (await hub<{ refs: string[] }>({ query: { type: "po-refs" } })).refs;
+}
+
 /** Kirim berat produk (gram) ke tirtonic.com — hanya kolom berat yang diubah di web. */
 export async function websiteWeights(weights: { ref: string; names: string[]; gram: number }[]): Promise<{ updated: number }> {
   return hub<{ updated: number }>({ body: { action: "weights", weights } });

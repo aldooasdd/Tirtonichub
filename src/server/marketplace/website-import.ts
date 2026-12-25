@@ -1,8 +1,9 @@
 // Pindahkan produk Tokopedia / Shopee di Produk Master ke tirtonic.com (lewat /api/hub action "import").
 import { prisma } from "@/server/db";
 import { bolehUbah } from "@/lib/flags";
-import { DEMO } from "./sync";
-import { websiteImport, websiteReady, websiteWeights, type WebImportProduct } from "./website";
+import { DEMO, mustShop } from "./sync";
+import { shopeePreOrder } from "./shopee";
+import { websiteImport, websiteImportPo, websitePoRefs, websiteReady, websiteWeights, type WebImportProduct } from "./website";
 
 // "1.2 KILOGRAM" / "500 GRAM" → gram.
 function toGram(w: string | null | undefined): number | null {
@@ -25,7 +26,8 @@ type PushResult = { ok: boolean; message: string; total: number; created: number
  *  (dibuat manual) ditimpa oleh web. */
 export const pushTokopediaToWebCore = (itemIds?: string[]) => pushMarketplaceToWebCore("TOKOPEDIA", itemIds);
 
-export async function pushMarketplaceToWebCore(platform: "TOKOPEDIA" | "SHOPEE", itemIds?: string[]): Promise<PushResult> {
+/** po: status Pre-Order per itemId (dari shopeePreOrder) → dikirim sebagai produk PO, bukan produk biasa. */
+export async function pushMarketplaceToWebCore(platform: "TOKOPEDIA" | "SHOPEE", itemIds?: string[], po?: Map<string, number | null>): Promise<PushResult> {
   if (!websiteReady()) return { ok: false, message: "POINTS_API_SECRET belum diset — Tirtonichub belum tersambung ke tirtonic.com.", total: -1, created: 0, updated: 0, skipped: 0, failed: [] };
 
   const [items, details] = await Promise.all([
@@ -60,7 +62,8 @@ export async function pushMarketplaceToWebCore(platform: "TOKOPEDIA" | "SHOPEE",
   for (let i = 0; i < payloads.length; i += 4) {
     await Promise.all(payloads.slice(i, i + 4).map(async (p) => {
       try {
-        const r = await websiteImport(p);
+        const id = p.ref.slice(platform.length + 1);
+        const r: { created: boolean; skipped?: boolean } = po ? await websiteImportPo({ ...p, po: po.get(id) != null, daysToShip: po.get(id) ?? null }) : await websiteImport(p);
         if (r.skipped) skipped++;
         else if (r.created) created++;
         else updated++;
@@ -71,6 +74,23 @@ export async function pushMarketplaceToWebCore(platform: "TOKOPEDIA" | "SHOPEE",
   }
   const msg = `${payloads.length} produk ${platform === "SHOPEE" ? "Shopee" : "Tokopedia"} → tirtonic.com: ${created} baru, ${updated} diperbarui${failed.length ? `, ${failed.length} gagal (${failed.slice(0, 3).join("; ")})` : ""}.`;
   return { ok: failed.length === 0, message: msg, total: payloads.length, created, updated, skipped, failed };
+}
+
+/** Export listing Shopee sebagai produk Pre-Order di tirtonic.com. Status PO dibaca langsung dari Shopee.
+ *  wajibPo: tolak kalau listing bukan PO (tombol manual); sinkron tiap jam tetap kirim supaya PO yang selesai jadi nonaktif. */
+export async function pushPoToWebCore(itemIds: string[], wajibPo = false): Promise<PushResult> {
+  const shop = await mustShop("SHOPEE");
+  if (shop.shopId === DEMO) return { ok: false, message: "Shopee masih toko contoh.", total: 0, created: 0, updated: 0, skipped: 0, failed: [] };
+  const po = await shopeePreOrder(shop.accessToken, shop.shopId, itemIds);
+  if (wajibPo && itemIds.every((id) => po.get(id) == null)) return { ok: false, message: "Listing Shopee ini tidak berstatus Pre-Order.", total: -1, created: 0, updated: 0, skipped: 0, failed: [] };
+  return pushMarketplaceToWebCore("SHOPEE", itemIds, po);
+}
+
+/** Tiap jam: semua PO di tirtonic.com yang berasal dari Shopee disamakan lagi (harga, stok, varian, status PO). */
+export async function syncPoWebCore(): Promise<void> {
+  if (!websiteReady() || !bolehUbah("WEBSITE")) return;
+  const ids = (await websitePoRefs()).filter((r) => r.startsWith("SHOPEE:")).map((r) => r.slice(7));
+  if (ids.length) await pushPoToWebCore(ids);
 }
 
 /** Sinkron BERAT semua produk marketplace (Tokopedia & Shopee) ke tirtonic.com untuk hitung ongkir.

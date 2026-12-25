@@ -407,6 +407,19 @@ export async function shopeeSendText(token: string, shopId: string, toId: string
   await call("/api/v2/sellerchat/send_message", { method: "POST", token, shopId, body: { to_id: Number(toId), message_type: "text", content: { text } } });
 }
 
+/** Status Pre-Order listing Shopee: itemId → days_to_ship kalau PO, null kalau bukan PO. */
+export async function shopeePreOrder(token: string, shopId: string, itemIds: string[]): Promise<Map<string, number | null>> {
+  const out = new Map<string, number | null>();
+  for (let i = 0; i < itemIds.length; i += 50) {
+    const j = await call<{ response?: { item_list?: { item_id: number; pre_order?: { is_pre_order?: boolean; days_to_ship?: number } }[] } }>(
+      "/api/v2/product/get_item_base_info",
+      { token, shopId, query: { item_id_list: itemIds.slice(i, i + 50).join(",") } },
+    );
+    for (const it of j.response?.item_list ?? []) out.set(String(it.item_id), it.pre_order?.is_pre_order ? (it.pre_order.days_to_ship ?? 0) : null);
+  }
+  return out;
+}
+
 /** Detail produk Shopee (get_item_base_info + nama kategori) untuk Produk Master. Format sama dengan detail Tokopedia. */
 export async function shopeeProductDetails(token: string, shopId: string, itemIds: string[]): Promise<import("./tiktok").MpProductDetail[]> {
   // Nama kategori: sekali per sinkron (bahasa Indonesia), lalu rangkai dari induk ke anak.
