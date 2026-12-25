@@ -31,7 +31,7 @@ test("kategori", () => {
   assert.equal(kategori("Grip Dasar Tenis Toalson Asterista Replacement Japan Grip Original"), "Aksesoris");
   assert.equal(kategori("Tas Duffle Tenis Toroline Tennis BNWT ORIGINAL"), "Aksesoris");
   assert.equal(kategori("Peredam Tenis Luxilon Legacy Extreme Feel Dampener Tennis ORIGINAL"), "Aksesoris");
-  for (const n of ["Signum Pro Thunderstorm", "Toroline O-Toro (Hitam)", "Grapplesnake Paradox Pro (Green)", "Luxilon 4G Black", "MSV Swift Comfort", "Yonex Rexis Speed Power (Kuning)", "Wilson Revolve Spin", "Dunlop Explosive", "Toalson Ultimate 115 Hybrid Control"]) assert.equal(kategori(n), "Senar", n);
+  for (const n of ["Solinco Tour Bite (1.30mm)", "Deshibeli 3N (Pink / 1.20mm)", "ISOSPEED Black Fire (Hitam / 1.20mm)", "Signum Pro Thunderstorm", "Toroline O-Toro (Hitam)", "Grapplesnake Paradox Pro (Green)", "Luxilon 4G Black", "MSV Swift Comfort", "Yonex Rexis Speed Power (Kuning)", "Wilson Revolve Spin", "Dunlop Explosive", "Toalson Ultimate 115 Hybrid Control"]) assert.equal(kategori(n), "Senar", n);
   assert.equal(kategori("Wilson Blade 98 v9 G2"), "Raket");
   assert.equal(kategori("Asics Gel-Resolution 11"), "Sepatu");
   assert.equal(kategori("Jasa pasang senar"), "Jasa");
