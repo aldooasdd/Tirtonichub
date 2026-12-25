@@ -196,27 +196,26 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
   const groups = await semuaBarang();
   const acc = await namaAccurate(groups);
   // Semua kata cocok = paling atas; sisanya cukup mirip (nama Accurate ≠ marketplace, mis. warna beda), urut skor.
-  return groups
-    .map((g) => ({ g, skor: skorCari(words, `${acc.get(g[0].id)?.name ?? ""} ${g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ")}`) }))
-    .filter((x) => x.skor >= AMBANG_CARI)
-    .sort((a, b) => b.skor - a.skor || Number(acc.has(b.g[0].id)) - Number(acc.has(a.g[0].id)))
-    .slice(0, 60) // ponytail: hasil longgar bisa ramai → 60 teratas
-    .map(({ g }) => g)
-    .map((g) => keBarang(g, acc.get(g[0].id)))
-    .concat(await cariAccurate(words, new Set(groups.flatMap((g) => g.map((i) => skuOf(i).toLowerCase())))));
+  const mp = groups
+    .map((g) => ({ b: keBarang(g, acc.get(g[0].id)), skor: skorCari(words, `${acc.get(g[0].id)?.name ?? ""} ${g.map((i) => `${i.localName ?? ""} ${i.name} ${i.variant ?? ""} ${skuOf(i)}`).join(" ")}`), akurat: acc.has(g[0].id) }))
+    .filter((x) => x.skor >= AMBANG_CARI);
+  const hanyaAcc = await cariAccurate(words, new Set(groups.flatMap((g) => g.map((i) => skuOf(i).toLowerCase()))));
+  // Satu daftar: skor dulu, lalu yang bernama Accurate, lalu nama (varian berdekatan).
+  return [...mp, ...hanyaAcc]
+    .sort((a, b) => b.skor - a.skor || Number(b.akurat) - Number(a.akurat) || a.b.name.localeCompare(b.b.name, "id"))
+    .slice(0, 150) // ponytail: hasil longgar bisa ramai → 150 teratas; ketik kata lebih spesifik untuk mempersempit
+    .map((x) => x.b);
 }
 
 /** Barang yang hanya ada di Produk Accurate (SKU-nya belum dipakai barang marketplace/web). id "acc:<SKU>" → dipilih = pakai SKU Accurate itu. */
-async function cariAccurate(words: string[], dipakai: Set<string>): Promise<Barang[]> {
+async function cariAccurate(words: string[], dipakai: Set<string>) {
   const { idDihapus } = await import("@/server/produk-accurate");
   const rows = await prisma.produkAccurate.findMany({ where: { aktif: true, id: { notIn: await idDihapus() } }, select: { no: true, upc: true, name: true, fotoKey: true } });
   return rows
     .filter((r) => !dipakai.has((r.upc ?? r.no).toLowerCase()))
     .map((r) => ({ r, skor: skorCari(words, `${r.name} ${r.upc ?? ""} ${r.no}`) }))
     .filter((x) => x.skor >= AMBANG_CARI)
-    .sort((a, b) => b.skor - a.skor)
-    .slice(0, 30)
-    .map(({ r }) => ({ id: `acc:${r.upc ?? r.no}`, name: r.name, mpName: null, variant: null, image: r.fotoKey ? `/api/file?key=${encodeURIComponent(r.fotoKey)}` : null, skus: [r.upc ?? r.no], shops: ["Accurate saja"] }));
+    .map(({ r, skor }) => ({ skor, akurat: true, b: { id: `acc:${r.upc ?? r.no}`, name: r.name, mpName: null, variant: null, image: r.fotoKey ? `/api/file?key=${encodeURIComponent(r.fotoKey)}` : null, skus: [r.upc ?? r.no], shops: ["Accurate saja"] } as Barang }));
 }
 
 const keBarang = (g: Grup, acc?: Acc): Barang => ({
