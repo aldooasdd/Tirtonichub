@@ -14,7 +14,7 @@ import { updateItem as updateShopeeItem } from "@/server/marketplace/shopee-prod
 import { partialEditProduct } from "@/server/marketplace/tiktok-product";
 import { bolehUbah } from "@/lib/flags";
 import { pushSkus } from "@/server/marketplace/push-sku";
-import { pushMarketplaceToWebCore } from "@/server/marketplace/website-import";
+import { pushMarketplaceToWebCore, pushPoToWebCore } from "@/server/marketplace/website-import";
 
 type Res = { ok: boolean; message?: string };
 
@@ -145,6 +145,18 @@ export async function pushProductToWeb(itemId: string, platform: "TOKOPEDIA" | "
   revalidatePath("/channel/produk");
   if (r.failed.length) return { ok: false, message: r.failed[0] };
   return { ok: true, message: r.created ? "Masuk ke web." : "Diperbarui di web (ditimpa)." };
+}
+
+/** Tombol "Export sebagai PO": listing Shopee berstatus Pre-Order → produk PO di tirtonic.com (sinkron tiap jam setelahnya). */
+export async function pushProductToWebPo(itemId: string): Promise<Res> {
+  await requireMenu("produk");
+  const r = await pushPoToWebCore([itemId], true);
+  if (r.total === 0) return { ok: false, message: r.message.includes("contoh") ? r.message : "Produk Shopee tidak ditemukan / nonaktif." };
+  if (r.total < 0) return { ok: false, message: r.message };
+  await log("produk_ke_web_po", `SHOPEE:${itemId}`, { created: r.created, updated: r.updated });
+  revalidatePath("/channel/produk");
+  if (r.failed.length) return { ok: false, message: r.failed[0] };
+  return { ok: true, message: r.created ? "Masuk ke web sebagai PO." : "PO di web diperbarui." };
 }
 
 /** Pilih banyak (Produk Master & Sampah): checkbox name="pick", value = "PLATFORM:itemId,PLATFORM:itemId" (semua listing 1 produk). */

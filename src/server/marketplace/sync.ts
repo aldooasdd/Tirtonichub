@@ -552,8 +552,9 @@ export async function autoSyncTick() {
     }
     // Tiap jam (bareng sinkron produk): berat produk → tirtonic.com untuk hitung ongkir.
     if (withItems) {
-      const { pushWeightsToWebCore } = await import("./website-import"); // dinamis: hindari import melingkar
+      const { pushWeightsToWebCore, syncPoWebCore } = await import("./website-import"); // dinamis: hindari import melingkar
       await pushWeightsToWebCore().catch((e) => console.error("[auto-sync] berat → web:", e instanceof Error ? e.message : e));
+      await syncPoWebCore().catch((e) => console.error("[auto-sync] PO → web:", e instanceof Error ? e.message : e));
     }
   } finally {
     running = false;

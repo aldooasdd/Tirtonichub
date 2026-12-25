@@ -210,7 +210,14 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
                         const ada = (p: string) => g.listings.find((l) => l.platform === p && !l.demo && l.maxPrice > 0);
                         const toko = ada("TOKOPEDIA") ?? ada("SHOPEE");
                         const onWeb = g.listings.some((l) => l.platform === "WEBSITE");
-                        return toko && kelola ? <PushWebButton itemId={toko.itemId} onWeb={onWeb} platform={toko.platform === "SHOPEE" ? "SHOPEE" : "TOKOPEDIA"} /> : <span className="text-12 text-muted-foreground">-</span>;
+                        const sp = ada("SHOPEE");
+                        if (!toko || !kelola) return <span className="text-12 text-muted-foreground">-</span>;
+                        return (
+                          <div className="flex flex-col gap-1">
+                            <PushWebButton itemId={toko.itemId} onWeb={onWeb} platform={toko.platform === "SHOPEE" ? "SHOPEE" : "TOKOPEDIA"} />
+                            {sp && <PushWebButton po itemId={sp.itemId} onWeb={false} platform="SHOPEE" />}
+                          </div>
+                        );
                       })()}
                     </td>
                   </tr>
