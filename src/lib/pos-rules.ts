@@ -49,7 +49,7 @@ const ATURAN: [RegExp, (typeof KATEGORI)[number]][] = [
   [/kaus kaki|kaos kaki|sock|grip|peredam|dampener|\btas\b/, "Aksesoris"], // merek senar (MSV, Toalson, Luxilon, Toroline) juga bikin grip/peredam/tas
   [/baju|kaos|polo|shirt|short|skirt|skort|\brok\b|celana|jaket|jacket|hoodie|dress|topi|\bcap\b|visor|apparel|\btee\b|tank/, "Apparel"],
   // Merek/seri khusus senar: nama lokal Produk Master sering tanpa kata "senar" ("Signum Pro Thunderstorm").
-  [/senar|string|reel|rpm |poly tour|hyper-g|alu power|gut|\b1[.,][1-3][0-9]\b|signum|toroline|grapplesnake|luxilon|\bmsv\b|toalson|kirschbaum|polyfibre|rexis|revolve|explosive/, "Senar"],
+  [/senar|string|reel|rpm |poly tour|hyper-g|alu power|gut|\b1[.,][0-3][0-9](?!\d)|isospeed|signum|toroline|grapplesnake|luxilon|\bmsv\b|toalson|kirschbaum|polyfibre|rexis|revolve|explosive/, "Senar"],
   [/sepatu|shoe|gel-|court ff|barricade|vapor|zoom/, "Sepatu"],
   [/raket|racket|racquet|pure |blade|speed |ezone|pro staff|radical|gravity|vcore|clash/, "Raket"],
 ];
