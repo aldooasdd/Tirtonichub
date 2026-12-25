@@ -6,7 +6,7 @@ import { fmtWIB } from "@/lib/datetime";
 import { kataCari } from "@/lib/accurate-nama";
 import { skuAcc } from "@/lib/produk-accurate";
 import { idDihapus, statusSinkron } from "@/server/produk-accurate";
-import { hapusProdukAccurate, mulaiSinkronAccurate } from "@/server/actions/produk-accurate";
+import { mulaiSinkronAccurate } from "@/server/actions/produk-accurate";
 import { PilihHapus } from "@/components/channel/produk-accurate";
 
 const GUDANG = ["Gudang Jogja", "Gudang Solo", "Gudang Semarang"];
@@ -74,7 +74,7 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
           <PilihHapus form="pilih-acc" balik={dihapus} />
         </div>
       )}
-      <form id="pilih-acc" action={hapusProdukAccurate} className="hidden">{dihapus && <input type="hidden" name="balik" value="1" />}</form>
+      <form id="pilih-acc" className="hidden" />
 
       {rows.length === 0 ? (
         <p className="rounded-lg border bg-card py-10 text-center text-muted-foreground">{semua ? "Tidak ada barang yang cocok." : "Belum ada data. Tekan Sinkron sekarang."}</p>
