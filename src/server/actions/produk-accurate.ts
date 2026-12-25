@@ -14,7 +14,6 @@ export async function mulaiSinkronAccurate(): Promise<void> {
   await logActivity({ ...ctx, ip }, { action: "produk_accurate_sinkron", entity: "ProdukAccurate", entityId: "semua" });
   await new Promise((r) => setTimeout(r, 1500)); // status "sedang sinkron" sempat tersimpan
   revalidatePath("/channel/produk/accurate");
-  return ids.length;
 }
 
 /** Hapus (sembunyikan) barang yang sudah tidak ada; balik = pulihkan. Data Accurate tidak diubah. */
@@ -26,4 +25,5 @@ export async function hapusProdukAccurate(ids: number[], balik: boolean): Promis
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: balik ? "produk_accurate_pulihkan" : "produk_accurate_hapus", entity: "ProdukAccurate", entityId: ids.slice(0, 50).join(",") });
   revalidatePath("/channel/produk/accurate");
+  return ids.length;
 }
