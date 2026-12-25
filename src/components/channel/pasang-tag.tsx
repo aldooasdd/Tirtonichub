@@ -452,6 +452,12 @@ export function PasangTag() {
     flush();
     const s = skuRef.current?.sku;
     if (!s) return;
+    if (b.id.startsWith("acc:")) {
+      // Barang hanya di Accurate: pakai SKU Accurate-nya (barcode / Kode Barang), tag dipasang ke SKU itu.
+      setEdit(false);
+      enqueue(() => open(b.id.slice(4)));
+      return;
+    }
     enqueue(async () => {
       const r = await gantiSku(b.id, s, edit);
       // Tag yang belum disimpan tetap di daftar (SKU-nya sama).

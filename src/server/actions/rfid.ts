@@ -46,6 +46,11 @@ async function namaSku(skus: string[]) {
     const n = i.localName ?? i.name;
     if (!out.has(k)) out.set(k, i.variant && !n.includes(i.variant) ? `${n} · ${i.variant}` : n);
   }
+  const sisa = list.filter((k) => !out.has(k));
+  if (sisa.length) {
+    const acc = await prisma.produkAccurate.findMany({ where: { aktif: true, OR: sisa.flatMap((k) => [{ upc: same(k) }, { upc: null, no: same(k) }]) }, select: { no: true, upc: true, name: true } });
+    for (const a of acc) out.set((a.upc ?? a.no).toLowerCase(), a.name);
+  }
   return out;
 }
 /** Produk Accurate (sinkron API) per barcode huruf kecil → nama + foto. Kosong sebelum sinkron pertama → pakai snapshot JSON. */
@@ -62,8 +67,29 @@ export async function lookupSku(raw: string): Promise<SkuInfo> {
   const sku = raw.trim();
   const toko = await tokoGudang();
   // ponytail: muat katalog penuh per scan barcode (sekali per barang); cache kalau terasa lambat.
-  const [cat, tagList, acc] = await Promise.all([buildCatalog(null, toko), tagsOf(sku), prisma.produkAccurate.findFirst({ where: { aktif: true, upc: same(sku) }, select: { name: true, fotoKey: true } })]);
+  const [cat, tagList, acc] = await Promise.all([
+    buildCatalog(null, toko),
+    tagsOf(sku),
+    // Barcode Accurate, atau Kode Barang bila barang Accurate tanpa barcode.
+    prisma.produkAccurate.findFirst({ where: { aktif: true, OR: [{ upc: same(sku) }, { upc: null, no: same(sku) }] }, select: { name: true, fotoKey: true, stok: true } }),
+  ]);
   const it = cat.items.find((x) => x.key === sku.toLowerCase());
+  if (!it && acc) {
+    // Barang hanya ada di Accurate (belum di marketplace/web): nama + foto + stok per gudang Accurate ("Gudang Jogja" → cabang Jogja).
+    const stok = acc.stok as Record<string, number>;
+    const per = (label: string) => Object.entries(stok).find(([g]) => g.toLowerCase().includes(label.toLowerCase()))?.[1] ?? 0;
+    return {
+      sku,
+      name: acc.name,
+      acc: acc.name,
+      variant: null,
+      image: acc.fotoKey ? `/api/file?key=${encodeURIComponent(acc.fotoKey)}` : null,
+      tagList,
+      stock: toko.reduce((n, t) => n + per(t.label), 0),
+      stocks: toko.map((t) => ({ label: t.label, stock: per(t.label), branchId: t.id })),
+      cabang: toko.map((t) => ({ id: t.id, label: t.label, stock: per(t.label), bisa: true })),
+    };
+  }
   return {
     sku: it?.sku ?? sku,
     name: it?.name ?? null,
@@ -176,7 +202,21 @@ export async function cariBarang(raw: string): Promise<Barang[]> {
     .sort((a, b) => b.skor - a.skor || Number(acc.has(b.g[0].id)) - Number(acc.has(a.g[0].id)))
     .slice(0, 60) // ponytail: hasil longgar bisa ramai → 60 teratas
     .map(({ g }) => g)
-    .map((g) => keBarang(g, acc.get(g[0].id)));
+    .map((g) => keBarang(g, acc.get(g[0].id)))
+    .concat(await cariAccurate(words, new Set(groups.flatMap((g) => g.map((i) => skuOf(i).toLowerCase())))));
+}
+
+/** Barang yang hanya ada di Produk Accurate (SKU-nya belum dipakai barang marketplace/web). id "acc:<SKU>" → dipilih = pakai SKU Accurate itu. */
+async function cariAccurate(words: string[], dipakai: Set<string>): Promise<Barang[]> {
+  const { idDihapus } = await import("@/server/produk-accurate");
+  const rows = await prisma.produkAccurate.findMany({ where: { aktif: true, id: { notIn: await idDihapus() } }, select: { no: true, upc: true, name: true, fotoKey: true } });
+  return rows
+    .filter((r) => !dipakai.has((r.upc ?? r.no).toLowerCase()))
+    .map((r) => ({ r, skor: skorCari(words, `${r.name} ${r.upc ?? ""} ${r.no}`) }))
+    .filter((x) => x.skor >= AMBANG_CARI)
+    .sort((a, b) => b.skor - a.skor)
+    .slice(0, 30)
+    .map(({ r }) => ({ id: `acc:${r.upc ?? r.no}`, name: r.name, mpName: null, variant: null, image: r.fotoKey ? `/api/file?key=${encodeURIComponent(r.fotoKey)}` : null, skus: [r.upc ?? r.no], shops: ["Accurate saja"] }));
 }
 
 const keBarang = (g: Grup, acc?: Acc): Barang => ({
