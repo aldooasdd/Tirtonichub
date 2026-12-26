@@ -31,6 +31,18 @@ async function api<T>(path: string): Promise<{ d: T; sp?: { pageCount: number } 
   }
 }
 
+/** Tulis barcode (upcNo) ke barang Accurate. Hanya dipanggil dari aksi "Isi barcode" (sudah dicek kosong & tidak dobel). */
+export async function simpanUpcAccurate(id: number, upc: string): Promise<void> {
+  if (!process.env.ACCURATE_API_TOKEN || !process.env.ACCURATE_SIGNATURE_SECRET) throw new Error("API Accurate belum diatur.");
+  const r = await fetch(`${HOST}/accurate/api/item/save.do`, {
+    method: "POST",
+    headers: { ...header(), "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ id: String(id), upcNo: upc }),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j?.s || j?.r?.upcNo !== upc) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 200)}`);
+}
+
 async function semuaHalaman<T>(path: string): Promise<T[]> {
   const out: T[] = [];
   for (let page = 1, total = 1; page <= total; page++) {
