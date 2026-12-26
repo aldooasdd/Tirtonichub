@@ -107,7 +107,7 @@ export async function tokoGudang(): Promise<Toko[]> {
 }
 
 /** branchId = cabang mesin kasir (stok "mine"); null = tanpa cabang (dashboard). toko = pemetaan gudang dari tokoGudang (menimpa pemetaan POS). */
-export async function buildCatalog(branchId: string | null, toko: Toko[] = [], opt: { pakaiHub?: boolean; accurate?: boolean } = {}): Promise<PosCatalog> {
+export async function buildCatalog(branchId: string | null, toko: Toko[] = [], opt: { pakaiHub?: boolean } = {}): Promise<PosCatalog> {
   const { hubMulai, stokHub } = await import("@/server/stok-hub");
   const hub = opt.pakaiHub !== false && (await hubMulai()) ? await stokHub() : null;
   const [items, details, branches, names, toko2] = await Promise.all([
@@ -165,19 +165,31 @@ export async function buildCatalog(branchId: string | null, toko: Toko[] = [], o
       stocks,
     });
   }
-  // Kasir: barang yang hanya ada di Accurate ikut dijual, stok dari gudang Accurate ("Gudang Jogja" → cabang Jogja).
-  if (opt.accurate) {
-    const toko3 = branches.filter((b) => !/office/i.test(b.name)).map((b) => ({ id: b.id, label: b.name.split(/\s+/).pop() ?? b.name }));
-    for (const [key, a] of await barangAccurate()) {
-      if (groups.has(key) || jasaDari(key)) continue;
-      const stocks = toko3
-        .map((t) => ({ label: t.label, stock: Object.entries(a.stok).find(([g]) => g.toLowerCase().includes(t.label.toLowerCase()))?.[1] ?? 0, mine: t.id === branchId, branchId: t.id }))
-        .sort((x, y) => Number(y.mine) - Number(x.mine) || x.label.localeCompare(y.label));
-      const { stok: _s, ...p } = a;
-      list.push({ ...p, key, stock: stocks.find((x) => x.mine)?.stock ?? a.stock, variant: null, stocks });
-    }
-  }
   for (const j of JASA) list.push({ ...j, key: j.sku.toLowerCase(), variant: null, img: null, stocks: [] });
   list.sort((a, c) => a.name.localeCompare(c.name));
   return { items: list, branchStock: owner.size > 0 && [...owner.values()].some((o) => o.mine) };
+}
+
+/** Katalog kasir = HANYA Produk Accurate (user 26 Des 2026: listing marketplace bikin bingung) + jasa.
+ *  SKU = barcode Accurate (atau Kode Barang), nama/harga/foto Accurate. Stok: stok Hub per cabang bila aktif, selain itu stok gudang Accurate. */
+export async function katalogAccurate(branchId: string): Promise<PosCatalog> {
+  const { hubMulai, stokHub } = await import("@/server/stok-hub");
+  const [acc, branches, hub] = await Promise.all([
+    barangAccurate(),
+    prisma.branch.findMany({ where: { NOT: { name: { contains: "office", mode: "insensitive" } } }, select: { id: true, name: true } }),
+    hubMulai().then((m) => (m ? stokHub() : null)),
+  ]);
+  const toko = branches.map((b) => ({ id: b.id, label: b.name.split(/\s+/).pop() ?? b.name }));
+  const list: PosCatalogItem[] = [];
+  for (const [key, a] of acc) {
+    if (jasaDari(key)) continue;
+    const h = hub?.get(key);
+    const stocks = toko
+      .map((t) => ({ label: t.label, stock: h ? h.get(t.id) ?? 0 : Object.entries(a.stok).find(([g]) => g.toLowerCase().includes(t.label.toLowerCase()))?.[1] ?? 0, mine: t.id === branchId, branchId: t.id }))
+      .sort((x, y) => Number(y.mine) - Number(x.mine) || x.label.localeCompare(y.label));
+    list.push({ sku: a.sku, name: a.name, price: a.price, sumber: "ACCURATE", key, stock: stocks.find((x) => x.mine)?.stock ?? 0, variant: null, img: a.img, stocks });
+  }
+  for (const j of JASA) list.push({ ...j, key: j.sku.toLowerCase(), variant: null, img: null, stocks: [] });
+  list.sort((x, y) => x.name.localeCompare(y.name));
+  return { items: list, branchStock: true };
 }
