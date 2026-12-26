@@ -3,7 +3,7 @@ import { ABSEN_ON } from "@/lib/flags";
 import { requireHr } from "@/server/auth/rbac";
 import { prisma } from "@/server/db";
 import { fmtWIB } from "@/lib/datetime";
-import { dailyRekap, monthlyRekap } from "@/server/attendance/rekap";
+import { dailyRekap, monthlyRekap, periodeGaji, rentangHari } from "@/server/attendance/rekap";
 import { fileUrl } from "@/server/storage";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -26,7 +26,7 @@ function todayKeyStr(): string {
 export default async function RekapPage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string; branch?: string; view?: string; m?: string }>;
+  searchParams: Promise<{ date?: string; branch?: string; view?: string; dari?: string; sampai?: string }>;
 }) {
   if (!ABSEN_ON) redirect("/beranda");
   await requireHr();
@@ -36,7 +36,9 @@ export default async function RekapPage({
   const branches = await prisma.branch.findMany({ orderBy: { name: "asc" } });
 
   const dateStr = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : todayKeyStr();
-  const monthStr = sp.m && /^\d{4}-\d{2}$/.test(sp.m) ? sp.m : dateStr.slice(0, 7);
+  // Bulanan = rentang bebas; bawaan periode gaji 26–25 yang memuat hari ini.
+  const pg = periodeGaji(new Date(Date.now() + 7 * 3600_000 - 5 * 86_400_000).toISOString().slice(0, 10)); // ponytail: mundur 5 hari → tgl 26–30 masih tampil periode yang baru tutup (waktu HR hitung gaji)
+  const [dari, sampai] = rentangHari(sp.dari ?? "", sp.sampai ?? "") ? [sp.dari!, sp.sampai!] : [pg.dari, pg.sampai];
 
 
   return (
@@ -50,7 +52,7 @@ export default async function RekapPage({
           Tampilan
           <select name="view" defaultValue={view} className="h-9 rounded-md border bg-background px-2">
             <option value="harian">Harian</option>
-            <option value="bulanan">Bulanan</option>
+            <option value="bulanan">Periode (gaji 26–25)</option>
           </select>
         </label>
         {view === "harian" ? (
@@ -59,10 +61,16 @@ export default async function RekapPage({
             <input type="date" name="date" defaultValue={dateStr} className="h-9 rounded-md border bg-background px-2" />
           </label>
         ) : (
-          <label className="flex flex-col gap-1 text-14">
-            Bulan
-            <input type="month" name="m" defaultValue={monthStr} className="h-9 rounded-md border bg-background px-2" />
-          </label>
+          <>
+            <label className="flex flex-col gap-1 text-14">
+              Dari
+              <input type="date" name="dari" defaultValue={dari} className="h-9 rounded-md border bg-background px-2" />
+            </label>
+            <label className="flex flex-col gap-1 text-14">
+              Sampai
+              <input type="date" name="sampai" defaultValue={sampai} className="h-9 rounded-md border bg-background px-2" />
+            </label>
+          </>
         )}
         <label className="flex flex-col gap-1 text-14">
           Cabang
@@ -83,7 +91,7 @@ export default async function RekapPage({
       {view === "harian" ? (
         <DailyView date={dateStr} branchId={branchId} />
       ) : (
-        <MonthlyView monthStr={monthStr} branchId={branchId} />
+        <MonthlyView dari={dari} sampai={sampai} branchId={branchId} />
       )}
     </div>
   );
@@ -166,9 +174,8 @@ async function DailyView({ date, branchId }: { date: string; branchId?: string }
   );
 }
 
-async function MonthlyView({ monthStr, branchId }: { monthStr: string; branchId?: string }) {
-  const [y, m] = monthStr.split("-").map(Number);
-  const rows = await monthlyRekap(y, m - 1, branchId);
+async function MonthlyView({ dari, sampai, branchId }: { dari: string; sampai: string; branchId?: string }) {
+  const rows = await monthlyRekap(dari, sampai, branchId);
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
       <table className="w-full text-14">

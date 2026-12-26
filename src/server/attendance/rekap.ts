@@ -111,9 +111,25 @@ export type MonthlyRow = {
   totalJam: number;
 };
 
-export async function monthlyRekap(year: number, month: number, branchId?: string) {
-  const start = new Date(Date.UTC(year, month, 1));
-  const end = new Date(Date.UTC(year, month + 1, 1));
+/** Periode gaji 26 → 25 (bulan gaji = bulan tanggal 25-nya) yang memuat tanggal `hari` (YYYY-MM-DD). */
+export function periodeGaji(hari: string): { dari: string; sampai: string } {
+  const [y, m, d] = hari.split("-").map(Number);
+  const akhir = new Date(Date.UTC(y, m - 1 + (d >= 26 ? 1 : 0), 25));
+  const awal = new Date(Date.UTC(akhir.getUTCFullYear(), akhir.getUTCMonth() - 1, 26));
+  return { dari: awal.toISOString().slice(0, 10), sampai: akhir.toISOString().slice(0, 10) };
+}
+/** Daftar tanggal dari..sampai (inklusif), maks 92 hari. Tanggal tidak sah → null. */
+export function rentangHari(dari: string, sampai: string): string[] | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dari) || !/^\d{4}-\d{2}-\d{2}$/.test(sampai) || dari > sampai) return null;
+  const out: string[] = [];
+  for (let t = Date.parse(dari + "T00:00:00Z"); t <= Date.parse(sampai + "T00:00:00Z") && out.length < 92; t += 86_400_000) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+}
+
+/** Rekap per karyawan untuk rentang tanggal [dari, sampai] (YYYY-MM-DD, inklusif). */
+export async function monthlyRekap(dari: string, sampai: string, branchId?: string) {
+  const start = new Date(dari + "T00:00:00Z");
+  const end = new Date(Date.parse(sampai + "T00:00:00Z") + 86_400_000);
   const users = await prisma.user.findMany({
     where: { ...attendingUsers, ...(branchId ? { branchId } : {}) },
     orderBy: { fullName: "asc" },
