@@ -11,7 +11,7 @@ import { rateLimit } from "@/server/rate-limit";
 import { notifyBranchHeads } from "@/server/notify";
 import { makeKey, putObject } from "@/server/storage";
 import { deductPosStock } from "@/server/pos-stock";
-import { barangAccurate, best, buildCatalog, cocokSku, jasaDari, pakaiHargaToko, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
+import { barangAccurate, best, katalogAccurate, cocokSku, jasaDari, pakaiHargaToko, skuDari as skuItem, toProduct, type PosCatalog, type PosProduct } from "@/server/pos-catalog";
 import { hargaToko, simpanHargaToko } from "@/server/pos-harga";
 import { clearPosCookie, getPosBranch, notaPrefix, setPosCookie } from "@/server/pos";
 import { NOTA_OFFLINE } from "@/lib/pos-offline";
@@ -101,14 +101,7 @@ export async function posLookup(code: string): Promise<PosProduct | null> {
   if (!c) return null;
   const jasa = jasaDari(c);
   if (jasa) return jasa;
-  const items = await prisma.marketplaceItem.findMany({
-    where: {
-      deletedAt: null,
-      OR: cocokSku(c),
-    },
-  });
-  if (items.length) return pakaiHargaToko(toProduct(best(items)), (await hargaToko())?.harga);
-  const acc = (await barangAccurate([c])).get(c.toLowerCase()); // barang hanya ada di Accurate
+  const acc = (await barangAccurate([c])).get(c.toLowerCase()); // kasir hanya Produk Accurate
   return acc ? { sku: acc.sku, name: acc.name, price: acc.price, stock: acc.stock, sumber: acc.sumber } : null;
 }
 
@@ -139,7 +132,7 @@ export async function posTags(epcs: string[]): Promise<{ epc: string; sku: strin
 }
 
 export async function posCatalog(): Promise<PosCatalog> {
-  return buildCatalog((await requireBranch()).id, [], { accurate: true });
+  return katalogAccurate((await requireBranch()).id);
 }
 
 /** Tirtonic Channel: gudang marketplace milik cabang (dasar stok cabang di kasir). */
@@ -190,19 +183,20 @@ async function pengguna(branchId: string, id: string) {
 async function hargaResmi(skus: string[]) {
   const list = [...new Set(skus.map((s) => s.trim()).filter(Boolean))];
   if (!list.length) return new Map<string, PosProduct>();
-  const items = await prisma.marketplaceItem.findMany({
-    where: { deletedAt: null, OR: list.flatMap(cocokSku) },
-  });
+  // Produk Accurate dulu (sama dengan katalog kasir); listing marketplace hanya cadangan SKU lama (retur/promo nota lama).
+  const m = new Map<string, PosProduct>();
+  for (const [k, a] of await barangAccurate(list)) m.set(k, { sku: a.sku, name: a.name, price: a.price, stock: a.stock, sumber: a.sumber });
+  for (const c of list) { const j = jasaDari(c); if (j) m.set(j.sku.toLowerCase(), j); }
+  const sisa = list.filter((c) => !m.has(c.toLowerCase()));
+  if (!sisa.length) return m;
+  const items = await prisma.marketplaceItem.findMany({ where: { deletedAt: null, OR: sisa.flatMap(cocokSku) } });
   const g = new Map<string, typeof items>();
   for (const it of items) {
     const k = skuItem(it).toLowerCase();
     (g.get(k) ?? g.set(k, []).get(k)!).push(it);
   }
-  const toko = (await hargaToko())?.harga; // harga toko Accurate dulu, lalu web / marketplace
-  const m = new Map([...g].map(([k, v]) => [k, pakaiHargaToko(toProduct(best(v)), toko)]));
-  for (const c of list) { const j = jasaDari(c); if (j) m.set(j.sku.toLowerCase(), j); }
-  const sisa = list.filter((c) => !m.has(c.toLowerCase()));
-  if (sisa.length) for (const [k, a] of await barangAccurate(sisa)) m.set(k, { sku: a.sku, name: a.name, price: a.price, stock: a.stock, sumber: a.sumber }); // barang hanya ada di Accurate
+  const toko = (await hargaToko())?.harga;
+  for (const [k, v] of g) if (!m.has(k)) m.set(k, pakaiHargaToko(toProduct(best(v)), toko));
   return m;
 }
 
