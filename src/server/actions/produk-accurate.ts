@@ -5,7 +5,8 @@ import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { prisma } from "@/server/db";
-import { setDihapus, simpanUpcAccurate, sinkronProdukAccurate } from "@/server/produk-accurate";
+import { buatItemAccurate, setDihapus, simpanUpcAccurate, sinkronProdukAccurate } from "@/server/produk-accurate";
+import { KATEGORI_ACC, SATUAN_ACC } from "@/lib/produk-accurate";
 import { pindahSku } from "@/server/sku-unique";
 
 /** Tombol "Sinkron sekarang": jalan di latar (±2 menit + unduh foto baru), halaman cukup dimuat ulang. */
@@ -58,4 +59,31 @@ export async function isiBarcodeAccurate(id: number, raw: string): Promise<{ ok:
   await logActivity({ ...ctx, ip }, { action: "produk_accurate_barcode", entity: "ProdukAccurate", entityId: String(p.id), after: { no: p.no, name: p.name, upc, tags } });
   revalidatePath("/channel/produk/accurate");
   return { ok: true, message: `Barcode ${upc} tersimpan di Accurate.${tags ? ` ${tags} tag ikut pindah.` : ""}${mp ? ` Dipakai juga listing: ${mp.localName ?? mp.name}${mp.variant ? ` (${mp.variant})` : ""}.` : ""}` };
+}
+
+/** Tambah barang baru ke Accurate dari Hub → langsung masuk Produk Accurate (kasir, Pasangkan Tag). */
+export async function tambahProdukAccurate(input: { name: string; kategori: string; satuan: string; harga: number; upc: string }): Promise<{ ok: boolean; message: string }> {
+  const ctx = await requireMenu("produk-accurate", "manage");
+  const name = input.name.replace(/\s+/g, " ").trim();
+  const upc = input.upc.trim() || null;
+  const harga = Math.round(Number(input.harga) || 0);
+  if (name.length < 3 || name.length > 100) return { ok: false, message: "Nama barang 3–100 huruf." };
+  if (!(KATEGORI_ACC as readonly string[]).includes(input.kategori)) return { ok: false, message: "Pilih kategori." };
+  if (!(SATUAN_ACC as readonly string[]).includes(input.satuan)) return { ok: false, message: "Pilih satuan." };
+  if (harga < 1000 || harga > 100_000_000) return { ok: false, message: "Harga jual tidak valid." };
+  if (upc && !/^\d{8,14}$/.test(upc)) return { ok: false, message: "Barcode harus angka 8–14 digit." };
+  const same = (v: string) => ({ equals: v, mode: "insensitive" as const });
+  const dobel = await prisma.produkAccurate.findFirst({ where: { aktif: true, OR: [{ name: same(name) }, ...(upc ? [{ upc: same(upc) }, { no: same(upc) }] : [])] }, select: { name: true, upc: true } });
+  if (dobel) return { ok: false, message: dobel.name.toLowerCase() === name.toLowerCase() ? `Barang "${dobel.name}" sudah ada.` : `Barcode ${upc} sudah dipakai ${dobel.name}.` };
+  let baru: { id: number; no: string };
+  try {
+    baru = await buatItemAccurate({ name, kategori: input.kategori, satuan: input.satuan, harga, upc });
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
+  await prisma.produkAccurate.upsert({ where: { id: baru.id }, create: { id: baru.id, no: baru.no, upc, name, harga }, update: { no: baru.no, upc, name, harga, aktif: true } });
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "produk_accurate_tambah", entity: "ProdukAccurate", entityId: String(baru.id), after: { no: baru.no, name, upc, harga, kategori: input.kategori, satuan: input.satuan } });
+  revalidatePath("/channel/produk/accurate");
+  return { ok: true, message: `"${name}" dibuat di Accurate (Kode ${baru.no}). Stok diisi lewat pembelian / penyesuaian di Accurate.` };
 }

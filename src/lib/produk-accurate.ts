@@ -22,3 +22,7 @@ export function gabungAccurate(items: ItemAcc[], stok: { gudang: string; id: num
 
 /** SKU yang dipakai Hub: barcode, atau Kode Barang Accurate bila barcode kosong. */
 export const skuAcc = (p: { upc: string | null; no: string }) => p.upc ?? p.no;
+
+/** Kategori & satuan barang di Accurate Tirtonic (26 Des 2026). ponytail: daftar tetap; tambah di sini kalau Accurate menambah kategori/satuan. */
+export const KATEGORI_ACC = ["Raket", "Sepatu", "Senar", "Tas", "Apparel", "Aksesoris", "Grip dan Dampener", "Bola", "Merchandise Tirtonic", "Umum"] as const;
+export const SATUAN_ACC = ["PCS", "PACK", "Paket", "ROLL", "TUBE"] as const;
