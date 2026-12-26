@@ -4,8 +4,9 @@ import { prisma } from "@/server/db";
 import { PasangTag } from "@/components/channel/pasang-tag";
 
 /** Pasangkan Tag: stiker RFID ↔ SKU, pakai reader HC-YK947 mode keyboard. */
-export default async function PasangTagPage() {
+export default async function PasangTagPage({ searchParams }: { searchParams: Promise<{ sku?: string }> }) {
   await requireMenu("tag", "view");
+  const awal = (await searchParams).sku?.trim().slice(0, 50) || undefined;
   const [tags, skus] = await Promise.all([prisma.rfidTag.count(), prisma.rfidTag.groupBy({ by: ["sku"] }).then((g) => g.length)]);
   return (
     <div className="space-y-4">
@@ -17,7 +18,7 @@ export default async function PasangTagPage() {
           <Link href="/channel/produk/tag/data" className="text-primary underline">Lihat data tag</Link>
         </p>
       </div>
-      <PasangTag />
+      <PasangTag awal={awal} />
     </div>
   );
 }

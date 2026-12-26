@@ -256,7 +256,7 @@ function EditStok({ info, disabled, onSave, onClose }: { info: SkuInfo; disabled
 }
 
 // Tanpa confirm(): reader mengetik Enter, dialog bisa ter-OK sendiri.
-export function PasangTag() {
+export function PasangTag({ awal }: { awal?: string } = {}) {
   const [sku, setSku] = useState<SkuInfo | null>(null);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [next, setNext] = useState<string | null>(null); // barcode baru di-scan saat tag belum disimpan
@@ -329,6 +329,14 @@ export function PasangTag() {
     putSku(await lookupSku(code));
     setMsg(null);
   }
+
+  // Dibuka dari "Pasang RFID" (Tambah produk): langsung buka SKU-nya.
+  const dibukaAwal = useRef(false);
+  useEffect(() => {
+    if (!awal || dibukaAwal.current) return;
+    dibukaAwal.current = true;
+    enqueue(() => open(awal));
+  });
 
   // Kode tag dikumpulkan sebentar lalu dicek pemiliknya sekaligus.
   function flush() {
