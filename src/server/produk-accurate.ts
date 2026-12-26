@@ -43,15 +43,25 @@ export async function simpanUpcAccurate(id: number, upc: string): Promise<void> 
   if (!r.ok || !j?.s || j?.r?.upcNo !== upc) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 200)}`);
 }
 
-/** Buat barang baru (persediaan) di Accurate. Kode Barang dari penomoran otomatis Accurate; akun ikut kategori. */
-export async function buatItemAccurate(b: { name: string; kategori: string; satuan: string; harga: number; upc: string | null }): Promise<{ id: number; no: string }> {
+/** Buat barang baru (persediaan) di Accurate. Kode Barang dari penomoran otomatis Accurate; akun ikut kategori.
+ *  stok > 0 → saldo awal per gudang (harga modal = unitCost). Hasil `stokMasuk` = total stok yang tercatat Accurate (cek saldo awal benar masuk). */
+export async function buatItemAccurate(b: { name: string; kategori: string; satuan: string; harga: number; upc: string | null; modal?: number; stok?: { gudang: string; qty: number }[] }): Promise<{ id: number; no: string; stokMasuk: number }> {
   if (!process.env.ACCURATE_API_TOKEN || !process.env.ACCURATE_SIGNATURE_SECRET) throw new Error("API Accurate belum diatur.");
   const body = new URLSearchParams({ itemType: "INVENTORY", name: b.name, itemCategoryName: b.kategori, unit1Name: b.satuan, unitPrice: String(b.harga) });
   if (b.upc) body.set("upcNo", b.upc);
+  const tgl = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10).split("-").reverse().join("/"); // dd/MM/yyyy WIB
+  (b.stok ?? []).filter((x) => x.qty > 0).forEach((x, i) => {
+    body.set(`detailOpenBalance[${i}].warehouseName`, x.gudang);
+    body.set(`detailOpenBalance[${i}].quantity`, String(x.qty));
+    body.set(`detailOpenBalance[${i}].unitCost`, String(b.modal ?? 0));
+    body.set(`detailOpenBalance[${i}].asOf`, tgl);
+  });
   const r = await fetch(`${HOST}/accurate/api/item/save.do`, { method: "POST", headers: { ...header(), "Content-Type": "application/x-www-form-urlencoded" }, body });
   const j = await r.json().catch(() => null);
   if (!r.ok || !j?.s || !j?.r?.id) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 200)}`);
-  return { id: Number(j.r.id), no: String(j.r.no) };
+  const id = Number(j.r.id);
+  const d = await api<{ totalUnit1Quantity?: number }>(`/item/detail.do?id=${id}`).catch(() => null);
+  return { id, no: String(j.r.no), stokMasuk: Number(d?.d?.totalUnit1Quantity ?? 0) };
 }
 
 async function semuaHalaman<T>(path: string): Promise<T[]> {

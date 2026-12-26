@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { hapusProdukAccurate, isiBarcodeAccurate, tambahProdukAccurate } from "@/server/actions/produk-accurate";
 import { KATEGORI_ACC, SATUAN_ACC } from "@/lib/produk-accurate";
+import { compressImage } from "@/lib/image";
 
 // Pilih semua + tombol Hapus/Pulihkan untuk tabel Produk Accurate (checkbox name="id" form={form}).
 export function PilihHapus({ form, balik }: { form: string; balik: boolean }) {
@@ -73,43 +74,108 @@ export function IsiBarcode({ id }: { id: number }) {
   );
 }
 
-/** Tombol + form "Tambah barang": barang baru langsung dibuat di Accurate. */
+type Var = { nama: string; upc: string; harga: string; stok: Record<string, string> };
+const CABANG = ["Jogja", "Solo", "Semarang"];
+const varKosong = (harga = ""): Var => ({ nama: "", upc: "", harga, stok: { Jogja: "", Solo: "", Semarang: "" } });
+const angka = (v: string) => Number(v.replace(/\D/g, "")) || 0;
+
+/** Tombol + form "Tambah produk": 1 produk, banyak varian (tiap varian = 1 barang Accurate), foto, stok awal per cabang, lalu pasang RFID per varian. */
 export function TambahBarang() {
   const router = useRouter();
   const [buka, setBuka] = useState(false);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [dibuat, setDibuat] = useState<{ sku: string; name: string }[]>([]);
+  const [vars, setVars] = useState<Var[]>([varKosong()]);
+  const [foto, setFoto] = useState<File | null>(null);
+  const ubah = (i: number, f: (v: Var) => Var) => setVars((vs) => vs.map((v, j) => (j === i ? f(v) : v)));
   const kirim = (fd: FormData) =>
     start(async () => {
       try {
-        const r = await tambahProdukAccurate({ name: String(fd.get("name") ?? ""), kategori: String(fd.get("kategori") ?? ""), satuan: String(fd.get("satuan") ?? ""), harga: Number(String(fd.get("harga") ?? "").replace(/\D/g, "")), upc: String(fd.get("upc") ?? "") });
+        let f: { base64: string; mime: string } | null = null;
+        if (foto) {
+          const blob = await compressImage(foto, 1600, 0.8);
+          const buf = new Uint8Array(await blob.arrayBuffer());
+          let bin = "";
+          for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+          f = { base64: btoa(bin), mime: blob.type || "image/jpeg" };
+        }
+        const r = await tambahProdukAccurate({
+          name: String(fd.get("name") ?? ""),
+          kategori: String(fd.get("kategori") ?? ""),
+          satuan: String(fd.get("satuan") ?? ""),
+          modal: angka(String(fd.get("modal") ?? "")),
+          foto: f,
+          varian: vars.map((v) => ({ nama: v.nama, upc: v.upc, harga: angka(v.harga), stok: Object.fromEntries(CABANG.map((c) => [c, angka(v.stok[c] ?? "")])) })),
+        });
         setMsg({ ok: r.ok, text: r.message });
-        if (r.ok) { setBuka(false); router.refresh(); }
+        if (r.dibuat?.length) setDibuat(r.dibuat);
+        if (r.ok) { setBuka(false); setVars([varKosong()]); setFoto(null); router.refresh(); }
       } catch {
         setMsg({ ok: false, text: "Halaman kedaluwarsa, memuat ulang…" });
         location.reload();
       }
     });
   const f = "h-9 rounded-md border bg-background px-2 text-14";
+  const sel = "h-8 w-full rounded-md border bg-background px-2 text-12";
   return (
-    <div className="w-full">
+    <div className="w-full space-y-2">
       {!buka && (
-        <button type="button" onClick={() => { setBuka(true); setMsg(null); }} className="h-9 rounded-md bg-primary px-3 text-14 font-medium text-primary-foreground">+ Tambah barang</button>
+        <button type="button" onClick={() => { setBuka(true); setMsg(null); setDibuat([]); }} className="h-9 rounded-md bg-primary px-3 text-14 font-medium text-primary-foreground">+ Tambah produk</button>
       )}
       {buka && (
-        <form action={kirim} className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-14 sm:col-span-2">Nama barang<input name="name" required minLength={3} maxLength={100} placeholder="Raket Yonex Ezone 98 - G2" className={f} /></label>
-          <label className="flex flex-col gap-1 text-14">Kategori<select name="kategori" required defaultValue="" className={f}><option value="" disabled>Pilih</option>{KATEGORI_ACC.map((k) => <option key={k}>{k}</option>)}</select></label>
-          <label className="flex flex-col gap-1 text-14">Satuan<select name="satuan" defaultValue="PCS" className={f}>{SATUAN_ACC.map((k) => <option key={k}>{k}</option>)}</select></label>
-          <label className="flex flex-col gap-1 text-14">Harga jual (Rp)<input name="harga" required inputMode="numeric" placeholder="2999000" className={f} /></label>
-          <label className="flex flex-col gap-1 text-14">Barcode (boleh kosong)<input name="upc" inputMode="numeric" placeholder="Scan / ketik" onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} className={`${f} font-mono`} /></label>
-          <div className="flex gap-2 sm:col-span-2">
+        <form action={kirim} className="space-y-3 rounded-lg border bg-card p-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1 text-14 sm:col-span-2">Nama produk<input name="name" required minLength={3} maxLength={90} placeholder="Raket Yonex Ezone 98 Blast Blue" className={f} /></label>
+            <label className="flex flex-col gap-1 text-14">Kategori<select name="kategori" required defaultValue="" className={f}><option value="" disabled>Pilih</option>{KATEGORI_ACC.map((k) => <option key={k}>{k}</option>)}</select></label>
+            <label className="flex flex-col gap-1 text-14">Satuan<select name="satuan" defaultValue="PCS" className={f}>{SATUAN_ACC.map((k) => <option key={k}>{k}</option>)}</select></label>
+            <label className="flex flex-col gap-1 text-14">Harga modal per barang (Rp)<input name="modal" inputMode="numeric" placeholder="Wajib bila isi stok" className={f} /></label>
+            <label className="flex flex-col gap-1 text-14">Foto produk<input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} className="text-14" /></label>
+          </div>
+          <div className="overflow-x-auto rounded-md border">
+            <table className="w-full min-w-[720px] text-12">
+              <thead className="text-muted-foreground">
+                <tr className="[&>th]:p-2 [&>th]:text-left">
+                  <th>Varian (mis. G2 / 42 / Hitam)</th><th>Barcode / SKU</th><th>Harga jual</th>{CABANG.map((c) => <th key={c} className="w-20">Stok {c}</th>)}<th />
+                </tr>
+              </thead>
+              <tbody>
+                {vars.map((v, i) => (
+                  <tr key={i} className="border-t [&>td]:p-2">
+                    <td><input value={v.nama} onChange={(e) => ubah(i, (x) => ({ ...x, nama: e.target.value }))} placeholder={vars.length > 1 ? "Wajib" : "Kosong = tanpa varian"} className={sel} /></td>
+                    <td><input value={v.upc} inputMode="numeric" onChange={(e) => ubah(i, (x) => ({ ...x, upc: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} placeholder="Scan / ketik" className={`${sel} font-mono`} /></td>
+                    <td><input value={v.harga} inputMode="numeric" required onChange={(e) => ubah(i, (x) => ({ ...x, harga: e.target.value }))} placeholder="2999000" className={sel} /></td>
+                    {CABANG.map((c) => (
+                      <td key={c}><input value={v.stok[c]} inputMode="numeric" onChange={(e) => ubah(i, (x) => ({ ...x, stok: { ...x.stok, [c]: e.target.value } }))} placeholder="0" className={`${sel} text-right`} /></td>
+                    ))}
+                    <td>{vars.length > 1 && <button type="button" onClick={() => setVars((vs) => vs.filter((_, j) => j !== i))} className="text-red-600" aria-label="Hapus varian">✕</button>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" onClick={() => setVars((vs) => [...vs, varKosong(vs.at(-1)?.harga ?? "")])} className="h-8 rounded-md border px-3 text-12">+ Varian</button>
+          <p className="text-12 text-muted-foreground">Tiap varian jadi 1 barang di Accurate bernama &quot;Nama produk - Varian&quot;. Stok awal dicatat sebagai saldo awal di gudang Accurate cabangnya (pakai harga modal).</p>
+          <div className="flex gap-2">
             <button type="submit" disabled={pending} className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Menyimpan ke Accurate…" : "Simpan ke Accurate"}</button>
             <button type="button" onClick={() => setBuka(false)} disabled={pending} className="h-9 rounded-md border px-4 text-14">Batal</button>
           </div>
         </form>
       )}
-      {msg && <p className={`mt-2 text-14 ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</p>}
+      {msg && <p className={`text-14 ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</p>}
+      {dibuat.length > 0 && (
+        <div className="rounded-lg border bg-card p-3 text-14">
+          <p className="mb-2 font-medium">Pasang RFID per varian</p>
+          <ul className="space-y-1">
+            {dibuat.map((d) => (
+              <li key={d.sku} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{d.name} <span className="font-mono text-12 text-muted-foreground">{d.sku}</span></span>
+                <a href={`/channel/produk/tag?sku=${encodeURIComponent(d.sku)}`} target="_blank" rel="noreferrer" className="h-8 rounded-md border px-3 py-1 text-12">Pasang RFID</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
