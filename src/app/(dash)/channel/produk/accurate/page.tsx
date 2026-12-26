@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/server/db";
-import { requireMenu } from "@/server/auth/akses";
+import { aksesSaya, requireMenu } from "@/server/auth/akses";
+import { cukup } from "@/lib/akses";
 import { fmtWIB } from "@/lib/datetime";
 import { kataCari } from "@/lib/accurate-nama";
 import { skuAcc } from "@/lib/produk-accurate";
 import { idDihapus, statusSinkron } from "@/server/produk-accurate";
 import { mulaiSinkronAccurate } from "@/server/actions/produk-accurate";
-import { PilihHapus } from "@/components/channel/produk-accurate";
+import { IsiBarcode, PilihHapus } from "@/components/channel/produk-accurate";
+
 
 const GUDANG = ["Gudang Jogja", "Gudang Solo", "Gudang Semarang"];
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
@@ -19,6 +21,7 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const hapus = await idDihapus();
+  const kelola = cukup((await aksesSaya())["produk-accurate"], "manage");
   const dihapus = sp.f === "dihapus";
   const tampil = { aktif: true, id: { notIn: hapus } };
   const where: Prisma.ProdukAccurateWhereInput = {
@@ -114,6 +117,7 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
                     <td className="p-3 font-mono text-12">
                       {skuAcc(p)}
                       {!p.upc && <span className="block font-sans text-muted-foreground">belum ada barcode</span>}
+                      {!p.upc && kelola && <IsiBarcode id={p.id} />}
                     </td>
                     <td className="p-3 text-right tabular-nums">{p.harga ? rupiah(p.harga) : "–"}</td>
                     {GUDANG.map((g) => <td key={g} className="p-3 text-right tabular-nums">{stok[g] ?? 0}</td>)}
