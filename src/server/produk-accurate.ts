@@ -43,6 +43,17 @@ export async function simpanUpcAccurate(id: number, upc: string): Promise<void> 
   if (!r.ok || !j?.s || j?.r?.upcNo !== upc) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 200)}`);
 }
 
+/** Buat barang baru (persediaan) di Accurate. Kode Barang dari penomoran otomatis Accurate; akun ikut kategori. */
+export async function buatItemAccurate(b: { name: string; kategori: string; satuan: string; harga: number; upc: string | null }): Promise<{ id: number; no: string }> {
+  if (!process.env.ACCURATE_API_TOKEN || !process.env.ACCURATE_SIGNATURE_SECRET) throw new Error("API Accurate belum diatur.");
+  const body = new URLSearchParams({ itemType: "INVENTORY", name: b.name, itemCategoryName: b.kategori, unit1Name: b.satuan, unitPrice: String(b.harga) });
+  if (b.upc) body.set("upcNo", b.upc);
+  const r = await fetch(`${HOST}/accurate/api/item/save.do`, { method: "POST", headers: { ...header(), "Content-Type": "application/x-www-form-urlencoded" }, body });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j?.s || !j?.r?.id) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 200)}`);
+  return { id: Number(j.r.id), no: String(j.r.no) };
+}
+
 async function semuaHalaman<T>(path: string): Promise<T[]> {
   const out: T[] = [];
   for (let page = 1, total = 1; page <= total; page++) {

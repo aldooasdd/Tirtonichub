@@ -8,7 +8,7 @@ import { kataCari } from "@/lib/accurate-nama";
 import { skuAcc } from "@/lib/produk-accurate";
 import { idDihapus, statusSinkron } from "@/server/produk-accurate";
 import { mulaiSinkronAccurate } from "@/server/actions/produk-accurate";
-import { IsiBarcode, PilihHapus } from "@/components/channel/produk-accurate";
+import { IsiBarcode, PilihHapus, TambahBarang } from "@/components/channel/produk-accurate";
 
 
 const GUDANG = ["Gudang Jogja", "Gudang Solo", "Gudang Semarang"];
@@ -56,6 +56,8 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
           <button type="submit" disabled={status?.jalan} className="h-9 rounded-md border px-3 text-14 font-medium disabled:opacity-40">Sinkron sekarang</button>
         </form>
       </div>
+
+      {kelola && <TambahBarang />}
 
       <div className="flex flex-wrap gap-2">
         {filter.map(([f, label, n]) => (
