@@ -14,7 +14,7 @@ import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
   posAmbilCari, posAmbilSerah, posQris, posQrisCek, posSave, posTags, posTutupShift,
   type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
-  posBukaLaci, posMintaLaci, posNotaOnline, posNotaOnlineCetak, posIsiHarga,
+  posBukaLaci, posMintaLaci, posNotaOnline, posNotaOnlineCetak, posIsiHarga, posMintaBarang, posPermintaanCabang,
 } from "@/server/actions/pos";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -74,7 +74,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [member, setMember] = useState<Member>(null);
-  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | "antrian" | "laci" | null>(null);
+  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | "antrian" | "laci" | "minta" | null>(null);
   const [online, setOnline] = useState<Awaited<ReturnType<typeof posNotaOnline>>>([]);
   // Nota pesanan online (reply nama cabang di grup WA): cek tiap menit.
   useEffect(() => {
@@ -459,7 +459,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
         {menu && <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />}
         {menu && (
           <div className="fixed right-6 top-16 z-50 w-60 rounded-lg border bg-background p-1 shadow-lg">
-            {([["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"]] as const).map(([k, l]) => (
+            {([["minta", "Minta barang ke gudang"], ["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
             <button onClick={() => { setMenu(false); bukaLaciMenu(); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">Buka laci</button>
@@ -493,6 +493,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
       )}
       {modal === "antrian" && <AntrianModal list={tunda} onClose={() => setModal(null)} />}
       {modal === "retur" && <ReturModal userId={user.id} onClose={() => setModal(null)} />}
+      {modal === "minta" && <MintaModal userId={user.id} items={cat.items ?? []} onClose={() => setModal(null)} />}
       {modal === "laci" && <LaciModal userId={user.id} onClose={() => setModal(null)} />}
       {(modal === "po" || modal === "senar") && <AmbilModal jenis={modal} userId={user.id} phone={phone} onClose={() => setModal(null)} />}
       {modal === "online" && (
@@ -825,6 +826,86 @@ function LaciModal({ userId, onClose }: { userId: string; onClose: () => void })
         <button onClick={minta} disabled={pending || !!wait || !alasan.trim()} className="flex h-12 w-full items-center justify-center rounded-md bg-primary text-16 font-semibold text-primary-foreground disabled:opacity-50">
           {wait ? "Menunggu persetujuan Owner…" : "Minta izin buka laci"}
         </button>
+      </div>
+    </Modal>
+  );
+}
+
+const STATUS_MINTA: Record<string, string> = { DIMINTA: "Menunggu gudang", DIKIRIM: "Dikirim", DITERIMA: "Sudah sampai", BELI: "Kosong, dibelikan", BATAL: "Dibatalkan" };
+
+/** Minta barang ke gudang (WMS): pilih barang, jumlah, alasan; pembeli menunggu → nama + HP. Di bawah: status permintaan cabang ini. */
+function MintaModal({ userId, items, onClose }: { userId: string; items: PosCatalogItem[]; onClose: () => void }) {
+  const [q, setQ] = useState("");
+  const [p, setP] = useState<PosCatalogItem | null>(null);
+  const [qty, setQty] = useState(1);
+  const [alasan, setAlasan] = useState("HABIS");
+  const [pembeli, setPembeli] = useState("");
+  const [hp, setHp] = useState("");
+  const [catatan, setCatatan] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [riwayat, setRiwayat] = useState<Awaited<ReturnType<typeof posPermintaanCabang>>>([]);
+  const [pending, start] = useTransition();
+  useEffect(() => { posPermintaanCabang().then(setRiwayat).catch(() => {}); }, []);
+  const kata = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const cocok = kata.length ? items.filter((x) => !x.sku.startsWith("JASA-") && kata.every((k) => `${x.name} ${x.sku}`.toLowerCase().includes(k))).slice(0, 8) : [];
+  const kirim = () =>
+    start(async () => {
+      if (!p) return;
+      const r = await posMintaBarang({ cashierId: userId, sku: p.sku, qty, alasan, pembeli, pembeliHp: hp, catatan });
+      setMsg({ ok: r.ok, text: r.message ?? "" });
+      if (r.ok) { setP(null); setQ(""); setQty(1); setPembeli(""); setHp(""); setCatatan(""); posPermintaanCabang().then(setRiwayat).catch(() => {}); }
+    });
+  const f = "h-11 w-full rounded-md border bg-background px-3 text-14";
+  return (
+    <Modal title="Minta barang ke gudang" onClose={onClose}>
+      <div className="space-y-3">
+        {!p ? (
+          <>
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama / SKU barang" aria-label="Cari barang" className={f} />
+            <div className="divide-y rounded-md border">
+              {cocok.map((x) => (
+                <button key={x.sku} type="button" onClick={() => setP(x)} className="flex w-full items-center gap-2 p-2 text-left text-14 hover:bg-muted">
+                  <span className="min-w-0 flex-1 truncate">{x.name}</span>
+                  <span className="text-12 text-muted-foreground">{x.stocks.filter((s) => s.stock > 0).map((s) => `${s.label} ${s.stock}`).join(" · ") || "Kosong semua"}</span>
+                </button>
+              ))}
+              {kata.length > 0 && !cocok.length && <p className="p-2 text-14 text-muted-foreground">Tidak ketemu.</p>}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-2 rounded-md border p-2 text-14">
+              <span className="min-w-0 flex-1"><b>{p.name}</b><span className="block text-12 text-muted-foreground">{p.stocks.map((s) => `${s.label} ${s.stock}`).join(" · ")}</span></span>
+              <button type="button" onClick={() => setP(null)} className="text-12 underline">Ganti</button>
+            </div>
+            <label className="flex items-center gap-2 text-14">Jumlah <input type="number" min={1} max={99} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} className="h-11 w-24 rounded-md border bg-background px-2 text-right" /></label>
+            <div className="grid grid-cols-3 gap-2 text-14">
+              {([["HABIS", "Stok habis"], ["PAJANG", "Stok pajang"], ["PEMBELI", "Pembeli menunggu"]] as const).map(([k, l]) => (
+                <button key={k} type="button" onClick={() => setAlasan(k)} className={`h-11 rounded-md border px-2 ${alasan === k ? "border-primary bg-primary text-primary-foreground" : ""}`}>{l}</button>
+              ))}
+            </div>
+            {alasan === "PEMBELI" && (
+              <div className="grid grid-cols-2 gap-2">
+                <input value={pembeli} onChange={(e) => setPembeli(e.target.value)} placeholder="Nama pembeli" aria-label="Nama pembeli" className={f} />
+                <input value={hp} onChange={(e) => setHp(e.target.value)} inputMode="tel" placeholder="No. HP pembeli" aria-label="No. HP pembeli" className={f} />
+              </div>
+            )}
+            <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan (opsional, mis. ukuran / warna)" aria-label="Catatan" className={f} />
+            <button type="button" disabled={pending || (alasan === "PEMBELI" && (!pembeli.trim() || !hp.trim()))} onClick={kirim} className="h-12 w-full rounded-md bg-primary text-16 font-semibold text-primary-foreground disabled:opacity-50">{pending ? "Mengirim…" : "Kirim permintaan"}</button>
+          </>
+        )}
+        {msg && <p className={`text-14 ${msg.ok ? "text-emerald-600" : "text-destructive"}`}>{msg.text}</p>}
+        {riwayat.length > 0 && (
+          <div className="space-y-1 border-t pt-3 text-14">
+            <p className="font-semibold">Permintaan cabang ini</p>
+            {riwayat.map((r) => (
+              <div key={r.id} className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate">{r.nama} ×{r.qty}{r.pembeli ? ` · ${r.pembeli}` : ""}</span>
+                <span className={`text-12 ${r.status === "DITERIMA" ? "text-emerald-600" : r.status === "BATAL" ? "text-destructive" : "text-muted-foreground"}`}>{STATUS_MINTA[r.status] ?? r.status}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </Modal>
   );

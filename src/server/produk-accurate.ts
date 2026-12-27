@@ -158,3 +158,22 @@ export async function sinkronBilaPerlu(): Promise<void> {
   if (s && !s.error && !s.jalan && Date.now() - Date.parse(s.at) < 12 * 3600_000) return;
   await sinkronProdukAccurate();
 }
+
+/** Pemindahan Barang Accurate 2 langkah lewat gudang "Transit (AOL System)":
+ *  TRANSFER_OUT (asal → Transit) saat dikirim, TRANSFER_IN (Transit → tujuan, merujuk no. OUT) saat diterima. Hasil: no. dokumen Accurate. */
+export async function pemindahanAccurate(b: { jenis: "TRANSFER_OUT" | "TRANSFER_IN"; gudang: string; gudangRef: string; dariNo?: string; ket: string; items: { no: string; qty: number }[] }): Promise<string> {
+  if (!process.env.ACCURATE_API_TOKEN || !process.env.ACCURATE_SIGNATURE_SECRET) throw new Error("API Accurate belum diatur.");
+  const tgl = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10).split("-").reverse().join("/");
+  const body = new URLSearchParams({ itemTransferType: b.jenis, transDate: tgl, warehouseName: b.gudang, referenceWarehouseName: b.gudangRef, description: b.ket.slice(0, 250) });
+  // ponytail: nama parameter rujukan OUT belum diuji ke Accurate; gagal → accError tampil di detail + tombol ulang.
+  if (b.dariNo) body.set("fromItemTransferNumber", b.dariNo);
+  b.items.forEach((x, i) => {
+    body.set(`detailItem[${i}].itemNo`, x.no);
+    body.set(`detailItem[${i}].quantity`, String(x.qty));
+    if (b.dariNo) body.set(`detailItem[${i}].fromItemTransferNumber`, b.dariNo);
+  });
+  const r = await fetch(`${HOST}/accurate/api/item-transfer/save.do`, { method: "POST", headers: { ...header(), "Content-Type": "application/x-www-form-urlencoded" }, body });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j?.s || !j?.r?.number) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 250)}`);
+  return String(j.r.number);
+}

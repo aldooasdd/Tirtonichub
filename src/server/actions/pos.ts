@@ -828,3 +828,42 @@ export async function posNotaOnlineCetak(id: string, userId?: string): Promise<R
   }
   return { ok: true };
 }
+
+// --- Minta barang ke Hub (antrian WMS → transfer cabang) ---
+const ALASAN_MINTA = ["PEMBELI", "PAJANG", "HABIS"];
+export type MintaPos = { id: string; nama: string; qty: number; alasan: string; pembeli: string | null; status: string; createdAt: string };
+
+export async function posMintaBarang(input: { cashierId: string; sku: string; qty: number; alasan: string; pembeli?: string; pembeliHp?: string; catatan?: string }): Promise<Res> {
+  const branch = await requireBranch();
+  const u = await pengguna(branch.id, input.cashierId);
+  if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  if (!rateLimit(`minta:${u.id}`, 30, 3600)) return { ok: false, message: "Terlalu banyak permintaan, coba lagi nanti." };
+  if (!ALASAN_MINTA.includes(input.alasan)) return { ok: false, message: "Pilih alasan." };
+  if (!Number.isInteger(input.qty) || input.qty < 1 || input.qty > 99) return { ok: false, message: "Jumlah 1–99." };
+  const pembeli = input.pembeli?.trim().slice(0, 80) || null;
+  const pembeliHp = input.pembeliHp ? normPhone(input.pembeliHp) : null;
+  if (input.alasan === "PEMBELI" && (!pembeli || !pembeliHp)) return { ok: false, message: "Isi nama & nomor HP pembeli yang menunggu." };
+  const b = [...(await barangAccurate([input.sku])).values()][0];
+  if (!b) return { ok: false, message: "Barang tidak ada di Produk Accurate." };
+  const ada = await prisma.permintaanBarang.findFirst({ where: { branchId: branch.id, sku: b.sku, status: "DIMINTA", alasan: input.alasan, pembeliHp } });
+  if (ada) return { ok: false, message: "Barang ini sudah diminta dan masih menunggu diproses." };
+  const p = await prisma.permintaanBarang.create({
+    data: { branchId: branch.id, sku: b.sku, nama: b.name, qty: input.qty, alasan: input.alasan, pembeli, pembeliHp, catatan: input.catatan?.trim().slice(0, 200) || null, dibuatBy: u.id, kabarAt: input.alasan === "PEMBELI" ? new Date() : null },
+  });
+  const { kabar, kepala, timWms, BASE } = await import("@/server/pindah-barang");
+  const cab = branch.name.split(/\s+/).pop();
+  if (input.alasan === "PEMBELI") {
+    // Pembeli menunggu → langsung ke tim WMS & kepala cabang (yang lain masuk ringkasan 2 jam).
+    await kabar([...(await timWms()), ...(await kepala(branch.id))], `🔥 ${cab} minta ${b.name} ×${input.qty} — pembeli menunggu (${pembeli}). Diminta ${u.nickname ?? u.fullName}.\n${BASE}/wms/permintaan`);
+  }
+  const { ip } = await clientMeta();
+  await logActivity({ userId: u.id, activeRole: "SALES", ip }, { action: "pos_minta_barang", entity: "PermintaanBarang", entityId: p.id, after: { sku: b.sku, qty: input.qty, alasan: input.alasan } });
+  return { ok: true, message: `Permintaan ${b.name} ×${input.qty} terkirim ke tim gudang.` };
+}
+
+/** 20 permintaan terakhir cabang ini (status untuk sales di POS). */
+export async function posPermintaanCabang(): Promise<MintaPos[]> {
+  const branch = await requireBranch();
+  const rows = await prisma.permintaanBarang.findMany({ where: { branchId: branch.id }, orderBy: { createdAt: "desc" }, take: 20 });
+  return rows.map((r) => ({ id: r.id, nama: r.nama, qty: r.qty, alasan: r.alasan, pembeli: r.pembeli, status: r.status, createdAt: r.createdAt.toISOString() }));
+}

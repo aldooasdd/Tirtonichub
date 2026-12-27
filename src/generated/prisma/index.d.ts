@@ -447,6 +447,11 @@ export type Transfer = $Result.DefaultSelection<Prisma.$TransferPayload>
  */
 export type TransferItem = $Result.DefaultSelection<Prisma.$TransferItemPayload>
 /**
+ * Model PermintaanBarang
+ * Permintaan barang dari kasir/sales (POS "Minta barang") → antrian WMS → jadi transfer / masuk daftar beli.
+ */
+export type PermintaanBarang = $Result.DefaultSelection<Prisma.$PermintaanBarangPayload>
+/**
  * Model Opname
  * Stock opname (WMS) per cabang. SEMUA = semua SKU cabang di-snapshot saat mulai (yang tak dihitung = 0); SEBAGIAN = hanya yang di-scan.
  * Disetujui Boss/Admin → stok marketplace cabang digeser sebesar (fisik − sistem snapshot) = gerak OPNAME.
@@ -1763,6 +1768,16 @@ export class PrismaClient<
   get transferItem(): Prisma.TransferItemDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.permintaanBarang`: Exposes CRUD operations for the **PermintaanBarang** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PermintaanBarangs
+    * const permintaanBarangs = await prisma.permintaanBarang.findMany()
+    * ```
+    */
+  get permintaanBarang(): Prisma.PermintaanBarangDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.opname`: Exposes CRUD operations for the **Opname** model.
     * Example usage:
     * ```ts
@@ -2717,6 +2732,7 @@ export namespace Prisma {
     StokCabang: 'StokCabang',
     Transfer: 'Transfer',
     TransferItem: 'TransferItem',
+    PermintaanBarang: 'PermintaanBarang',
     Opname: 'Opname',
     OpnameItem: 'OpnameItem',
     PackingCek: 'PackingCek',
@@ -2778,7 +2794,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate" | "cctvMenit" | "cctvKejadian"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "permintaanBarang" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate" | "cctvMenit" | "cctvKejadian"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -9072,6 +9088,80 @@ export namespace Prisma {
           }
         }
       }
+      PermintaanBarang: {
+        payload: Prisma.$PermintaanBarangPayload<ExtArgs>
+        fields: Prisma.PermintaanBarangFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PermintaanBarangFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PermintaanBarangFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>
+          }
+          findFirst: {
+            args: Prisma.PermintaanBarangFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PermintaanBarangFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>
+          }
+          findMany: {
+            args: Prisma.PermintaanBarangFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>[]
+          }
+          create: {
+            args: Prisma.PermintaanBarangCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>
+          }
+          createMany: {
+            args: Prisma.PermintaanBarangCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PermintaanBarangCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>[]
+          }
+          delete: {
+            args: Prisma.PermintaanBarangDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>
+          }
+          update: {
+            args: Prisma.PermintaanBarangUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>
+          }
+          deleteMany: {
+            args: Prisma.PermintaanBarangDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PermintaanBarangUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PermintaanBarangUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>[]
+          }
+          upsert: {
+            args: Prisma.PermintaanBarangUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PermintaanBarangPayload>
+          }
+          aggregate: {
+            args: Prisma.PermintaanBarangAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePermintaanBarang>
+          }
+          groupBy: {
+            args: Prisma.PermintaanBarangGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PermintaanBarangGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PermintaanBarangCountArgs<ExtArgs>
+            result: $Utils.Optional<PermintaanBarangCountAggregateOutputType> | number
+          }
+        }
+      }
       Opname: {
         payload: Prisma.$OpnamePayload<ExtArgs>
         fields: Prisma.OpnameFieldRefs
@@ -12435,6 +12525,7 @@ export namespace Prisma {
     stokCabang?: StokCabangOmit
     transfer?: TransferOmit
     transferItem?: TransferItemOmit
+    permintaanBarang?: PermintaanBarangOmit
     opname?: OpnameOmit
     opnameItem?: OpnameItemOmit
     packingCek?: PackingCekOmit
@@ -104995,8 +105086,20 @@ export namespace Prisma {
 
   export type AggregateTransfer = {
     _count: TransferCountAggregateOutputType | null
+    _avg: TransferAvgAggregateOutputType | null
+    _sum: TransferSumAggregateOutputType | null
     _min: TransferMinAggregateOutputType | null
     _max: TransferMaxAggregateOutputType | null
+  }
+
+  export type TransferAvgAggregateOutputType = {
+    dus: number | null
+    ongkir: number | null
+  }
+
+  export type TransferSumAggregateOutputType = {
+    dus: number | null
+    ongkir: number | null
   }
 
   export type TransferMinAggregateOutputType = {
@@ -105011,6 +105114,16 @@ export namespace Prisma {
     dikirimAt: Date | null
     diterimaBy: string | null
     diterimaAt: Date | null
+    dus: number | null
+    kurir: string | null
+    ongkir: number | null
+    tahuAsalBy: string | null
+    tahuAsalAt: Date | null
+    tahuKeBy: string | null
+    tahuKeAt: Date | null
+    accOut: string | null
+    accIn: string | null
+    accError: string | null
     createdAt: Date | null
   }
 
@@ -105026,6 +105139,16 @@ export namespace Prisma {
     dikirimAt: Date | null
     diterimaBy: string | null
     diterimaAt: Date | null
+    dus: number | null
+    kurir: string | null
+    ongkir: number | null
+    tahuAsalBy: string | null
+    tahuAsalAt: Date | null
+    tahuKeBy: string | null
+    tahuKeAt: Date | null
+    accOut: string | null
+    accIn: string | null
+    accError: string | null
     createdAt: Date | null
   }
 
@@ -105041,10 +105164,32 @@ export namespace Prisma {
     dikirimAt: number
     diterimaBy: number
     diterimaAt: number
+    dus: number
+    kurir: number
+    ongkir: number
+    dibuka: number
+    tahuAsalBy: number
+    tahuAsalAt: number
+    tahuKeBy: number
+    tahuKeAt: number
+    ingat: number
+    accOut: number
+    accIn: number
+    accError: number
     createdAt: number
     _all: number
   }
 
+
+  export type TransferAvgAggregateInputType = {
+    dus?: true
+    ongkir?: true
+  }
+
+  export type TransferSumAggregateInputType = {
+    dus?: true
+    ongkir?: true
+  }
 
   export type TransferMinAggregateInputType = {
     id?: true
@@ -105058,6 +105203,16 @@ export namespace Prisma {
     dikirimAt?: true
     diterimaBy?: true
     diterimaAt?: true
+    dus?: true
+    kurir?: true
+    ongkir?: true
+    tahuAsalBy?: true
+    tahuAsalAt?: true
+    tahuKeBy?: true
+    tahuKeAt?: true
+    accOut?: true
+    accIn?: true
+    accError?: true
     createdAt?: true
   }
 
@@ -105073,6 +105228,16 @@ export namespace Prisma {
     dikirimAt?: true
     diterimaBy?: true
     diterimaAt?: true
+    dus?: true
+    kurir?: true
+    ongkir?: true
+    tahuAsalBy?: true
+    tahuAsalAt?: true
+    tahuKeBy?: true
+    tahuKeAt?: true
+    accOut?: true
+    accIn?: true
+    accError?: true
     createdAt?: true
   }
 
@@ -105088,6 +105253,18 @@ export namespace Prisma {
     dikirimAt?: true
     diterimaBy?: true
     diterimaAt?: true
+    dus?: true
+    kurir?: true
+    ongkir?: true
+    dibuka?: true
+    tahuAsalBy?: true
+    tahuAsalAt?: true
+    tahuKeBy?: true
+    tahuKeAt?: true
+    ingat?: true
+    accOut?: true
+    accIn?: true
+    accError?: true
     createdAt?: true
     _all?: true
   }
@@ -105130,6 +105307,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: TransferAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: TransferSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: TransferMinAggregateInputType
@@ -105160,6 +105349,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: TransferCountAggregateInputType | true
+    _avg?: TransferAvgAggregateInputType
+    _sum?: TransferSumAggregateInputType
     _min?: TransferMinAggregateInputType
     _max?: TransferMaxAggregateInputType
   }
@@ -105176,8 +105367,22 @@ export namespace Prisma {
     dikirimAt: Date | null
     diterimaBy: string | null
     diterimaAt: Date | null
+    dus: number
+    kurir: string | null
+    ongkir: number | null
+    dibuka: JsonValue | null
+    tahuAsalBy: string | null
+    tahuAsalAt: Date | null
+    tahuKeBy: string | null
+    tahuKeAt: Date | null
+    ingat: string[]
+    accOut: string | null
+    accIn: string | null
+    accError: string | null
     createdAt: Date
     _count: TransferCountAggregateOutputType | null
+    _avg: TransferAvgAggregateOutputType | null
+    _sum: TransferSumAggregateOutputType | null
     _min: TransferMinAggregateOutputType | null
     _max: TransferMaxAggregateOutputType | null
   }
@@ -105208,6 +105413,18 @@ export namespace Prisma {
     dikirimAt?: boolean
     diterimaBy?: boolean
     diterimaAt?: boolean
+    dus?: boolean
+    kurir?: boolean
+    ongkir?: boolean
+    dibuka?: boolean
+    tahuAsalBy?: boolean
+    tahuAsalAt?: boolean
+    tahuKeBy?: boolean
+    tahuKeAt?: boolean
+    ingat?: boolean
+    accOut?: boolean
+    accIn?: boolean
+    accError?: boolean
     createdAt?: boolean
     items?: boolean | Transfer$itemsArgs<ExtArgs>
     _count?: boolean | TransferCountOutputTypeDefaultArgs<ExtArgs>
@@ -105225,6 +105442,18 @@ export namespace Prisma {
     dikirimAt?: boolean
     diterimaBy?: boolean
     diterimaAt?: boolean
+    dus?: boolean
+    kurir?: boolean
+    ongkir?: boolean
+    dibuka?: boolean
+    tahuAsalBy?: boolean
+    tahuAsalAt?: boolean
+    tahuKeBy?: boolean
+    tahuKeAt?: boolean
+    ingat?: boolean
+    accOut?: boolean
+    accIn?: boolean
+    accError?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["transfer"]>
 
@@ -105240,6 +105469,18 @@ export namespace Prisma {
     dikirimAt?: boolean
     diterimaBy?: boolean
     diterimaAt?: boolean
+    dus?: boolean
+    kurir?: boolean
+    ongkir?: boolean
+    dibuka?: boolean
+    tahuAsalBy?: boolean
+    tahuAsalAt?: boolean
+    tahuKeBy?: boolean
+    tahuKeAt?: boolean
+    ingat?: boolean
+    accOut?: boolean
+    accIn?: boolean
+    accError?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["transfer"]>
 
@@ -105255,10 +105496,22 @@ export namespace Prisma {
     dikirimAt?: boolean
     diterimaBy?: boolean
     diterimaAt?: boolean
+    dus?: boolean
+    kurir?: boolean
+    ongkir?: boolean
+    dibuka?: boolean
+    tahuAsalBy?: boolean
+    tahuAsalAt?: boolean
+    tahuKeBy?: boolean
+    tahuKeAt?: boolean
+    ingat?: boolean
+    accOut?: boolean
+    accIn?: boolean
+    accError?: boolean
     createdAt?: boolean
   }
 
-  export type TransferOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "no" | "dariId" | "keId" | "status" | "catatan" | "dibuatBy" | "dikirimBy" | "dikirimAt" | "diterimaBy" | "diterimaAt" | "createdAt", ExtArgs["result"]["transfer"]>
+  export type TransferOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "no" | "dariId" | "keId" | "status" | "catatan" | "dibuatBy" | "dikirimBy" | "dikirimAt" | "diterimaBy" | "diterimaAt" | "dus" | "kurir" | "ongkir" | "dibuka" | "tahuAsalBy" | "tahuAsalAt" | "tahuKeBy" | "tahuKeAt" | "ingat" | "accOut" | "accIn" | "accError" | "createdAt", ExtArgs["result"]["transfer"]>
   export type TransferInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     items?: boolean | Transfer$itemsArgs<ExtArgs>
     _count?: boolean | TransferCountOutputTypeDefaultArgs<ExtArgs>
@@ -105283,6 +105536,18 @@ export namespace Prisma {
       dikirimAt: Date | null
       diterimaBy: string | null
       diterimaAt: Date | null
+      dus: number
+      kurir: string | null
+      ongkir: number | null
+      dibuka: Prisma.JsonValue | null
+      tahuAsalBy: string | null
+      tahuAsalAt: Date | null
+      tahuKeBy: string | null
+      tahuKeAt: Date | null
+      ingat: string[]
+      accOut: string | null
+      accIn: string | null
+      accError: string | null
       createdAt: Date
     }, ExtArgs["result"]["transfer"]>
     composites: {}
@@ -105719,6 +105984,18 @@ export namespace Prisma {
     readonly dikirimAt: FieldRef<"Transfer", 'DateTime'>
     readonly diterimaBy: FieldRef<"Transfer", 'String'>
     readonly diterimaAt: FieldRef<"Transfer", 'DateTime'>
+    readonly dus: FieldRef<"Transfer", 'Int'>
+    readonly kurir: FieldRef<"Transfer", 'String'>
+    readonly ongkir: FieldRef<"Transfer", 'Int'>
+    readonly dibuka: FieldRef<"Transfer", 'Json'>
+    readonly tahuAsalBy: FieldRef<"Transfer", 'String'>
+    readonly tahuAsalAt: FieldRef<"Transfer", 'DateTime'>
+    readonly tahuKeBy: FieldRef<"Transfer", 'String'>
+    readonly tahuKeAt: FieldRef<"Transfer", 'DateTime'>
+    readonly ingat: FieldRef<"Transfer", 'String[]'>
+    readonly accOut: FieldRef<"Transfer", 'String'>
+    readonly accIn: FieldRef<"Transfer", 'String'>
+    readonly accError: FieldRef<"Transfer", 'String'>
     readonly createdAt: FieldRef<"Transfer", 'DateTime'>
   }
     
@@ -106197,6 +106474,7 @@ export namespace Prisma {
     nama: number
     qtyKirim: number
     qtyTerima: number
+    epcs: number
     _all: number
   }
 
@@ -106236,6 +106514,7 @@ export namespace Prisma {
     nama?: true
     qtyKirim?: true
     qtyTerima?: true
+    epcs?: true
     _all?: true
   }
 
@@ -106332,6 +106611,7 @@ export namespace Prisma {
     nama: string
     qtyKirim: number
     qtyTerima: number | null
+    epcs: string[]
     _count: TransferItemCountAggregateOutputType | null
     _avg: TransferItemAvgAggregateOutputType | null
     _sum: TransferItemSumAggregateOutputType | null
@@ -106360,6 +106640,7 @@ export namespace Prisma {
     nama?: boolean
     qtyKirim?: boolean
     qtyTerima?: boolean
+    epcs?: boolean
     transfer?: boolean | TransferDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["transferItem"]>
 
@@ -106370,6 +106651,7 @@ export namespace Prisma {
     nama?: boolean
     qtyKirim?: boolean
     qtyTerima?: boolean
+    epcs?: boolean
     transfer?: boolean | TransferDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["transferItem"]>
 
@@ -106380,6 +106662,7 @@ export namespace Prisma {
     nama?: boolean
     qtyKirim?: boolean
     qtyTerima?: boolean
+    epcs?: boolean
     transfer?: boolean | TransferDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["transferItem"]>
 
@@ -106390,9 +106673,10 @@ export namespace Prisma {
     nama?: boolean
     qtyKirim?: boolean
     qtyTerima?: boolean
+    epcs?: boolean
   }
 
-  export type TransferItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "transferId" | "sku" | "nama" | "qtyKirim" | "qtyTerima", ExtArgs["result"]["transferItem"]>
+  export type TransferItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "transferId" | "sku" | "nama" | "qtyKirim" | "qtyTerima" | "epcs", ExtArgs["result"]["transferItem"]>
   export type TransferItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     transfer?: boolean | TransferDefaultArgs<ExtArgs>
   }
@@ -106415,6 +106699,7 @@ export namespace Prisma {
       nama: string
       qtyKirim: number
       qtyTerima: number | null
+      epcs: string[]
     }, ExtArgs["result"]["transferItem"]>
     composites: {}
   }
@@ -106845,6 +107130,7 @@ export namespace Prisma {
     readonly nama: FieldRef<"TransferItem", 'String'>
     readonly qtyKirim: FieldRef<"TransferItem", 'Int'>
     readonly qtyTerima: FieldRef<"TransferItem", 'Int'>
+    readonly epcs: FieldRef<"TransferItem", 'String[]'>
   }
     
 
@@ -107256,6 +107542,1178 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: TransferItemInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PermintaanBarang
+   */
+
+  export type AggregatePermintaanBarang = {
+    _count: PermintaanBarangCountAggregateOutputType | null
+    _avg: PermintaanBarangAvgAggregateOutputType | null
+    _sum: PermintaanBarangSumAggregateOutputType | null
+    _min: PermintaanBarangMinAggregateOutputType | null
+    _max: PermintaanBarangMaxAggregateOutputType | null
+  }
+
+  export type PermintaanBarangAvgAggregateOutputType = {
+    qty: number | null
+  }
+
+  export type PermintaanBarangSumAggregateOutputType = {
+    qty: number | null
+  }
+
+  export type PermintaanBarangMinAggregateOutputType = {
+    id: string | null
+    branchId: string | null
+    sku: string | null
+    nama: string | null
+    qty: number | null
+    alasan: string | null
+    pembeli: string | null
+    pembeliHp: string | null
+    catatan: string | null
+    status: string | null
+    transferId: string | null
+    dibuatBy: string | null
+    diprosesBy: string | null
+    kabarAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PermintaanBarangMaxAggregateOutputType = {
+    id: string | null
+    branchId: string | null
+    sku: string | null
+    nama: string | null
+    qty: number | null
+    alasan: string | null
+    pembeli: string | null
+    pembeliHp: string | null
+    catatan: string | null
+    status: string | null
+    transferId: string | null
+    dibuatBy: string | null
+    diprosesBy: string | null
+    kabarAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PermintaanBarangCountAggregateOutputType = {
+    id: number
+    branchId: number
+    sku: number
+    nama: number
+    qty: number
+    alasan: number
+    pembeli: number
+    pembeliHp: number
+    catatan: number
+    status: number
+    transferId: number
+    dibuatBy: number
+    diprosesBy: number
+    kabarAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PermintaanBarangAvgAggregateInputType = {
+    qty?: true
+  }
+
+  export type PermintaanBarangSumAggregateInputType = {
+    qty?: true
+  }
+
+  export type PermintaanBarangMinAggregateInputType = {
+    id?: true
+    branchId?: true
+    sku?: true
+    nama?: true
+    qty?: true
+    alasan?: true
+    pembeli?: true
+    pembeliHp?: true
+    catatan?: true
+    status?: true
+    transferId?: true
+    dibuatBy?: true
+    diprosesBy?: true
+    kabarAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PermintaanBarangMaxAggregateInputType = {
+    id?: true
+    branchId?: true
+    sku?: true
+    nama?: true
+    qty?: true
+    alasan?: true
+    pembeli?: true
+    pembeliHp?: true
+    catatan?: true
+    status?: true
+    transferId?: true
+    dibuatBy?: true
+    diprosesBy?: true
+    kabarAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PermintaanBarangCountAggregateInputType = {
+    id?: true
+    branchId?: true
+    sku?: true
+    nama?: true
+    qty?: true
+    alasan?: true
+    pembeli?: true
+    pembeliHp?: true
+    catatan?: true
+    status?: true
+    transferId?: true
+    dibuatBy?: true
+    diprosesBy?: true
+    kabarAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PermintaanBarangAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PermintaanBarang to aggregate.
+     */
+    where?: PermintaanBarangWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PermintaanBarangs to fetch.
+     */
+    orderBy?: PermintaanBarangOrderByWithRelationInput | PermintaanBarangOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PermintaanBarangWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PermintaanBarangs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PermintaanBarangs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PermintaanBarangs
+    **/
+    _count?: true | PermintaanBarangCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PermintaanBarangAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PermintaanBarangSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PermintaanBarangMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PermintaanBarangMaxAggregateInputType
+  }
+
+  export type GetPermintaanBarangAggregateType<T extends PermintaanBarangAggregateArgs> = {
+        [P in keyof T & keyof AggregatePermintaanBarang]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePermintaanBarang[P]>
+      : GetScalarType<T[P], AggregatePermintaanBarang[P]>
+  }
+
+
+
+
+  export type PermintaanBarangGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PermintaanBarangWhereInput
+    orderBy?: PermintaanBarangOrderByWithAggregationInput | PermintaanBarangOrderByWithAggregationInput[]
+    by: PermintaanBarangScalarFieldEnum[] | PermintaanBarangScalarFieldEnum
+    having?: PermintaanBarangScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PermintaanBarangCountAggregateInputType | true
+    _avg?: PermintaanBarangAvgAggregateInputType
+    _sum?: PermintaanBarangSumAggregateInputType
+    _min?: PermintaanBarangMinAggregateInputType
+    _max?: PermintaanBarangMaxAggregateInputType
+  }
+
+  export type PermintaanBarangGroupByOutputType = {
+    id: string
+    branchId: string
+    sku: string
+    nama: string
+    qty: number
+    alasan: string
+    pembeli: string | null
+    pembeliHp: string | null
+    catatan: string | null
+    status: string
+    transferId: string | null
+    dibuatBy: string | null
+    diprosesBy: string | null
+    kabarAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PermintaanBarangCountAggregateOutputType | null
+    _avg: PermintaanBarangAvgAggregateOutputType | null
+    _sum: PermintaanBarangSumAggregateOutputType | null
+    _min: PermintaanBarangMinAggregateOutputType | null
+    _max: PermintaanBarangMaxAggregateOutputType | null
+  }
+
+  type GetPermintaanBarangGroupByPayload<T extends PermintaanBarangGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PermintaanBarangGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PermintaanBarangGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PermintaanBarangGroupByOutputType[P]>
+            : GetScalarType<T[P], PermintaanBarangGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PermintaanBarangSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    sku?: boolean
+    nama?: boolean
+    qty?: boolean
+    alasan?: boolean
+    pembeli?: boolean
+    pembeliHp?: boolean
+    catatan?: boolean
+    status?: boolean
+    transferId?: boolean
+    dibuatBy?: boolean
+    diprosesBy?: boolean
+    kabarAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["permintaanBarang"]>
+
+  export type PermintaanBarangSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    sku?: boolean
+    nama?: boolean
+    qty?: boolean
+    alasan?: boolean
+    pembeli?: boolean
+    pembeliHp?: boolean
+    catatan?: boolean
+    status?: boolean
+    transferId?: boolean
+    dibuatBy?: boolean
+    diprosesBy?: boolean
+    kabarAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["permintaanBarang"]>
+
+  export type PermintaanBarangSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    branchId?: boolean
+    sku?: boolean
+    nama?: boolean
+    qty?: boolean
+    alasan?: boolean
+    pembeli?: boolean
+    pembeliHp?: boolean
+    catatan?: boolean
+    status?: boolean
+    transferId?: boolean
+    dibuatBy?: boolean
+    diprosesBy?: boolean
+    kabarAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["permintaanBarang"]>
+
+  export type PermintaanBarangSelectScalar = {
+    id?: boolean
+    branchId?: boolean
+    sku?: boolean
+    nama?: boolean
+    qty?: boolean
+    alasan?: boolean
+    pembeli?: boolean
+    pembeliHp?: boolean
+    catatan?: boolean
+    status?: boolean
+    transferId?: boolean
+    dibuatBy?: boolean
+    diprosesBy?: boolean
+    kabarAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PermintaanBarangOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "branchId" | "sku" | "nama" | "qty" | "alasan" | "pembeli" | "pembeliHp" | "catatan" | "status" | "transferId" | "dibuatBy" | "diprosesBy" | "kabarAt" | "createdAt" | "updatedAt", ExtArgs["result"]["permintaanBarang"]>
+
+  export type $PermintaanBarangPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PermintaanBarang"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      branchId: string
+      sku: string
+      nama: string
+      qty: number
+      alasan: string
+      pembeli: string | null
+      pembeliHp: string | null
+      catatan: string | null
+      status: string
+      transferId: string | null
+      dibuatBy: string | null
+      diprosesBy: string | null
+      kabarAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["permintaanBarang"]>
+    composites: {}
+  }
+
+  type PermintaanBarangGetPayload<S extends boolean | null | undefined | PermintaanBarangDefaultArgs> = $Result.GetResult<Prisma.$PermintaanBarangPayload, S>
+
+  type PermintaanBarangCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PermintaanBarangFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PermintaanBarangCountAggregateInputType | true
+    }
+
+  export interface PermintaanBarangDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PermintaanBarang'], meta: { name: 'PermintaanBarang' } }
+    /**
+     * Find zero or one PermintaanBarang that matches the filter.
+     * @param {PermintaanBarangFindUniqueArgs} args - Arguments to find a PermintaanBarang
+     * @example
+     * // Get one PermintaanBarang
+     * const permintaanBarang = await prisma.permintaanBarang.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PermintaanBarangFindUniqueArgs>(args: SelectSubset<T, PermintaanBarangFindUniqueArgs<ExtArgs>>): Prisma__PermintaanBarangClient<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PermintaanBarang that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PermintaanBarangFindUniqueOrThrowArgs} args - Arguments to find a PermintaanBarang
+     * @example
+     * // Get one PermintaanBarang
+     * const permintaanBarang = await prisma.permintaanBarang.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PermintaanBarangFindUniqueOrThrowArgs>(args: SelectSubset<T, PermintaanBarangFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PermintaanBarangClient<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PermintaanBarang that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PermintaanBarangFindFirstArgs} args - Arguments to find a PermintaanBarang
+     * @example
+     * // Get one PermintaanBarang
+     * const permintaanBarang = await prisma.permintaanBarang.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PermintaanBarangFindFirstArgs>(args?: SelectSubset<T, PermintaanBarangFindFirstArgs<ExtArgs>>): Prisma__PermintaanBarangClient<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PermintaanBarang that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PermintaanBarangFindFirstOrThrowArgs} args - Arguments to find a PermintaanBarang
+     * @example
+     * // Get one PermintaanBarang
+     * const permintaanBarang = await prisma.permintaanBarang.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PermintaanBarangFindFirstOrThrowArgs>(args?: SelectSubset<T, PermintaanBarangFindFirstOrThrowArgs<ExtArgs>>): Prisma__PermintaanBarangClient<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PermintaanBarangs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PermintaanBarangFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PermintaanBarangs
+     * const permintaanBarangs = await prisma.permintaanBarang.findMany()
+     * 
+     * // Get first 10 PermintaanBarangs
+     * const permintaanBarangs = await prisma.permintaanBarang.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const permintaanBarangWithIdOnly = await prisma.permintaanBarang.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PermintaanBarangFindManyArgs>(args?: SelectSubset<T, PermintaanBarangFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PermintaanBarang.
+     * @param {PermintaanBarangCreateArgs} args - Arguments to create a PermintaanBarang.
+     * @example
+     * // Create one PermintaanBarang
+     * const PermintaanBarang = await prisma.permintaanBarang.create({
+     *   data: {
+     *     // ... data to create a PermintaanBarang
+     *   }
+     * })
+     * 
+     */
+    create<T extends PermintaanBarangCreateArgs>(args: SelectSubset<T, PermintaanBarangCreateArgs<ExtArgs>>): Prisma__PermintaanBarangClient<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PermintaanBarangs.
+     * @param {PermintaanBarangCreateManyArgs} args - Arguments to create many PermintaanBarangs.
+     * @example
+     * // Create many PermintaanBarangs
+     * const permintaanBarang = await prisma.permintaanBarang.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PermintaanBarangCreateManyArgs>(args?: SelectSubset<T, PermintaanBarangCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PermintaanBarangs and returns the data saved in the database.
+     * @param {PermintaanBarangCreateManyAndReturnArgs} args - Arguments to create many PermintaanBarangs.
+     * @example
+     * // Create many PermintaanBarangs
+     * const permintaanBarang = await prisma.permintaanBarang.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PermintaanBarangs and only return the `id`
+     * const permintaanBarangWithIdOnly = await prisma.permintaanBarang.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PermintaanBarangCreateManyAndReturnArgs>(args?: SelectSubset<T, PermintaanBarangCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PermintaanBarang.
+     * @param {PermintaanBarangDeleteArgs} args - Arguments to delete one PermintaanBarang.
+     * @example
+     * // Delete one PermintaanBarang
+     * const PermintaanBarang = await prisma.permintaanBarang.delete({
+     *   where: {
+     *     // ... filter to delete one PermintaanBarang
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PermintaanBarangDeleteArgs>(args: SelectSubset<T, PermintaanBarangDeleteArgs<ExtArgs>>): Prisma__PermintaanBarangClient<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PermintaanBarang.
+     * @param {PermintaanBarangUpdateArgs} args - Arguments to update one PermintaanBarang.
+     * @example
+     * // Update one PermintaanBarang
+     * const permintaanBarang = await prisma.permintaanBarang.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PermintaanBarangUpdateArgs>(args: SelectSubset<T, PermintaanBarangUpdateArgs<ExtArgs>>): Prisma__PermintaanBarangClient<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PermintaanBarangs.
+     * @param {PermintaanBarangDeleteManyArgs} args - Arguments to filter PermintaanBarangs to delete.
+     * @example
+     * // Delete a few PermintaanBarangs
+     * const { count } = await prisma.permintaanBarang.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PermintaanBarangDeleteManyArgs>(args?: SelectSubset<T, PermintaanBarangDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PermintaanBarangs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PermintaanBarangUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PermintaanBarangs
+     * const permintaanBarang = await prisma.permintaanBarang.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PermintaanBarangUpdateManyArgs>(args: SelectSubset<T, PermintaanBarangUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PermintaanBarangs and returns the data updated in the database.
+     * @param {PermintaanBarangUpdateManyAndReturnArgs} args - Arguments to update many PermintaanBarangs.
+     * @example
+     * // Update many PermintaanBarangs
+     * const permintaanBarang = await prisma.permintaanBarang.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PermintaanBarangs and only return the `id`
+     * const permintaanBarangWithIdOnly = await prisma.permintaanBarang.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PermintaanBarangUpdateManyAndReturnArgs>(args: SelectSubset<T, PermintaanBarangUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PermintaanBarang.
+     * @param {PermintaanBarangUpsertArgs} args - Arguments to update or create a PermintaanBarang.
+     * @example
+     * // Update or create a PermintaanBarang
+     * const permintaanBarang = await prisma.permintaanBarang.upsert({
+     *   create: {
+     *     // ... data to create a PermintaanBarang
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PermintaanBarang we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PermintaanBarangUpsertArgs>(args: SelectSubset<T, PermintaanBarangUpsertArgs<ExtArgs>>): Prisma__PermintaanBarangClient<$Result.GetResult<Prisma.$PermintaanBarangPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PermintaanBarangs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PermintaanBarangCountArgs} args - Arguments to filter PermintaanBarangs to count.
+     * @example
+     * // Count the number of PermintaanBarangs
+     * const count = await prisma.permintaanBarang.count({
+     *   where: {
+     *     // ... the filter for the PermintaanBarangs we want to count
+     *   }
+     * })
+    **/
+    count<T extends PermintaanBarangCountArgs>(
+      args?: Subset<T, PermintaanBarangCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PermintaanBarangCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PermintaanBarang.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PermintaanBarangAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PermintaanBarangAggregateArgs>(args: Subset<T, PermintaanBarangAggregateArgs>): Prisma.PrismaPromise<GetPermintaanBarangAggregateType<T>>
+
+    /**
+     * Group by PermintaanBarang.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PermintaanBarangGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PermintaanBarangGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PermintaanBarangGroupByArgs['orderBy'] }
+        : { orderBy?: PermintaanBarangGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PermintaanBarangGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPermintaanBarangGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PermintaanBarang model
+   */
+  readonly fields: PermintaanBarangFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PermintaanBarang.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PermintaanBarangClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PermintaanBarang model
+   */
+  interface PermintaanBarangFieldRefs {
+    readonly id: FieldRef<"PermintaanBarang", 'String'>
+    readonly branchId: FieldRef<"PermintaanBarang", 'String'>
+    readonly sku: FieldRef<"PermintaanBarang", 'String'>
+    readonly nama: FieldRef<"PermintaanBarang", 'String'>
+    readonly qty: FieldRef<"PermintaanBarang", 'Int'>
+    readonly alasan: FieldRef<"PermintaanBarang", 'String'>
+    readonly pembeli: FieldRef<"PermintaanBarang", 'String'>
+    readonly pembeliHp: FieldRef<"PermintaanBarang", 'String'>
+    readonly catatan: FieldRef<"PermintaanBarang", 'String'>
+    readonly status: FieldRef<"PermintaanBarang", 'String'>
+    readonly transferId: FieldRef<"PermintaanBarang", 'String'>
+    readonly dibuatBy: FieldRef<"PermintaanBarang", 'String'>
+    readonly diprosesBy: FieldRef<"PermintaanBarang", 'String'>
+    readonly kabarAt: FieldRef<"PermintaanBarang", 'DateTime'>
+    readonly createdAt: FieldRef<"PermintaanBarang", 'DateTime'>
+    readonly updatedAt: FieldRef<"PermintaanBarang", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PermintaanBarang findUnique
+   */
+  export type PermintaanBarangFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * Filter, which PermintaanBarang to fetch.
+     */
+    where: PermintaanBarangWhereUniqueInput
+  }
+
+  /**
+   * PermintaanBarang findUniqueOrThrow
+   */
+  export type PermintaanBarangFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * Filter, which PermintaanBarang to fetch.
+     */
+    where: PermintaanBarangWhereUniqueInput
+  }
+
+  /**
+   * PermintaanBarang findFirst
+   */
+  export type PermintaanBarangFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * Filter, which PermintaanBarang to fetch.
+     */
+    where?: PermintaanBarangWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PermintaanBarangs to fetch.
+     */
+    orderBy?: PermintaanBarangOrderByWithRelationInput | PermintaanBarangOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PermintaanBarangs.
+     */
+    cursor?: PermintaanBarangWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PermintaanBarangs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PermintaanBarangs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PermintaanBarangs.
+     */
+    distinct?: PermintaanBarangScalarFieldEnum | PermintaanBarangScalarFieldEnum[]
+  }
+
+  /**
+   * PermintaanBarang findFirstOrThrow
+   */
+  export type PermintaanBarangFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * Filter, which PermintaanBarang to fetch.
+     */
+    where?: PermintaanBarangWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PermintaanBarangs to fetch.
+     */
+    orderBy?: PermintaanBarangOrderByWithRelationInput | PermintaanBarangOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PermintaanBarangs.
+     */
+    cursor?: PermintaanBarangWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PermintaanBarangs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PermintaanBarangs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PermintaanBarangs.
+     */
+    distinct?: PermintaanBarangScalarFieldEnum | PermintaanBarangScalarFieldEnum[]
+  }
+
+  /**
+   * PermintaanBarang findMany
+   */
+  export type PermintaanBarangFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * Filter, which PermintaanBarangs to fetch.
+     */
+    where?: PermintaanBarangWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PermintaanBarangs to fetch.
+     */
+    orderBy?: PermintaanBarangOrderByWithRelationInput | PermintaanBarangOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PermintaanBarangs.
+     */
+    cursor?: PermintaanBarangWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PermintaanBarangs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PermintaanBarangs.
+     */
+    skip?: number
+    distinct?: PermintaanBarangScalarFieldEnum | PermintaanBarangScalarFieldEnum[]
+  }
+
+  /**
+   * PermintaanBarang create
+   */
+  export type PermintaanBarangCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PermintaanBarang.
+     */
+    data: XOR<PermintaanBarangCreateInput, PermintaanBarangUncheckedCreateInput>
+  }
+
+  /**
+   * PermintaanBarang createMany
+   */
+  export type PermintaanBarangCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PermintaanBarangs.
+     */
+    data: PermintaanBarangCreateManyInput | PermintaanBarangCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PermintaanBarang createManyAndReturn
+   */
+  export type PermintaanBarangCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * The data used to create many PermintaanBarangs.
+     */
+    data: PermintaanBarangCreateManyInput | PermintaanBarangCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PermintaanBarang update
+   */
+  export type PermintaanBarangUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PermintaanBarang.
+     */
+    data: XOR<PermintaanBarangUpdateInput, PermintaanBarangUncheckedUpdateInput>
+    /**
+     * Choose, which PermintaanBarang to update.
+     */
+    where: PermintaanBarangWhereUniqueInput
+  }
+
+  /**
+   * PermintaanBarang updateMany
+   */
+  export type PermintaanBarangUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PermintaanBarangs.
+     */
+    data: XOR<PermintaanBarangUpdateManyMutationInput, PermintaanBarangUncheckedUpdateManyInput>
+    /**
+     * Filter which PermintaanBarangs to update
+     */
+    where?: PermintaanBarangWhereInput
+    /**
+     * Limit how many PermintaanBarangs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PermintaanBarang updateManyAndReturn
+   */
+  export type PermintaanBarangUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * The data used to update PermintaanBarangs.
+     */
+    data: XOR<PermintaanBarangUpdateManyMutationInput, PermintaanBarangUncheckedUpdateManyInput>
+    /**
+     * Filter which PermintaanBarangs to update
+     */
+    where?: PermintaanBarangWhereInput
+    /**
+     * Limit how many PermintaanBarangs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PermintaanBarang upsert
+   */
+  export type PermintaanBarangUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PermintaanBarang to update in case it exists.
+     */
+    where: PermintaanBarangWhereUniqueInput
+    /**
+     * In case the PermintaanBarang found by the `where` argument doesn't exist, create a new PermintaanBarang with this data.
+     */
+    create: XOR<PermintaanBarangCreateInput, PermintaanBarangUncheckedCreateInput>
+    /**
+     * In case the PermintaanBarang was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PermintaanBarangUpdateInput, PermintaanBarangUncheckedUpdateInput>
+  }
+
+  /**
+   * PermintaanBarang delete
+   */
+  export type PermintaanBarangDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
+    /**
+     * Filter which PermintaanBarang to delete.
+     */
+    where: PermintaanBarangWhereUniqueInput
+  }
+
+  /**
+   * PermintaanBarang deleteMany
+   */
+  export type PermintaanBarangDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PermintaanBarangs to delete
+     */
+    where?: PermintaanBarangWhereInput
+    /**
+     * Limit how many PermintaanBarangs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PermintaanBarang without action
+   */
+  export type PermintaanBarangDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PermintaanBarang
+     */
+    select?: PermintaanBarangSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PermintaanBarang
+     */
+    omit?: PermintaanBarangOmit<ExtArgs> | null
   }
 
 
@@ -155645,6 +157103,18 @@ export namespace Prisma {
     dikirimAt: 'dikirimAt',
     diterimaBy: 'diterimaBy',
     diterimaAt: 'diterimaAt',
+    dus: 'dus',
+    kurir: 'kurir',
+    ongkir: 'ongkir',
+    dibuka: 'dibuka',
+    tahuAsalBy: 'tahuAsalBy',
+    tahuAsalAt: 'tahuAsalAt',
+    tahuKeBy: 'tahuKeBy',
+    tahuKeAt: 'tahuKeAt',
+    ingat: 'ingat',
+    accOut: 'accOut',
+    accIn: 'accIn',
+    accError: 'accError',
     createdAt: 'createdAt'
   };
 
@@ -155657,10 +157127,33 @@ export namespace Prisma {
     sku: 'sku',
     nama: 'nama',
     qtyKirim: 'qtyKirim',
-    qtyTerima: 'qtyTerima'
+    qtyTerima: 'qtyTerima',
+    epcs: 'epcs'
   };
 
   export type TransferItemScalarFieldEnum = (typeof TransferItemScalarFieldEnum)[keyof typeof TransferItemScalarFieldEnum]
+
+
+  export const PermintaanBarangScalarFieldEnum: {
+    id: 'id',
+    branchId: 'branchId',
+    sku: 'sku',
+    nama: 'nama',
+    qty: 'qty',
+    alasan: 'alasan',
+    pembeli: 'pembeli',
+    pembeliHp: 'pembeliHp',
+    catatan: 'catatan',
+    status: 'status',
+    transferId: 'transferId',
+    dibuatBy: 'dibuatBy',
+    diprosesBy: 'diprosesBy',
+    kabarAt: 'kabarAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PermintaanBarangScalarFieldEnum = (typeof PermintaanBarangScalarFieldEnum)[keyof typeof PermintaanBarangScalarFieldEnum]
 
 
   export const OpnameScalarFieldEnum: {
@@ -162967,6 +164460,18 @@ export namespace Prisma {
     dikirimAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
     diterimaBy?: StringNullableFilter<"Transfer"> | string | null
     diterimaAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    dus?: IntFilter<"Transfer"> | number
+    kurir?: StringNullableFilter<"Transfer"> | string | null
+    ongkir?: IntNullableFilter<"Transfer"> | number | null
+    dibuka?: JsonNullableFilter<"Transfer">
+    tahuAsalBy?: StringNullableFilter<"Transfer"> | string | null
+    tahuAsalAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    tahuKeBy?: StringNullableFilter<"Transfer"> | string | null
+    tahuKeAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    ingat?: StringNullableListFilter<"Transfer">
+    accOut?: StringNullableFilter<"Transfer"> | string | null
+    accIn?: StringNullableFilter<"Transfer"> | string | null
+    accError?: StringNullableFilter<"Transfer"> | string | null
     createdAt?: DateTimeFilter<"Transfer"> | Date | string
     items?: TransferItemListRelationFilter
   }
@@ -162983,6 +164488,18 @@ export namespace Prisma {
     dikirimAt?: SortOrderInput | SortOrder
     diterimaBy?: SortOrderInput | SortOrder
     diterimaAt?: SortOrderInput | SortOrder
+    dus?: SortOrder
+    kurir?: SortOrderInput | SortOrder
+    ongkir?: SortOrderInput | SortOrder
+    dibuka?: SortOrderInput | SortOrder
+    tahuAsalBy?: SortOrderInput | SortOrder
+    tahuAsalAt?: SortOrderInput | SortOrder
+    tahuKeBy?: SortOrderInput | SortOrder
+    tahuKeAt?: SortOrderInput | SortOrder
+    ingat?: SortOrder
+    accOut?: SortOrderInput | SortOrder
+    accIn?: SortOrderInput | SortOrder
+    accError?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     items?: TransferItemOrderByRelationAggregateInput
   }
@@ -163002,6 +164519,18 @@ export namespace Prisma {
     dikirimAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
     diterimaBy?: StringNullableFilter<"Transfer"> | string | null
     diterimaAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    dus?: IntFilter<"Transfer"> | number
+    kurir?: StringNullableFilter<"Transfer"> | string | null
+    ongkir?: IntNullableFilter<"Transfer"> | number | null
+    dibuka?: JsonNullableFilter<"Transfer">
+    tahuAsalBy?: StringNullableFilter<"Transfer"> | string | null
+    tahuAsalAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    tahuKeBy?: StringNullableFilter<"Transfer"> | string | null
+    tahuKeAt?: DateTimeNullableFilter<"Transfer"> | Date | string | null
+    ingat?: StringNullableListFilter<"Transfer">
+    accOut?: StringNullableFilter<"Transfer"> | string | null
+    accIn?: StringNullableFilter<"Transfer"> | string | null
+    accError?: StringNullableFilter<"Transfer"> | string | null
     createdAt?: DateTimeFilter<"Transfer"> | Date | string
     items?: TransferItemListRelationFilter
   }, "id" | "no">
@@ -163018,10 +164547,24 @@ export namespace Prisma {
     dikirimAt?: SortOrderInput | SortOrder
     diterimaBy?: SortOrderInput | SortOrder
     diterimaAt?: SortOrderInput | SortOrder
+    dus?: SortOrder
+    kurir?: SortOrderInput | SortOrder
+    ongkir?: SortOrderInput | SortOrder
+    dibuka?: SortOrderInput | SortOrder
+    tahuAsalBy?: SortOrderInput | SortOrder
+    tahuAsalAt?: SortOrderInput | SortOrder
+    tahuKeBy?: SortOrderInput | SortOrder
+    tahuKeAt?: SortOrderInput | SortOrder
+    ingat?: SortOrder
+    accOut?: SortOrderInput | SortOrder
+    accIn?: SortOrderInput | SortOrder
+    accError?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: TransferCountOrderByAggregateInput
+    _avg?: TransferAvgOrderByAggregateInput
     _max?: TransferMaxOrderByAggregateInput
     _min?: TransferMinOrderByAggregateInput
+    _sum?: TransferSumOrderByAggregateInput
   }
 
   export type TransferScalarWhereWithAggregatesInput = {
@@ -163039,6 +164582,18 @@ export namespace Prisma {
     dikirimAt?: DateTimeNullableWithAggregatesFilter<"Transfer"> | Date | string | null
     diterimaBy?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
     diterimaAt?: DateTimeNullableWithAggregatesFilter<"Transfer"> | Date | string | null
+    dus?: IntWithAggregatesFilter<"Transfer"> | number
+    kurir?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    ongkir?: IntNullableWithAggregatesFilter<"Transfer"> | number | null
+    dibuka?: JsonNullableWithAggregatesFilter<"Transfer">
+    tahuAsalBy?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    tahuAsalAt?: DateTimeNullableWithAggregatesFilter<"Transfer"> | Date | string | null
+    tahuKeBy?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    tahuKeAt?: DateTimeNullableWithAggregatesFilter<"Transfer"> | Date | string | null
+    ingat?: StringNullableListFilter<"Transfer">
+    accOut?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    accIn?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
+    accError?: StringNullableWithAggregatesFilter<"Transfer"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Transfer"> | Date | string
   }
 
@@ -163052,6 +164607,7 @@ export namespace Prisma {
     nama?: StringFilter<"TransferItem"> | string
     qtyKirim?: IntFilter<"TransferItem"> | number
     qtyTerima?: IntNullableFilter<"TransferItem"> | number | null
+    epcs?: StringNullableListFilter<"TransferItem">
     transfer?: XOR<TransferScalarRelationFilter, TransferWhereInput>
   }
 
@@ -163062,6 +164618,7 @@ export namespace Prisma {
     nama?: SortOrder
     qtyKirim?: SortOrder
     qtyTerima?: SortOrderInput | SortOrder
+    epcs?: SortOrder
     transfer?: TransferOrderByWithRelationInput
   }
 
@@ -163075,6 +164632,7 @@ export namespace Prisma {
     nama?: StringFilter<"TransferItem"> | string
     qtyKirim?: IntFilter<"TransferItem"> | number
     qtyTerima?: IntNullableFilter<"TransferItem"> | number | null
+    epcs?: StringNullableListFilter<"TransferItem">
     transfer?: XOR<TransferScalarRelationFilter, TransferWhereInput>
   }, "id">
 
@@ -163085,6 +164643,7 @@ export namespace Prisma {
     nama?: SortOrder
     qtyKirim?: SortOrder
     qtyTerima?: SortOrderInput | SortOrder
+    epcs?: SortOrder
     _count?: TransferItemCountOrderByAggregateInput
     _avg?: TransferItemAvgOrderByAggregateInput
     _max?: TransferItemMaxOrderByAggregateInput
@@ -163102,6 +164661,116 @@ export namespace Prisma {
     nama?: StringWithAggregatesFilter<"TransferItem"> | string
     qtyKirim?: IntWithAggregatesFilter<"TransferItem"> | number
     qtyTerima?: IntNullableWithAggregatesFilter<"TransferItem"> | number | null
+    epcs?: StringNullableListFilter<"TransferItem">
+  }
+
+  export type PermintaanBarangWhereInput = {
+    AND?: PermintaanBarangWhereInput | PermintaanBarangWhereInput[]
+    OR?: PermintaanBarangWhereInput[]
+    NOT?: PermintaanBarangWhereInput | PermintaanBarangWhereInput[]
+    id?: StringFilter<"PermintaanBarang"> | string
+    branchId?: StringFilter<"PermintaanBarang"> | string
+    sku?: StringFilter<"PermintaanBarang"> | string
+    nama?: StringFilter<"PermintaanBarang"> | string
+    qty?: IntFilter<"PermintaanBarang"> | number
+    alasan?: StringFilter<"PermintaanBarang"> | string
+    pembeli?: StringNullableFilter<"PermintaanBarang"> | string | null
+    pembeliHp?: StringNullableFilter<"PermintaanBarang"> | string | null
+    catatan?: StringNullableFilter<"PermintaanBarang"> | string | null
+    status?: StringFilter<"PermintaanBarang"> | string
+    transferId?: StringNullableFilter<"PermintaanBarang"> | string | null
+    dibuatBy?: StringNullableFilter<"PermintaanBarang"> | string | null
+    diprosesBy?: StringNullableFilter<"PermintaanBarang"> | string | null
+    kabarAt?: DateTimeNullableFilter<"PermintaanBarang"> | Date | string | null
+    createdAt?: DateTimeFilter<"PermintaanBarang"> | Date | string
+    updatedAt?: DateTimeFilter<"PermintaanBarang"> | Date | string
+  }
+
+  export type PermintaanBarangOrderByWithRelationInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qty?: SortOrder
+    alasan?: SortOrder
+    pembeli?: SortOrderInput | SortOrder
+    pembeliHp?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    status?: SortOrder
+    transferId?: SortOrderInput | SortOrder
+    dibuatBy?: SortOrderInput | SortOrder
+    diprosesBy?: SortOrderInput | SortOrder
+    kabarAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PermintaanBarangWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PermintaanBarangWhereInput | PermintaanBarangWhereInput[]
+    OR?: PermintaanBarangWhereInput[]
+    NOT?: PermintaanBarangWhereInput | PermintaanBarangWhereInput[]
+    branchId?: StringFilter<"PermintaanBarang"> | string
+    sku?: StringFilter<"PermintaanBarang"> | string
+    nama?: StringFilter<"PermintaanBarang"> | string
+    qty?: IntFilter<"PermintaanBarang"> | number
+    alasan?: StringFilter<"PermintaanBarang"> | string
+    pembeli?: StringNullableFilter<"PermintaanBarang"> | string | null
+    pembeliHp?: StringNullableFilter<"PermintaanBarang"> | string | null
+    catatan?: StringNullableFilter<"PermintaanBarang"> | string | null
+    status?: StringFilter<"PermintaanBarang"> | string
+    transferId?: StringNullableFilter<"PermintaanBarang"> | string | null
+    dibuatBy?: StringNullableFilter<"PermintaanBarang"> | string | null
+    diprosesBy?: StringNullableFilter<"PermintaanBarang"> | string | null
+    kabarAt?: DateTimeNullableFilter<"PermintaanBarang"> | Date | string | null
+    createdAt?: DateTimeFilter<"PermintaanBarang"> | Date | string
+    updatedAt?: DateTimeFilter<"PermintaanBarang"> | Date | string
+  }, "id">
+
+  export type PermintaanBarangOrderByWithAggregationInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qty?: SortOrder
+    alasan?: SortOrder
+    pembeli?: SortOrderInput | SortOrder
+    pembeliHp?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    status?: SortOrder
+    transferId?: SortOrderInput | SortOrder
+    dibuatBy?: SortOrderInput | SortOrder
+    diprosesBy?: SortOrderInput | SortOrder
+    kabarAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PermintaanBarangCountOrderByAggregateInput
+    _avg?: PermintaanBarangAvgOrderByAggregateInput
+    _max?: PermintaanBarangMaxOrderByAggregateInput
+    _min?: PermintaanBarangMinOrderByAggregateInput
+    _sum?: PermintaanBarangSumOrderByAggregateInput
+  }
+
+  export type PermintaanBarangScalarWhereWithAggregatesInput = {
+    AND?: PermintaanBarangScalarWhereWithAggregatesInput | PermintaanBarangScalarWhereWithAggregatesInput[]
+    OR?: PermintaanBarangScalarWhereWithAggregatesInput[]
+    NOT?: PermintaanBarangScalarWhereWithAggregatesInput | PermintaanBarangScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PermintaanBarang"> | string
+    branchId?: StringWithAggregatesFilter<"PermintaanBarang"> | string
+    sku?: StringWithAggregatesFilter<"PermintaanBarang"> | string
+    nama?: StringWithAggregatesFilter<"PermintaanBarang"> | string
+    qty?: IntWithAggregatesFilter<"PermintaanBarang"> | number
+    alasan?: StringWithAggregatesFilter<"PermintaanBarang"> | string
+    pembeli?: StringNullableWithAggregatesFilter<"PermintaanBarang"> | string | null
+    pembeliHp?: StringNullableWithAggregatesFilter<"PermintaanBarang"> | string | null
+    catatan?: StringNullableWithAggregatesFilter<"PermintaanBarang"> | string | null
+    status?: StringWithAggregatesFilter<"PermintaanBarang"> | string
+    transferId?: StringNullableWithAggregatesFilter<"PermintaanBarang"> | string | null
+    dibuatBy?: StringNullableWithAggregatesFilter<"PermintaanBarang"> | string | null
+    diprosesBy?: StringNullableWithAggregatesFilter<"PermintaanBarang"> | string | null
+    kabarAt?: DateTimeNullableWithAggregatesFilter<"PermintaanBarang"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PermintaanBarang"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PermintaanBarang"> | Date | string
   }
 
   export type OpnameWhereInput = {
@@ -173544,6 +175213,18 @@ export namespace Prisma {
     dikirimAt?: Date | string | null
     diterimaBy?: string | null
     diterimaAt?: Date | string | null
+    dus?: number
+    kurir?: string | null
+    ongkir?: number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: string | null
+    tahuAsalAt?: Date | string | null
+    tahuKeBy?: string | null
+    tahuKeAt?: Date | string | null
+    ingat?: TransferCreateingatInput | string[]
+    accOut?: string | null
+    accIn?: string | null
+    accError?: string | null
     createdAt?: Date | string
     items?: TransferItemCreateNestedManyWithoutTransferInput
   }
@@ -173560,6 +175241,18 @@ export namespace Prisma {
     dikirimAt?: Date | string | null
     diterimaBy?: string | null
     diterimaAt?: Date | string | null
+    dus?: number
+    kurir?: string | null
+    ongkir?: number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: string | null
+    tahuAsalAt?: Date | string | null
+    tahuKeBy?: string | null
+    tahuKeAt?: Date | string | null
+    ingat?: TransferCreateingatInput | string[]
+    accOut?: string | null
+    accIn?: string | null
+    accError?: string | null
     createdAt?: Date | string
     items?: TransferItemUncheckedCreateNestedManyWithoutTransferInput
   }
@@ -173576,6 +175269,18 @@ export namespace Prisma {
     dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
     diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dus?: IntFieldUpdateOperationsInput | number
+    kurir?: NullableStringFieldUpdateOperationsInput | string | null
+    ongkir?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuAsalAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tahuKeBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuKeAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingat?: TransferUpdateingatInput | string[]
+    accOut?: NullableStringFieldUpdateOperationsInput | string | null
+    accIn?: NullableStringFieldUpdateOperationsInput | string | null
+    accError?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: TransferItemUpdateManyWithoutTransferNestedInput
   }
@@ -173592,6 +175297,18 @@ export namespace Prisma {
     dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
     diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dus?: IntFieldUpdateOperationsInput | number
+    kurir?: NullableStringFieldUpdateOperationsInput | string | null
+    ongkir?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuAsalAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tahuKeBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuKeAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingat?: TransferUpdateingatInput | string[]
+    accOut?: NullableStringFieldUpdateOperationsInput | string | null
+    accIn?: NullableStringFieldUpdateOperationsInput | string | null
+    accError?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: TransferItemUncheckedUpdateManyWithoutTransferNestedInput
   }
@@ -173608,6 +175325,18 @@ export namespace Prisma {
     dikirimAt?: Date | string | null
     diterimaBy?: string | null
     diterimaAt?: Date | string | null
+    dus?: number
+    kurir?: string | null
+    ongkir?: number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: string | null
+    tahuAsalAt?: Date | string | null
+    tahuKeBy?: string | null
+    tahuKeAt?: Date | string | null
+    ingat?: TransferCreateingatInput | string[]
+    accOut?: string | null
+    accIn?: string | null
+    accError?: string | null
     createdAt?: Date | string
   }
 
@@ -173623,6 +175352,18 @@ export namespace Prisma {
     dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
     diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dus?: IntFieldUpdateOperationsInput | number
+    kurir?: NullableStringFieldUpdateOperationsInput | string | null
+    ongkir?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuAsalAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tahuKeBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuKeAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingat?: TransferUpdateingatInput | string[]
+    accOut?: NullableStringFieldUpdateOperationsInput | string | null
+    accIn?: NullableStringFieldUpdateOperationsInput | string | null
+    accError?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -173638,6 +175379,18 @@ export namespace Prisma {
     dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
     diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dus?: IntFieldUpdateOperationsInput | number
+    kurir?: NullableStringFieldUpdateOperationsInput | string | null
+    ongkir?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuAsalAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tahuKeBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuKeAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingat?: TransferUpdateingatInput | string[]
+    accOut?: NullableStringFieldUpdateOperationsInput | string | null
+    accIn?: NullableStringFieldUpdateOperationsInput | string | null
+    accError?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -173647,6 +175400,7 @@ export namespace Prisma {
     nama: string
     qtyKirim: number
     qtyTerima?: number | null
+    epcs?: TransferItemCreateepcsInput | string[]
     transfer: TransferCreateNestedOneWithoutItemsInput
   }
 
@@ -173657,6 +175411,7 @@ export namespace Prisma {
     nama: string
     qtyKirim: number
     qtyTerima?: number | null
+    epcs?: TransferItemCreateepcsInput | string[]
   }
 
   export type TransferItemUpdateInput = {
@@ -173665,6 +175420,7 @@ export namespace Prisma {
     nama?: StringFieldUpdateOperationsInput | string
     qtyKirim?: IntFieldUpdateOperationsInput | number
     qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+    epcs?: TransferItemUpdateepcsInput | string[]
     transfer?: TransferUpdateOneRequiredWithoutItemsNestedInput
   }
 
@@ -173675,6 +175431,7 @@ export namespace Prisma {
     nama?: StringFieldUpdateOperationsInput | string
     qtyKirim?: IntFieldUpdateOperationsInput | number
     qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+    epcs?: TransferItemUpdateepcsInput | string[]
   }
 
   export type TransferItemCreateManyInput = {
@@ -173684,6 +175441,7 @@ export namespace Prisma {
     nama: string
     qtyKirim: number
     qtyTerima?: number | null
+    epcs?: TransferItemCreateepcsInput | string[]
   }
 
   export type TransferItemUpdateManyMutationInput = {
@@ -173692,6 +175450,7 @@ export namespace Prisma {
     nama?: StringFieldUpdateOperationsInput | string
     qtyKirim?: IntFieldUpdateOperationsInput | number
     qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+    epcs?: TransferItemUpdateepcsInput | string[]
   }
 
   export type TransferItemUncheckedUpdateManyInput = {
@@ -173701,6 +175460,140 @@ export namespace Prisma {
     nama?: StringFieldUpdateOperationsInput | string
     qtyKirim?: IntFieldUpdateOperationsInput | number
     qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+    epcs?: TransferItemUpdateepcsInput | string[]
+  }
+
+  export type PermintaanBarangCreateInput = {
+    id?: string
+    branchId: string
+    sku: string
+    nama: string
+    qty: number
+    alasan: string
+    pembeli?: string | null
+    pembeliHp?: string | null
+    catatan?: string | null
+    status?: string
+    transferId?: string | null
+    dibuatBy?: string | null
+    diprosesBy?: string | null
+    kabarAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PermintaanBarangUncheckedCreateInput = {
+    id?: string
+    branchId: string
+    sku: string
+    nama: string
+    qty: number
+    alasan: string
+    pembeli?: string | null
+    pembeliHp?: string | null
+    catatan?: string | null
+    status?: string
+    transferId?: string | null
+    dibuatBy?: string | null
+    diprosesBy?: string | null
+    kabarAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PermintaanBarangUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    alasan?: StringFieldUpdateOperationsInput | string
+    pembeli?: NullableStringFieldUpdateOperationsInput | string | null
+    pembeliHp?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diprosesBy?: NullableStringFieldUpdateOperationsInput | string | null
+    kabarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PermintaanBarangUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    alasan?: StringFieldUpdateOperationsInput | string
+    pembeli?: NullableStringFieldUpdateOperationsInput | string | null
+    pembeliHp?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diprosesBy?: NullableStringFieldUpdateOperationsInput | string | null
+    kabarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PermintaanBarangCreateManyInput = {
+    id?: string
+    branchId: string
+    sku: string
+    nama: string
+    qty: number
+    alasan: string
+    pembeli?: string | null
+    pembeliHp?: string | null
+    catatan?: string | null
+    status?: string
+    transferId?: string | null
+    dibuatBy?: string | null
+    diprosesBy?: string | null
+    kabarAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PermintaanBarangUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    alasan?: StringFieldUpdateOperationsInput | string
+    pembeli?: NullableStringFieldUpdateOperationsInput | string | null
+    pembeliHp?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diprosesBy?: NullableStringFieldUpdateOperationsInput | string | null
+    kabarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PermintaanBarangUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: StringFieldUpdateOperationsInput | string
+    sku?: StringFieldUpdateOperationsInput | string
+    nama?: StringFieldUpdateOperationsInput | string
+    qty?: IntFieldUpdateOperationsInput | number
+    alasan?: StringFieldUpdateOperationsInput | string
+    pembeli?: NullableStringFieldUpdateOperationsInput | string | null
+    pembeliHp?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    transferId?: NullableStringFieldUpdateOperationsInput | string | null
+    dibuatBy?: NullableStringFieldUpdateOperationsInput | string | null
+    diprosesBy?: NullableStringFieldUpdateOperationsInput | string | null
+    kabarAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OpnameCreateInput = {
@@ -181599,7 +183492,24 @@ export namespace Prisma {
     dikirimAt?: SortOrder
     diterimaBy?: SortOrder
     diterimaAt?: SortOrder
+    dus?: SortOrder
+    kurir?: SortOrder
+    ongkir?: SortOrder
+    dibuka?: SortOrder
+    tahuAsalBy?: SortOrder
+    tahuAsalAt?: SortOrder
+    tahuKeBy?: SortOrder
+    tahuKeAt?: SortOrder
+    ingat?: SortOrder
+    accOut?: SortOrder
+    accIn?: SortOrder
+    accError?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type TransferAvgOrderByAggregateInput = {
+    dus?: SortOrder
+    ongkir?: SortOrder
   }
 
   export type TransferMaxOrderByAggregateInput = {
@@ -181614,6 +183524,16 @@ export namespace Prisma {
     dikirimAt?: SortOrder
     diterimaBy?: SortOrder
     diterimaAt?: SortOrder
+    dus?: SortOrder
+    kurir?: SortOrder
+    ongkir?: SortOrder
+    tahuAsalBy?: SortOrder
+    tahuAsalAt?: SortOrder
+    tahuKeBy?: SortOrder
+    tahuKeAt?: SortOrder
+    accOut?: SortOrder
+    accIn?: SortOrder
+    accError?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -181629,7 +183549,22 @@ export namespace Prisma {
     dikirimAt?: SortOrder
     diterimaBy?: SortOrder
     diterimaAt?: SortOrder
+    dus?: SortOrder
+    kurir?: SortOrder
+    ongkir?: SortOrder
+    tahuAsalBy?: SortOrder
+    tahuAsalAt?: SortOrder
+    tahuKeBy?: SortOrder
+    tahuKeAt?: SortOrder
+    accOut?: SortOrder
+    accIn?: SortOrder
+    accError?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type TransferSumOrderByAggregateInput = {
+    dus?: SortOrder
+    ongkir?: SortOrder
   }
 
   export type TransferScalarRelationFilter = {
@@ -181644,6 +183579,7 @@ export namespace Prisma {
     nama?: SortOrder
     qtyKirim?: SortOrder
     qtyTerima?: SortOrder
+    epcs?: SortOrder
   }
 
   export type TransferItemAvgOrderByAggregateInput = {
@@ -181672,6 +183608,71 @@ export namespace Prisma {
   export type TransferItemSumOrderByAggregateInput = {
     qtyKirim?: SortOrder
     qtyTerima?: SortOrder
+  }
+
+  export type PermintaanBarangCountOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qty?: SortOrder
+    alasan?: SortOrder
+    pembeli?: SortOrder
+    pembeliHp?: SortOrder
+    catatan?: SortOrder
+    status?: SortOrder
+    transferId?: SortOrder
+    dibuatBy?: SortOrder
+    diprosesBy?: SortOrder
+    kabarAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PermintaanBarangAvgOrderByAggregateInput = {
+    qty?: SortOrder
+  }
+
+  export type PermintaanBarangMaxOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qty?: SortOrder
+    alasan?: SortOrder
+    pembeli?: SortOrder
+    pembeliHp?: SortOrder
+    catatan?: SortOrder
+    status?: SortOrder
+    transferId?: SortOrder
+    dibuatBy?: SortOrder
+    diprosesBy?: SortOrder
+    kabarAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PermintaanBarangMinOrderByAggregateInput = {
+    id?: SortOrder
+    branchId?: SortOrder
+    sku?: SortOrder
+    nama?: SortOrder
+    qty?: SortOrder
+    alasan?: SortOrder
+    pembeli?: SortOrder
+    pembeliHp?: SortOrder
+    catatan?: SortOrder
+    status?: SortOrder
+    transferId?: SortOrder
+    dibuatBy?: SortOrder
+    diprosesBy?: SortOrder
+    kabarAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PermintaanBarangSumOrderByAggregateInput = {
+    qty?: SortOrder
   }
 
   export type OpnameItemListRelationFilter = {
@@ -185894,6 +187895,10 @@ export namespace Prisma {
     update?: XOR<XOR<InboxThreadUpdateToOneWithWhereWithoutMessagesInput, InboxThreadUpdateWithoutMessagesInput>, InboxThreadUncheckedUpdateWithoutMessagesInput>
   }
 
+  export type TransferCreateingatInput = {
+    set: string[]
+  }
+
   export type TransferItemCreateNestedManyWithoutTransferInput = {
     create?: XOR<TransferItemCreateWithoutTransferInput, TransferItemUncheckedCreateWithoutTransferInput> | TransferItemCreateWithoutTransferInput[] | TransferItemUncheckedCreateWithoutTransferInput[]
     connectOrCreate?: TransferItemCreateOrConnectWithoutTransferInput | TransferItemCreateOrConnectWithoutTransferInput[]
@@ -185906,6 +187911,11 @@ export namespace Prisma {
     connectOrCreate?: TransferItemCreateOrConnectWithoutTransferInput | TransferItemCreateOrConnectWithoutTransferInput[]
     createMany?: TransferItemCreateManyTransferInputEnvelope
     connect?: TransferItemWhereUniqueInput | TransferItemWhereUniqueInput[]
+  }
+
+  export type TransferUpdateingatInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type TransferItemUpdateManyWithoutTransferNestedInput = {
@@ -185936,10 +187946,19 @@ export namespace Prisma {
     deleteMany?: TransferItemScalarWhereInput | TransferItemScalarWhereInput[]
   }
 
+  export type TransferItemCreateepcsInput = {
+    set: string[]
+  }
+
   export type TransferCreateNestedOneWithoutItemsInput = {
     create?: XOR<TransferCreateWithoutItemsInput, TransferUncheckedCreateWithoutItemsInput>
     connectOrCreate?: TransferCreateOrConnectWithoutItemsInput
     connect?: TransferWhereUniqueInput
+  }
+
+  export type TransferItemUpdateepcsInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type TransferUpdateOneRequiredWithoutItemsNestedInput = {
@@ -195244,6 +197263,7 @@ export namespace Prisma {
     nama: string
     qtyKirim: number
     qtyTerima?: number | null
+    epcs?: TransferItemCreateepcsInput | string[]
   }
 
   export type TransferItemUncheckedCreateWithoutTransferInput = {
@@ -195252,6 +197272,7 @@ export namespace Prisma {
     nama: string
     qtyKirim: number
     qtyTerima?: number | null
+    epcs?: TransferItemCreateepcsInput | string[]
   }
 
   export type TransferItemCreateOrConnectWithoutTransferInput = {
@@ -195290,6 +197311,7 @@ export namespace Prisma {
     nama?: StringFilter<"TransferItem"> | string
     qtyKirim?: IntFilter<"TransferItem"> | number
     qtyTerima?: IntNullableFilter<"TransferItem"> | number | null
+    epcs?: StringNullableListFilter<"TransferItem">
   }
 
   export type TransferCreateWithoutItemsInput = {
@@ -195304,6 +197326,18 @@ export namespace Prisma {
     dikirimAt?: Date | string | null
     diterimaBy?: string | null
     diterimaAt?: Date | string | null
+    dus?: number
+    kurir?: string | null
+    ongkir?: number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: string | null
+    tahuAsalAt?: Date | string | null
+    tahuKeBy?: string | null
+    tahuKeAt?: Date | string | null
+    ingat?: TransferCreateingatInput | string[]
+    accOut?: string | null
+    accIn?: string | null
+    accError?: string | null
     createdAt?: Date | string
   }
 
@@ -195319,6 +197353,18 @@ export namespace Prisma {
     dikirimAt?: Date | string | null
     diterimaBy?: string | null
     diterimaAt?: Date | string | null
+    dus?: number
+    kurir?: string | null
+    ongkir?: number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: string | null
+    tahuAsalAt?: Date | string | null
+    tahuKeBy?: string | null
+    tahuKeAt?: Date | string | null
+    ingat?: TransferCreateingatInput | string[]
+    accOut?: string | null
+    accIn?: string | null
+    accError?: string | null
     createdAt?: Date | string
   }
 
@@ -195350,6 +197396,18 @@ export namespace Prisma {
     dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
     diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dus?: IntFieldUpdateOperationsInput | number
+    kurir?: NullableStringFieldUpdateOperationsInput | string | null
+    ongkir?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuAsalAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tahuKeBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuKeAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingat?: TransferUpdateingatInput | string[]
+    accOut?: NullableStringFieldUpdateOperationsInput | string | null
+    accIn?: NullableStringFieldUpdateOperationsInput | string | null
+    accError?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -195365,6 +197423,18 @@ export namespace Prisma {
     dikirimAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
     diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dus?: IntFieldUpdateOperationsInput | number
+    kurir?: NullableStringFieldUpdateOperationsInput | string | null
+    ongkir?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuka?: NullableJsonNullValueInput | InputJsonValue
+    tahuAsalBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuAsalAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tahuKeBy?: NullableStringFieldUpdateOperationsInput | string | null
+    tahuKeAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ingat?: TransferUpdateingatInput | string[]
+    accOut?: NullableStringFieldUpdateOperationsInput | string | null
+    accIn?: NullableStringFieldUpdateOperationsInput | string | null
+    accError?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -199355,6 +201425,7 @@ export namespace Prisma {
     nama: string
     qtyKirim: number
     qtyTerima?: number | null
+    epcs?: TransferItemCreateepcsInput | string[]
   }
 
   export type TransferItemUpdateWithoutTransferInput = {
@@ -199363,6 +201434,7 @@ export namespace Prisma {
     nama?: StringFieldUpdateOperationsInput | string
     qtyKirim?: IntFieldUpdateOperationsInput | number
     qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+    epcs?: TransferItemUpdateepcsInput | string[]
   }
 
   export type TransferItemUncheckedUpdateWithoutTransferInput = {
@@ -199371,6 +201443,7 @@ export namespace Prisma {
     nama?: StringFieldUpdateOperationsInput | string
     qtyKirim?: IntFieldUpdateOperationsInput | number
     qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+    epcs?: TransferItemUpdateepcsInput | string[]
   }
 
   export type TransferItemUncheckedUpdateManyWithoutTransferInput = {
@@ -199379,6 +201452,7 @@ export namespace Prisma {
     nama?: StringFieldUpdateOperationsInput | string
     qtyKirim?: IntFieldUpdateOperationsInput | number
     qtyTerima?: NullableIntFieldUpdateOperationsInput | number | null
+    epcs?: TransferItemUpdateepcsInput | string[]
   }
 
   export type OpnameItemCreateManyOpnameInput = {

@@ -1466,6 +1466,18 @@ model Transfer {
   dikirimAt  DateTime?
   diterimaBy String?
   diterimaAt DateTime?
+  dus        Int            @default(1) // jumlah dus; tiap dus dapat label QR
+  kurir      String? // dibawa siapa / kurir + resi
+  ongkir     Int?
+  dibuka     Json? // [{dus, by, at, foto}] scan QR pertama di cabang tujuan (foto dus sebelum dibuka)
+  tahuAsalBy String? // Kepala cabang asal tap "Mengetahui"
+  tahuAsalAt DateTime?
+  tahuKeBy   String? // Kepala cabang tujuan tap "Mengetahui"
+  tahuKeAt   DateTime?
+  ingat      String[]       @default([]) // pengingat WA yang sudah terkirim (cegah dobel)
+  accOut     String? // no. Pemindahan Barang Accurate (TRANSFER_OUT, gudang asal → Transit)
+  accIn      String? // no. TRANSFER_IN (Transit → gudang tujuan)
+  accError   String? // gagal kirim ke Accurate → bisa diulang dari detail
   createdAt  DateTime       @default(now())
   items      TransferItem[]
 
@@ -1480,7 +1492,31 @@ model TransferItem {
   nama       String
   qtyKirim   Int
   qtyTerima  Int?
+  epcs       String[] @default([]) // tag RFID yang di-scan saat kirim → pindah cabang saat diterima
 
+  @@index([transferId])
+}
+
+/// Permintaan barang dari kasir/sales (POS "Minta barang") → antrian WMS → jadi transfer / masuk daftar beli.
+model PermintaanBarang {
+  id          String    @id @default(cuid())
+  branchId    String // cabang peminta (tujuan transfer)
+  sku         String
+  nama        String
+  qty         Int
+  alasan      String // PEMBELI | PAJANG | HABIS
+  pembeli     String? // nama pembeli yang menunggu
+  pembeliHp   String?
+  catatan     String?
+  status      String    @default("DIMINTA") // DIMINTA | DIKIRIM | DITERIMA | BELI | BATAL
+  transferId  String?
+  dibuatBy    String? // user kasir/sales
+  diprosesBy  String?
+  kabarAt     DateTime? // sudah masuk ringkasan WA ke tim WMS
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, createdAt])
   @@index([transferId])
 }
 
