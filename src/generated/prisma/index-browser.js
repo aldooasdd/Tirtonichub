@@ -1150,6 +1150,18 @@ exports.Prisma.TransferScalarFieldEnum = {
   dikirimAt: 'dikirimAt',
   diterimaBy: 'diterimaBy',
   diterimaAt: 'diterimaAt',
+  dus: 'dus',
+  kurir: 'kurir',
+  ongkir: 'ongkir',
+  dibuka: 'dibuka',
+  tahuAsalBy: 'tahuAsalBy',
+  tahuAsalAt: 'tahuAsalAt',
+  tahuKeBy: 'tahuKeBy',
+  tahuKeAt: 'tahuKeAt',
+  ingat: 'ingat',
+  accOut: 'accOut',
+  accIn: 'accIn',
+  accError: 'accError',
   createdAt: 'createdAt'
 };
 
@@ -1159,7 +1171,27 @@ exports.Prisma.TransferItemScalarFieldEnum = {
   sku: 'sku',
   nama: 'nama',
   qtyKirim: 'qtyKirim',
-  qtyTerima: 'qtyTerima'
+  qtyTerima: 'qtyTerima',
+  epcs: 'epcs'
+};
+
+exports.Prisma.PermintaanBarangScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  sku: 'sku',
+  nama: 'nama',
+  qty: 'qty',
+  alasan: 'alasan',
+  pembeli: 'pembeli',
+  pembeliHp: 'pembeliHp',
+  catatan: 'catatan',
+  status: 'status',
+  transferId: 'transferId',
+  dibuatBy: 'dibuatBy',
+  diprosesBy: 'diprosesBy',
+  kabarAt: 'kabarAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.OpnameScalarFieldEnum = {
@@ -1852,6 +1884,7 @@ exports.Prisma.ModelName = {
   StokCabang: 'StokCabang',
   Transfer: 'Transfer',
   TransferItem: 'TransferItem',
+  PermintaanBarang: 'PermintaanBarang',
   Opname: 'Opname',
   OpnameItem: 'OpnameItem',
   PackingCek: 'PackingCek',

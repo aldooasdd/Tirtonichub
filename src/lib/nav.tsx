@@ -228,6 +228,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
       icon: PackageSearch,
       items: [
         { label: "Kartu Stok", href: "/wms/kartu-stok", icon: ScrollText },
+        { label: "Permintaan Barang", href: "/wms/permintaan", icon: ClipboardCheck },
         { label: "Transfer Cabang", href: "/wms/transfer", icon: ArrowLeftRight },
         { label: "Stock Opname", href: "/wms/opname", icon: ClipboardList },
         { label: "Packing", href: "/wms/packing", icon: PackageCheck },

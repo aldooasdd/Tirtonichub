@@ -20,6 +20,10 @@ export async function register() {
   setTimeout(() => void sinkronFoto(), 3 * 60_000).unref();
   setInterval(() => void sinkronFoto(), 6 * 3600_000).unref();
 
+  // Pindah barang: ringkasan permintaan ke tim WMS + pengingat "Mengetahui" / barang di jalan, tiap 2 jam.
+  const { pindahTick } = await import("./server/pindah-barang");
+  setInterval(() => void pindahTick(), 2 * 3600_000).unref();
+
   // Produk Accurate (API Token): cek tiap jam, sinkron bila terakhir > 12 jam lalu.
   const { sinkronBilaPerlu } = await import("./server/produk-accurate");
   setTimeout(() => void sinkronBilaPerlu(), 5 * 60_000).unref();

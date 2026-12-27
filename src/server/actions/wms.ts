@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireWms } from "@/server/auth/rbac";
+import { assert, requireAuth, requireWms, type AuthContext } from "@/server/auth/rbac";
+import { can } from "@/server/auth/permissions";
+import { BASE, bos, kabar, keAccurate, kepala, namaCabang, nomor, timWms } from "@/server/pindah-barang";
+import { putObject } from "@/server/storage";
 import { catatGerak, ulangGerak, ulangSemuaGagal } from "@/server/stok-gerak";
 import { prisma } from "@/server/db";
 import { bacaKode, bacaStokAccurate, opnameJalan, terapkanOpname, katalogWms, KUNCI_STOK, lupakanKatalog, simpanStokAccurate, type Pasangan, simpanDokDb, type DokInput, type HasilScan } from "@/server/wms";
@@ -33,12 +36,12 @@ export async function ulangSinkronSemua(): Promise<void> {
 
 // --- Scan (dipakai semua layar WMS) ---
 export async function wmsScan(code: string): Promise<HasilScan> {
-  await requireWms();
+  await requireAuth(); // dipakai juga staf cabang tujuan saat cek isi dus (baca saja)
   return bacaKode(code);
 }
 
 // --- Transfer antar cabang ---
-type BarisTrf = { sku: string; nama: string; qty: number };
+type BarisTrf = { sku: string; nama: string; qty: number; epcs?: string[] };
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Gagal.");
 
 async function nomorBaru(prefix: string, hitung: (awal: string) => Promise<number>) {
@@ -46,20 +49,42 @@ async function nomorBaru(prefix: string, hitung: (awal: string) => Promise<numbe
   return nomorDok(prefix, new Date(), (await hitung(awal)) + 1);
 }
 
-/** Buat transfer (draft) atau langsung kirim. */
-export async function buatTransfer(input: { dariId: string; keId: string; catatan: string; items: BarisTrf[]; kirim: boolean }): Promise<{ ok: boolean; message: string; id?: string }> {
+/** Tag RFID boleh dikirim: tercatat di cabang asal (atau belum bercabang) dan tidak sedang ada di transfer lain. */
+async function cekTag(epcs: string[], dariId: string, kecuali?: string): Promise<string | null> {
+  if (!epcs.length) return null;
+  const cab = await namaCabang();
+  const tags = await prisma.rfidTag.findMany({ where: { epc: { in: epcs } }, select: { epc: true, branchId: true } });
+  const salah = tags.filter((t) => t.branchId && t.branchId !== dariId);
+  if (salah.length) return `${salah.length} tag tercatat di cabang lain (${[...new Set(salah.map((t) => cab(t.branchId)))].join(", ")}): ${salah.map((t) => t.epc.slice(-6)).join(", ")}.`;
+  const lain = await prisma.transferItem.findFirst({ where: { epcs: { hasSome: epcs }, transfer: { status: { in: ["DRAFT", "DIKIRIM"] }, ...(kecuali ? { id: { not: kecuali } } : {}) } }, select: { transfer: { select: { no: true } } } });
+  return lain ? `Ada tag yang sedang ada di transfer ${lain.transfer.no}.` : null;
+}
+
+/** Buat transfer (draft) atau langsung kirim. mintaIds = permintaan barang yang dipenuhi transfer ini. */
+export async function buatTransfer(input: { dariId: string; keId: string; catatan: string; items: BarisTrf[]; kirim: boolean; mintaIds?: string[]; dus?: number; kurir?: string; ongkir?: number }): Promise<{ ok: boolean; message: string; id?: string }> {
   const ctx = await requireWms();
-  const items = gabungSku(input.items.filter((i) => i.sku.trim()));
+  const epcOf = new Map<string, string[]>();
+  for (const i of input.items) if (i.epcs?.length) epcOf.set(i.sku.toLowerCase(), [...(epcOf.get(i.sku.toLowerCase()) ?? []), ...i.epcs]);
+  const items = gabungSku(input.items.filter((i) => i.sku.trim())).map((i) => ({ ...i, epcs: [...new Set((epcOf.get(i.sku.toLowerCase()) ?? []).map((e) => e.trim().toUpperCase()))] }));
   if (!input.dariId || !input.keId || input.dariId === input.keId) return { ok: false, message: "Pilih cabang asal dan tujuan yang berbeda." };
   if (!items.length) return { ok: false, message: "Belum ada barang." };
   if (items.some((i) => !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 9999)) return { ok: false, message: "Jumlah harus angka bulat 1–9999." };
+  const dus = Math.round(input.dus ?? 1);
+  if (dus < 1 || dus > 50) return { ok: false, message: "Jumlah dus 1–50." };
+  const ongkir = input.ongkir ? Math.round(input.ongkir) : null;
+  if (ongkir != null && (ongkir < 0 || ongkir > 10_000_000)) return { ok: false, message: "Ongkir tidak masuk akal." };
+  const tagErr = await cekTag(items.flatMap((i) => i.epcs), input.dariId);
+  if (tagErr) return { ok: false, message: tagErr };
   let id = "";
   for (let coba = 0; coba < 3 && !id; coba++) {
     const no = await nomorBaru("TRF", (awal) => prisma.transfer.count({ where: { no: { startsWith: awal } } }));
     try {
       id = (
         await prisma.transfer.create({
-          data: { no, dariId: input.dariId, keId: input.keId, catatan: input.catatan.trim() || null, dibuatBy: ctx.userId, items: { create: items.map((i) => ({ sku: i.sku, nama: i.nama, qtyKirim: i.qty })) } },
+          data: {
+            no, dariId: input.dariId, keId: input.keId, catatan: input.catatan.trim() || null, dibuatBy: ctx.userId, dus, kurir: input.kurir?.trim().slice(0, 120) || null, ongkir,
+            items: { create: items.map((i) => ({ sku: i.sku, nama: i.nama, qtyKirim: i.qty, epcs: i.epcs })) },
+          },
         })
       ).id;
     } catch {
@@ -67,8 +92,9 @@ export async function buatTransfer(input: { dariId: string; keId: string; catata
     }
   }
   if (!id) return { ok: false, message: "Gagal membuat nomor transfer, coba lagi." };
+  if (input.mintaIds?.length) await prisma.permintaanBarang.updateMany({ where: { id: { in: input.mintaIds }, status: "DIMINTA", branchId: input.keId }, data: { transferId: id, diprosesBy: ctx.userId } });
   const { ip } = await clientMeta();
-  await logActivity({ ...ctx, ip }, { action: "wms_transfer_buat", entity: "Transfer", entityId: id, after: { ...input } });
+  await logActivity({ ...ctx, ip }, { action: "wms_transfer_buat", entity: "Transfer", entityId: id, after: { ...input, items: items.map((i) => ({ sku: i.sku, qty: i.qty, tag: i.epcs.length })) } });
   if (input.kirim) {
     const r = await kirimInternal(id, ctx.userId);
     return { ...r, id };
@@ -78,6 +104,10 @@ export async function buatTransfer(input: { dariId: string; keId: string; catata
 }
 
 async function kirimInternal(id: string, userId: string): Promise<{ ok: boolean; message: string }> {
+  const t0 = await prisma.transfer.findUnique({ where: { id }, include: { items: true } });
+  if (!t0 || t0.status !== "DRAFT") return { ok: false, message: "Transfer sudah dikirim / dibatalkan." };
+  const tagErr = await cekTag(t0.items.flatMap((i) => i.epcs), t0.dariId, id);
+  if (tagErr) return { ok: false, message: tagErr };
   // status dikunci dulu supaya klik ganda tidak memotong stok dua kali
   const kunci = await prisma.transfer.updateMany({ where: { id, status: "DRAFT" }, data: { status: "DIKIRIM", dikirimBy: userId, dikirimAt: new Date() } });
   if (!kunci.count) return { ok: false, message: "Transfer sudah dikirim / dibatalkan." };
@@ -87,10 +117,24 @@ async function kirimInternal(id: string, userId: string): Promise<{ ok: boolean;
     const r = await catatGerak({ sku: i.sku, nama: i.nama, branchId: t.dariId, jenis: "TRANSFER_KELUAR", qty: -i.qtyKirim, refType: "TRANSFER", refId: t.no, userId });
     if (!r.ok) gagal.push(i.nama);
   }
+  const accErr = await keAccurate(id, "OUT");
+  const accNo = (await prisma.transfer.findUnique({ where: { id }, select: { accOut: true } }))?.accOut;
+  await prisma.permintaanBarang.updateMany({ where: { transferId: id, status: "DIMINTA" }, data: { status: "DIKIRIM" } });
+  // WA: kepala cabang asal & tujuan (tombol Mengetahui), sales peminta.
+  const cab = await namaCabang();
+  const minta = await prisma.permintaanBarang.findMany({ where: { transferId: id }, select: { dibuatBy: true } });
+  const pengirim = (await prisma.user.findUnique({ where: { id: userId }, select: { fullName: true } }))?.fullName ?? "-";
+  const pcs = t.items.reduce((n, i) => n + i.qtyKirim, 0);
+  const daftar = t.items.slice(0, 15).map((i) => `• ${i.nama} ×${i.qtyKirim}`).join("\n") + (t.items.length > 15 ? `\n… +${t.items.length - 15} barang` : "");
+  const pesan = `🚚 ${t.no} dikirim ${cab(t.dariId)} → ${cab(t.keId)}\n${t.dus} dus · ${pcs} barang · oleh ${pengirim}${t.kurir ? ` · dibawa ${t.kurir}` : ""}\n${daftar}`;
+  await kabar([...(await kepala(t.dariId)), ...(await kepala(t.keId))], `${pesan}\n\nTandai Mengetahui: ${BASE}/wms/transfer/${id}/tahu`);
+  await kabar(await nomor({ ids: minta.map((m) => m.dibuatBy) }), `Barang yang kamu minta sedang dikirim:\n${pesan}`);
   lupakanKatalog();
   revalidatePath("/wms/transfer");
+  revalidatePath("/wms/permintaan");
   revalidatePath("/wms/kartu-stok");
-  return { ok: !gagal.length, message: gagal.length ? `Terkirim, tapi stok ${gagal.length} barang gagal dipotong di marketplace (${gagal.join(", ")}). Ulangi dari Kartu Stok.` : `Transfer ${t.no} dikirim. Stok cabang asal sudah dipotong.` };
+  const pesanGagal = [gagal.length ? `stok ${gagal.length} barang gagal dipotong di marketplace (${gagal.join(", ")}), ulangi dari Kartu Stok` : "", accErr ? `Accurate gagal: ${accErr}` : ""].filter(Boolean).join(". ");
+  return { ok: !pesanGagal, message: pesanGagal ? `Terkirim, tapi ${pesanGagal}.` : `Transfer ${t.no} dikirim. Stok cabang asal dipotong, tercatat di Accurate (${accNo}). Cetak label QR untuk tiap dus.` };
 }
 
 export async function kirimTransfer(id: string) {
@@ -106,16 +150,52 @@ export async function batalTransfer(id: string) {
   const ctx = await requireWms();
   const r = await prisma.transfer.updateMany({ where: { id, status: "DRAFT" }, data: { status: "BATAL" } });
   const { ip } = await clientMeta();
-  if (r.count) await logActivity({ ...ctx, ip }, { action: "wms_transfer_batal", entity: "Transfer", entityId: id });
+  if (r.count) {
+    await prisma.permintaanBarang.updateMany({ where: { transferId: id, status: "DIMINTA" }, data: { transferId: null } });
+    await logActivity({ ...ctx, ip }, { action: "wms_transfer_batal", entity: "Transfer", entityId: id });
+  }
   revalidatePath("/wms/transfer");
   return { ok: !!r.count, message: r.count ? "Transfer dibatalkan." : "Hanya draft yang bisa dibatalkan." };
 }
 
-/** Terima di cabang tujuan: qty diterima per baris → stok tujuan + (TRANSFER_MASUK). Selisih → notif Boss & WMS. */
-export async function terimaTransfer(id: string, terima: Record<string, number>) {
-  const ctx = await requireWms();
+/** Yang boleh membuka dus & menerima: tim WMS, atau staf cabang tujuan. */
+async function bolehTerima(t: { keId: string }): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  assert(ctx.allRoles.some(can.manageWms) || ctx.branchId === t.keId);
+  return ctx;
+}
+
+/** Scan QR dus pertama kali: catat pembuka + foto dus sebelum dibuka. */
+export async function bukaDus(id: string, dus: number, foto: { base64: string; mime: string }): Promise<{ ok: boolean; message: string }> {
+  const t = await prisma.transfer.findUnique({ where: { id } });
+  if (!t) return { ok: false, message: "Transfer tidak ditemukan." };
+  const ctx = await bolehTerima(t);
+  if (t.status !== "DIKIRIM") return { ok: false, message: "Transfer ini tidak sedang dalam perjalanan." };
+  if (!Number.isInteger(dus) || dus < 1 || dus > t.dus) return { ok: false, message: "Nomor dus tidak valid." };
+  const lalu = (t.dibuka as { dus: number }[] | null) ?? [];
+  if (lalu.some((d) => d.dus === dus)) return { ok: true, message: "Dus ini sudah tercatat dibuka." };
+  if (!/^image\/(jpeg|png|webp)$/.test(foto.mime)) return { ok: false, message: "Foto harus JPG/PNG/WEBP." };
+  const buf = Buffer.from(foto.base64, "base64");
+  if (!buf.length || buf.length > 8 * 1024 * 1024) return { ok: false, message: "Foto kosong atau lebih dari 8 MB." };
+  const key = `transfer/${t.no}-dus${dus}-${Date.now()}.${foto.mime.split("/")[1]}`;
+  await putObject(key, buf, foto.mime);
+  const baru = [...lalu, { dus, by: ctx.userId, at: new Date().toISOString(), foto: key }];
+  await prisma.transfer.update({ where: { id }, data: { dibuka: baru } });
+  const cab = await namaCabang();
+  const siapa = (await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true } }))?.fullName ?? "-";
+  await kabar(await timWms(), `📦 Dus ${dus}/${t.dus} ${t.no} dibuka di ${cab(t.keId)} oleh ${siapa}.\n${BASE}/wms/transfer/${id}`);
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "wms_transfer_buka_dus", entity: "Transfer", entityId: id, after: { dus, foto: key } });
+  revalidatePath(`/wms/transfer/${id}`);
+  return { ok: true, message: `Dus ${dus} tercatat dibuka. Sekarang cek isinya.` };
+}
+
+/** Terima di cabang tujuan: qty diterima per baris → stok tujuan + (TRANSFER_MASUK), tag RFID pindah cabang, Accurate TRANSFER_IN. Selisih → WA Boss & kepala cabang. */
+export async function terimaTransfer(id: string, terima: Record<string, number>, epcsTerima: string[] = []) {
   const t0 = await prisma.transfer.findUnique({ where: { id }, include: { items: true } });
-  if (!t0 || t0.status !== "DIKIRIM") return { ok: false, message: "Transfer ini tidak sedang menunggu diterima." };
+  if (!t0) return { ok: false, message: "Transfer tidak ditemukan." };
+  const ctx = await bolehTerima(t0);
+  if (t0.status !== "DIKIRIM") return { ok: false, message: "Transfer ini tidak sedang menunggu diterima." };
   if (Object.values(terima).some((q) => !Number.isInteger(q) || q < 0 || q > 9999)) return { ok: false, message: "Jumlah diterima harus angka bulat 0–9999." };
   const items = t0.items.map((i) => ({ ...i, qtyTerima: terima[i.id] ?? 0 }));
   const status = statusTerima(items);
@@ -128,20 +208,69 @@ export async function terimaTransfer(id: string, terima: Record<string, number>)
     const r = await catatGerak({ sku: i.sku, nama: i.nama, branchId: t0.keId, jenis: "TRANSFER_MASUK", qty: i.qtyTerima, refType: "TRANSFER", refId: t0.no, userId: ctx.userId });
     if (!r.ok) gagal.push(i.nama);
   }
+  // Tag pindah cabang: yang di-scan saat terima + semua tag kirim untuk barang yang diterima lengkap.
+  const pindah = new Set(epcsTerima.map((e) => e.trim().toUpperCase()).filter(Boolean));
+  for (const i of items) if (i.qtyTerima >= i.qtyKirim) i.epcs.forEach((e) => pindah.add(e));
+  if (pindah.size) await prisma.rfidTag.updateMany({ where: { epc: { in: [...pindah] } }, data: { branchId: t0.keId } });
+  const accErr = await keAccurate(id, "IN");
+  await prisma.permintaanBarang.updateMany({ where: { transferId: id, status: "DIKIRIM" }, data: { status: "DITERIMA" } });
+
+  const cab = await namaCabang();
+  const arah = `${cab(t0.dariId)} → ${cab(t0.keId)}`;
+  const siapa = (await prisma.user.findUnique({ where: { id: ctx.userId }, select: { fullName: true } }))?.fullName ?? "-";
+  const link = `${BASE}/wms/transfer/${id}`;
+  const kepalaDua = [...(await kepala(t0.dariId)), ...(await kepala(t0.keId))];
   if (status === "SELISIH") {
     const beda = items.filter((i) => i.qtyKirim !== i.qtyTerima).map((i) => `${i.nama}: kirim ${i.qtyKirim}, terima ${i.qtyTerima}`).join("\n");
     const n = { type: "wms_transfer_selisih", title: `Transfer ${t0.no} selisih`, body: beda.slice(0, 900), link: `/wms/transfer/${id}` };
     await Promise.all([notifyBosses(n), notifyRole("WMS", n)]).catch(() => {});
+    await kabar([...(await bos()), ...kepalaDua, ...(await timWms())], `⚠️ ${t0.no} (${arah}) diterima SELISIH oleh ${siapa}:\n${beda.slice(0, 900)}\nCek foto & putuskan: ${link}`);
+  } else {
+    await kabar([...kepalaDua, ...(await timWms())], `✅ ${t0.no} (${arah}) diterima lengkap oleh ${siapa}. Stok sudah masuk ${cab(t0.keId)}.\nTandai Mengetahui: ${link}/tahu`);
+  }
+  // Sales peminta: barangnya sampai; yang ada pembeli menunggu disebut namanya.
+  for (const p of await prisma.permintaanBarang.findMany({ where: { transferId: id, status: "DITERIMA" } })) {
+    const to = await nomor({ ids: [p.dibuatBy] });
+    await kabar(to, p.pembeli ? `📦 ${p.nama} ×${p.qty} untuk ${p.pembeli}${p.pembeliHp ? ` (${p.pembeliHp})` : ""} sudah sampai di ${cab(t0.keId)}. Simpan untuk pembeli & kabari dia.` : `📦 ${p.nama} ×${p.qty} yang kamu minta sudah sampai di ${cab(t0.keId)}.`);
   }
   const { ip } = await clientMeta();
-  await logActivity({ ...ctx, ip }, { action: "wms_transfer_terima", entity: "Transfer", entityId: id, after: { status, terima } });
+  await logActivity({ ...ctx, ip }, { action: "wms_transfer_terima", entity: "Transfer", entityId: id, after: { status, terima, tag: pindah.size } });
   lupakanKatalog();
   revalidatePath("/wms/transfer");
   revalidatePath(`/wms/transfer/${id}`);
+  revalidatePath("/wms/permintaan");
   return {
-    ok: !gagal.length,
-    message: `${status === "SELISIH" ? "Diterima dengan SELISIH — Boss & WMS diberi tahu." : "Diterima lengkap."}${gagal.length ? ` Stok ${gagal.length} barang gagal ditambah di marketplace, ulangi dari Kartu Stok.` : ""}`,
+    ok: !gagal.length && !accErr,
+    message: `${status === "SELISIH" ? "Diterima dengan SELISIH — Boss & kepala cabang diberi tahu." : "Diterima lengkap."}${gagal.length ? ` Stok ${gagal.length} barang gagal ditambah di marketplace, ulangi dari Kartu Stok.` : ""}${accErr ? ` Accurate gagal: ${accErr}` : ""}`,
   };
+}
+
+/** Kepala cabang (atau Boss/Admin sebagai pengganti) tap "Mengetahui". Sisi asal setelah dikirim, sisi tujuan setelah diterima. */
+export async function tahuTransfer(id: string): Promise<{ ok: boolean; message: string }> {
+  const ctx = await requireAuth();
+  const t = await prisma.transfer.findUnique({ where: { id } });
+  if (!t) return { ok: false, message: "Transfer tidak ditemukan." };
+  const pengganti = ctx.allRoles.some((r) => r === "BOSS" || r === "ADMIN");
+  const kepalaDi = (b: string) => ctx.allRoles.includes("HEAD_BRANCH") && ctx.branchId === b;
+  const data: Record<string, unknown> = {};
+  if (t.dikirimAt && !t.tahuAsalAt && (kepalaDi(t.dariId) || pengganti)) Object.assign(data, { tahuAsalBy: ctx.userId, tahuAsalAt: new Date() });
+  if (t.diterimaAt && !t.tahuKeAt && (kepalaDi(t.keId) || pengganti)) Object.assign(data, { tahuKeBy: ctx.userId, tahuKeAt: new Date() });
+  if (!Object.keys(data).length) return { ok: false, message: t.tahuAsalAt && (t.tahuKeAt || !t.diterimaAt) ? "Sudah ditandai." : "Hanya kepala cabang asal/tujuan (atau Boss/Admin) yang bisa menandai." };
+  await prisma.transfer.update({ where: { id }, data });
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "wms_transfer_tahu", entity: "Transfer", entityId: id, after: JSON.parse(JSON.stringify(data)) });
+  revalidatePath(`/wms/transfer/${id}`);
+  return { ok: true, message: "Tercatat: Anda mengetahui transfer ini." };
+}
+
+/** Ulangi catat ke Accurate (bila gagal saat kirim / terima). */
+export async function ulangAccurateTransfer(id: string): Promise<{ ok: boolean; message: string }> {
+  await requireWms();
+  const t = await prisma.transfer.findUnique({ where: { id } });
+  if (!t || t.status === "DRAFT" || t.status === "BATAL") return { ok: false, message: "Transfer belum dikirim." };
+  const err = (await keAccurate(id, "OUT")) ?? (t.diterimaAt ? await keAccurate(id, "IN") : null);
+  revalidatePath(`/wms/transfer/${id}`);
+  return { ok: !err, message: err ?? "Tercatat di Accurate." };
 }
 
 // --- Stock opname ---
