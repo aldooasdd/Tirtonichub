@@ -237,6 +237,13 @@ export async function stokKeAccurate(ctx: Parameters<typeof logActivity>[0], id:
     const log2 = log ?? (p?.upc ? await prisma.activityLog.findFirst({ where: { action: "produk_accurate_tambah", entityId: { contains: p.upc } }, orderBy: { createdAt: "desc" }, select: { after: true } }) : null);
     modal = Math.round(Number((log2?.after as { modal?: number } | null)?.modal ?? 0));
   }
+  if (modal <= 0 && cur.name.includes(" - ")) {
+    // Ukuran lain dari model yang sama (nama sebelum " - ukuran") yang punya stok → modal rata-ratanya.
+    const base = cur.name.slice(0, cur.name.lastIndexOf(" - ") + 3);
+    const sib = await prisma.produkAccurate.findMany({ where: { aktif: true, id: { not: Number(id) }, name: { startsWith: base } }, select: { id: true, stok: true }, take: 30 });
+    const ada = sib.find((x) => Object.values((x.stok ?? {}) as Record<string, number>).some((n) => n > 0));
+    if (ada) modal = Math.round((await stokItemAccurate(ada.id).catch(() => null))?.modal ?? 0);
+  }
   if (baris.some((b) => b.selisih > 0) && modal <= 0) return { ok: false, message: "Barang ini belum punya harga modal di Accurate — isi harga modal dulu." };
   let no: string;
   try {
