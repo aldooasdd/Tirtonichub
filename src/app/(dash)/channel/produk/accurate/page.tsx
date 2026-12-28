@@ -8,7 +8,7 @@ import { kataCari } from "@/lib/accurate-nama";
 import { skuAcc } from "@/lib/produk-accurate";
 import { idDihapus, statusSinkron } from "@/server/produk-accurate";
 import { mulaiSinkronAccurate } from "@/server/actions/produk-accurate";
-import { IsiBarcode, PilihHapus, TambahBarang } from "@/components/channel/produk-accurate";
+import { EditStokAccurate, IsiBarcode, PilihHapus, TambahBarang } from "@/components/channel/produk-accurate";
 
 
 const GUDANG = ["Gudang Jogja", "Gudang Solo", "Gudang Semarang"];
@@ -113,7 +113,10 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
                         ) : (
                           <span className="size-12 shrink-0 rounded-md bg-muted" aria-hidden />
                         )}
-                        <span className="line-clamp-2 font-medium">{p.name}</span>
+                        <span className="min-w-0">
+                          <span className="line-clamp-2 font-medium">{p.name}</span>
+                          {kelola && <EditStokAccurate id={p.id} stok={stok} />}
+                        </span>
                       </span>
                     </td>
                     <td className="p-3 font-mono text-12">

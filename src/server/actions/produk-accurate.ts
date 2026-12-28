@@ -5,7 +5,7 @@ import { requireMenu } from "@/server/auth/akses";
 import { logActivity } from "@/server/activity-log";
 import { clientMeta } from "@/server/request-meta";
 import { prisma } from "@/server/db";
-import { buatItemAccurate, setDihapus, simpanUpcAccurate, sinkronProdukAccurate } from "@/server/produk-accurate";
+import { buatItemAccurate, penyesuaianAccurate, setDihapus, simpanUpcAccurate, sinkronProdukAccurate, stokItemAccurate } from "@/server/produk-accurate";
 import { KATEGORI_ACC, SATUAN_ACC } from "@/lib/produk-accurate";
 import { pindahSku } from "@/server/sku-unique";
 import { putObject } from "@/server/storage";
@@ -126,4 +126,37 @@ export async function tambahProdukAccurate(input: { name: string; kategori: stri
   await logActivity({ ...ctx, ip }, { action: "produk_accurate_tambah", entity: "ProdukAccurate", entityId: dibuat.map((d) => d.sku).join(","), after: { base, kategori: input.kategori, satuan: input.satuan, modal, varian: vs, foto: !!fotoKey } });
   revalidatePath("/channel/produk/accurate");
   return { ok: true, message: `${dibuat.length} barang dibuat di Accurate.${kurang.length ? ` Stok awal belum tercatat di Accurate untuk: ${kurang.join(", ")} — isi lewat penyesuaian di Accurate.` : ""}`, dibuat };
+}
+
+const GUDANG_EDIT = ["Gudang Jogja", "Gudang Solo", "Gudang Semarang"];
+/** Edit stok fisik per gudang → Penyesuaian Persediaan di Accurate (selisih dari stok Accurate saat ini). Modal = rata-rata Accurate; barang baru tanpa modal → isi modal. */
+export async function ubahStokAccurate(id: number, target: Record<string, number>, modalBaru?: number): Promise<{ ok: boolean; message: string; stok?: Record<string, number> }> {
+  const ctx = await requireMenu("produk-accurate", "manage");
+  for (const [g, q] of Object.entries(target)) {
+    if (!GUDANG_EDIT.includes(g)) return { ok: false, message: "Gudang tidak dikenal." };
+    if (!Number.isFinite(q) || q < 0 || q > 9999 || Math.round(q * 2) !== q * 2) return { ok: false, message: "Stok 0–9999 (kelipatan 0,5)." };
+  }
+  let cur: Awaited<ReturnType<typeof stokItemAccurate>>;
+  try {
+    cur = await stokItemAccurate(Number(id));
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
+  const baris = Object.entries(target).map(([gudang, q]) => ({ gudang, selisih: q - (cur.stok[gudang] ?? 0) })).filter((b) => b.selisih !== 0);
+  if (!baris.length) return { ok: true, message: "Stok sudah sama dengan Accurate.", stok: cur.stok };
+  const modal = cur.modal > 0 ? cur.modal : Math.round(modalBaru ?? 0);
+  if (baris.some((b) => b.selisih > 0) && modal <= 0) return { ok: false, message: "Barang ini belum punya harga modal di Accurate — isi harga modal dulu." };
+  let no: string;
+  try {
+    no = await penyesuaianAccurate({ no: cur.no, modal, ket: `Edit stok Tirtonichub (${cur.name})`, baris });
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
+  const baru = await stokItemAccurate(Number(id)).catch(() => null);
+  if (baru) await prisma.produkAccurate.update({ where: { id: Number(id) }, data: { stok: baru.stok } });
+  const { ip } = await clientMeta();
+  await logActivity({ ...ctx, ip }, { action: "produk_accurate_stok", entity: "ProdukAccurate", entityId: String(id), before: { stok: cur.stok }, after: { stok: baru?.stok ?? null, no, modal, baris } });
+  revalidatePath("/channel/produk/accurate");
+  const beda = baru && Object.entries(target).some(([g, q]) => (baru.stok[g] ?? 0) !== q);
+  return { ok: !beda, message: beda ? `Penyesuaian ${no} tersimpan, tapi stok Accurate belum sama — cek di Accurate.` : `Stok tersimpan di Accurate (${no}).`, stok: baru?.stok };
 }

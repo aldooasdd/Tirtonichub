@@ -177,3 +177,27 @@ export async function pemindahanAccurate(b: { jenis: "TRANSFER_OUT" | "TRANSFER_
   if (!r.ok || !j?.s || !j?.r?.number) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 250)}`);
   return String(j.r.number);
 }
+
+/** Stok per gudang + harga modal rata-rata terbaru langsung dari Accurate (bukan salinan sinkron). */
+export async function stokItemAccurate(id: number): Promise<{ no: string; name: string; modal: number; stok: Record<string, number> }> {
+  const d = (await api<{ no: string; name: string; balanceUnitCost?: number; detailWarehouseData?: { name: string; balance: number }[] }>(`/item/detail.do?id=${id}`)).d;
+  return { no: d.no, name: d.name, modal: Number(d.balanceUnitCost ?? 0), stok: Object.fromEntries((d.detailWarehouseData ?? []).filter((w) => w.balance).map((w) => [w.name, Number(w.balance)])) };
+}
+
+/** Penyesuaian Persediaan Accurate. Akun lawan sama dengan yang dipakai staf (300001 Equitas Saldo Awal), bisa diganti env ACCURATE_AKUN_PENYESUAIAN. Hasil: no. dokumen. */
+export async function penyesuaianAccurate(b: { no: string; modal: number; ket: string; baris: { gudang: string; selisih: number }[] }): Promise<string> {
+  if (!process.env.ACCURATE_API_TOKEN || !process.env.ACCURATE_SIGNATURE_SECRET) throw new Error("API Accurate belum diatur.");
+  const tgl = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10).split("-").reverse().join("/");
+  const body = new URLSearchParams({ transDate: tgl, description: b.ket.slice(0, 250), adjustmentAccountNo: process.env.ACCURATE_AKUN_PENYESUAIAN ?? "300001" });
+  b.baris.forEach((x, i) => {
+    body.set(`detailItem[${i}].itemNo`, b.no);
+    body.set(`detailItem[${i}].warehouseName`, x.gudang);
+    body.set(`detailItem[${i}].itemAdjustmentType`, x.selisih > 0 ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT");
+    body.set(`detailItem[${i}].quantity`, String(Math.abs(x.selisih)));
+    if (x.selisih > 0) body.set(`detailItem[${i}].unitCost`, String(b.modal));
+  });
+  const r = await fetch(`${HOST}/accurate/api/item-adjustment/save.do`, { method: "POST", headers: { ...header(), "Content-Type": "application/x-www-form-urlencoded" }, body });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j?.s || !j?.r?.number) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 250)}`);
+  return String(j.r.number);
+}
