@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { hapusProdukAccurate, isiBarcodeAccurate, tambahProdukAccurate } from "@/server/actions/produk-accurate";
+import { hapusProdukAccurate, isiBarcodeAccurate, tambahProdukAccurate, ubahStokAccurate } from "@/server/actions/produk-accurate";
 import { KATEGORI_ACC, SATUAN_ACC } from "@/lib/produk-accurate";
 import { compressImage } from "@/lib/image";
 
@@ -177,5 +177,47 @@ export function TambahBarang() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Edit stok per gudang (Jogja/Solo/Semarang) → Penyesuaian Persediaan di Accurate. */
+export function EditStokAccurate({ id, stok }: { id: number; stok: Record<string, number> }) {
+  const router = useRouter();
+  const G = ["Gudang Jogja", "Gudang Solo", "Gudang Semarang"];
+  const [buka, setBuka] = useState(false);
+  const [v, setV] = useState<Record<string, string>>({});
+  const [modal, setModal] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const simpan = () =>
+    start(async () => {
+      const target = Object.fromEntries(G.map((g) => [g, Number((v[g] ?? String(stok[g] ?? 0)).replace(",", "."))]));
+      const r = await ubahStokAccurate(id, target, Number(modal.replace(/\D/g, "")) || undefined);
+      setMsg({ ok: r.ok, text: r.message });
+      if (r.ok) { setBuka(false); router.refresh(); }
+    });
+  if (!buka) return (
+    <span className="block">
+      <button type="button" onClick={() => { setBuka(true); setMsg(null); setV({}); }} className="mt-1 text-12 text-primary underline">Edit stok</button>
+      {msg && <span className={`block text-12 ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</span>}
+    </span>
+  );
+  return (
+    <span className="mt-2 block space-y-2 rounded-md border bg-background p-2 text-12">
+      <span className="grid grid-cols-3 gap-2">
+        {G.map((g) => (
+          <label key={g} className="flex flex-col gap-1">{g.replace("Gudang ", "")}
+            <input value={v[g] ?? String(stok[g] ?? 0)} inputMode="decimal" onChange={(e) => setV((x) => ({ ...x, [g]: e.target.value }))} className="h-8 w-full rounded-md border bg-background px-2 text-right" />
+          </label>
+        ))}
+      </span>
+      <input value={modal} onChange={(e) => setModal(e.target.value)} inputMode="numeric" placeholder="Harga modal (hanya bila barang baru)" aria-label="Harga modal" className="h-8 w-full rounded-md border bg-background px-2" />
+      <span className="flex gap-2">
+        <button type="button" disabled={pending} onClick={simpan} className="h-8 rounded-md bg-primary px-3 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Menyimpan…" : "Simpan ke Accurate"}</button>
+        <button type="button" disabled={pending} onClick={() => setBuka(false)} className="h-8 rounded-md border px-3">Batal</button>
+      </span>
+      {msg && <span className={`block ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</span>}
+      <span className="block text-muted-foreground">Selisih dicatat sebagai Penyesuaian Persediaan di Accurate.</span>
+    </span>
   );
 }
