@@ -1,5 +1,7 @@
 "use server";
 
+import { stokKeAccurate } from "@/server/produk-accurate";
+
 // Pasangkan Tag (Tirtonic Channel): scan barcode SKU → muncul baris sebanyak stok → sapu stiker, baris terisi → Simpan. Reader HC-YK947 mode keyboard: tiap tag = kode + Enter.
 import { AMBANG_CARI, kataCari, namaAccGrup, namaAccUpc, skorCari } from "@/lib/accurate-nama";
 import { revalidatePath } from "next/cache";
@@ -318,8 +320,21 @@ export async function simpanStok(rawSku: string, changes: { branchId: string; st
     gagal.push(...r.filter((x) => x.error).map((x) => `${t?.label} ${TOKO[x.platform]}: ${x.error}`));
     results.push(...r);
   }
+  // Barang tanpa listing marketplace tapi ada di Accurate → stok langsung ke Accurate (Penyesuaian Persediaan).
+  let accMsg = "";
+  if (!results.length) {
+    const acc = await prisma.produkAccurate.findFirst({ where: { aktif: true, OR: [{ upc: same(sku) }, { upc: null, no: same(sku) }] }, select: { id: true } });
+    if (acc) {
+      const target = Object.fromEntries(changes.map((c) => [`Gudang ${toko.find((t) => t.id === c.branchId)?.label}`, c.stock]).filter(([g]) => /^Gudang (Jogja|Solo|Semarang)$/.test(String(g))));
+      const r = await stokKeAccurate(ctx, acc.id, target);
+      if (r.ok) gagal.length = 0;
+      else gagal.splice(0, gagal.length, r.message);
+      accMsg = r.ok ? r.message : "";
+    }
+  }
   const { ip } = await clientMeta();
   await logActivity({ ...ctx, ip }, { action: "rfid_stok", entity: "MarketplaceItem", entityId: sku, after: { changes, results } });
+  if (accMsg) return { ok: true, message: accMsg };
   revalidatePath("/channel/produk", "layout"); // termasuk halaman detail barang
   revalidatePath("/channel/produk-quantity");
   const base = `Stok tersimpan (${results.filter((r) => !r.error).length} perubahan listing).`;
