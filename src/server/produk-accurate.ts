@@ -161,11 +161,15 @@ export async function sinkronBilaPerlu(): Promise<void> {
 
 /** Pemindahan Barang Accurate 2 langkah lewat gudang "Transit (AOL System)":
  *  TRANSFER_OUT (asal → Transit) saat dikirim, TRANSFER_IN (Transit → tujuan, merujuk no. OUT) saat diterima. Hasil: no. dokumen Accurate. */
+/** Cabang Accurate pemilik gudang ("Gudang Jogja" → "Tirtonic Cabang Jogja"). Wajib di setiap transaksi: user API punya akses >1 cabang. */
+const cabangAcc = (gudang: string) => { const k = gudang.match(/Jogja|Solo|Semarang/i)?.[0]; return k ? `Tirtonic Cabang ${k[0].toUpperCase()}${k.slice(1).toLowerCase()}` : (process.env.ACCURATE_CABANG ?? "Tirtonic Cabang Jogja"); };
+
 export async function pemindahanAccurate(b: { jenis: "TRANSFER_OUT" | "TRANSFER_IN"; gudang: string; gudangRef: string; dariNo?: string; ket: string; items: { no: string; qty: number }[] }): Promise<string> {
   if (!process.env.ACCURATE_API_TOKEN || !process.env.ACCURATE_SIGNATURE_SECRET) throw new Error("API Accurate belum diatur.");
   const tgl = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10).split("-").reverse().join("/");
   const body = new URLSearchParams({ itemTransferType: b.jenis, transDate: tgl, warehouseName: b.gudang, referenceWarehouseName: b.gudangRef, description: b.ket.slice(0, 250) });
   // ponytail: nama parameter rujukan OUT belum diuji ke Accurate; gagal → accError tampil di detail + tombol ulang.
+  body.set("branchName", cabangAcc(b.gudang));
   if (b.dariNo) body.set("fromItemTransferNumber", b.dariNo);
   b.items.forEach((x, i) => {
     body.set(`detailItem[${i}].itemNo`, x.no);
@@ -188,16 +192,23 @@ export async function stokItemAccurate(id: number): Promise<{ no: string; name: 
 export async function penyesuaianAccurate(b: { no: string; modal: number; ket: string; baris: { gudang: string; selisih: number }[] }): Promise<string> {
   if (!process.env.ACCURATE_API_TOKEN || !process.env.ACCURATE_SIGNATURE_SECRET) throw new Error("API Accurate belum diatur.");
   const tgl = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10).split("-").reverse().join("/");
-  const body = new URLSearchParams({ transDate: tgl, description: b.ket.slice(0, 250), adjustmentAccountNo: process.env.ACCURATE_AKUN_PENYESUAIAN ?? "300001" });
-  b.baris.forEach((x, i) => {
-    body.set(`detailItem[${i}].itemNo`, b.no);
-    body.set(`detailItem[${i}].warehouseName`, x.gudang);
-    body.set(`detailItem[${i}].itemAdjustmentType`, x.selisih > 0 ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT");
-    body.set(`detailItem[${i}].quantity`, String(Math.abs(x.selisih)));
-    if (x.selisih > 0) body.set(`detailItem[${i}].unitCost`, String(b.modal));
-  });
-  const r = await fetch(`${HOST}/accurate/api/item-adjustment/save.do`, { method: "POST", headers: { ...header(), "Content-Type": "application/x-www-form-urlencoded" }, body });
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j?.s || !j?.r?.number) throw new Error(`Accurate menolak: ${JSON.stringify(j?.d ?? r.status).slice(0, 250)}`);
-  return String(j.r.number);
+  // Satu dokumen per cabang Accurate (gudang Jogja → cabang Jogja, dst).
+  const per = new Map<string, typeof b.baris>();
+  for (const x of b.baris) per.set(cabangAcc(x.gudang), [...(per.get(cabangAcc(x.gudang)) ?? []), x]);
+  const nomor: string[] = [];
+  for (const [cabang, baris] of per) {
+    const body = new URLSearchParams({ transDate: tgl, branchName: cabang, description: b.ket.slice(0, 250), adjustmentAccountNo: process.env.ACCURATE_AKUN_PENYESUAIAN ?? "300001" });
+    baris.forEach((x, i) => {
+      body.set(`detailItem[${i}].itemNo`, b.no);
+      body.set(`detailItem[${i}].warehouseName`, x.gudang);
+      body.set(`detailItem[${i}].itemAdjustmentType`, x.selisih > 0 ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT");
+      body.set(`detailItem[${i}].quantity`, String(Math.abs(x.selisih)));
+      if (x.selisih > 0) body.set(`detailItem[${i}].unitCost`, String(b.modal));
+    });
+    const r = await fetch(`${HOST}/accurate/api/item-adjustment/save.do`, { method: "POST", headers: { ...header(), "Content-Type": "application/x-www-form-urlencoded" }, body });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j?.s || !j?.r?.number) throw new Error(`Accurate menolak (${cabang}${nomor.length ? `; sudah tersimpan ${nomor.join(", ")}` : ""}): ${JSON.stringify(j?.d ?? r.status).slice(0, 250)}`);
+    nomor.push(String(j.r.number));
+  }
+  return nomor.join(", ");
 }
