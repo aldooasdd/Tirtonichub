@@ -621,7 +621,9 @@ export function PasangTag({ awal }: { awal?: string } = {}) {
               <section key={b.id ?? "-"} className="border-t first-of-type:border-t-0">
                 <div className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 ${aktif ? "bg-primary/10" : "bg-muted/40"}`}>
                   <h2 className="text-14"><b>{b.label}</b> <span className="text-muted-foreground">· {n} tag{b.stok != null ? ` dari ${b.stok} stok` : ""}</span></h2>
-                  {b.id ? (
+                  {b.id && b.label !== "Jogja" ? (
+                    <span className="text-12 text-muted-foreground">Sementara semua tag masuk Jogja.</span>
+                  ) : b.id ? (
                     <button type="button" aria-pressed={aktif} onClick={() => pilihCabang(b.id!)} className={`${btn} ${aktif ? "bg-primary text-primary-foreground" : "border"}`}>
                       <ScanLine className="size-4" /> {aktif ? "Scan masuk ke sini" : "Scan ke sini"}
                     </button>
