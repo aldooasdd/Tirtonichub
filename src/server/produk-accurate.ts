@@ -3,6 +3,7 @@ import { logActivity } from "@/server/activity-log";
 // Env: ACCURATE_API_TOKEN + ACCURATE_SIGNATURE_SECRET (Area Developer → Aplikasi Tirtonichub → API Token).
 import { createHmac } from "node:crypto";
 import { prisma } from "@/server/db";
+import { Prisma } from "@/generated/prisma";
 import { putObject } from "@/server/storage";
 import { gabungAccurate, type ItemAcc, type Baris } from "@/lib/produk-accurate";
 
@@ -244,7 +245,11 @@ export async function stokKeAccurate(ctx: Parameters<typeof logActivity>[0], id:
     const ada = sib.find((x) => Object.values((x.stok ?? {}) as Record<string, number>).some((n) => n > 0));
     if (ada) modal = Math.round((await stokItemAccurate(ada.id).catch(() => null))?.modal ?? 0);
   }
-  if (baris.some((b) => b.selisih > 0) && modal <= 0) return { ok: false, message: "Barang ini belum punya harga modal di Accurate — isi harga modal dulu." };
+  if (baris.some((b) => b.selisih > 0) && modal <= 0) {
+    // Harga modal belum ada → stok ditahan di Hub, masuk Accurate setelah Finance isi modal (Channel → Modal Produk).
+    await prisma.produkAccurate.update({ where: { id: Number(id) }, data: { stokTunda: target, tundaAt: new Date() } });
+    return { ok: true, message: "Stok dicatat, menunggu harga modal dari Finance. Masuk Accurate setelah modal diisi." };
+  }
   let no: string;
   try {
     no = await penyesuaianAccurate({ no: cur.no, modal, ket: `Edit stok Tirtonichub (${cur.name})`, baris });
@@ -252,7 +257,7 @@ export async function stokKeAccurate(ctx: Parameters<typeof logActivity>[0], id:
     return { ok: false, message: (e as Error).message };
   }
   const baru = await stokItemAccurate(Number(id)).catch(() => null);
-  if (baru) await prisma.produkAccurate.update({ where: { id: Number(id) }, data: { stok: baru.stok } });
+  if (baru) await prisma.produkAccurate.update({ where: { id: Number(id) }, data: { stok: baru.stok, stokTunda: Prisma.DbNull, tundaAt: null } });
   const { ip } = await (await import("@/server/request-meta")).clientMeta();
   await logActivity({ ...ctx, ip }, { action: "produk_accurate_stok", entity: "ProdukAccurate", entityId: String(id), before: { stok: cur.stok }, after: { stok: baru?.stok ?? null, no, modal, baris } });
   (await import("next/cache")).revalidatePath("/channel/produk/accurate");

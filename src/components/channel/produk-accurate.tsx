@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { hapusProdukAccurate, isiBarcodeAccurate, tambahProdukAccurate, ubahStokAccurate } from "@/server/actions/produk-accurate";
+import { hapusProdukAccurate, isiBarcodeAccurate, isiModalProduk, tambahProdukAccurate, ubahStokAccurate } from "@/server/actions/produk-accurate";
 import { KATEGORI_ACC, SATUAN_ACC } from "@/lib/produk-accurate";
 import { compressImage } from "@/lib/image";
 
@@ -129,7 +129,7 @@ export function TambahBarang() {
             <label className="flex flex-col gap-1 text-14 sm:col-span-2">Nama produk<input name="name" required minLength={3} maxLength={90} placeholder="Raket Yonex Ezone 98 Blast Blue" className={f} /></label>
             <label className="flex flex-col gap-1 text-14">Kategori<select name="kategori" required defaultValue="" className={f}><option value="" disabled>Pilih</option>{KATEGORI_ACC.map((k) => <option key={k}>{k}</option>)}</select></label>
             <label className="flex flex-col gap-1 text-14">Satuan<select name="satuan" defaultValue="PCS" className={f}>{SATUAN_ACC.map((k) => <option key={k}>{k}</option>)}</select></label>
-            <label className="flex flex-col gap-1 text-14">Harga modal per barang (Rp)<input name="modal" inputMode="numeric" placeholder="Wajib bila isi stok" className={f} /></label>
+            <label className="flex flex-col gap-1 text-14">Harga modal per barang (Rp)<input name="modal" inputMode="numeric" placeholder="Boleh kosong — nanti diisi Finance" className={f} /></label>
             <label className="flex flex-col gap-1 text-14">Foto produk<input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} className="text-14" /></label>
           </div>
           <div className="overflow-x-auto rounded-md border">
@@ -155,7 +155,7 @@ export function TambahBarang() {
             </table>
           </div>
           <button type="button" onClick={() => setVars((vs) => [...vs, varKosong(vs.at(-1)?.harga ?? "")])} className="h-8 rounded-md border px-3 text-12">+ Varian</button>
-          <p className="text-12 text-muted-foreground">Tiap varian jadi 1 barang di Accurate bernama &quot;Nama produk - Varian&quot;. Stok awal dicatat sebagai saldo awal di gudang Accurate cabangnya (pakai harga modal).</p>
+          <p className="text-12 text-muted-foreground">Tiap varian jadi 1 barang di Accurate bernama &quot;Nama produk - Varian&quot;. Stok awal dicatat sebagai saldo awal di gudang Accurate cabangnya. Tanpa harga modal, stok menunggu Finance mengisi modal di Modal Produk.</p>
           <div className="flex gap-2">
             <button type="submit" disabled={pending} className="h-9 rounded-md bg-primary px-4 text-14 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Menyimpan ke Accurate…" : "Simpan ke Accurate"}</button>
             <button type="button" onClick={() => setBuka(false)} disabled={pending} className="h-9 rounded-md border px-4 text-14">Batal</button>
@@ -211,13 +211,30 @@ export function EditStokAccurate({ id, stok }: { id: number; stok: Record<string
           </label>
         ))}
       </span>
-      <input value={modal} onChange={(e) => setModal(e.target.value)} inputMode="numeric" placeholder="Harga modal (hanya bila barang baru)" aria-label="Harga modal" className="h-8 w-full rounded-md border bg-background px-2" />
+      <input value={modal} onChange={(e) => setModal(e.target.value)} inputMode="numeric" placeholder="Harga modal (opsional — kosong = Finance yang isi)" aria-label="Harga modal" className="h-8 w-full rounded-md border bg-background px-2" />
       <span className="flex gap-2">
         <button type="button" disabled={pending} onClick={simpan} className="h-8 rounded-md bg-primary px-3 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Menyimpan…" : "Simpan ke Accurate"}</button>
         <button type="button" disabled={pending} onClick={() => setBuka(false)} className="h-8 rounded-md border px-3">Batal</button>
       </span>
       {msg && <span className={`block ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</span>}
       <span className="block text-muted-foreground">Selisih dicatat sebagai Penyesuaian Persediaan di Accurate.</span>
+    </span>
+  );
+}
+
+/** Finance isi harga modal → stok tertahan masuk Accurate. */
+export function IsiModal({ id }: { id: number }) {
+  const router = useRouter();
+  const [v, setV] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <span className="flex flex-col gap-1">
+      <span className="flex gap-2">
+        <input value={v} onChange={(e) => setV(e.target.value)} inputMode="numeric" placeholder="Harga modal (Rp)" aria-label="Harga modal" className="h-9 w-40 rounded-md border bg-background px-2 text-14" />
+        <button type="button" disabled={pending || !v} onClick={() => start(async () => { const r = await isiModalProduk(id, Number(v.replace(/\D/g, ""))); setMsg({ ok: r.ok, text: r.message }); if (r.ok) router.refresh(); })} className="h-9 rounded-md bg-primary px-3 text-14 font-medium text-primary-foreground disabled:opacity-50">{pending ? "Menyimpan…" : "Simpan"}</button>
+      </span>
+      {msg && <span className={`text-12 ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</span>}
     </span>
   );
 }

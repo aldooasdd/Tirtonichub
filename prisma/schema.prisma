@@ -2152,6 +2152,8 @@ model ProdukAccurate {
   fotoKey  String? // salinan foto di S3
   aktif    Boolean  @default(true)
   syncedAt DateTime @default(now())
+  stokTunda Json? // stok fisik { "Gudang Jogja": 2 } yang belum masuk Accurate karena harga modal belum diisi Finance
+  tundaAt   DateTime?
 
   @@index([upc])
 }
