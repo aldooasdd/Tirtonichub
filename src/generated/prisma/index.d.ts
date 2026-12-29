@@ -152652,6 +152652,7 @@ export namespace Prisma {
     fotoKey: string | null
     aktif: boolean | null
     syncedAt: Date | null
+    tundaAt: Date | null
   }
 
   export type ProdukAccurateMaxAggregateOutputType = {
@@ -152664,6 +152665,7 @@ export namespace Prisma {
     fotoKey: string | null
     aktif: boolean | null
     syncedAt: Date | null
+    tundaAt: Date | null
   }
 
   export type ProdukAccurateCountAggregateOutputType = {
@@ -152677,6 +152679,8 @@ export namespace Prisma {
     fotoKey: number
     aktif: number
     syncedAt: number
+    stokTunda: number
+    tundaAt: number
     _all: number
   }
 
@@ -152701,6 +152705,7 @@ export namespace Prisma {
     fotoKey?: true
     aktif?: true
     syncedAt?: true
+    tundaAt?: true
   }
 
   export type ProdukAccurateMaxAggregateInputType = {
@@ -152713,6 +152718,7 @@ export namespace Prisma {
     fotoKey?: true
     aktif?: true
     syncedAt?: true
+    tundaAt?: true
   }
 
   export type ProdukAccurateCountAggregateInputType = {
@@ -152726,6 +152732,8 @@ export namespace Prisma {
     fotoKey?: true
     aktif?: true
     syncedAt?: true
+    stokTunda?: true
+    tundaAt?: true
     _all?: true
   }
 
@@ -152826,6 +152834,8 @@ export namespace Prisma {
     fotoKey: string | null
     aktif: boolean
     syncedAt: Date
+    stokTunda: JsonValue | null
+    tundaAt: Date | null
     _count: ProdukAccurateCountAggregateOutputType | null
     _avg: ProdukAccurateAvgAggregateOutputType | null
     _sum: ProdukAccurateSumAggregateOutputType | null
@@ -152858,6 +152868,8 @@ export namespace Prisma {
     fotoKey?: boolean
     aktif?: boolean
     syncedAt?: boolean
+    stokTunda?: boolean
+    tundaAt?: boolean
   }, ExtArgs["result"]["produkAccurate"]>
 
   export type ProdukAccurateSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -152871,6 +152883,8 @@ export namespace Prisma {
     fotoKey?: boolean
     aktif?: boolean
     syncedAt?: boolean
+    stokTunda?: boolean
+    tundaAt?: boolean
   }, ExtArgs["result"]["produkAccurate"]>
 
   export type ProdukAccurateSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -152884,6 +152898,8 @@ export namespace Prisma {
     fotoKey?: boolean
     aktif?: boolean
     syncedAt?: boolean
+    stokTunda?: boolean
+    tundaAt?: boolean
   }, ExtArgs["result"]["produkAccurate"]>
 
   export type ProdukAccurateSelectScalar = {
@@ -152897,9 +152913,11 @@ export namespace Prisma {
     fotoKey?: boolean
     aktif?: boolean
     syncedAt?: boolean
+    stokTunda?: boolean
+    tundaAt?: boolean
   }
 
-  export type ProdukAccurateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "no" | "upc" | "name" | "harga" | "stok" | "fotoAcc" | "fotoKey" | "aktif" | "syncedAt", ExtArgs["result"]["produkAccurate"]>
+  export type ProdukAccurateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "no" | "upc" | "name" | "harga" | "stok" | "fotoAcc" | "fotoKey" | "aktif" | "syncedAt" | "stokTunda" | "tundaAt", ExtArgs["result"]["produkAccurate"]>
 
   export type $ProdukAccuratePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ProdukAccurate"
@@ -152915,6 +152933,8 @@ export namespace Prisma {
       fotoKey: string | null
       aktif: boolean
       syncedAt: Date
+      stokTunda: Prisma.JsonValue | null
+      tundaAt: Date | null
     }, ExtArgs["result"]["produkAccurate"]>
     composites: {}
   }
@@ -153348,6 +153368,8 @@ export namespace Prisma {
     readonly fotoKey: FieldRef<"ProdukAccurate", 'String'>
     readonly aktif: FieldRef<"ProdukAccurate", 'Boolean'>
     readonly syncedAt: FieldRef<"ProdukAccurate", 'DateTime'>
+    readonly stokTunda: FieldRef<"ProdukAccurate", 'Json'>
+    readonly tundaAt: FieldRef<"ProdukAccurate", 'DateTime'>
   }
     
 
@@ -157776,7 +157798,9 @@ export namespace Prisma {
     fotoAcc: 'fotoAcc',
     fotoKey: 'fotoKey',
     aktif: 'aktif',
-    syncedAt: 'syncedAt'
+    syncedAt: 'syncedAt',
+    stokTunda: 'stokTunda',
+    tundaAt: 'tundaAt'
   };
 
   export type ProdukAccurateScalarFieldEnum = (typeof ProdukAccurateScalarFieldEnum)[keyof typeof ProdukAccurateScalarFieldEnum]
@@ -167786,6 +167810,8 @@ export namespace Prisma {
     fotoKey?: StringNullableFilter<"ProdukAccurate"> | string | null
     aktif?: BoolFilter<"ProdukAccurate"> | boolean
     syncedAt?: DateTimeFilter<"ProdukAccurate"> | Date | string
+    stokTunda?: JsonNullableFilter<"ProdukAccurate">
+    tundaAt?: DateTimeNullableFilter<"ProdukAccurate"> | Date | string | null
   }
 
   export type ProdukAccurateOrderByWithRelationInput = {
@@ -167799,6 +167825,8 @@ export namespace Prisma {
     fotoKey?: SortOrderInput | SortOrder
     aktif?: SortOrder
     syncedAt?: SortOrder
+    stokTunda?: SortOrderInput | SortOrder
+    tundaAt?: SortOrderInput | SortOrder
   }
 
   export type ProdukAccurateWhereUniqueInput = Prisma.AtLeast<{
@@ -167815,6 +167843,8 @@ export namespace Prisma {
     fotoKey?: StringNullableFilter<"ProdukAccurate"> | string | null
     aktif?: BoolFilter<"ProdukAccurate"> | boolean
     syncedAt?: DateTimeFilter<"ProdukAccurate"> | Date | string
+    stokTunda?: JsonNullableFilter<"ProdukAccurate">
+    tundaAt?: DateTimeNullableFilter<"ProdukAccurate"> | Date | string | null
   }, "id">
 
   export type ProdukAccurateOrderByWithAggregationInput = {
@@ -167828,6 +167858,8 @@ export namespace Prisma {
     fotoKey?: SortOrderInput | SortOrder
     aktif?: SortOrder
     syncedAt?: SortOrder
+    stokTunda?: SortOrderInput | SortOrder
+    tundaAt?: SortOrderInput | SortOrder
     _count?: ProdukAccurateCountOrderByAggregateInput
     _avg?: ProdukAccurateAvgOrderByAggregateInput
     _max?: ProdukAccurateMaxOrderByAggregateInput
@@ -167849,6 +167881,8 @@ export namespace Prisma {
     fotoKey?: StringNullableWithAggregatesFilter<"ProdukAccurate"> | string | null
     aktif?: BoolWithAggregatesFilter<"ProdukAccurate"> | boolean
     syncedAt?: DateTimeWithAggregatesFilter<"ProdukAccurate"> | Date | string
+    stokTunda?: JsonNullableWithAggregatesFilter<"ProdukAccurate">
+    tundaAt?: DateTimeNullableWithAggregatesFilter<"ProdukAccurate"> | Date | string | null
   }
 
   export type CctvMenitWhereInput = {
@@ -178988,6 +179022,8 @@ export namespace Prisma {
     fotoKey?: string | null
     aktif?: boolean
     syncedAt?: Date | string
+    stokTunda?: NullableJsonNullValueInput | InputJsonValue
+    tundaAt?: Date | string | null
   }
 
   export type ProdukAccurateUncheckedCreateInput = {
@@ -179001,6 +179037,8 @@ export namespace Prisma {
     fotoKey?: string | null
     aktif?: boolean
     syncedAt?: Date | string
+    stokTunda?: NullableJsonNullValueInput | InputJsonValue
+    tundaAt?: Date | string | null
   }
 
   export type ProdukAccurateUpdateInput = {
@@ -179014,6 +179052,8 @@ export namespace Prisma {
     fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
     aktif?: BoolFieldUpdateOperationsInput | boolean
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stokTunda?: NullableJsonNullValueInput | InputJsonValue
+    tundaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ProdukAccurateUncheckedUpdateInput = {
@@ -179027,6 +179067,8 @@ export namespace Prisma {
     fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
     aktif?: BoolFieldUpdateOperationsInput | boolean
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stokTunda?: NullableJsonNullValueInput | InputJsonValue
+    tundaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ProdukAccurateCreateManyInput = {
@@ -179040,6 +179082,8 @@ export namespace Prisma {
     fotoKey?: string | null
     aktif?: boolean
     syncedAt?: Date | string
+    stokTunda?: NullableJsonNullValueInput | InputJsonValue
+    tundaAt?: Date | string | null
   }
 
   export type ProdukAccurateUpdateManyMutationInput = {
@@ -179053,6 +179097,8 @@ export namespace Prisma {
     fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
     aktif?: BoolFieldUpdateOperationsInput | boolean
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stokTunda?: NullableJsonNullValueInput | InputJsonValue
+    tundaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ProdukAccurateUncheckedUpdateManyInput = {
@@ -179066,6 +179112,8 @@ export namespace Prisma {
     fotoKey?: NullableStringFieldUpdateOperationsInput | string | null
     aktif?: BoolFieldUpdateOperationsInput | boolean
     syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    stokTunda?: NullableJsonNullValueInput | InputJsonValue
+    tundaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type CctvMenitCreateInput = {
@@ -185540,6 +185588,8 @@ export namespace Prisma {
     fotoKey?: SortOrder
     aktif?: SortOrder
     syncedAt?: SortOrder
+    stokTunda?: SortOrder
+    tundaAt?: SortOrder
   }
 
   export type ProdukAccurateAvgOrderByAggregateInput = {
@@ -185557,6 +185607,7 @@ export namespace Prisma {
     fotoKey?: SortOrder
     aktif?: SortOrder
     syncedAt?: SortOrder
+    tundaAt?: SortOrder
   }
 
   export type ProdukAccurateMinOrderByAggregateInput = {
@@ -185569,6 +185620,7 @@ export namespace Prisma {
     fotoKey?: SortOrder
     aktif?: SortOrder
     syncedAt?: SortOrder
+    tundaAt?: SortOrder
   }
 
   export type ProdukAccurateSumOrderByAggregateInput = {

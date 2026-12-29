@@ -1681,7 +1681,9 @@ exports.Prisma.ProdukAccurateScalarFieldEnum = {
   fotoAcc: 'fotoAcc',
   fotoKey: 'fotoKey',
   aktif: 'aktif',
-  syncedAt: 'syncedAt'
+  syncedAt: 'syncedAt',
+  stokTunda: 'stokTunda',
+  tundaAt: 'tundaAt'
 };
 
 exports.Prisma.CctvMenitScalarFieldEnum = {
