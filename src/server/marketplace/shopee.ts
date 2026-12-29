@@ -106,6 +106,7 @@ export type MpOrder = {
   packageId?: string | null;
   deliveryOptionId?: string | null;
   shippingType?: string | null;
+  salesRef?: string | null; // tirtonic.com: kode ref sales
 };
 
 /** Order yang berubah sejak `from` (maks 15 hari per jendela, aturan Shopee). */

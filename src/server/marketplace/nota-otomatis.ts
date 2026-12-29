@@ -53,10 +53,10 @@ export async function notaOtomatis() {
       }
       if (lama) {
         // Pesanan lama: nota menunggu ACC Order Specialist (soldAt = waktu pesan).
-        await prisma.salesReport.create({ data: { ...dataNota(o), createdById: boss.id } });
+        await prisma.salesReport.create({ data: { ...(await dataNota(o)), createdById: boss.id } });
       } else {
         // Pesanan malam (≥21.00): langsung final, tanggal 00.00 besok.
-        await prisma.salesReport.create({ data: { ...dataNota(o), soldAt: malam!, createdById: boss.id, approvedAt: malam!, approvedById: boss.id } });
+        await prisma.salesReport.create({ data: { ...(await dataNota(o)), soldAt: malam!, createdById: boss.id, approvedAt: malam!, approvedById: boss.id } });
       }
       n++;
     }
@@ -69,7 +69,17 @@ export async function notaOtomatis() {
   }
 }
 
-function dataNota(o: MarketplaceOrder) {
+/** Kode ref sales (panggilan / kata pertama nama, huruf besar) → akun SALES aktif. */
+export async function salesDariRef(ref: string | null | undefined): Promise<{ id: string; nama: string } | null> {
+  const r = ref?.trim().toUpperCase();
+  if (!r) return null;
+  const us = await prisma.user.findMany({ where: { isActive: true, roles: { some: { role: { code: "SALES" } } } }, select: { id: true, fullName: true, nickname: true } });
+  const u = us.find((x) => (x.nickname?.trim() || x.fullName.trim().split(/\s+/)[0]).toUpperCase() === r);
+  return u ? { id: u.id, nama: u.nickname?.trim() || u.fullName.trim().split(/\s+/)[0] } : null;
+}
+
+async function dataNota(o: MarketplaceOrder) {
+  const sales = await salesDariRef(o.salesRef); // tirtonic.com: kode ref sales → nota atas nama sales itu
   const items = ((Array.isArray(o.items) ? o.items : []) as { name?: string; qty?: number; price?: number }[]).map((i) => {
     const qty = Math.max(1, Math.round(i.qty ?? 1));
     return { name: (i.name || "-").slice(0, 200), qty, price: Math.round(i.price ?? 0), total: Math.round(i.price ?? 0) * qty, note: null };
@@ -78,7 +88,8 @@ function dataNota(o: MarketplaceOrder) {
     notaNo: o.orderSn,
     soldAt: o.orderedAt,
     customer: (o.recipient || o.buyer || "").slice(0, 120) || null,
-    salesman: NAMA_MP[o.platform],
+    salesman: sales?.nama ?? NAMA_MP[o.platform],
+    salesUserId: sales?.id ?? null,
     items,
     subtotal: items.reduce((s, i) => s + i.total, 0),
     total: o.total,
@@ -103,5 +114,5 @@ export async function notaSaatCetak(id: string, userId: string | null) {
   const by = userId ?? (await prisma.user.findFirst({ where: { isActive: true, roles: { some: { role: { code: "BOSS" } } } }, orderBy: { createdAt: "asc" }, select: { id: true } }))?.id;
   if (!by) return;
   const soldAt = malamBerikut(o.orderedAt) ?? new Date(); // ≥21.00 WIB → masuk 00.00 besok
-  await prisma.salesReport.create({ data: { ...dataNota(o), soldAt, createdById: by, approvedAt: soldAt, approvedById: by } });
+  await prisma.salesReport.create({ data: { ...(await dataNota(o)), soldAt, createdById: by, approvedAt: soldAt, approvedById: by } });
 }
