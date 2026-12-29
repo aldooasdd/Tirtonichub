@@ -113,6 +113,8 @@ export async function pairTags(epcs: string[], rawSku: string, branchId: string,
   const list = clean(epcs);
   const toko = await prisma.branch.findMany({ select: { id: true, name: true } });
   if (!toko.some((b) => b.id === branchId)) throw new Error("Cabang tidak ditemukan.");
+  // ponytail: sementara semua tag masuk Jogja (permintaan 29 Des); hapus baris ini bila cabang lain mulai pasang tag sendiri.
+  branchId = toko.find((b) => /jogja/i.test(b.name))?.id ?? branchId;
   const cur = await prisma.rfidTag.findMany({ where: { epc: { in: list } } });
   const owner = new Map(cur.map((t) => [t.epc, t]));
   const skuIni = (t: { sku: string }) => t.sku.toLowerCase() === sku.toLowerCase();
