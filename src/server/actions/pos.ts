@@ -175,8 +175,9 @@ const int = (v: number) => Math.max(0, Math.round(Number(v)) || 0);
 const rpx = (n: number) => "Rp" + n.toLocaleString("id-ID");
 const awalHariWib = () => new Date(`${new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)}T00:00:00+07:00`);
 
+// Order Specialist (Office) boleh bikin nota di POS cabang mana pun.
 async function pengguna(branchId: string, id: string) {
-  return prisma.user.findFirst({ where: { id, branchId, isActive: true }, select: { id: true, fullName: true, nickname: true, roles: { select: { role: { select: { code: true } } } } } });
+  return prisma.user.findFirst({ where: { id, isActive: true, OR: [{ branchId }, { roles: { some: { role: { code: "ORDER_SPECIALIST" } } } }] }, select: { id: true, fullName: true, nickname: true, roles: { select: { role: { select: { code: true } } } } } });
 }
 
 /** Harga resmi per SKU (Produk Master; urutan Tirtonic.com → Tokopedia → Shopee). */
