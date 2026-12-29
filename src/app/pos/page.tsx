@@ -12,7 +12,7 @@ export default async function PosPage() {
   const branch = await getPosBranch();
   if (!branch) return <PosLogin />;
   const users = await prisma.user.findMany({
-    where: { branchId: branch.id, isActive: true },
+    where: { isActive: true, OR: [{ branchId: branch.id }, { roles: { some: { role: { code: "ORDER_SPECIALIST" } } } }] }, // + Order Specialist (Office)
     orderBy: { fullName: "asc" },
     select: { id: true, fullName: true, nickname: true, roles: { select: { role: { select: { code: true } } } } },
   });
