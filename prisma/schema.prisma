@@ -599,6 +599,7 @@ model MarketplaceOrder {
   ga4At            DateTime? // tirtonic.com: purchase terkirim ke GA4 (Measurement Protocol), cegah dobel
   branchId         String? // cabang penyiap: admin reply notifikasi grup WA dengan nama cabang → nota muncul di POS cabang itu
   notaAt           DateTime? // nota online sudah dicetak di POS
+  salesRef         String? // tirtonic.com: kode ref sales (panggilan sales, huruf besar) → nota atas nama sales itu
   orderedAt        DateTime
   updatedAtMp      DateTime
   syncedAt         DateTime  @updatedAt

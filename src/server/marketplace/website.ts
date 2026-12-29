@@ -44,6 +44,7 @@ type WebOrder = {
   payment: string | null;
   channel?: string; // WEB | CHAT
   kupon?: string | null;
+  salesRef?: string | null; // kode ref sales dari link ?ref= / isian checkout
   diskon?: number;
   total: number;
   ongkir?: number; // hanya kind "order"
@@ -95,6 +96,7 @@ export async function websiteOrders(from: Date): Promise<(MpOrder & { purchase?:
         o.channel !== "CHAT" && o.paidAt && o.status !== "CANCELLED"
           ? { sn: o.sn, preorder: o.kind === "preorder", paidAt: o.paidAt, items: o.items.map((i) => `${i.qty}x ${i.name}`), foto: o.items, total: o.total, kupon: o.kupon ?? null, diskon: o.diskon ?? 0, payment: o.payment, nama: o.buyer, phone: o.phone, address: o.address, note: o.note }
           : undefined,
+      salesRef: o.salesRef ?? null,
       orderedAt: new Date(o.createdAt),
       updatedAt: new Date(o.updatedAt),
     };

@@ -138,7 +138,7 @@ async function upsertOrders(platform: Platform, shopId: string, orders: MpOrder[
       total: o.total,
       ...(o.trackingNo ? { trackingNo: o.trackingNo } : {}),
       // Detail pengiriman: hanya timpa bila sumber mengirim nilai.
-      ...Object.fromEntries((["recipient", "phone", "address", "courier", "buyerNote", "payment", "packageId", "deliveryOptionId", "shippingType"] as const).filter((k) => o[k]).map((k) => [k, o[k]])),
+      ...Object.fromEntries((["recipient", "phone", "address", "courier", "buyerNote", "payment", "packageId", "deliveryOptionId", "shippingType", "salesRef"] as const).filter((k) => o[k]).map((k) => [k, o[k]])),
       orderedAt: o.orderedAt,
       updatedAtMp: o.updatedAt,
     };
