@@ -785,7 +785,7 @@ export async function posNotaOnline() {
   const os = await prisma.marketplaceOrder.findMany({
     where: { OR: [{ branchId: branch.id }, ...keSini], orderedAt: { gte: new Date(Date.now() - 14 * 86_400_000) } },
     orderBy: { orderedAt: "desc" },
-    take: 60,
+    take: 400, // ponytail: Jogja ±15 pesanan/hari → 14 hari muat; paginasi kalau modal jadi berat
   });
   return os.flatMap((o) => {
     const p = pisah.get(`${o.platform}:${o.orderSn}`) ?? {};
