@@ -611,7 +611,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
               return (
                 <div key={l.sku} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-16">{l.name}</p>
+                    <p className="break-words text-16 leading-snug">{l.name}</p>
                     <p className="text-12 text-muted-foreground">
                       {rp(l.price)}
                       {l.epcs.length > 0 && <span className="ml-1.5">· RFID {l.epcs.length}</span>}
@@ -1002,7 +1002,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
             return (
               <div key={l.sku} onClick={() => setSel(l.sku)} className={`flex items-center gap-2 rounded-md border p-2 text-14 ${sel === l.sku ? "border-primary" : ""}`}>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate">{l.name}</p>
+                  <p className="break-words leading-snug">{l.name}</p>
                   <p className="text-12 text-muted-foreground">Dibeli {fmtQty(l.qty)} · RFID ditulis {r.epcs.length}</p>
                 </div>
                 <button onClick={() => ubah(l.sku, (x) => { const q = Math.max(0, x.qty - langkahQty(l.name)); return { qty: q, epcs: x.epcs.slice(0, Math.ceil(q)) }; })} className="grid h-8 w-8 place-items-center rounded border" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
