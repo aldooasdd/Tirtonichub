@@ -80,13 +80,14 @@ const varKosong = (harga = ""): Var => ({ nama: "", upc: "", harga, stok: { Jogj
 const angka = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 
 /** Tombol + form "Tambah produk": 1 produk, banyak varian (tiap varian = 1 barang Accurate), foto, stok awal per cabang, lalu pasang RFID per varian. */
-export function TambahBarang() {
+export type AwalBarang = { name: string; fotoUrl: string | null; varian: { nama: string; upc: string; harga: number }[] };
+export function TambahBarang({ awal }: { awal?: AwalBarang | null } = {}) {
   const router = useRouter();
-  const [buka, setBuka] = useState(false);
+  const [buka, setBuka] = useState(!!awal);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [dibuat, setDibuat] = useState<{ sku: string; name: string }[]>([]);
-  const [vars, setVars] = useState<Var[]>([varKosong()]);
+  const [vars, setVars] = useState<Var[]>(awal?.varian.length ? awal.varian.map((v) => ({ ...varKosong(String(v.harga)), nama: v.nama, upc: v.upc })) : [varKosong()]);
   const [foto, setFoto] = useState<File | null>(null);
   const ubah = (i: number, f: (v: Var) => Var) => setVars((vs) => vs.map((v, j) => (j === i ? f(v) : v)));
   const kirim = (fd: FormData) =>
@@ -106,6 +107,7 @@ export function TambahBarang() {
           satuan: String(fd.get("satuan") ?? ""),
           modal: angka(String(fd.get("modal") ?? "")),
           foto: f,
+          fotoUrl: f ? null : (awal?.fotoUrl ?? null),
           varian: vars.map((v) => ({ nama: v.nama, upc: v.upc, harga: angka(v.harga), stok: Object.fromEntries(CABANG.map((c) => [c, angka(v.stok[c] ?? "")])) })),
         });
         setMsg({ ok: r.ok, text: r.message });
@@ -126,11 +128,11 @@ export function TambahBarang() {
       {buka && (
         <form action={kirim} className="space-y-3 rounded-lg border bg-card p-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 text-14 sm:col-span-2">Nama produk<input name="name" required minLength={3} maxLength={90} placeholder="Raket Yonex Ezone 98 Blast Blue" className={f} /></label>
+            <label className="flex flex-col gap-1 text-14 sm:col-span-2">Nama produk<input name="name" required minLength={3} maxLength={90} defaultValue={awal?.name.slice(0, 90)} placeholder="Raket Yonex Ezone 98 Blast Blue" className={f} /></label>
             <label className="flex flex-col gap-1 text-14">Kategori<select name="kategori" required defaultValue="" className={f}><option value="" disabled>Pilih</option>{KATEGORI_ACC.map((k) => <option key={k}>{k}</option>)}</select></label>
             <label className="flex flex-col gap-1 text-14">Satuan<select name="satuan" defaultValue="PCS" className={f}>{SATUAN_ACC.map((k) => <option key={k}>{k}</option>)}</select></label>
             <label className="flex flex-col gap-1 text-14">Harga modal per barang (Rp)<input name="modal" inputMode="numeric" placeholder="Boleh kosong — nanti diisi Finance" className={f} /></label>
-            <label className="flex flex-col gap-1 text-14">Foto produk<input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} className="text-14" /></label>
+            <label className="flex flex-col gap-1 text-14">Foto produk{awal?.fotoUrl && !foto && <span className="flex items-center gap-2 text-12 text-muted-foreground">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={awal.fotoUrl} alt="" className="h-10 w-10 rounded object-cover" />Foto dari Produk Master (upload untuk ganti)</span>}<input type="file" accept="image/*" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} className="text-14" /></label>
           </div>
           <div className="overflow-x-auto rounded-md border">
             <table className="w-full min-w-[720px] text-12">

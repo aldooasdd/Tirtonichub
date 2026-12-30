@@ -8,12 +8,12 @@ import { kataCari } from "@/lib/accurate-nama";
 import { skuAcc } from "@/lib/produk-accurate";
 import { idDihapus, statusSinkron } from "@/server/produk-accurate";
 import { mulaiSinkronAccurate } from "@/server/actions/produk-accurate";
-import { EditStokAccurate, IsiBarcode, PilihHapus, TambahBarang } from "@/components/channel/produk-accurate";
+import { EditStokAccurate, IsiBarcode, PilihHapus, TambahBarang, type AwalBarang } from "@/components/channel/produk-accurate";
 
 
 const GUDANG = ["Gudang Jogja", "Gudang Solo", "Gudang Semarang"];
 const rupiah = (n: number) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
-type SP = { q?: string; f?: string };
+type SP = { q?: string; f?: string; dari?: string };
 
 /** Produk Accurate: semua barang aktif di Accurate Online (nama, barcode, harga, stok per gudang, foto). */
 export default async function ProdukAccuratePage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -57,7 +57,7 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
         </form>
       </div>
 
-      {kelola && <TambahBarang />}
+      {kelola && <TambahBarang key={sp.dari ?? ""} awal={sp.dari ? await dariProdukMaster(sp.dari) : null} />}
 
       <div className="flex flex-wrap gap-2">
         {filter.map(([f, label, n]) => (
@@ -137,4 +137,26 @@ export default async function ProdukAccuratePage({ searchParams }: { searchParam
 
     </div>
   );
+}
+
+/** Export dari Produk Master (?dari=PLATFORM:itemId): isi awal form Tambah produk dari listing marketplace. */
+async function dariProdukMaster(dari: string): Promise<AwalBarang | null> {
+  const [platform, itemId] = dari.split(":");
+  if (!platform || !itemId) return null;
+  const [vs, d] = await Promise.all([
+    prisma.marketplaceItem.findMany({ where: { platform, itemId, deletedAt: null }, orderBy: { modelId: "asc" } }),
+    prisma.marketplaceProduct.findUnique({ where: { platform_productId: { platform, productId: itemId } }, select: { title: true, images: true } }),
+  ]);
+  if (!vs.length) return null;
+  const first = vs[0];
+  const name = (first.localName ?? d?.title ?? first.name).replace(/\s+/g, " ").trim();
+  const images = Array.isArray(d?.images) ? (d.images as unknown[]).map(String) : [];
+  // "Warna: Putih, Ukuran: 42" → "Putih 42"
+  const label = (v: string | null) => (v ?? "").split(",").map((x) => x.replace(/^[^:]*:\s*/, "").trim()).filter(Boolean).join(" ");
+  const barcode = (s: string | null) => (s && /^\d{8,14}$/.test(s) ? s : "");
+  return {
+    name,
+    fotoUrl: images[0] ?? first.image ?? null,
+    varian: vs.map((v) => ({ nama: vs.length > 1 || v.variant ? label(v.variant) : "", upc: barcode(v.localSku ?? v.sku), harga: v.price })),
+  };
 }

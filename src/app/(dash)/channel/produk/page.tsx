@@ -216,6 +216,7 @@ export default async function ProdukMasterPage({ searchParams }: { searchParams:
                           <div className="flex flex-col gap-1">
                             <PushWebButton itemId={toko.itemId} onWeb={onWeb} platform={toko.platform === "SHOPEE" ? "SHOPEE" : "TOKOPEDIA"} />
                             {sp && <PushWebButton po itemId={sp.itemId} onWeb={false} platform="SHOPEE" />}
+                            <Link href={`/channel/produk/accurate?dari=${toko.platform}:${toko.itemId}`} className="inline-flex h-8 items-center whitespace-nowrap rounded-md border px-2.5 text-12 font-medium text-emerald-700">Export ke Accurate</Link>
                           </div>
                         );
                       })()}
