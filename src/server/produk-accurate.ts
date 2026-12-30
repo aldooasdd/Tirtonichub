@@ -22,7 +22,7 @@ function header() {
 
 // ponytail: panggilan berurutan + jeda 150 ms = jauh di bawah batas Accurate (8/detik).
 const jeda = () => new Promise((r) => setTimeout(r, 150));
-async function api<T>(path: string): Promise<{ d: T; sp?: { pageCount: number } }> {
+export async function api<T>(path: string): Promise<{ d: T; sp?: { pageCount: number } }> {
   for (let coba = 1; ; coba++) {
     await jeda();
     const r = await fetch(`${HOST}/accurate/api${path}`, { headers: header() });
@@ -66,7 +66,7 @@ export async function buatItemAccurate(b: { name: string; kategori: string; satu
   return { id, no: String(j.r.no), stokMasuk: Number(d?.d?.totalUnit1Quantity ?? 0) };
 }
 
-async function semuaHalaman<T>(path: string): Promise<T[]> {
+export async function semuaHalaman<T>(path: string): Promise<T[]> {
   const out: T[] = [];
   for (let page = 1, total = 1; page <= total; page++) {
     const j = await api<T[]>(`${path}&sp.pageSize=100&sp.page=${page}`);
