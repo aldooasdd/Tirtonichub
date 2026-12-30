@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Bookmark, Boxes, Check, GitBranch, Map as MapIcon, Search, Sparkles, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Bookmark, Boxes, Check, GitBranch, Home, LogOut, Map as MapIcon, Search, Sparkles, X } from "lucide-react";
+import { logoutAction } from "@/server/actions/auth";
+import { avatarColor } from "@/lib/avatar-color";
 import { MATERI_PRODUK, MATERI_SOP, ROADMAP, SDM_ROLES, WORKFLOW, type SdmRole, type Topik, type Workflow } from "@/lib/sdm";
 import type { KategoriToko } from "@/server/sdm-katalog";
 
@@ -106,7 +108,8 @@ function FlowWorkflow({ w, peran }: { w: Workflow; peran: SdmRole | null }) {
 type Kategori = "semua" | "role" | "produk" | "sop" | "Tirtonic Hub" | "Tirtonic POS" | "tirtonic.com" | "katalog";
 type Lihat = { k: "index" } | { k: "role"; id: SdmRole } | { k: "materi"; id: string } | { k: "wf"; id: string } | { k: "katalog"; id: string };
 
-export function SdmClient({ userId, awal, katalog }: { userId: string; awal: SdmRole; katalog: KategoriToko[] }) {
+export function SdmClient({ userId, awal, katalog, user }: { userId: string; awal: SdmRole; katalog: KategoriToko[]; user: { fullName: string; email: string } }) {
+  const [menu, setMenu] = useState(false);
   const [p, ubahP] = useSimpan<Record<string, Status>>(`sdm:${userId}`, {});
   const [tanda, ubahTanda] = useSimpan<string[]>(`sdm-tanda:${userId}`, []);
   const [kat, setKat] = useState<Kategori>("semua");
@@ -264,18 +267,25 @@ export function SdmClient({ userId, awal, katalog }: { userId: string; awal: Sdm
           {nav(<GitBranch className="h-5 w-5" />, "Workflow", lihat.k === "wf" || (lihat.k === "index" && ["Tirtonic Hub", "Tirtonic POS", "tirtonic.com"].includes(kat)), () => keKat("Tirtonic Hub"))}
           {nav(<Boxes className="h-5 w-5" />, "Katalog toko", lihat.k === "katalog" || (lihat.k === "index" && kat === "katalog"), () => keKat("katalog"))}
         </nav>
-        <div className="mt-auto hidden space-y-3 pt-6 md:block">
-          <div className="rounded-xl bg-[#facc15] p-4 text-black">
-            <p className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4" />Progres kamu</p>
-            <ul className="mt-2 space-y-1 text-14">
-              <li className="flex items-center gap-2"><Check className="h-4 w-4" />{ROADMAP[awal].judul}</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4" />{saya.n} dari {saya.dari} topik selesai</li>
-              <li className="flex items-center gap-2"><Check className="h-4 w-4" />{tanda.length} ditandai</li>
-            </ul>
-            <button onClick={() => setLihat({ k: "role", id: awal })} className="mt-3 w-full rounded-lg bg-black py-2.5 text-14 font-medium text-white">Lanjut belajar</button>
-          </div>
-          <a href="/beranda" className="block rounded-lg bg-[#2563eb] py-2.5 text-center text-16 font-medium text-white">Kembali ke Hub</a>
-          <a href="/lapor" className="block rounded-lg bg-white/10 py-2.5 text-center text-16 font-medium text-white">Lapor materi</a>
+        {/* Kapsul akun seperti sidebar Hub: klik → menu ke atas */}
+        <div className="relative mt-auto hidden pt-6 md:block">
+          {menu && (
+            <nav onClick={() => setMenu(false)} className="mb-2 flex flex-col gap-0.5 rounded-2xl border border-white/10 bg-[#1f2937] p-2 text-14 text-white/80 shadow-lg">
+              <button onClick={() => setLihat({ k: "role", id: awal })} className="flex items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-white/10 hover:text-white">
+                <Sparkles className="h-[18px] w-[18px]" /><span className="min-w-0 flex-1">Lanjut belajar<span className="block text-12 text-white/50">{ROADMAP[awal].judul} · {saya.n}/{saya.dari} selesai · {tanda.length} ditandai</span></span>
+              </button>
+              <a href="/beranda" className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/10 hover:text-white"><Home className="h-[18px] w-[18px]" />Kembali ke Hub</a>
+              <a href="/lapor" className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/10 hover:text-white"><AlertCircle className="h-[18px] w-[18px]" />Lapor materi</a>
+              <button onClick={() => logoutAction()} className="flex items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-white/10 hover:text-white"><LogOut className="h-[18px] w-[18px]" />Keluar</button>
+            </nav>
+          )}
+          <button onClick={() => setMenu((v) => !v)} className="flex w-full items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-2 py-2 text-left shadow-lg transition-colors hover:bg-white/10">
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-12 font-semibold ${avatarColor(user.fullName)}`}>{user.fullName.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-14 font-medium text-white">{user.fullName}</span>
+              <span className="block truncate text-12 text-white/50">{user.email}</span>
+            </span>
+          </button>
         </div>
       </aside>
       <main className="min-w-0 flex-1 overflow-hidden rounded-2xl bg-white md:my-3 md:mr-3">{isi}</main>
