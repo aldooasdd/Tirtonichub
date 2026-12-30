@@ -217,6 +217,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Approval Online", href: "/penjualan-online", icon: ClipboardCheck },
         { label: "Riwayat Penjualan", href: "/penjualan-online/riwayat", icon: Receipt },
         { label: "Cek Foto Packing", href: "/penjualan-online/packing", icon: PackageCheck },
+        { label: "Pre-Order", href: "/penjualan-online/pre-order", icon: CalendarClock },
         { label: "Inbox", href: "/channel/inbox", icon: MessageSquare },
       ],
     });
