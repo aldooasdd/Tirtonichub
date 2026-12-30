@@ -17,6 +17,7 @@ import {
   Receipt,
   MessageSquare,
   Wallet,
+  GraduationCap,
   ShoppingCart,
   Globe,
   ClipboardCheck,
@@ -93,6 +94,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
   // Kalender pindah ke Beranda (tidak ada menu terpisah).
   umum.push({ label: "Notifikasi", href: "/notifikasi", icon: Bell });
   umum.push({ label: "File Master", href: "/file-master", icon: Camera }); // foto ril produk; sementara semua role bantu input
+  umum.push({ label: "SDM++", href: "/sdm", icon: GraduationCap }); // roadmap materi & workflow per role, semua orang
   umum.push({ label: "Lapor", href: "/lapor", icon: AlertCircle });
   umum.push({ label: "Profil", href: "/profil", icon: User });
 
