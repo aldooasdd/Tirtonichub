@@ -69,7 +69,7 @@ const GUDANG_BARU = ["Jogja", "Solo", "Semarang"]; // gudang Accurate = "Gudang 
 
 /** Tambah produk baru (per varian = 1 barang Accurate "Nama - Varian") dari Hub → Accurate (API) + langsung masuk Produk Accurate.
  *  Stok awal per cabang = saldo awal Accurate; tanpa harga modal → stok ditahan (stokTunda) sampai Finance isi modal. Foto disimpan di Hub (tetap dipakai selama Accurate belum punya foto). */
-export async function tambahProdukAccurate(input: { name: string; kategori: string; satuan: string; modal: number; foto?: { base64: string; mime: string } | null; varian: VarianBaru[] }): Promise<HasilTambah> {
+export async function tambahProdukAccurate(input: { name: string; kategori: string; satuan: string; modal: number; foto?: { base64: string; mime: string } | null; fotoUrl?: string | null; varian: VarianBaru[] }): Promise<HasilTambah> {
   const ctx = await requireMenu("produk-accurate", "manage");
   const base = input.name.replace(/\s+/g, " ").trim();
   if (base.length < 3 || base.length > 90) return { ok: false, message: "Nama produk 3–90 huruf." };
@@ -102,6 +102,15 @@ export async function tambahProdukAccurate(input: { name: string; kategori: stri
     if (buf.length > 8_000_000 || !/^image\//.test(input.foto.mime)) return { ok: false, message: "Foto tidak valid (maks 8 MB)." };
     fotoKey = `produk-accurate/hub-${Date.now()}.${input.foto.mime.split("/")[1] ?? "jpg"}`;
     await putObject(fotoKey, buf, input.foto.mime);
+  } else if (input.fotoUrl && /^https:\/\//.test(input.fotoUrl)) {
+    // Export dari Produk Master: foto marketplace disalin ke S3 (gagal → tanpa foto, barang tetap dibuat).
+    const r = await fetch(input.fotoUrl, { signal: AbortSignal.timeout(15000) }).catch(() => null);
+    const mime = r?.headers.get("content-type")?.split(";")[0] ?? "";
+    const buf = r?.ok && /^image\//.test(mime) ? Buffer.from(await r.arrayBuffer()) : null;
+    if (buf && buf.length <= 8_000_000) {
+      fotoKey = `produk-accurate/hub-${Date.now()}.${mime.split("/")[1] ?? "jpg"}`;
+      await putObject(fotoKey, buf, mime);
+    }
   }
 
   const dibuat: { sku: string; name: string }[] = [];
