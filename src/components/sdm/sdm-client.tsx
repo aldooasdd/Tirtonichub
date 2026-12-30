@@ -105,56 +105,50 @@ function FlowWorkflow({ w, peran }: { w: Workflow; peran: SdmRole | null }) {
   );
 }
 
-type Kategori = "semua" | "role" | "produk" | "sop" | "Tirtonic Hub" | "Tirtonic POS" | "tirtonic.com" | "katalog";
 type Lihat = { k: "index" } | { k: "role"; id: SdmRole } | { k: "materi"; id: string } | { k: "wf"; id: string } | { k: "katalog"; id: string };
 
 export function SdmClient({ userId, awal, katalog, user }: { userId: string; awal: SdmRole; katalog: KategoriToko[]; user: { fullName: string; email: string } }) {
   const [menu, setMenu] = useState(false);
   const [p, ubahP] = useSimpan<Record<string, Status>>(`sdm:${userId}`, {});
   const [tanda, ubahTanda] = useSimpan<string[]>(`sdm-tanda:${userId}`, []);
-  const [kat, setKat] = useState<Kategori>("semua");
+  const [kat, setKat] = useState<SdmRole>(awal);
   const [q, setQ] = useState("");
   const [lihat, setLihat] = useState<Lihat>({ k: "index" });
   const [aktif, setAktif] = useState<Topik | null>(null);
   const [cari, setCari] = useState("");
 
-  const materi = useMemo(() => [...MATERI_PRODUK, ...MATERI_SOP], []);
+  const materi = useMemo(() => { const m = new Map<string, Topik>(); for (const t of [...MATERI_PRODUK, ...MATERI_SOP, ...Object.values(ROADMAP).flatMap((r) => r.bagian)]) m.set(t.id, t); return m; }, []);
   const progres = (ts: Topik[]) => { const ids = idTopik(ts); return { n: ids.filter((id) => p[id] === "selesai" || p[id] === "lewati").length, dari: ids.length }; };
   const saya = progres(ROADMAP[awal].bagian);
 
-  // Kartu index, tiap kartu punya kategori.
-  type Kartu = { id: string; judul: string; ket?: string; kat: Kategori; buka: Lihat };
-  const kartu: Kartu[] = [
-    ...SDM_ROLES.map((r) => { const g = progres(ROADMAP[r.key].bagian); return { id: `role:${r.key}`, judul: r.label, ket: `${g.n}/${g.dari}`, kat: "role" as const, buka: { k: "role", id: r.key } as Lihat }; }),
-    ...MATERI_PRODUK.map((m) => ({ id: `m:${m.id}`, judul: m.judul, kat: "produk" as const, buka: { k: "materi", id: m.id } as Lihat })),
-    ...MATERI_SOP.map((m) => ({ id: `m:${m.id}`, judul: m.judul, kat: "sop" as const, buka: { k: "materi", id: m.id } as Lihat })),
-    ...WORKFLOW.map((w) => ({ id: `wf:${w.id}`, judul: w.judul, ket: w.sistem, kat: w.sistem as Kategori, buka: { k: "wf", id: w.id } as Lihat })),
-    ...katalog.map((c) => ({ id: `kt:${c.key}`, judul: c.label, ket: `${c.model.length} model`, kat: "katalog" as const, buka: { k: "katalog", id: c.key } as Lihat })),
-  ];
-  const cocok = (x: Kartu) => (kat === "semua" || x.kat === kat) && (!q || x.judul.toLowerCase().includes(q.toLowerCase()));
-  const KAT: { key: Kategori; label: string }[] = [
-    { key: "semua", label: "Semua" }, { key: "role", label: "Roadmap per role" }, { key: "produk", label: "Materi produk" }, { key: "sop", label: "SOP kerja" },
-    { key: "Tirtonic Hub", label: "Workflow Hub" }, { key: "Tirtonic POS", label: "Workflow POS" }, { key: "tirtonic.com", label: "Workflow tirtonic.com" }, { key: "katalog", label: "Katalog toko" },
-  ];
-  const BAGIAN: { judul: string; kats: Kategori[] }[] = [
-    { judul: "Roadmap per role", kats: ["role"] }, { judul: "Materi produk", kats: ["produk"] }, { judul: "SOP kerja", kats: ["sop"] },
-    { judul: "Workflow sistem", kats: ["Tirtonic Hub", "Tirtonic POS", "tirtonic.com"] }, { judul: "Katalog toko", kats: ["katalog"] },
-  ];
+  // Kolom kiri = role; kanan = materi role itu (peta lengkap, materi, workflow, katalog).
+  type Kartu = { id: string; judul: string; ket?: string; buka: Lihat };
+  const kartuRole = (r: SdmRole): { judul: string; id: string; list: Kartu[] }[] => {
+    const rm = ROADMAP[r], g = progres(rm.bagian);
+    return [
+      { judul: "Peta belajar", id: "sdm-peta", list: [{ id: `role:${r}`, judul: `Peta lengkap ${rm.judul}`, ket: `${g.n}/${g.dari}`, buka: { k: "role", id: r } }] },
+      { judul: "Materi", id: "sdm-materi", list: rm.bagian.map((m) => { const x = progres([m]); return { id: `m:${m.id}`, judul: m.judul, ket: `${x.n}/${x.dari}`, buka: { k: "materi", id: m.id } as Lihat }; }) },
+      { judul: "Workflow sistem", id: "sdm-wf", list: WORKFLOW.filter((w) => r === "semua" || w.langkah.some((l) => l.siapa.includes(r) || l.siapa.includes("semua"))).map((w) => ({ id: `wf:${w.id}`, judul: w.judul, ket: w.sistem, buka: { k: "wf", id: w.id } as Lihat })) },
+      { judul: "Katalog toko", id: "sdm-kt", list: katalog.map((c) => ({ id: `kt:${c.key}`, judul: c.label, ket: `${c.model.length} model`, buka: { k: "katalog", id: c.key } as Lihat })) },
+    ];
+  };
+  const bagianIni = kartuRole(kat);
+  const cocok = (x: Kartu) => !q || x.judul.toLowerCase().includes(q.toLowerCase());
 
   const kembali = () => { setLihat({ k: "index" }); setCari(""); };
   const nav = (ikon: React.ReactNode, label: string, on: boolean, f: () => void) => (
     <button onClick={f} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-16 transition-colors ${on ? "bg-white/10 text-white" : "text-white/70 hover:text-white"}`}>{ikon}{label}</button>
   );
-  const keKat = (k: Kategori) => { setKat(k); setLihat({ k: "index" }); };
+  const ke = (id: string) => { setLihat({ k: "index" }); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); };
 
   let isi: React.ReactNode;
   if (lihat.k === "index") {
     isi = (
       <div className="grid min-h-full md:grid-cols-[260px_1fr]">
         <aside className="border-b border-black/10 p-4 md:border-b-0 md:border-r md:p-6">
-          {KAT.map((c) => (
+          {SDM_ROLES.map((c) => (
             <button key={c.key} onClick={() => setKat(c.key)} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-16 ${kat === c.key ? "bg-black/[0.06] font-medium text-black" : "text-black/70 hover:text-black"}`}>
-              {c.label}<span className="font-mono text-14 text-black/40">{c.key === "semua" ? kartu.length : kartu.filter((x) => x.kat === c.key).length}</span>
+              {c.label}<span className="font-mono text-14 text-black/40">{kartuRole(c.key).reduce((n, b) => n + b.list.length, 0)}</span>
             </button>
           ))}
         </aside>
@@ -162,19 +156,19 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
           <div className="flex flex-col gap-4 border-b border-black/10 p-6 md:flex-row md:items-end md:justify-between md:p-10">
             <div>
               <h1 className="text-[36px] font-bold leading-tight tracking-tight text-black md:text-[48px]">Roadmap Tirtonic</h1>
-              <p className="mt-1 text-18 text-black/55">Peta belajar langkah demi langkah untuk setiap role & sistem</p>
+              <p className="mt-1 text-18 text-black/55">{ROADMAP[kat].judul} · {ROADMAP[kat].ringkas}</p>
             </div>
             <label className="flex w-full items-center gap-2 rounded-lg border border-black/15 px-3 py-2.5 md:w-80">
               <Search className="h-4 w-4 text-black/40" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari roadmap" className="w-full bg-transparent text-16 text-black outline-none placeholder:text-black/40" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari materi" className="w-full bg-transparent text-16 text-black outline-none placeholder:text-black/40" />
             </label>
           </div>
           <div className="space-y-8 p-6 md:p-10">
-            {BAGIAN.map((b, bi) => {
-              const list = kartu.filter((x) => b.kats.includes(x.kat) && cocok(x));
+            {bagianIni.map((b, bi) => {
+              const list = b.list.filter(cocok);
               if (!list.length) return null;
               return (
-                <section key={b.judul}>
+                <section key={b.judul} id={b.id} className="scroll-mt-4">
                   <h2 className="mb-3 text-16 font-medium text-black/55">{b.judul}</h2>
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {list.map((x) => (
@@ -189,7 +183,7 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
                       </div>
                     ))}
                   </div>
-                  {bi === 0 && (
+                  {bi === 1 && (
                     <a href="/lapor" className="mt-2.5 flex items-center gap-3 rounded-lg border border-[#facc15] bg-[#fef9c3] px-4 py-3.5 text-16 text-black">
                       <Sparkles className="h-4 w-4 text-amber-600" /><span className="font-medium">Materi yang kamu butuhkan belum ada?</span><span className="text-black/60">Usulkan lewat Lapor</span><ArrowRight className="ml-auto h-4 w-4 text-amber-700" />
                     </a>
@@ -220,11 +214,11 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
       const rm = ROADMAP[lihat.id];
       isi = <>{kepala(rm.judul, rm.ringkas, bar(progres(rm.bagian)))}<div className="p-4 md:p-8"><Peta bagian={rm.bagian} p={p} buka={setAktif} /></div></>;
     } else if (lihat.k === "materi") {
-      const m = materi.find((x) => x.id === lihat.id)!;
+      const m = materi.get(lihat.id)!;
       isi = <>{kepala(m.judul, m.isi[0] ?? "", bar(progres([m])))}<div className="p-4 md:p-8"><Peta bagian={[m]} p={p} buka={setAktif} /></div></>;
     } else if (lihat.k === "wf") {
       const w = WORKFLOW.find((x) => x.id === lihat.id)!;
-      isi = <>{kepala(w.judul, `${w.sistem} · ${w.ringkas}`)}<div className="p-4 md:p-8"><FlowWorkflow w={w} peran={awal === "semua" ? null : awal} /></div></>;
+      isi = <>{kepala(w.judul, `${w.sistem} · ${w.ringkas}`)}<div className="p-4 md:p-8"><FlowWorkflow w={w} peran={kat === "semua" ? null : kat} /></div></>;
     } else {
       const c = katalog.find((x) => x.key === lihat.id)!;
       const list = c.model.filter((x) => !cari || x.nama.toLowerCase().includes(cari.toLowerCase()));
@@ -263,9 +257,9 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
           <span className="text-16 font-semibold text-white md:hidden">SDM++</span>
         </div>
         <nav className="flex gap-1 overflow-x-auto md:flex-col">
-          {nav(<MapIcon className="h-5 w-5" />, "Roadmap", lihat.k === "index" && !["Tirtonic Hub", "Tirtonic POS", "tirtonic.com", "katalog"].includes(kat) || lihat.k === "role" || lihat.k === "materi", () => keKat("semua"))}
-          {nav(<GitBranch className="h-5 w-5" />, "Workflow", lihat.k === "wf" || (lihat.k === "index" && ["Tirtonic Hub", "Tirtonic POS", "tirtonic.com"].includes(kat)), () => keKat("Tirtonic Hub"))}
-          {nav(<Boxes className="h-5 w-5" />, "Katalog toko", lihat.k === "katalog" || (lihat.k === "index" && kat === "katalog"), () => keKat("katalog"))}
+          {nav(<MapIcon className="h-5 w-5" />, "Roadmap", lihat.k === "index" || lihat.k === "role" || lihat.k === "materi", () => ke("sdm-peta"))}
+          {nav(<GitBranch className="h-5 w-5" />, "Workflow", lihat.k === "wf", () => ke("sdm-wf"))}
+          {nav(<Boxes className="h-5 w-5" />, "Katalog toko", lihat.k === "katalog", () => ke("sdm-kt"))}
         </nav>
         {/* Kapsul akun seperti sidebar Hub: klik → menu ke atas */}
         <div className="relative mt-auto hidden pt-6 md:block">
