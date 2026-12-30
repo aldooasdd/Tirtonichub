@@ -104,14 +104,117 @@ const DASAR = t("dasar", "Dasar Tirtonic", ["Kenali sistem yang dipakai sehari-h
   t("dasar-lapor", "Lapor & notifikasi", ["Ada masalah sistem/operasional → menu Lapor.", "Notifikasi penting juga dikirim lewat WA Tirtonichub."]),
 ]);
 
+
+// ---------- Materi per merek (hanya merek/seri yang ada stoknya di toko, cek 31 Des 2026) ----------
+const SEPATU_MEREK = t("sepatu-merek", "Sepatu per merek", ["Seri yang ada di toko & untuk siapa. Cek stok per ukuran di Katalog toko."], [
+  t("sm-asics", "Asics", [
+    "Gel-Resolution (X): andalan pemain baseline. Sangat stabil, sol awet, ada versi Clay. Pilihan aman untuk yang main 3x+ seminggu.",
+    "Solution Speed / Solution Swift FF: ringan & cepat untuk pemain lincah. Kurang awet dibanding Resolution.",
+    "Court FF: seri Novak. Fit lebih ketat & responsif, untuk pemain menengah-lanjut.",
+    "Gel-Dedicate: entry level, nyaman, harga terjangkau. Ada versi Wide untuk kaki lebar.",
+    "Gel-Challenger: entry-menengah, stabil, nilai terbaik untuk pemain rekreasi rutin.",
+    "Court Slide / Gel-Game: entry & junior, untuk mulai main.",
+    "Ukuran Asics cenderung pas/kecil: kalau ragu, coba naik setengah nomor.",
+  ]),
+  t("sm-nike", "Nike", [
+    "Vapor 12 / Vapor Pro 3: ringan, cepat, profil rendah. Fit sempit → kurang cocok kaki lebar. Vapor 12 = versi atas, Vapor Pro = versi harga menengah.",
+    "GP Challenge (1.5 / Pro): lebih stabil & empuk dari Vapor, untuk pemain baseline.",
+    "Kode HC = hard court. M = pria, W = wanita (ukuran & lebar berbeda).",
+  ]),
+  t("sm-adidas", "Adidas", [
+    "Barricade: paling stabil & awet di Adidas, untuk pemain berat/baseline.",
+    "Ubersonic: sangat ringan, upper seperti kaus kaki, untuk pemain cepat.",
+    "Avaflash: ringan & nyaman, harga menengah, cocok untuk rekreasi-menengah.",
+    "Defiant Speed: ringan & responsif.",
+    "GameCourt / CourtJam: entry level, cocok untuk pemula & rekreasi.",
+  ]),
+  t("sm-mizuno", "Mizuno", [
+    "Wave Exceed: ringan & cepat, last Jepang yang cenderung lega di depan.",
+    "Wave Enforce: lebih stabil untuk baseline.",
+    "Break Shot: entry level yang awet.",
+  ]),
+  t("sm-yonex", "Yonex", [
+    "Power Cushion: bantalan empuk & toe box lebar, cocok kaki Asia yang lebar.",
+    "AD Accel: ringan & cepat dengan bantalan Power Cushion+.",
+  ]),
+  t("sm-lain", "Lacoste, K-Swiss, New Balance, Head", [
+    "Lacoste AG-LT: ringan & kontrol (seri pemain profesional Lacoste).",
+    "K-Swiss Ultrashot / Hypercourt: stabil & awet, bantalan nyaman.",
+    "New Balance: beberapa model tersedia lebar 2E/4E → solusi kaki lebar.",
+    "Head Sprint (ringan) & Revolt (stabil).",
+  ]),
+]);
+
+const RAKET_MEREK = t("raket-merek", "Raket per merek", ["Lini raket yang ada di toko. Selalu cek label berat, head size & balance di raket."], [
+  t("rm-head", "Head", [
+    "Speed: serba bisa, seimbang kontrol & power (seri Sinner).",
+    "Extreme: spin, head 100 dengan pola senar terbuka.",
+    "Gravity: kontrol & feel, head besar, lentur, balance head light.",
+    "Boom: power & nyaman, lebih mudah untuk menengah.",
+    "Junior (Paw, Jannik, dll): untuk anak, pilih panjang sesuai tinggi badan.",
+  ]),
+  t("rm-yonex", "Yonex", [
+    "Ezone: power & nyaman, sweet spot luas. Versi L lebih ringan.",
+    "Vcore: spin & kontrol untuk pemain topspin.",
+    "Junior: raket anak.",
+    "Seri lain (mis. Muse): cek spek di label sebelum merekomendasikan.",
+  ]),
+  t("rm-babolat", "Babolat", [
+    "Pure Drive: power, paling populer, cenderung kaku (stiff).",
+    "Pure Aero: spin (seri Nadal/Alcaraz).",
+    "Pure Strike: kontrol untuk pemain agresif.",
+  ]),
+  t("rm-wilson", "Wilson", [
+    "Blade: kontrol & feel, lentur.",
+    "Ultra: power, ramah untuk menengah.",
+  ]),
+  t("rm-lain", "Solinco, Dunlop, Prince", [
+    "Solinco Whiteout: kontrol & feel. Blackout: power & spin.",
+    "Dunlop FX: power. SX: spin. CX: kontrol.",
+    "Prince Beast: power dengan sweet spot luas.",
+  ]),
+]);
+
+const SENAR_MEREK = t("senar-merek", "Senar yang ada di toko", ["Kelompokkan dulu jenisnya, baru merek."], [
+  t("snm-poly", "Polyester populer", [
+    "Luxilon ALU Power: patokan poly kontrol, tension cepat turun. Luxilon 4G: lebih tahan tension.",
+    "Yonex Poly Tour (Pro, Strike, Rev): poly serba bisa, Pro lebih lembut.",
+    "Solinco Hyper-G: spin & kontrol. Tour Bite: profil bersegi, spin tajam. Confidential: tahan tension. Mach-10: lebih lembut.",
+    "Babolat RPM Blast & Volkl Cyclone: senar bersegi untuk spin.",
+    "Toroline (O-Toro, Wasabi, Caviar), Signum Pro, Tecnifibre Razor, Grapplesnake, MSV, Head Hawk, Toalson, Deshibeli: pilihan poly lain dengan rentang harga beragam.",
+  ]),
+  t("snm-nyaman", "Senar nyaman", [
+    "Yonex Rexis: multifilament nyaman, ramah lengan.",
+    "Babolat / Volkl synthetic gut: murah & serba bisa untuk pemula.",
+    "Pemain dengan keluhan lengan: sarankan multifilament atau hybrid, tension lebih rendah.",
+  ]),
+]);
+
+const BOLA_MEREK = t("bola-merek", "Bola yang ada di toko", ["Dunlop ATP: bola resmi turnamen ATP, untuk hard court.", "Nassau: Championship/Extra Duty/Smash (dewasa) & Stage 1/2/3 (anak)."]);
+
+const SKRIP = t("skrip", "Contoh percakapan", ["Pakai sebagai pola, bukan hafalan."], [
+  t("skrip-sepatu", "Pembeli cari sepatu", [
+    "Sales: 'Biasa main di lapangan apa, kak? Seminggu berapa kali?'",
+    "Pembeli: 'Hard court, 3 kali.'",
+    "Sales: 'Ukuran sepatu sehari-hari berapa, merek apa? Kaki termasuk lebar?'",
+    "Sales: 'Untuk 3x seminggu di hard court saya sarankan Gel-Resolution, solnya awet & stabil. Kalau mau lebih ringan ada Solution Speed.'",
+    "Sales: 'Mau sekalian kaos kaki tenisnya? Lebih empuk & tidak lecet.'",
+  ]),
+  t("skrip-raket", "Pembeli cari raket", [
+    "Tanya: sudah berapa lama main, raket sekarang apa, keluhan apa.",
+    "Pemula → raket ringan head 100+. Ada keluhan lengan → raket lentur + senar nyaman.",
+    "Tawarkan pasang senar langsung (jasa senar) + overgrip.",
+  ]),
+]);
+
 export const ROADMAP: Record<SdmRole, { judul: string; ringkas: string; bagian: Topik[] }> = {
   semua: { judul: "Semua karyawan", ringkas: "Dasar wajib untuk siapa pun di Tirtonic.", bagian: [DASAR, TENIS101] },
-  sales: { judul: "Sales toko", ringkas: "Dari dasar tenis sampai menjual dengan percaya diri.", bagian: [DASAR, TENIS101, SEPATU, RAKET, SENAR, BOLA, CARA_JUAL, SOP_POS] },
-  os: { judul: "Order Specialist", ringkas: "Menjawab chat dengan tepat & memproses pesanan online tanpa salah.", bagian: [DASAR, TENIS101, SEPATU, RAKET, SENAR, BOLA, SOP_ONLINE, SOP_POS] },
-  lead: { judul: "Head Branch", ringkas: "Semua materi sales + kontrol toko & tim.", bagian: [DASAR, TENIS101, SEPATU, RAKET, SENAR, BOLA, CARA_JUAL, SOP_POS, SOP_STOK, LEAD] },
+  sales: { judul: "Sales toko", ringkas: "Dari dasar tenis sampai menjual dengan percaya diri.", bagian: [DASAR, TENIS101, SEPATU, SEPATU_MEREK, RAKET, RAKET_MEREK, SENAR, SENAR_MEREK, BOLA, BOLA_MEREK, CARA_JUAL, SKRIP, SOP_POS] },
+  os: { judul: "Order Specialist", ringkas: "Menjawab chat dengan tepat & memproses pesanan online tanpa salah.", bagian: [DASAR, TENIS101, SEPATU, SEPATU_MEREK, RAKET, RAKET_MEREK, SENAR, SENAR_MEREK, BOLA, BOLA_MEREK, SOP_ONLINE, SOP_POS] },
+  lead: { judul: "Head Branch", ringkas: "Semua materi sales + kontrol toko & tim.", bagian: [DASAR, TENIS101, SEPATU, SEPATU_MEREK, RAKET, RAKET_MEREK, SENAR, SENAR_MEREK, BOLA, BOLA_MEREK, CARA_JUAL, SKRIP, SOP_POS, SOP_STOK, LEAD] },
   wms: { judul: "WMS & Stock Room", ringkas: "Stok benar di semua cabang & semua channel.", bagian: [DASAR, TENIS101, SOP_STOK, SOP_ONLINE] },
   finance: { judul: "Finance", ringkas: "Modal, kas, refund, & payroll.", bagian: [DASAR, TENIS101, SOP_FINANCE] },
-  studio: { judul: "Tirtonic Studio", ringkas: "Konten yang akurat untuk produk yang ada.", bagian: [DASAR, TENIS101, SEPATU, RAKET, SOP_STUDIO] },
+  studio: { judul: "Tirtonic Studio", ringkas: "Konten yang akurat untuk produk yang ada.", bagian: [DASAR, TENIS101, SEPATU, SEPATU_MEREK, RAKET, RAKET_MEREK, SOP_STUDIO] },
   hr: { judul: "HR", ringkas: "Jadwal, pengajuan, & onboarding.", bagian: [DASAR, TENIS101, SOP_HR] },
 };
 
@@ -224,3 +327,7 @@ export const WORKFLOW: Workflow[] = [
     ],
   },
 ];
+
+/** Materi tunggal (kartu di kategori Materi produk / SOP). */
+export const MATERI_PRODUK: Topik[] = [TENIS101, SEPATU, SEPATU_MEREK, RAKET, RAKET_MEREK, SENAR, SENAR_MEREK, BOLA, BOLA_MEREK, CARA_JUAL, SKRIP];
+export const MATERI_SOP: Topik[] = [DASAR, SOP_POS, SOP_ONLINE, SOP_STOK, SOP_FINANCE, SOP_STUDIO, SOP_HR, LEAD];
