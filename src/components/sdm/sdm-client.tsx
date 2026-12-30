@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Bookmark, Boxes, Check, GitBranch, Home, LogOut, Map as MapIcon, Search, Sparkles, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, BookOpen, Bookmark, Boxes, Check, GitBranch, Home, LogOut, Map as MapIcon, Search, Sparkles, X } from "lucide-react";
 import { logoutAction } from "@/server/actions/auth";
 import { avatarColor } from "@/lib/avatar-color";
 import { MATERI_PRODUK, MATERI_SOP, ROADMAP, SDM_ROLES, WORKFLOW, type SdmRole, type Topik, type Workflow } from "@/lib/sdm";
@@ -8,7 +8,7 @@ import type { KategoriToko } from "@/server/sdm-katalog";
 
 type Status = "selesai" | "belajar" | "lewati";
 const STATUS: { key: Status; label: string }[] = [
-  { key: "belajar", label: "Sedang dipelajari" },
+  { key: "belajar", label: "Belajar" },
   { key: "selesai", label: "Selesai" },
   { key: "lewati", label: "Lewati" },
 ];
@@ -27,43 +27,64 @@ function useSimpan<T>(kunci: string, awal: T) {
 }
 
 const idTopik = (ts: Topik[]) => ts.flatMap((b) => [b.id, ...(b.sub ?? []).map((s) => s.id)]);
-const gayaStatus = (s?: Status) =>
-  s === "selesai" ? "bg-[#d1d5db] line-through decoration-2" : s === "lewati" ? "opacity-50 line-through" : s === "belajar" ? "border-dashed" : "";
+const WARNA: Record<Topik["j"], string> = { inti: "bg-[#2b2b2b] text-white", saran: "bg-[#ffe599] text-black", opsional: "bg-[#f3f4f6] text-black" };
 
-function Kotak({ topik, utama, status, onClick }: { topik: Topik; utama?: boolean; status?: Status; onClick: () => void }) {
+function Kotak({ topik, status, onClick, style }: { topik: Topik; status?: Status; onClick: () => void; style?: React.CSSProperties }) {
   return (
-    <button onClick={onClick} className={`relative w-full rounded-md border-2 border-black px-3 py-2 text-left text-14 font-medium text-black transition-colors hover:brightness-95 ${utama ? "bg-[#ffe599]" : "bg-[#fdf0d5]"} ${gayaStatus(status)}`}>
-      {topik.judul}
+    <button onClick={onClick} style={style} className={`flex items-center justify-center rounded-md border-2 border-black px-3 text-center text-14 font-medium leading-tight transition-[filter] hover:brightness-110 ${WARNA[topik.j]} ${status === "selesai" ? "line-through decoration-2 opacity-60" : status === "lewati" ? "line-through opacity-35" : ""} ${style ? "absolute" : "relative w-full py-2.5"}`}>
+      <span className="line-clamp-2">{topik.judul}</span>
       {status === "selesai" && <Check className="absolute -right-2 -top-2 h-5 w-5 rounded-full bg-green-600 p-0.5 text-white" />}
-      {status === "belajar" && <span className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full bg-amber-500" />}
+      {status === "belajar" && <span className="absolute -right-1.5 -top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-amber-500" />}
     </button>
   );
 }
 
-function Peta({ bagian, p, buka }: { bagian: Topik[]; p: Record<string, Status>; buka: (t: Topik) => void }) {
+// Peta gaya roadmap.sh: tulang tengah biru, topik utama di tengah, subtopik di kiri/kanan dengan garis titik melengkung.
+// ponytail: tata letak koordinat tetap (lebar 960, gulir horizontal di HP) — cukup untuk ≤8 subtopik per bagian.
+const W = 960, NW = 240, NH = 44, LANGKAH = 52, CX = W / 2, KIRI = 24, KANAN = W - 24 - NW;
+function Peta({ judul, bagian, p, buka }: { judul: string; bagian: Topik[]; p: Record<string, Status>; buka: (t: Topik) => void }) {
+  const baris: { b: Topik; y: number; h: number; kiri: Topik[]; kanan: Topik[] }[] = [];
+  let y = 96;
+  bagian.forEach((b, i) => {
+    const sub = b.sub ?? [];
+    // ≤4 subtopik: satu sisi (bergantian per bagian); lebih dari itu dibagi dua sisi.
+    const [kiri, kanan] = sub.length > 4 ? [sub.filter((_, k) => k % 2 === 0), sub.filter((_, k) => k % 2 === 1)] : i % 2 ? [sub, []] : [[], sub];
+    const h = Math.max(Math.max(kiri.length, kanan.length) * LANGKAH, LANGKAH) + 28;
+    baris.push({ b, y, h, kiri, kanan });
+    y += h;
+  });
+  const tinggi = y + 40;
+  const pusat = (r: (typeof baris)[number]) => r.y + r.h / 2;
+  const posSub = (r: (typeof baris)[number], n: number, k: number) => pusat(r) - (n * LANGKAH - 8) / 2 + k * LANGKAH;
   return (
-    <div className="relative mx-auto max-w-4xl py-4">
-      {bagian.map((b, i) => {
-        const sub = b.sub ?? [];
-        const sisi = (list: Topik[], arah: "kiri" | "kanan") => (
-          <div className="flex flex-col justify-center gap-2">
-            {list.map((s) => (
-              <div key={s.id} className="relative">
-                <span className={`absolute top-1/2 hidden w-10 border-t-2 border-dashed md:block ${arah === "kiri" ? "-right-10" : "-left-10"}`} style={{ borderColor: BIRU }} />
-                <Kotak topik={s} status={p[s.id]} onClick={() => buka(s)} />
-              </div>
-            ))}
+    <div className="overflow-x-auto">
+      <div className="relative mx-auto" style={{ width: W, height: tinggi }}>
+        <svg className="pointer-events-none absolute inset-0" width={W} height={tinggi}>
+          {baris.length > 0 && <line x1={CX} x2={CX} y1={56} y2={pusat(baris[baris.length - 1])} stroke={BIRU} strokeWidth={4} />}
+          {baris.flatMap((r) => [
+            ...r.kiri.map((s, k) => { const sy = posSub(r, r.kiri.length, k) + NH / 2, x0 = CX - NW / 2, x1 = KIRI + NW; return <path key={s.id} d={`M${x0},${pusat(r)} C${(x0 + x1) / 2},${pusat(r)} ${(x0 + x1) / 2},${sy} ${x1},${sy}`} fill="none" stroke={BIRU} strokeWidth={3} strokeDasharray="0.1 7" strokeLinecap="round" />; }),
+            ...r.kanan.map((s, k) => { const sy = posSub(r, r.kanan.length, k) + NH / 2, x0 = CX + NW / 2, x1 = KANAN; return <path key={s.id} d={`M${x0},${pusat(r)} C${(x0 + x1) / 2},${pusat(r)} ${(x0 + x1) / 2},${sy} ${x1},${sy}`} fill="none" stroke={BIRU} strokeWidth={3} strokeDasharray="0.1 7" strokeLinecap="round" />; }),
+          ])}
+        </svg>
+        <p className="absolute left-0 right-0 top-4 text-center text-[28px] font-bold tracking-tight text-black">{judul}</p>
+        {baris.map((r) => (
+          <div key={r.b.id}>
+            <Kotak topik={r.b} status={p[r.b.id]} onClick={() => buka(r.b)} style={{ left: CX - NW / 2, top: pusat(r) - NH / 2, width: NW, height: NH }} />
+            {r.kiri.map((s, k) => <Kotak key={s.id} topik={s} status={p[s.id]} onClick={() => buka(s)} style={{ left: KIRI, top: posSub(r, r.kiri.length, k), width: NW, height: NH }} />)}
+            {r.kanan.map((s, k) => <Kotak key={s.id} topik={s} status={p[s.id]} onClick={() => buka(s)} style={{ left: KANAN, top: posSub(r, r.kanan.length, k), width: NW, height: NH }} />)}
           </div>
-        );
-        return (
-          <div key={b.id} className="relative grid grid-cols-1 gap-3 py-5 md:grid-cols-[1fr_224px_1fr] md:gap-10">
-            {bagian.length > 1 && <span className="absolute left-1/2 hidden w-[3px] -translate-x-1/2 md:block" style={{ background: BIRU, top: i ? 0 : "50%", bottom: i === bagian.length - 1 ? "50%" : 0 }} />}
-            <div className="order-2 md:order-1">{sisi(sub.filter((_, k) => k % 2 === 0), "kiri")}</div>
-            <div className="relative order-1 flex items-center md:order-2"><Kotak topik={b} utama status={p[b.id]} onClick={() => buka(b)} /></div>
-            <div className="order-3">{sisi(sub.filter((_, k) => k % 2 === 1), "kanan")}</div>
-          </div>
-        );
-      })}
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Legenda() {
+  return (
+    <div className="flex flex-wrap gap-4 text-14 text-black/60">
+      {([["inti", "Wajib"], ["saran", "Disarankan"], ["opsional", "Opsional"]] as const).map(([j, l]) => (
+        <span key={j} className="flex items-center gap-2"><span className={`h-4 w-6 rounded border-2 border-black ${WARNA[j]}`} />{l}</span>
+      ))}
     </div>
   );
 }
@@ -111,6 +132,7 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
   const [menu, setMenu] = useState(false);
   const [p, ubahP] = useSimpan<Record<string, Status>>(`sdm:${userId}`, {});
   const [tanda, ubahTanda] = useSimpan<string[]>(`sdm-tanda:${userId}`, []);
+  const [cek, ubahCek] = useSimpan<Record<string, boolean>>(`sdm-cek:${userId}`, {});
   const [kat, setKat] = useState<SdmRole>(awal);
   const [q, setQ] = useState("");
   const [lihat, setLihat] = useState<Lihat>({ k: "index" });
@@ -212,10 +234,10 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
     );
     if (lihat.k === "role") {
       const rm = ROADMAP[lihat.id];
-      isi = <>{kepala(rm.judul, rm.ringkas, bar(progres(rm.bagian)))}<div className="p-4 md:p-8"><Peta bagian={rm.bagian} p={p} buka={setAktif} /></div></>;
+      isi = <>{kepala(rm.judul, rm.ringkas, bar(progres(rm.bagian)))}<div className="bg-[#f8fafc] p-4 md:p-8"><Legenda /><Peta judul={rm.judul} bagian={rm.bagian} p={p} buka={setAktif} /></div></>;
     } else if (lihat.k === "materi") {
       const m = materi.get(lihat.id)!;
-      isi = <>{kepala(m.judul, m.isi[0] ?? "", bar(progres([m])))}<div className="p-4 md:p-8"><Peta bagian={[m]} p={p} buka={setAktif} /></div></>;
+      isi = <>{kepala(m.judul, m.r, bar(progres([m])))}<div className="bg-[#f8fafc] p-4 md:p-8"><Legenda /><Peta judul={m.judul} bagian={[m]} p={p} buka={setAktif} /></div></>;
     } else if (lihat.k === "wf") {
       const w = WORKFLOW.find((x) => x.id === lihat.id)!;
       isi = <>{kepala(w.judul, `${w.sistem} · ${w.ringkas}`)}<div className="p-4 md:p-8"><FlowWorkflow w={w} peran={kat === "semua" ? null : kat} /></div></>;
@@ -284,29 +306,68 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
       </aside>
       <main className="min-w-0 flex-1 overflow-hidden rounded-2xl bg-white md:my-3 md:mr-3">{isi}</main>
 
-      {aktif && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setAktif(null)}>
-          <div className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 text-black shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <h2 className="text-24 font-semibold leading-tight">{aktif.judul}</h2>
-              <button onClick={() => setAktif(null)} aria-label="Tutup" className="rounded-md p-1 hover:bg-gray-100"><X className="h-5 w-5" /></button>
-            </div>
-            <div className="mb-5 flex flex-wrap gap-2">
-              {STATUS.map((s) => (
-                <button key={s.key} onClick={() => ubahP((x) => { const n = { ...x }; if (n[aktif.id] === s.key) delete n[aktif.id]; else n[aktif.id] = s.key; return n; })} className={`rounded-md border px-3 py-1.5 text-14 ${p[aktif.id] === s.key ? "border-black bg-black text-white" : "border-black/20"}`}>{s.label}</button>
-              ))}
-            </div>
-            <ul className="list-disc space-y-2 pl-5 text-16 leading-relaxed">{aktif.isi.map((x) => <li key={x}>{x}</li>)}</ul>
-            {aktif.sub?.length ? (
-              <div className="mt-6">
-                <p className="mb-2 text-14 font-medium text-black/60">Topik di bagian ini</p>
-                <div className="flex flex-col gap-2">{aktif.sub.map((s) => <Kotak key={s.id} topik={s} status={p[s.id]} onClick={() => setAktif(s)} />)}</div>
+      {aktif && (() => {
+        const cekList = aktif.c ?? [];
+        const ok = cekList.filter((_, i) => cek[`${aktif.id}:${i}`]).length;
+        const setStatus = (st: Status) => ubahP((x) => { const n = { ...x }; if (n[aktif.id] === st) delete n[aktif.id]; else n[aktif.id] = st; return n; });
+        return (
+          <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={() => setAktif(null)}>
+            <div className="h-full w-full max-w-2xl overflow-y-auto bg-white p-6 text-black shadow-xl md:p-8" onClick={(e) => e.stopPropagation()}>
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 rounded-md bg-black px-2.5 py-1 text-14 font-medium text-white"><BookOpen className="h-4 w-4" />Ringkasan</span>
+                <div className="flex items-center gap-2">
+                  <div className="flex overflow-hidden rounded-md border border-black/15 text-14">
+                    {STATUS.map((st, i) => (
+                      <button key={st.key} onClick={() => setStatus(st.key)} className={`flex items-center gap-1.5 px-2.5 py-1 ${i ? "border-l border-black/15" : ""} ${p[aktif.id] === st.key ? "bg-black text-white" : "hover:bg-black/5"}`}>
+                        {st.key === "belajar" ? <BookOpen className="h-3.5 w-3.5" /> : st.key === "selesai" ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}{st.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={() => setAktif(null)} aria-label="Tutup" className="rounded-md border border-black/15 p-1 hover:bg-black/5"><X className="h-4 w-4" /></button>
+                </div>
               </div>
-            ) : null}
-            <p className="mt-8 text-12 text-black/40">Draft v1. Ada yang salah atau kurang? Kabari lewat menu Lapor.</p>
+              <h2 className="text-[32px] font-bold leading-tight tracking-tight">{aktif.judul}</h2>
+              <p className="mt-3 text-16 leading-relaxed text-black/75">{aktif.r}</p>
+              {aktif.k?.length ? <div className="mt-4 flex flex-wrap gap-2">{aktif.k.map((k) => <span key={k} className="rounded-md bg-black/[0.05] px-2.5 py-1 text-14">{k}</span>)}</div> : null}
+              {aktif.isi?.length ? (
+                <div className="mt-6">
+                  <p className="mb-2 text-18 font-semibold">Rincian</p>
+                  <ul className="list-disc space-y-2 pl-5 text-16 leading-relaxed">{aktif.isi.map((x) => <li key={x}>{x}</li>)}</ul>
+                </div>
+              ) : null}
+              {cekList.length ? (
+                <div className="mt-6">
+                  <div className="mb-2 flex items-baseline justify-between"><p className="text-18 font-semibold">Lanjut kalau kamu bisa</p><p className="text-14 tabular-nums text-black/50">{ok} dari {cekList.length}</p></div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-black/10"><div className="h-full bg-green-600 transition-[width]" style={{ width: `${(ok / cekList.length) * 100}%` }} /></div>
+                  <div className="mt-3 flex flex-col gap-2">
+                    {cekList.map((c, i) => {
+                      const key = `${aktif.id}:${i}`;
+                      return (
+                        <label key={key} className="flex cursor-pointer items-start gap-3 rounded-lg border border-black/10 px-3 py-2.5 text-14 hover:border-black/30">
+                          <input type="checkbox" checked={!!cek[key]} onChange={(e) => {
+                            const on = e.target.checked;
+                            ubahCek((x) => ({ ...x, [key]: on }));
+                            // semua dicentang → topik otomatis Selesai
+                            if (on && cekList.every((_, j) => j === i || cek[`${aktif.id}:${j}`])) ubahP((x) => ({ ...x, [aktif.id]: "selesai" }));
+                          }} className="mt-0.5 h-4 w-4 accent-black" />
+                          <span className={cek[key] ? "text-black/45 line-through" : ""}>{c}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+              {aktif.sub?.length ? (
+                <div className="mt-6">
+                  <p className="mb-2 text-18 font-semibold">Topik di bagian ini</p>
+                  <div className="flex flex-col gap-2">{aktif.sub.map((st) => <Kotak key={st.id} topik={st} status={p[st.id]} onClick={() => setAktif(st)} />)}</div>
+                </div>
+              ) : null}
+              <p className="mt-8 text-12 text-black/40">Materi draft, dicek Store Lead. Ada yang salah atau kurang? Kabari lewat menu Lapor.</p>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
