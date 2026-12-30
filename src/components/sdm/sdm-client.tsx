@@ -331,10 +331,57 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
               {aktif.k?.length ? <div className="mt-4 flex flex-wrap gap-2">{aktif.k.map((k) => <span key={k} className="rounded-md bg-black/[0.05] px-2.5 py-1 text-14">{k}</span>)}</div> : null}
               {aktif.isi?.length ? (
                 <div className="mt-6">
-                  <p className="mb-2 text-18 font-semibold">Rincian</p>
+                  <p className="mb-2 text-18 font-semibold">Poin penting</p>
                   <ul className="list-disc space-y-2 pl-5 text-16 leading-relaxed">{aktif.isi.map((x) => <li key={x}>{x}</li>)}</ul>
                 </div>
               ) : null}
+              {aktif.bab?.map((b) => (
+                <div key={b.h} className="mt-6">
+                  <p className="mb-2 text-18 font-semibold">{b.h}</p>
+                  <ul className="list-disc space-y-2 pl-5 text-16 leading-relaxed">{b.isi.map((x) => <li key={x}>{x}</li>)}</ul>
+                </div>
+              ))}
+              {aktif.dialog?.length ? (
+                <div className="mt-6">
+                  <p className="mb-2 text-18 font-semibold">Contoh percakapan</p>
+                  <div className="flex flex-col gap-2 rounded-lg bg-black/[0.03] p-3">
+                    {aktif.dialog.map(([siapa, kata], i) => (
+                      <div key={i} className={`max-w-[85%] rounded-lg px-3 py-2 text-14 ${siapa === "Sales" ? "self-end bg-[#2b2b2b] text-white" : "self-start border border-black/10 bg-white"}`}>
+                        <span className={`block text-12 ${siapa === "Sales" ? "text-white/60" : "text-black/50"}`}>{siapa}</span>{kata}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {aktif.salah?.length ? (
+                <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4">
+                  <p className="mb-2 text-16 font-semibold text-red-700">Kesalahan yang sering terjadi</p>
+                  <ul className="list-disc space-y-1.5 pl-5 text-14 leading-relaxed">{aktif.salah.map((x) => <li key={x}>{x}</li>)}</ul>
+                </div>
+              ) : null}
+              {(() => {
+                // Contoh barang di toko: model yang namanya memuat kata di `cari`, stok terbanyak dulu.
+                const kata = (aktif.cari ?? []).map((x) => x.toLowerCase());
+                if (!kata.length) return null;
+                const semua = katalog.flatMap((c) => c.model);
+                const hasil = semua.filter((m) => kata.some((x) => m.nama.toLowerCase().includes(x))).sort((a, b) => b.jogja + b.solo + b.semarang - (a.jogja + a.solo + a.semarang)).slice(0, 8);
+                if (!hasil.length) return null;
+                return (
+                  <div className="mt-6">
+                    <p className="mb-2 text-18 font-semibold">Contoh barang di toko</p>
+                    <div className="divide-y divide-black/5 rounded-lg border border-black/10">
+                      {hasil.map((m) => (
+                        <div key={m.nama} className="flex items-center gap-3 px-3 py-2 text-14">
+                          <span className="min-w-0 flex-1">{m.nama}</span>
+                          <span className="shrink-0 font-mono text-12 text-black/45">J {m.jogja} · S {m.solo} · Smg {m.semarang}</span>
+                          <span className="hidden shrink-0 tabular-nums sm:inline">{m.min ? rp(m.min) : "–"}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-12 text-black/45">Stok dari Accurate. Daftar lengkap di Katalog toko.</p>
+                  </div>
+                );
+              })()}
               {cekList.length ? (
                 <div className="mt-6">
                   <div className="mb-2 flex items-baseline justify-between"><p className="text-18 font-semibold">Lanjut kalau kamu bisa</p><p className="text-14 tabular-nums text-black/50">{ok} dari {cekList.length}</p></div>
