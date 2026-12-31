@@ -1023,7 +1023,7 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
         <p className="py-6 text-center text-14">{msg}<br /><span className="text-muted-foreground">Halaman ini lanjut otomatis setelah Stockroom balas &quot;setuju&quot;.</span></p>
       ) : !nota ? (
         <div className="space-y-3">
-          <input autoFocus value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && muat()} placeholder="No. nota (lihat struk)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
+          <input autoFocus value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && muat()} placeholder="No. nota struk / no. pesanan website (TIRT-…)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
           {msg && <p className="text-12 text-destructive">{msg}</p>}
           <SubmitButton polos loading={!!pending} disabled={!no.trim() || pending} onClick={muat} className="h-11 w-full rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-40">Cari nota</SubmitButton>
         </div>
@@ -1036,14 +1036,14 @@ function ReturModal({ userId, onClose }: { userId: string; onClose: () => void }
           {nota.lines.map((l) => {
             const r = rows[l.sku] ?? { qty: 0, epcs: [] };
             return (
-              <div key={l.sku} onClick={() => setSel(l.sku)} className={`flex items-center gap-2 rounded-md border p-2 text-14 ${sel === l.sku ? "border-primary" : ""}`}>
+              <div key={l.sku || l.name} onClick={() => l.sku && setSel(l.sku)} className={`flex items-center gap-2 rounded-md border p-2 text-14 ${sel === l.sku ? "border-primary" : ""}`}>
                 <div className="min-w-0 flex-1">
                   <p className="break-words leading-snug">{l.name}</p>
-                  <p className="text-12 text-muted-foreground">Dibeli {fmtQty(l.qty)} · RFID ditulis {r.epcs.length}</p>
+                  {l.sku ? <p className="text-12 text-muted-foreground">Dibeli {fmtQty(l.qty)} · RFID ditulis {r.epcs.length}</p> : <p className="text-12 text-warning">SKU barang website ini belum terhubung ke Accurate — retur lewat Admin.</p>}
                 </div>
-                <button onClick={() => ubah(l.sku, (x) => { const q = Math.max(0, x.qty - langkahQty(l.name)); return { qty: q, epcs: x.epcs.slice(0, Math.ceil(q)) }; })} className="grid h-8 w-8 place-items-center rounded border" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
+                <button onClick={() => ubah(l.sku, (x) => { const q = Math.max(0, x.qty - langkahQty(l.name)); return { qty: q, epcs: x.epcs.slice(0, Math.ceil(q)) }; })} disabled={!l.sku} className="grid h-8 w-8 place-items-center rounded border disabled:opacity-30" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
                 <span className="min-w-5 text-center font-semibold">{fmtQty(r.qty)}</span>
-                <button onClick={() => ubah(l.sku, (x) => ({ ...x, qty: Math.min(l.qty, x.qty + langkahQty(l.name)) }))} className="grid h-8 w-8 place-items-center rounded border" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
+                <button onClick={() => ubah(l.sku, (x) => ({ ...x, qty: Math.min(l.qty, x.qty + langkahQty(l.name)) }))} disabled={!l.sku} className="grid h-8 w-8 place-items-center rounded border disabled:opacity-30" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
               </div>
             );
           })}
