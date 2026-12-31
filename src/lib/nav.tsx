@@ -46,6 +46,7 @@ import {
   HandCoins,
   SlidersHorizontal,
   Target,
+  Repeat,
 } from "lucide-react";
 import { PAYROLL_ROLES, AK_FINANCE_ROLES, AK_GUDANG_ROLES, AK_KASIR_ROLES, HR_ROLES, FINANCE_ROLES, STOCK_ROLES, MEDIA_ROLES, SALES_ROLES, ORDER_SPECIALIST_ROLES, HEAD_BRANCH_ROLES, WMS_ROLES, ADMIN_ROLES, roleAttends, type RoleCode } from "./roles";
 import { ABSEN_ON } from "./flags";
@@ -220,6 +221,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Riwayat Penjualan", href: "/penjualan-online/riwayat", icon: Receipt },
         { label: "Cek Foto Packing", href: "/penjualan-online/packing", icon: PackageCheck },
         { label: "Pre-Order", href: "/penjualan-online/pre-order", icon: CalendarClock },
+        { label: "Tukar Barang", href: "/penjualan-online/tukar-barang", icon: Repeat },
         { label: "Inbox", href: "/channel/inbox", icon: MessageSquare },
       ],
     });

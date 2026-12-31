@@ -524,28 +524,12 @@ async function notaOnlineCabang(notaNo: string, branchId: string) {
     prisma.marketplaceOrder.findFirst({ where: { orderSn: notaNo }, select: { platform: true, branchId: true, items: true } }),
   ]);
   if (!r || !o) return null;
-  const { bacaPisah, cabangBarang, kunciBarang, samaBarang } = await import("@/server/marketplace/nota-online");
+  const { bacaPisah, cabangBarang, skuBarang } = await import("@/server/marketplace/nota-online");
   const pisah = await bacaPisah(o.platform, notaNo);
   const asal = (o.items as { name?: string; sku?: string | null }[] | null) ?? [];
   const items = (r.items as NotaItem[]).filter((i) => (cabangBarang(pisah, i.name)?.b ?? o.branchId) === branchId);
   if (!items.length) return null;
-  const gerak = await prisma.stokGerak.findMany({ where: { refType: "ORDER", refId: `${o.platform}:${notaNo}` }, select: { sku: true, nama: true } });
-  // kandidat Accurate: awalan 3 kata nama web (nama web sering lebih panjang, mis. "... Silver Tennis Shoes - 39" vs "... Silver - 39")
-  const awal = (n: string) => n.trim().split(/\s+/).slice(0, 3).join(" ");
-  const acc = await prisma.produkAccurate.findMany({ where: { aktif: true, upc: { not: null }, OR: items.map((i) => ({ name: { startsWith: awal(i.name), mode: "insensitive" as const } })) }, select: { upc: true, name: true } });
-  const kata = (n: string) => n.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-  const ukuran = (n: string) => n.match(/-\s*([^-]+)$/)?.[1].trim().toLowerCase() ?? "";
-  // ponytail: semua kata nama Accurate ada di nama web + ukuran sama; ambil yang katanya terbanyak
-  const mirip = (n: string) => {
-    const w = new Set(kata(n));
-    return acc.filter((a) => ukuran(a.name) === ukuran(n) && kata(a.name).every((k) => w.has(k))).sort((x, y) => kata(y.name).length - kata(x.name).length)[0]?.upc;
-  };
-  const sku = (n: string) =>
-    asal.find((x) => x.sku && samaBarang(x.name ?? "", n))?.sku ??
-    gerak.find((g) => samaBarang(g.nama ?? "", n))?.sku ??
-    acc.find((a) => kunciBarang(a.name) === kunciBarang(n))?.upc ??
-    mirip(n) ??
-    "";
+  const sku = await skuBarang(o.platform, notaNo, asal, items.map((i) => i.name));
   const lines = items.map((i) => ({ sku: sku(i.name), name: i.name, qty: i.qty, price: i.price, epcs: [] as string[] }));
   const sub = lines.reduce((n, l) => n + l.price * l.qty, 0);
   return {
@@ -821,6 +805,8 @@ export async function posNotaOnline() {
   type P = import("@/server/marketplace/nota-online").Pisah;
   // pesanan yang sebagian produknya dipisah (reply foto grup) ke cabang ini → nota khusus produk itu
   const pisah = new Map((await prisma.akSetting.findMany({ where: { key: { startsWith: "pisah:" } } })).map((r) => [r.key.slice(6), JSON.parse(r.value) as P]));
+  // barang yang sudah ditukar OS (Tukar Barang): nama pengganti ditampilkan di nota; cabang tetap ikut nama asal
+  const tukar = new Map((await prisma.akSetting.findMany({ where: { key: { startsWith: "tukar:" } } })).map((r) => [r.key.slice(6), JSON.parse(r.value) as { dari: string; ke: string }[]]));
   const keSini = [...pisah].filter(([, v]) => Object.values(v).some((x) => x.b === branch.id)).map(([k]) => { const [platform, ...sn] = k.split(":"); return { platform, orderSn: sn.join(":") }; });
   const os = await prisma.marketplaceOrder.findMany({
     where: { OR: [{ branchId: branch.id }, ...keSini], orderedAt: { gte: new Date(Date.now() - 14 * 86_400_000) } },
@@ -829,7 +815,8 @@ export async function posNotaOnline() {
   });
   return os.flatMap((o) => {
     const p = pisah.get(`${o.platform}:${o.orderSn}`) ?? {};
-    const semua = ((o.items as { name?: string; qty?: number; price?: number }[] | null) ?? []).map((i) => ({ name: i.name ?? "-", qty: i.qty ?? 1, price: i.price ?? 0, c: cabangBarang(p, i.name ?? "") }));
+    const tk = tukar.get(`${o.platform}:${o.orderSn}`) ?? [];
+    const semua = ((o.items as { name?: string; qty?: number; price?: number }[] | null) ?? []).map((i) => ({ name: tk.find((t) => t.dari === i.name)?.ke ?? i.name ?? "-", qty: i.qty ?? 1, price: i.price ?? 0, c: cabangBarang(p, i.name ?? "") }));
     const kotor = (ls: typeof semua) => ls.reduce((n, l) => n + l.price * l.qty, 0);
     // potongan pesanan (kupon, mis. B1G1) dibagi rata ke semua produk; ongkir (total > harga barang) tidak ikut dibagi
     const f = Math.min(1, o.total / (kotor(semua) || 1));

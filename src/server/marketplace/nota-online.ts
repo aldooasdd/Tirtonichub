@@ -73,11 +73,31 @@ export function cabangBarang(pisah: Pisah, nama: string): { k: string; b: string
   for (const [k, v] of Object.entries(pisah)) if (samaBarang(k, nama)) return { k, ...v };
   return null;
 }
+/** SKU barang pesanan online (nama → SKU): dari pesanan → gerak stok pesanan → Produk Accurate (nama persis, lalu per kata + ukuran). "" = tidak ketemu. */
+export async function skuBarang(platform: string, orderSn: string, asal: { name?: string; sku?: string | null }[], names: string[]): Promise<(n: string) => string> {
+  const gerak = await prisma.stokGerak.findMany({ where: { refType: "ORDER", refId: `${platform}:${orderSn}` }, select: { sku: true, nama: true } });
+  // kandidat Accurate: awalan 3 kata nama web (nama web sering lebih panjang, mis. "... Silver Tennis Shoes - 39" vs "... Silver - 39")
+  const awal = (n: string) => n.trim().split(/\s+/).slice(0, 3).join(" ");
+  const acc = names.length ? await prisma.produkAccurate.findMany({ where: { aktif: true, upc: { not: null }, OR: names.map((n) => ({ name: { startsWith: awal(n), mode: "insensitive" as const } })) }, select: { upc: true, name: true } }) : [];
+  const kata = (n: string) => n.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const ukuran = (n: string) => n.match(/-\s*([^-]+)$/)?.[1].trim().toLowerCase() ?? "";
+  // ponytail: semua kata nama Accurate ada di nama web + ukuran sama; ambil yang katanya terbanyak
+  const mirip = (n: string) => {
+    const w = new Set(kata(n));
+    return acc.filter((a) => ukuran(a.name) === ukuran(n) && kata(a.name).every((k) => w.has(k))).sort((x, y) => kata(y.name).length - kata(x.name).length)[0]?.upc;
+  };
+  return (n) =>
+    asal.find((x) => x.sku && samaBarang(x.name ?? "", n))?.sku ??
+    gerak.find((g) => samaBarang(g.nama ?? "", n))?.sku ??
+    acc.find((a) => kunciBarang(a.name) === kunciBarang(n))?.upc ??
+    mirip(n) ??
+    "";
+}
 export async function bacaPisah(platform: string, orderSn: string): Promise<Pisah> {
   const r = await prisma.akSetting.findUnique({ where: { key: kunciPisah(platform, orderSn) } });
   return r ? (JSON.parse(r.value) as Pisah) : {};
 }
-async function simpanPisah(platform: string, orderSn: string, v: Pisah) {
+export async function simpanPisah(platform: string, orderSn: string, v: Pisah) {
   const key = kunciPisah(platform, orderSn);
   if (!Object.keys(v).length) await prisma.akSetting.delete({ where: { key } }).catch(() => null);
   else await prisma.akSetting.upsert({ where: { key }, create: { key, value: JSON.stringify(v) }, update: { value: JSON.stringify(v) } });
