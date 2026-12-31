@@ -508,11 +508,50 @@ const skuDari = (i: NotaItem) => i.sku ?? i.name.match(/\(([^()]+)\)$/)?.[1] ?? 
 export async function posNota(notaNo: string) {
   const branch = await requireBranch();
   const r = await prisma.salesReport.findFirst({ where: { branchId: branch.id, notaNo: notaNo.trim().toUpperCase() } });
-  if (!r) return null;
+  if (!r) return notaOnlineCabang(notaNo.trim().toUpperCase(), branch.id);
   return {
     notaNo: r.notaNo!, soldAt: r.soldAt.toISOString(), customer: r.customer, phone: r.phone, salesman: r.salesman, employee: r.employee,
     sub: r.subtotal, total: r.total, discountNote: r.discountNote, payments: r.payments as { method: string; amount: number }[],
     lines: (r.items as NotaItem[]).map((i) => ({ sku: skuDari(i), name: i.name.replace(/\s*\([^()]+\)$/, ""), qty: i.qty, price: i.price, epcs: i.epcs ?? [] })),
+  };
+}
+
+/** Nota pesanan online (website/marketplace) untuk retur/tukar: hanya barang yang disiapkan cabang ini (cabang pesanan / reply foto di grup).
+ *  SKU: dari pesanan → gerak stok pesanan → nama persis di Produk Accurate. Tidak ketemu = SKU kosong (tidak bisa discan). */
+async function notaOnlineCabang(notaNo: string, branchId: string) {
+  const [r, o] = await Promise.all([
+    prisma.salesReport.findFirst({ where: { channel: "online", notaNo } }),
+    prisma.marketplaceOrder.findFirst({ where: { orderSn: notaNo }, select: { platform: true, branchId: true, items: true } }),
+  ]);
+  if (!r || !o) return null;
+  const { bacaPisah, cabangBarang, kunciBarang, samaBarang } = await import("@/server/marketplace/nota-online");
+  const pisah = await bacaPisah(o.platform, notaNo);
+  const asal = (o.items as { name?: string; sku?: string | null }[] | null) ?? [];
+  const items = (r.items as NotaItem[]).filter((i) => (cabangBarang(pisah, i.name)?.b ?? o.branchId) === branchId);
+  if (!items.length) return null;
+  const gerak = await prisma.stokGerak.findMany({ where: { refType: "ORDER", refId: `${o.platform}:${notaNo}` }, select: { sku: true, nama: true } });
+  // kandidat Accurate: awalan 3 kata nama web (nama web sering lebih panjang, mis. "... Silver Tennis Shoes - 39" vs "... Silver - 39")
+  const awal = (n: string) => n.trim().split(/\s+/).slice(0, 3).join(" ");
+  const acc = await prisma.produkAccurate.findMany({ where: { aktif: true, upc: { not: null }, OR: items.map((i) => ({ name: { startsWith: awal(i.name), mode: "insensitive" as const } })) }, select: { upc: true, name: true } });
+  const kata = (n: string) => n.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const ukuran = (n: string) => n.match(/-\s*([^-]+)$/)?.[1].trim().toLowerCase() ?? "";
+  // ponytail: semua kata nama Accurate ada di nama web + ukuran sama; ambil yang katanya terbanyak
+  const mirip = (n: string) => {
+    const w = new Set(kata(n));
+    return acc.filter((a) => ukuran(a.name) === ukuran(n) && kata(a.name).every((k) => w.has(k))).sort((x, y) => kata(y.name).length - kata(x.name).length)[0]?.upc;
+  };
+  const sku = (n: string) =>
+    asal.find((x) => x.sku && samaBarang(x.name ?? "", n))?.sku ??
+    gerak.find((g) => samaBarang(g.nama ?? "", n))?.sku ??
+    acc.find((a) => kunciBarang(a.name) === kunciBarang(n))?.upc ??
+    mirip(n) ??
+    "";
+  const lines = items.map((i) => ({ sku: sku(i.name), name: i.name, qty: i.qty, price: i.price, epcs: [] as string[] }));
+  const sub = lines.reduce((n, l) => n + l.price * l.qty, 0);
+  return {
+    notaNo, soldAt: r.soldAt.toISOString(), customer: r.customer, phone: r.phone, salesman: r.salesman, employee: r.employee,
+    sub, total: r.subtotal ? Math.round((r.total * sub) / r.subtotal) : sub, discountNote: r.discountNote, payments: r.payments as { method: string; amount: number }[],
+    lines,
   };
 }
 
@@ -791,7 +830,10 @@ export async function posNotaOnline() {
   return os.flatMap((o) => {
     const p = pisah.get(`${o.platform}:${o.orderSn}`) ?? {};
     const semua = ((o.items as { name?: string; qty?: number; price?: number }[] | null) ?? []).map((i) => ({ name: i.name ?? "-", qty: i.qty ?? 1, price: i.price ?? 0, c: cabangBarang(p, i.name ?? "") }));
-    const nilai = (ls: typeof semua) => ls.reduce((n, l) => n + l.price * l.qty, 0);
+    const kotor = (ls: typeof semua) => ls.reduce((n, l) => n + l.price * l.qty, 0);
+    // potongan pesanan (kupon, mis. B1G1) dibagi rata ke semua produk; ongkir (total > harga barang) tidak ikut dibagi
+    const f = Math.min(1, o.total / (kotor(semua) || 1));
+    const nilai = (ls: typeof semua) => Math.round(kotor(ls) * f);
     const dasar = { platform: o.platform, orderSn: o.orderSn, buyer: o.recipient ?? o.buyer, payment: o.payment, orderedAt: o.orderedAt.toISOString() };
     const out = [];
     if (o.branchId === branch.id) {
