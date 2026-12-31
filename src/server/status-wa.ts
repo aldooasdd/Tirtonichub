@@ -225,11 +225,14 @@ export async function buatPaket(now = new Date(), opt: { ulang?: boolean; userId
 }
 
 /** Tiap menit: 07.30 susun, 08.00 WA paket siap, 11.00 pengingat bila belum upload. WA ke pemilik paket. */
+const INGAT_WA = false;
 export async function statusWaTick(now = new Date()) {
   const menit = wibMinutes(now);
   if (menit < 7 * 60 + 30 || menit >= 20 * 60) return;
   await buatPaket(now);
-  if (menit < 8 * 60) return;
+  // ponytail: WA pengingat 08.00/11.00 dimatikan (31 Des) — teks sama tiap hari, nomor WA Tirtonichub kena tandai spam.
+  // Paket tetap dibuat; OS buka /channel/status-wa sendiri. INGAT_WA = true untuk menyalakan lagi.
+  if (!INGAT_WA || menit < 8 * 60) return;
   const tanggal = wibKey(now);
   const pakets = await prisma.statusPaket.findMany({ where: { tanggal, postedAt: null }, select: { id: true, userId: true, ingatPagi: true, ingatSiang: true, _count: { select: { items: true } } } });
   const wa = new Map((await daftarOs()).map((o) => [o.id, o.waNumber]));
