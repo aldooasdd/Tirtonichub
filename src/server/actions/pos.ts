@@ -150,7 +150,7 @@ export async function setBranchWarehouses(branchId: string, keys: string[]): Pro
 
 export type PosCartInput = {
   cashierId: string;
-  items: { sku: string; qty: number; fromBranchId?: string | null; epcs?: string[] }[]; // fromBranchId = stok diambil dari cabang ini; epcs = stiker RFID yang di-scan
+  items: { sku: string; qty: number; fromBranchId?: string | null; epcs?: string[]; note?: string }[]; // fromBranchId = stok diambil dari cabang ini; epcs = stiker RFID yang di-scan
   discountPct: number;
   discountReason: string;
   approvalId?: string | null; // wajib bila diskon > DISKON_BEBAS atau harga khusus
@@ -321,7 +321,8 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const items = k.lines.map((i) => {
     const from = i.fromBranchId && branchNames.get(i.fromBranchId);
     const epcs = (i.epcs ?? []).map((e) => String(e).trim().toUpperCase()).filter(Boolean).slice(0, 200);
-    return { name: `${i.name.trim()} (${i.sku})`.slice(0, 200), sku: i.sku, qty: i.qty, price: i.price, total: nilaiBaris(i.price, i.qty), note: from ? `Stok dari ${from}` : null, ...(epcs.length ? { epcs } : {}) };
+    const ket = i.note?.trim().slice(0, 200) || null; // keterangan per barang dari kasir
+    return { name: `${i.name.trim()} (${i.sku})`.slice(0, 200), sku: i.sku, qty: i.qty, price: i.price, total: nilaiBaris(i.price, i.qty), note: [ket, from ? `Stok dari ${from}` : ""].filter(Boolean).join(" · ") || null, ...(ket ? { ket } : {}), ...(epcs.length ? { epcs } : {}) };
   });
   const potong = k.promo + k.diskon + k.poinRp;
   const discountNote = [
@@ -405,7 +406,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
     const { buatStrukPdf } = await import("@/server/struk-pdf");
     const pdf = await buatStrukPdf({
       notaNo, soldAt, cabang: branch.name, alamat: branch.address, kasir: cashier.fullName, phone,
-      lines: k.lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })), sub: k.sub, potong, total, pays: payments, change, points,
+      lines: k.lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price, note: l.note?.trim() || null })), sub: k.sub, potong, total, pays: payments, change, points,
     });
     const caption = `Nota ${notaNo} - Total ${rpx(total)}\nTerima kasih sudah belanja di Tirtonic!`;
     const buf = pdf.slice().buffer as ArrayBuffer;
@@ -423,7 +424,7 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
       return posting({ dari: awal, sampai: new Date(), sumber: ["JUAL"], cabang: branch.name.replace(/^Tirtonic\s+(Cabang\s+)?/i, "").trim(), userId: cashier.id });
     })
     .catch((e) => console.error("[pos] jurnal langsung", e));
-  return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change, points, lines: k.lines.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price })), sub: k.sub, promo: k.promo, discount: k.diskon, poinRp: k.poinRp };
+  return { ok: true, notaNo, soldAt: soldAt.toISOString(), total, change, points, lines: k.lines.map((l) => ({ sku: l.sku, name: l.name, qty: l.qty, price: l.price, note: l.note?.trim() || null })), sub: k.sub, promo: k.promo, discount: k.diskon, poinRp: k.poinRp };
 }
 
 // ---------- Info kasir ----------
