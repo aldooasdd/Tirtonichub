@@ -12,7 +12,7 @@ export type NotaPdf = {
   alamat?: string | null;
   kasir: string;
   phone?: string | null;
-  lines: { name: string; qty: number; price: number }[];
+  lines: { name: string; qty: number; price: number; note?: string | null }[];
   sub: number;
   potong: number;
   total: number;
@@ -74,6 +74,7 @@ export async function buatStrukPdf(n: NotaPdf): Promise<Uint8Array> {
   ];
   for (const l of n.lines) {
     for (const s of bungkus(aman(l.name))) ops.push({ t: "teks", s, size: FS });
+    if (l.note) for (const s of bungkus(aman(`  Ket: ${l.note}`))) ops.push({ t: "teks", s, size: FS });
     ops.push({ t: "teks", s: titik(`  ${fmtQty(l.qty)} x ${rp(l.price)}`, rp(Math.round(l.qty * l.price))), size: FS }, { t: "jarak", h: 3 });
   }
   ops.push({ t: "garis" }, { t: "teks", s: titik("Subtotal", rp(n.sub)), size: FS });

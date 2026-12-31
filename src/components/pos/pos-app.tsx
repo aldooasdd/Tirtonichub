@@ -19,14 +19,14 @@ import {
 import { SubmitButton } from "@/components/ui/submit-button";
 
 type User = { id: string; name: string; role: string };
-type Line = PosProduct & { qty: number; stocks: BranchStock[]; from: string | null; tie: string[] | null; manual: boolean; epcs: string[] }; // epcs = stiker RFID yang di-scan
+type Line = PosProduct & { qty: number; stocks: BranchStock[]; from: string | null; tie: string[] | null; manual: boolean; epcs: string[]; note?: string }; // epcs = stiker RFID yang di-scan; note = keterangan per barang
 type Addable = PosProduct & { stocks?: BranchStock[]; epc?: string };
 type Disc = { pct: number; reason: string; approvalId?: string; status: "OK" | "MENUNGGU"; rp?: number }; // rp = harga khusus (potongan Rp)
 type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null; pakaiPoin?: boolean };
 type Info = Awaited<ReturnType<typeof posInfo>>;
 type Member = Awaited<ReturnType<typeof posMember>>;
 type Qris = { id: string; url: string; amount: number; status: string };
-type StrukData = { label?: string; notaNo: string; soldAt: string; cashier: string; sales: string; phone?: string | null; points?: number; lines: { name: string; qty: number; price: number }[]; sub: number; potong: number; total: number; pays: { method: string; amount: number }[]; paid: number; change: number };
+type StrukData = { label?: string; notaNo: string; soldAt: string; cashier: string; sales: string; phone?: string | null; points?: number; lines: { name: string; qty: number; price: number; note?: string | null }[]; sub: number; potong: number; total: number; pays: { method: string; amount: number }[]; paid: number; change: number };
 // EPC stiker UHF = hex 24–32 huruf; barcode lebih pendek.
 const isTag = (v: string) => /^[0-9A-F]{24,32}$/i.test(v);
 // Sumber stok dihitung ulang tiap qty berubah, kecuali kasir sudah memilih sendiri.
@@ -354,11 +354,12 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   }
   // Qty dikurangi / dihapus → stiker RFID terakhir ikut keluar dari daftar.
   const setQty = (sku: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.sku !== sku) : c.map((l) => (l.sku === sku ? withSource({ ...l, qty, epcs: l.epcs.slice(0, Math.ceil(qty)) }) : l))));
+  const setNote = (sku: string, note: string) => setCart((c) => c.map((l) => (l.sku === sku ? { ...l, note } : l)));
   const setFrom = (sku: string, from: string) => setCart((c) => c.map((l) => (l.sku === sku ? { ...l, from, tie: null, manual: true } : l)));
   const labelOf = (l: Line, id: string | null) => l.stocks.find((x) => x.branchId === id)?.label ?? "";
   const cartInput = () => ({
     cashierId: user!.id,
-    items: cart.map((l) => ({ sku: l.sku, qty: l.qty, fromBranchId: l.from, epcs: l.epcs })),
+    items: cart.map((l) => ({ sku: l.sku, qty: l.qty, fromBranchId: l.from, epcs: l.epcs, note: l.note?.trim() || undefined })),
     discountPct: disc?.status === "OK" ? disc.pct : 0,
     discountRp: disc?.status === "OK" ? disc.rp ?? 0 : 0,
     discountReason: disc?.reason ?? "",
@@ -628,6 +629,13 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
                     <button onClick={() => setQty(l.sku, l.qty + langkahQty(l.name))} className="grid h-9 w-9 place-items-center" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
                   </div>
                   <p className="w-24 text-right text-16 font-semibold">{rp(nilaiBaris(l.price, l.qty))}</p>
+                  <input
+                    value={l.note ?? ""}
+                    onChange={(e) => setNote(l.sku, e.target.value.slice(0, 200))}
+                    placeholder="Keterangan (opsional)"
+                    aria-label={`Keterangan ${l.name}`}
+                    className="h-8 w-full rounded-md border bg-background px-2.5 text-14"
+                  />
                   {l.tie && (
                     <div className="flex w-full flex-wrap items-center gap-2 rounded-md bg-warning/10 px-3 py-2 text-12">
                       <span className="text-warning">Stok cabang sendiri kurang, stok cabang lain sama. Ambil dari:</span>
@@ -1730,6 +1738,7 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
       {s.lines.map((l, i) => (
         <div key={i} className="my-1.5">
           <p>{l.name}</p>
+          {l.note && <p>&nbsp;&nbsp;Ket: {l.note}</p>}
           {dots(`\u00a0\u00a0${fmtQty(l.qty)} x ${rp(l.price)}`, rp(nilaiBaris(l.price, l.qty)))}
         </div>
       ))}
