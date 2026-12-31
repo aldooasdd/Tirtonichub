@@ -70,6 +70,7 @@ export async function buatStrukPdf(n: NotaPdf): Promise<Uint8Array> {
     { t: "garis" },
     { t: "teks", s: tgl, size: FS, bold: true, align: "c" },
     { t: "teks", s: `Kasir: ${n.kasir}`, size: 7, align: "c" },
+    ...(n.phone?.replace(/\D/g, "") ? [{ t: "teks" as const, s: `Pelanggan: ${n.phone.replace(/\D/g, "")}`, size: 7, align: "c" as const }] : []),
     { t: "garis" },
   ];
   for (const l of n.lines) {

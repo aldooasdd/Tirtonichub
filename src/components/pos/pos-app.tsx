@@ -1767,6 +1767,7 @@ function Struk({ s, alamat }: { s: StrukData; alamat?: string | null }) {
       {dash}
       <p className="text-center font-bold">{t}</p>
       <p className="text-center text-[10.5px]">Kasir: {s.cashier}</p>
+      {no && <p className="text-center text-[10.5px]">Pelanggan: {no}</p>}
       {dash}
       {s.lines.map((l, i) => (
         <div key={i} className="my-1.5">
