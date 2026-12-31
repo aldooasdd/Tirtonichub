@@ -275,8 +275,10 @@ export function SdmClient({ userId, awal, katalog, user }: { userId: string; awa
     <div className="flex min-h-dvh flex-col gap-3 bg-[#111827] p-3 md:flex-row md:gap-0 md:p-0">
       <aside className="flex shrink-0 flex-col md:sticky md:top-0 md:h-dvh md:w-64 md:p-4">
         <div className="mb-4 flex items-center justify-between px-1 md:mb-6">
-          <span className="grid h-10 w-10 place-items-center rounded-lg bg-white text-16 font-black text-[#111827]">S+</span>
-          <span className="text-16 font-semibold text-white md:hidden">SDM++</span>
+          <span className="flex items-baseline gap-2 text-white">
+            <span className="text-24 font-bold tracking-tight">SDM++</span>
+            <span className="text-18 font-light tracking-wide text-white/70">Tirtonic</span>
+          </span>
         </div>
         <nav className="flex gap-1 overflow-x-auto md:flex-col">
           {nav(<MapIcon className="h-5 w-5" />, "Roadmap", lihat.k === "index" || lihat.k === "role" || lihat.k === "materi", () => ke("sdm-peta"))}

@@ -106,15 +106,31 @@ export async function lookupSku(raw: string): Promise<SkuInfo> {
 }
 
 /** Pasang banyak tag sekaligus ke 1 SKU di 1 cabang. Tag milik SKU/cabang lain tidak dipindah kecuali move=true; tag SKU ini yang belum ada cabang langsung diisi. */
-export async function pairTags(epcs: string[], rawSku: string, branchId: string, move = false): Promise<BatchRes> {
+// Password cabang di Pasangkan Tag (permintaan 31 Des): tag hanya bisa masuk ke cabang pemilik password.
+// ponytail: password tetap di kode; pindah ke pengaturan Owner kalau perlu diganti berkala.
+const PIN_CABANG: Record<string, RegExp> = { jogja123: /jogja|yogya/i, solo123: /solo/i, semarang123: /semarang/i };
+async function cabangDariPin(pin: string) {
+  const re = PIN_CABANG[pin.trim().toLowerCase()];
+  if (!re) return null;
+  return (await prisma.branch.findMany({ select: { id: true, name: true } })).find((b) => re.test(b.name)) ?? null;
+}
+
+/** Buka Pasangkan Tag untuk satu cabang dengan password cabang. */
+export async function bukaCabangTag(pin: string): Promise<{ ok: true; id: string; label: string } | { ok: false; message: string }> {
+  const ctx = await requireAuth();
+  if (!ctx.allRoles.some((r) => can.manageProduk(r) || can.manageWms(r))) return { ok: false, message: "Tidak punya akses." };
+  const b = await cabangDariPin(pin);
+  return b ? { ok: true, id: b.id, label: b.name.split(/\s+/).pop() ?? b.name } : { ok: false, message: "Password cabang salah." };
+}
+
+export async function pairTags(epcs: string[], rawSku: string, branchId: string, move = false, pin = ""): Promise<BatchRes> {
   const ctx = await requireAuth(); // Pasangkan Tag (Channel/WMS) + Draft produk (QC Stock Room)
   if (!ctx.allRoles.some((r) => can.manageProduk(r) || can.manageWms(r))) throw new Error("Tidak punya akses.");
   const sku = rawSku.trim();
   const list = clean(epcs);
   const toko = await prisma.branch.findMany({ select: { id: true, name: true } });
   if (!toko.some((b) => b.id === branchId)) throw new Error("Cabang tidak ditemukan.");
-  // ponytail: sementara semua tag masuk Jogja (permintaan 29 Des); hapus baris ini bila cabang lain mulai pasang tag sendiri.
-  branchId = toko.find((b) => /jogja/i.test(b.name))?.id ?? branchId;
+  if ((await cabangDariPin(pin))?.id !== branchId) throw new Error("Password cabang salah atau bukan untuk cabang ini.");
   const cur = await prisma.rfidTag.findMany({ where: { epc: { in: list } } });
   const owner = new Map(cur.map((t) => [t.epc, t]));
   const skuIni = (t: { sku: string }) => t.sku.toLowerCase() === sku.toLowerCase();

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Boxes, Camera, Keyboard, Minus, Pencil, Plus, Save, ScanLine, X } from "lucide-react";
-import { cariBarang, cariFoto, gantiSku, lookupSku, ownersOf, pairTags, pemakaiSku, simpanStok, type Barang, type ProdukFoto, type SkuInfo } from "@/server/actions/rfid";
+import { bukaCabangTag, cariBarang, cariFoto, gantiSku, lookupSku, ownersOf, pairTags, pemakaiSku, simpanStok, type Barang, type ProdukFoto, type SkuInfo } from "@/server/actions/rfid";
 import { compressImage } from "@/lib/image";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -263,6 +263,15 @@ export function PasangTag({ awal }: { awal?: string } = {}) {
   const [edit, setEdit] = useState(false);
   const [editStok, setEditStok] = useState(false);
   const [cabang, setCabang] = useState<string | null>(null); // cabang tujuan scan
+  // Cabang terkunci password (solo123 dll.): semua tag di sesi ini hanya masuk cabang ini.
+  const [kunci, setKunci] = useState<{ id: string; label: string; pin: string } | null>(null);
+  const kunciRef = useRef<{ id: string; label: string; pin: string } | null>(null);
+  const [pinVal, setPinVal] = useState("");
+  const [pinErr, setPinErr] = useState("");
+  const pasangKunci = (k: { id: string; label: string; pin: string } | null) => {
+    // ponytail: tidak disimpan; muat ulang halaman = masukkan password lagi.
+    kunciRef.current = k; setKunci(k); cabangRef.current = k?.id ?? null; setCabang(k?.id ?? null);
+  };
   const [val, setVal] = useState("");
   const [kb, setKb] = useState(false); // tab/HP: keyboard layar hanya kalau diminta, reader tetap mengetik
   const [busy, setBusy] = useState(0);
@@ -281,9 +290,8 @@ export function PasangTag({ awal }: { awal?: string } = {}) {
   const putSku = (s: SkuInfo | null) => {
     skuRef.current = s;
     setSku(s);
-    // Sementara: tag otomatis masuk Jogja, sampai cabang lain dipilih.
-    const jogja = s?.cabang.find((c) => /jogja|yogya/i.test(c.label));
-    if (!cabangRef.current && jogja) { cabangRef.current = jogja.id; setCabang(jogja.id); }
+    // Tag selalu masuk cabang yang dibuka dengan password.
+    if (kunciRef.current) { cabangRef.current = kunciRef.current.id; setCabang(kunciRef.current.id); }
   };
   const putDrafts = (d: Draft[]) => { draftRef.current = d; setDrafts(d); };
   const putNext = (s: string | null) => { nextRef.current = s; setNext(s); };
@@ -356,7 +364,7 @@ export function PasangTag({ awal }: { awal?: string } = {}) {
         return setMsg({ ok: true, text: `Belum pilih barang. Tag terbaca: ${[...n].map(([s, c]) => (s ? `${c} milik ${s}` : `${c} belum terpasang`)).join(" · ")}` });
       }
       const di = cur.cabang.find((c) => c.id === tujuan);
-      if (!di) return setMsg({ ok: false, text: `${list.length} tag terbaca, tapi cabang belum dipilih. Klik "Scan ke sini" di cabangnya, lalu sapu lagi.` });
+      if (!di) return setMsg({ ok: false, text: `${list.length} tag terbaca, tapi cabang belum dibuka. Masukkan password cabang dulu, lalu sapu lagi.` });
       // Tag tersimpan barang ini: cabang lain → perlu "Pindahkan"; belum ada cabang → langsung diisi.
       const simpan = new Map(cur.tagList.map((t) => [t.epc, t.branchId]));
       for (const e of list) {
@@ -433,11 +441,11 @@ export function PasangTag({ awal }: { awal?: string } = {}) {
       const baru = punya.filter((d) => !d.owner).map((d) => d.epc);
       const pindah = punya.filter((d) => d.owner && d.move).map((d) => d.epc);
       if (baru.length) {
-        const r = await pairTags(baru, cur.sku, b);
+        const r = await pairTags(baru, cur.sku, b, false, kunciRef.current?.pin ?? "");
         for (const o of r.other) other.set(o.epc, o.name);
         tagList = r.tagList;
       }
-      if (pindah.length) tagList = (await pairTags(pindah, cur.sku, b, true)).tagList;
+      if (pindah.length) tagList = (await pairTags(pindah, cur.sku, b, true, kunciRef.current?.pin ?? "")).tagList;
     }
     const saved = new Map(tagList.map((t) => [t.epc, t.branchId]));
     const rest = list.filter((d) => saved.get(d.epc) !== d.branchId).map((d) => ({ ...d, owner: other.get(d.epc) ?? d.owner }));
@@ -495,7 +503,6 @@ export function PasangTag({ awal }: { awal?: string } = {}) {
   const hapus = (epc: string) => putDrafts(draftRef.current.filter((d) => d.epc !== epc));
   const pindahkan = (epc: string) => putDrafts(draftRef.current.map((d) => (d.epc === epc ? { ...d, move: !d.move } : d)));
 
-  const pilihCabang = (id: string) => { flush(); cabangRef.current = id; setCabang(id); input.current?.focus(); };
 
   const draftEpc = new Set(drafts.map((d) => d.epc));
   const isi = new Set([...(sku?.tagList.map((t) => t.epc) ?? []), ...draftEpc]).size;
@@ -519,8 +526,31 @@ export function PasangTag({ awal }: { awal?: string } = {}) {
       ].filter((b) => b.id || b.saved.length)
     : [];
 
+  const buka = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const pin = pinVal.trim();
+    const r = await bukaCabangTag(pin);
+    if (!r.ok) return setPinErr(r.message);
+    setPinErr(""); setPinVal(""); pasangKunci({ id: r.id, label: r.label, pin });
+    setTimeout(() => input.current?.focus(), 0);
+  };
+  if (!kunci)
+    return (
+      <form onSubmit={buka} className="mx-auto max-w-sm space-y-3 rounded-lg border bg-card p-5">
+        <p className="font-medium">Buka cabang</p>
+        <p className="text-14 text-muted-foreground">Masukkan password cabang. Semua tag yang dipasang akan masuk ke cabang itu.</p>
+        <input type="password" autoFocus value={pinVal} onChange={(e) => setPinVal(e.target.value)} placeholder="Password cabang" aria-label="Password cabang" className="h-10 w-full rounded-md border bg-background px-3 text-14" />
+        {pinErr && <p role="alert" className="text-14 text-destructive">{pinErr}</p>}
+        <button type="submit" disabled={!pinVal.trim()} className={`${btn} w-full justify-center bg-primary text-primary-foreground`}>Buka</button>
+      </form>
+    );
+
   return (
     <div className="space-y-4" onClick={() => input.current?.focus()}>
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-primary/10 px-3 py-2 text-14">
+        <span>Tag masuk ke <b>{kunci.label}</b></span>
+        <button type="button" disabled={drafts.length > 0} onClick={() => pasangKunci(null)} className="text-12 text-muted-foreground underline disabled:opacity-40">Ganti cabang</button>
+      </div>
       <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border bg-card p-3">
         <ScanLine className="size-5 shrink-0 text-muted-foreground" />
         <input
@@ -621,12 +651,10 @@ export function PasangTag({ awal }: { awal?: string } = {}) {
               <section key={b.id ?? "-"} className="border-t first-of-type:border-t-0">
                 <div className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 ${aktif ? "bg-primary/10" : "bg-muted/40"}`}>
                   <h2 className="text-14"><b>{b.label}</b> <span className="text-muted-foreground">· {n} tag{b.stok != null ? ` dari ${b.stok} stok` : ""}</span></h2>
-                  {b.id && b.label !== "Jogja" ? (
-                    <span className="text-12 text-muted-foreground">Sementara semua tag masuk Jogja.</span>
+                  {b.id && b.id !== kunci?.id ? (
+                    <span className="text-12 text-muted-foreground">{kunci ? `Terkunci ke ${kunci.label}.` : "Masukkan password cabang di atas."}</span>
                   ) : b.id ? (
-                    <button type="button" aria-pressed={aktif} onClick={() => pilihCabang(b.id!)} className={`${btn} ${aktif ? "bg-primary text-primary-foreground" : "border"}`}>
-                      <ScanLine className="size-4" /> {aktif ? "Scan masuk ke sini" : "Scan ke sini"}
-                    </button>
+                    <span className={`${btn} bg-primary text-primary-foreground`}><ScanLine className="size-4" /> Scan masuk ke sini</span>
                   ) : (
                     <span className="text-12 text-muted-foreground">Pilih cabang, lalu sapu ulang stikernya.</span>
                   )}
