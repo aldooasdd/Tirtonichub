@@ -21,6 +21,28 @@ export function QrisView({ url, kecil = false }: { url: string; kecil?: boolean 
   // eslint-disable-next-line @next/next/no-img-element -- gambar QR dari Midtrans
   return <img src={url} alt="QRIS" className={`rounded-lg border bg-white ${kecil ? "h-40 w-40 p-1" : "h-72 w-72 p-2"}`} />;
 }
+// Halaman Snap butuh ±460×820 px. Layar pembeli yang lebih pendek (mis. Display size iMin diperbesar) → QR terpotong.
+// ponytail: render ukuran tetap lalu diperkecil (transform) sesuai ruang; ubah SNAP_H kalau Midtrans mengubah tinggi halaman.
+const SNAP_W = 460, SNAP_H = 820;
+function SnapPas({ url }: { url: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState(1);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ukur = () => setK(Math.min(1, el.clientHeight / SNAP_H, el.clientWidth / SNAP_W));
+    ukur();
+    const ro = new ResizeObserver(ukur);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="flex h-full justify-center overflow-hidden bg-white">
+      <iframe src={url} title="QRIS" style={{ width: SNAP_W, height: SNAP_H, transform: `scale(${k})`, transformOrigin: "top center", flexShrink: 0 }} />
+    </div>
+  );
+}
+
 type Slide = { id: string; url: string; isVideo: boolean };
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
@@ -87,7 +109,7 @@ export function CustomerDisplay({ branch, slides, versi }: { branch: string; sli
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#1a1a1a] text-white">
       <div className="flex min-h-0 flex-1">
-        <div className="flex w-[34%] min-w-[300px] flex-col border-r border-white/10">
+        <div className="flex w-[34%] min-w-[260px] flex-col border-r border-white/10">
           <div className="border-b border-white/10 px-6 py-5">
             <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -126,9 +148,7 @@ export function CustomerDisplay({ branch, slides, versi }: { branch: string; sli
         <div className="relative min-w-0 flex-1 bg-black">
           {msg.type === "qris" && msg.url.includes("/snap/") ? (
             // ponytail: Snap sudah memuat nominal + QR; beri tinggi penuh supaya QR tidak terpotong. Core API (MIDTRANS_MODE=core) → kartu QR di bawah.
-            <div className="flex h-full justify-center bg-white">
-              <iframe src={msg.url} title="QRIS" className="h-full w-[460px] max-w-full" />
-            </div>
+            <SnapPas url={msg.url} />
           ) : msg.type === "qris" ? (
             <div className="flex h-full items-center justify-center bg-[#f2f2f3] p-8 text-[#1a1a1a]">
               <div className="flex flex-col items-center rounded-2xl bg-white px-12 py-8 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
