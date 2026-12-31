@@ -22,7 +22,7 @@ type User = { id: string; name: string; role: string };
 type Line = PosProduct & { qty: number; stocks: BranchStock[]; from: string | null; tie: string[] | null; manual: boolean; epcs: string[]; note?: string }; // epcs = stiker RFID yang di-scan; note = keterangan per barang
 type Addable = PosProduct & { stocks?: BranchStock[]; epc?: string };
 type Disc = { pct: number; reason: string; approvalId?: string; status: "OK" | "MENUNGGU"; rp?: number }; // rp = harga khusus (potongan Rp)
-type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null; pakaiPoin?: boolean };
+type Order = { cart: Line[]; phone: string; customer: string; disc: Disc | null; pakaiPoin?: boolean; at?: number; qris?: Qris; cid?: string }; // at/qris/cid = saat ditahan (QRIS yang sudah dibuat ikut ditahan)
 type Info = Awaited<ReturnType<typeof posInfo>>;
 type Member = Awaited<ReturnType<typeof posMember>>;
 type Qris = { id: string; url: string; amount: number; status: string };
@@ -65,6 +65,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   const [stage, setStage] = useState<"sale" | "pay" | "done">("sale");
   const [order, setOrder] = useState<Order>(kosong);
   const [held, setHeld] = useState<Order[]>([]);
+  const TAHAN = `pos:tahan:${branch.id}`;
   const [method, setMethod] = useState<Method>("Tunai");
   const [rows, setRows] = useState<Baris[]>([]); // Split
   const [rek, setRek] = useState(TRANSFER_KASIR[0]); // Debit/Kartu Kredit/Transfer: bank EDC / rekening tujuan dipilih kasir (metode lengkap, mis. "Kredit BCA")
@@ -102,7 +103,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   // Sudah deploy versi baru → muat ulang saat kasir kosong (halaman lama ditolak server: nota/QRIS gagal tersimpan).
   // Antrean offline tersimpan di perangkat → terkirim setelah muat ulang.
   const kosongRef = useRef(true);
-  kosongRef.current = stage === "sale" && cart.length === 0 && held.length === 0 && !modal;
+  kosongRef.current = stage === "sale" && cart.length === 0 && !modal; // pesanan ditahan tersimpan di perangkat → aman dimuat ulang
   useEffect(() => {
     const h = setInterval(async () => {
       const v = await fetch("/api/versi", { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
@@ -128,15 +129,21 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
           setStage("pay");
         }
       } catch {}
+      try { setHeld(JSON.parse(localStorage.getItem(TAHAN) ?? "[]") as Order[]); } catch {}
       pulihRef.current = true;
     }, 0);
     return () => clearTimeout(t);
-  }, [users]);
+  }, [users, TAHAN]);
   useEffect(() => {
     if (!pulihRef.current) return;
     if (stage === "pay" && method === "QRIS" && qris && user) localStorage.setItem("pos:qris", JSON.stringify({ at: Date.now(), userId: user.id, order, qris, cid: cid.current }));
     else localStorage.removeItem("pos:qris");
   }, [stage, method, qris, order, user]);
+  // Pesanan ditahan disimpan di perangkat (per cabang): aman saat app dimuat ulang / iMin restart / ganti kasir.
+  // ponytail: hanya di iMin ini; simpan di server kalau perlu dibuka dari iMin lain.
+  useEffect(() => {
+    if (pulihRef.current) localStorage.setItem(TAHAN, JSON.stringify(held));
+  }, [held, TAHAN]);
   // Antrean transaksi offline: dikirim ulang tiap 20 detik sampai server terhubung lagi.
   const [tunda, setTunda] = useState<Antrian<Parameters<typeof posSave>[0]>[]>([]);
   useEffect(() => {
@@ -302,8 +309,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   }, []);
 
   function reset() {
-    setOrder(held.length ? held[held.length - 1] : kosong());
-    setHeld((h) => h.slice(0, -1));
+    setOrder(kosong()); // pesanan ditahan dibuka lewat chip-nya (QRIS-nya ikut dipulihkan)
     setMethod("Tunai");
     setPaid(0);
     setQris(null);
@@ -315,12 +321,28 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
 
   function hold() {
     if (!cart.length) return;
-    setHeld((h) => [...h, order]);
+    // Di tahap bayar: QRIS yang sudah dibuat ikut ditahan (dibuka lagi → cek lunas dulu, tidak bayar dobel).
+    const q = stage === "pay" && method === "QRIS" && qris?.status === "PENDING" ? { qris, cid: cid.current } : {};
+    setHeld((h) => [...h, { ...order, at: Date.now(), ...q }]);
     setOrder(kosong());
+    setQris(null);
+    setError(null);
+    setStage("sale");
   }
   function resume(i: number) {
-    setHeld((h) => [...h.filter((_, k) => k !== i), ...(cart.length ? [order] : [])]);
-    setOrder(held[i]);
+    const { qris: q, cid: c, at: _at, ...o } = held[i];
+    void _at;
+    setHeld((h) => [...h.filter((_, k) => k !== i), ...(cart.length ? [{ ...order, at: Date.now() }] : [])]);
+    setOrder(o);
+    if (q && c) {
+      cid.current = c;
+      setMethod("QRIS");
+      setQris({ ...q, status: "PENDING" });
+      setPaid(0);
+      setRows([]);
+      setError(null);
+      setStage("pay");
+    }
   }
 
   const needPick = cart.some((l) => l.tie);
@@ -509,7 +531,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
         />
       )}
       {modal === "cetak" && <CetakModal onClose={() => setModal(null)} onPick={(s) => { setModal(null); setReprint(s); }} />}
-      {modal === "shift" && <ShiftModal userId={user.id} onClose={() => setModal(null)} onDone={() => { setModal(null); setOrder(kosong()); setHeld([]); setUser(null); }} />}
+      {modal === "shift" && <ShiftModal userId={user.id} onClose={() => setModal(null)} ditahan={held.length} onDone={() => { setModal(null); setOrder(kosong()); setUser(null); }} />}
       {reprint && <Struk s={reprint} alamat={branch.address} />}
     </>
   );
@@ -533,7 +555,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
           )}
           <div className="flex gap-3">
             <button onClick={cetakStruk} className="flex h-14 items-center gap-2 rounded-md bg-primary px-8 text-16 font-semibold text-primary-foreground"><Printer className="h-5 w-5" /> Print struk</button>
-            <button autoFocus onClick={reset} className="h-14 rounded-md border bg-background px-8 text-16 font-semibold">{held.length ? "Lanjut pesanan ditahan" : "Transaksi baru"}</button>
+            <button autoFocus onClick={reset} className="h-14 rounded-md border bg-background px-8 text-16 font-semibold">Transaksi baru</button>
           </div>
         </div>
       </div>
@@ -560,6 +582,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
           pending={pending}
           error={error}
           onBack={() => { setError(null); setQris(null); setStage("sale"); }}
+          onTahan={hold}
           onPay={pay}
         />
       </div>
@@ -577,7 +600,12 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="rounded-full bg-primary px-3 py-1 text-12 font-semibold text-primary-foreground">Aktif{cart.length ? ` · ${fmtQty(cart.reduce((n, l) => n + l.qty, 0))}` : ""}</span>
               {held.map((h, i) => (
-                <button key={i} onClick={() => resume(i)} className="rounded-full border px-3 py-1 text-12">Ditahan · {fmtQty(h.cart.reduce((n, l) => n + l.qty, 0))}</button>
+                <button key={i} onClick={() => resume(i)} className="max-w-full rounded-md border px-2.5 py-1 text-left text-12 leading-tight">
+                  <span className="font-semibold">{h.customer.trim() || (h.phone ? `…${h.phone.replace(/\D/g, "").slice(-4)}` : "Tanpa nama")}</span>
+                  {" · "}{rp(h.cart.reduce((n, l) => n + nilaiBaris(l.price, l.qty), 0))}
+                  {h.at ? ` · ${new Date(h.at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}` : ""}
+                  {h.qris ? <span className="text-primary"> · QRIS dibuat</span> : h.disc?.status === "MENUNGGU" ? <span className="text-warning"> · menunggu Owner</span> : h.disc?.status === "OK" ? <span className="text-success"> · diskon OK</span> : null}
+                </button>
               ))}
               <button onClick={hold} disabled={!cart.length} className="ml-auto rounded-md border px-2.5 py-1 text-12 disabled:opacity-40">Tahan <kbd className="text-muted-foreground">F8</kbd></button>
               {cart.length > 0 && <button onClick={() => set({ cart: [] })} className="text-12 text-destructive">Kosongkan</button>}
@@ -1197,7 +1225,7 @@ function CetakModal({ onClose, onPick }: { onClose: () => void; onPick: (s: Stru
 }
 
 /** Tutup kasir: hitung kas buta (angka sistem tidak ditampilkan ke kasir) + rekap EDC/QRIS/transfer dikirim otomatis. */
-function ShiftModal({ userId, onClose, onDone }: { userId: string; onClose: () => void; onDone: () => void }) {
+function ShiftModal({ userId, ditahan, onClose, onDone }: { userId: string; ditahan: number; onClose: () => void; onDone: () => void }) {
   const [uang, setUang] = useState("");
   const [catatan, setCatatan] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -1211,6 +1239,7 @@ function ShiftModal({ userId, onClose, onDone }: { userId: string; onClose: () =
         </div>
       ) : (
         <div className="space-y-3">
+          {ditahan > 0 && <p className="rounded-md bg-warning/15 px-3 py-2 text-14 text-warning">Masih ada {ditahan} pesanan ditahan (belum dibayar, tidak masuk laporan). Pesanan tetap tersimpan di kasir ini untuk shift berikutnya.</p>}
           <p className="text-14 text-muted-foreground">Hitung uang tunai hasil penjualan di laci (modal tidak ikut dihitung), lalu isi totalnya. Angka sistem tidak ditampilkan. Hasilnya, beserta semua transaksi EDC, QRIS & transfer, langsung dikirim ke Kepala Toko, Owner & Finance.</p>
           <input autoFocus value={uang ? Number(uang).toLocaleString("id-ID") : ""} onChange={(e) => setUang(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Uang tunai di laci (Rp)" className="h-14 w-full rounded-md border-2 px-3 text-24 font-bold outline-none" />
           <input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan (opsional)" className="h-11 w-full rounded-md bg-muted px-3 text-14 outline-none" />
@@ -1559,6 +1588,7 @@ function Pay(p: {
   pending: boolean;
   error: string | null;
   onBack: () => void;
+  onTahan: () => void;
   onPay: () => void;
 }) {
   const cash = p.method === "Tunai";
@@ -1575,7 +1605,10 @@ function Pay(p: {
   return (
     <div className="flex min-h-0 flex-1">
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-10 py-8">
-        <button onClick={p.onBack} className="self-start text-14 text-muted-foreground">← Kembali ke keranjang</button>
+        <div className="flex items-center justify-between gap-3">
+          <button onClick={p.onBack} className="text-14 text-muted-foreground">← Kembali ke keranjang</button>
+          <button onClick={p.onTahan} disabled={p.pending} className="rounded-md border px-3 py-1.5 text-14 disabled:opacity-40">Tahan, bayar nanti <kbd className="text-12 text-muted-foreground">F8</kbd></button>
+        </div>
         <div>
           <p className="text-14 text-muted-foreground">Total tagihan</p>
           <p className="text-[44px] font-bold tracking-tight">{rp(p.total)}</p>
