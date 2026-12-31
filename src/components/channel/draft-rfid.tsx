@@ -1,14 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { pairTags } from "@/server/actions/rfid";
+import { bukaCabangTag, pairTags } from "@/server/actions/rfid";
 
 type Varian = { label: string; sku: string; tags: number };
 
 /** RFID di Draft produk: pilih varian (SKU) + cabang → sapu stiker, tiap tag langsung terpasang. Reader = keyboard (kode + Enter). */
-export function DraftRfid({ varian, cabang }: { varian: Varian[]; cabang: { id: string; label: string }[] }) {
+export function DraftRfid({ varian }: { varian: Varian[]; cabang?: { id: string; label: string }[] }) {
   const [sku, setSku] = useState(varian[0]?.sku ?? "");
-  const [branch, setBranch] = useState(() => (cabang.find((c) => /jogja|yogya/i.test(c.label)) ?? cabang[0])?.id ?? "");
+  // Cabang dibuka dengan password cabang (sama seperti Pasangkan Tag).
+  const [branch, setBranch] = useState("");
+  const [pin, setPin] = useState("");
+  const [label, setLabel] = useState("");
   const [count, setCount] = useState<Record<string, number>>(() => Object.fromEntries(varian.map((v) => [v.sku, v.tags])));
   const [msg, setMsg] = useState("");
   const antre = useRef<string[]>([]);
@@ -17,7 +20,7 @@ export function DraftRfid({ varian, cabang }: { varian: Varian[]; cabang: { id: 
   const flush = (target: string, cab: string) => {
     const epcs = antre.current.splice(0);
     if (!epcs.length) return;
-    pairTags(epcs, target, cab)
+    pairTags(epcs, target, cab, false, pin)
       .then((r) => {
         setCount((c) => ({ ...c, [target]: r.tagList.length }));
         setMsg(r.other.length ? `${r.other.length} tag sudah milik barang lain: ${r.other.map((o) => o.name).join(", ")}. Pakai stiker lain.` : "");
@@ -36,9 +39,24 @@ export function DraftRfid({ varian, cabang }: { varian: Varian[]; cabang: { id: 
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <select value={branch} onChange={(e) => setBranch(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-14">
-          {cabang.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-        </select>
+        {branch ? (
+          <button type="button" onClick={() => { setBranch(""); setPin(""); }} className="h-10 rounded-md border px-3 text-14">Cabang: <b>{label}</b> · ganti</button>
+        ) : (
+          <input
+            type="password"
+            placeholder="Password cabang lalu Enter"
+            aria-label="Password cabang"
+            onKeyDown={async (e) => {
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              const v = e.currentTarget.value.trim();
+              const r = await bukaCabangTag(v);
+              if (!r.ok) return setMsg(r.message);
+              setMsg(""); setPin(v); setBranch(r.id); setLabel(r.label);
+            }}
+            className="h-10 rounded-md border bg-background px-3 text-14"
+          />
+        )}
         <input
           inputMode="none"
           placeholder="Klik di sini lalu sapu stiker RFID"
