@@ -56,7 +56,7 @@ const METODE: [string, RegExp][] = [
   ["Website", /web/i],
 ];
 
-export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/finance/penjualan" }: { notas: NotaRow[]; tgl: string; readOnly?: boolean; basePath?: string }) {
+export function PenjualanTable({ notas, tgl, nota = "", readOnly = false, basePath = "/finance/penjualan" }: { notas: NotaRow[]; tgl: string; nota?: string; readOnly?: boolean; basePath?: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [dicek, setDicek] = useState<Record<string, boolean>>(() => Object.fromEntries(notas.map((n) => [n.id, !!n.dicek])));
@@ -100,7 +100,8 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
     [n.customer, n.branch, n.edit.notaNo, n.edit.salesman, ...n.items.map((it) => it.name)]
       .some((s) => (s ?? "").toLowerCase().includes(needle));
   const shown = notas.filter(
-    (n) => n.saluran === saluran && (saluran !== "Offline" || !cabang || n.branch === cabang) && (!reMetode || reMetode.test(n.metode ?? "")) && match(n) && (!sembunyiDicek || !dicek[n.id]),
+    // cari no nota (semua tanggal): tampilkan semua saluran/cabang
+    (n) => (nota || (n.saluran === saluran && (saluran !== "Offline" || !cabang || n.branch === cabang) && (!reMetode || reMetode.test(n.metode ?? "")) && match(n))) && (!sembunyiDicek || !dicek[n.id]),
   );
   const total = shown.reduce((s, n) => s + n.grandTotal, 0);
   const sudah = shown.filter((n) => dicek[n.id]);
@@ -162,18 +163,28 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
             ))}
           </select>
         </div>}
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Cari pelanggan / nota / salesman / item…"
-          className="min-w-[14rem] flex-1 rounded-md border bg-card px-3 py-1 text-14"
-        />
+        {/* Enter = cari no nota di semua tanggal */}
+        <form onSubmit={(e) => { e.preventDefault(); if (q.trim().length >= 3) router.push(`${basePath}?tgl=${tgl}&nota=${encodeURIComponent(q.trim())}`); }} className="flex min-w-[14rem] flex-1">
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Cari pelanggan / nota / salesman / item… (Enter = cari no nota semua tanggal)"
+            className="w-full rounded-md border bg-card px-3 py-1 text-14"
+          />
+        </form>
         <label className="flex items-center gap-1.5 text-12 text-muted-foreground">
           <input type="checkbox" checked={sembunyiDicek} onChange={(e) => setSembunyiDicek(e.target.checked)} />
           Sembunyikan yang dicek ({jmlDicek})
         </label>
       </div>
+
+      {nota && (
+        <p className="flex items-center gap-3 rounded-md border bg-muted/40 px-3 py-2 text-13">
+          Hasil cari no nota &quot;{nota}&quot; di semua tanggal ({notas.length})
+          <button onClick={() => router.push(`${basePath}?tgl=${tgl}`)} className="text-primary hover:underline">Kembali ke tanggal {tgl}</button>
+        </p>
+      )}
 
       {shown.length === 0 ? (
         <p className="rounded-lg border bg-card py-12 text-center text-muted-foreground">Tidak ada penjualan.</p>
