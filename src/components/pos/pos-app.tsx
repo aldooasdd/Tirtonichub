@@ -14,7 +14,7 @@ import {
   posCatalog, posCekSetuju, posInfo, posLogout, posLookup, posMember, posMintaDiskon, posMintaRetur, posNota, posNotaTerakhir,
   posAmbilCari, posAmbilSerah, posQris, posQrisCek, posSave, posTags, posTutupShift,
   type PosCatalog, type PosCatalogItem, type PosProduct, type PosSaleResult,
-  posBukaLaci, posMintaLaci, posNotaOnline, posNotaOnlineCetak, posIsiHarga, posMintaBarang, posPermintaanCabang,
+  posBukaLaci, posMintaLaci, posNotaOnline, posNotaOnlineCetak, posIsiHarga, posMintaBarang, posPermintaanCabang, posAfterSales, posAfterSalesTerima,
 } from "@/server/actions/pos";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -75,7 +75,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [member, setMember] = useState<Member>(null);
-  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | "antrian" | "laci" | "minta" | null>(null);
+  const [modal, setModal] = useState<"diskon" | "retur" | "cetak" | "shift" | "po" | "senar" | "online" | "antrian" | "laci" | "minta" | "as" | null>(null);
   const [online, setOnline] = useState<Awaited<ReturnType<typeof posNotaOnline>>>([]);
   // Nota pesanan online (reply nama cabang di grup WA): cek tiap menit.
   useEffect(() => {
@@ -482,7 +482,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
         {menu && <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />}
         {menu && (
           <div className="fixed right-6 top-16 z-50 w-60 rounded-lg border bg-background p-1 shadow-lg">
-            {([["minta", "Minta barang ke gudang"], ["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"]] as const).map(([k, l]) => (
+            {([["minta", "Minta barang ke gudang"], ["as", "After sales (barang kembali)"], ["retur", "Retur / tukar ukuran"], ["po", "Ambil pre-order / pesanan"], ["senar", "Ambil raket stringing"], ["cetak", "Riwayat transaksi"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => { setMenu(false); setModal(k); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">{l}</button>
             ))}
             <button onClick={() => { setMenu(false); bukaLaciMenu(); }} className="block w-full rounded-md px-3 py-2.5 text-left hover:bg-muted">Buka laci</button>
@@ -516,6 +516,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
       )}
       {modal === "antrian" && <AntrianModal list={tunda} onClose={() => setModal(null)} />}
       {modal === "retur" && <ReturModal userId={user.id} onClose={() => setModal(null)} />}
+      {modal === "as" && <AfterSalesModal userId={user.id} onClose={() => setModal(null)} />}
       {modal === "minta" && <MintaModal userId={user.id} items={cat.items ?? []} onClose={() => setModal(null)} />}
       {modal === "laci" && <LaciModal userId={user.id} onClose={() => setModal(null)} />}
       {(modal === "po" || modal === "senar") && <AmbilModal jenis={modal} userId={user.id} phone={phone} onClose={() => setModal(null)} />}
@@ -868,6 +869,38 @@ function LaciModal({ userId, onClose }: { userId: string; onClose: () => void })
 }
 
 const STATUS_MINTA: Record<string, string> = { DIMINTA: "Menunggu gudang", DIKIRIM: "Dikirim", DITERIMA: "Sudah sampai", BELI: "Kosong, dibelikan", BATAL: "Dibatalkan" };
+
+/** After sales: barang retur/cancel pesanan online dikirim balik customer → sales tekan Diterima → Stock Room cek. */
+function AfterSalesModal({ userId, onClose }: { userId: string; onClose: () => void }) {
+  const [list, setList] = useState<Awaited<ReturnType<typeof posAfterSales>> | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  useEffect(() => { posAfterSales().then(setList).catch(() => setList([])); }, []);
+  const terima = (id: string) =>
+    start(async () => {
+      const r = await posAfterSalesTerima(userId, id);
+      setMsg({ ok: r.ok, text: r.message ?? "" });
+      if (r.ok) setList(await posAfterSales());
+    });
+  return (
+    <Modal title="After sales — barang kembali" onClose={onClose}>
+      <div className="space-y-2 text-14">
+        {list === null && <p className="text-muted-foreground">Memuat…</p>}
+        {list?.length === 0 && <p className="text-muted-foreground">Tidak ada barang after sales yang ditunggu.</p>}
+        {list?.map((r) => (
+          <div key={r.id} className="flex items-center gap-3 rounded-md border p-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{r.jenis === "RETUR" ? "Retur" : "Cancel"} · {r.notaNo}</p>
+              <p className="truncate text-12 text-muted-foreground">{r.nama || "-"} · {r.alasan}</p>
+            </div>
+            <button type="button" disabled={pending} onClick={() => terima(r.id)} className="h-11 shrink-0 rounded-md bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Barang diterima</button>
+          </div>
+        ))}
+        {msg && <p className={msg.ok ? "text-emerald-600" : "text-destructive"}>{msg.text}</p>}
+      </div>
+    </Modal>
+  );
+}
 
 /** Minta barang ke gudang (WMS): pilih barang, jumlah, alasan; pembeli menunggu → nama + HP. Di bawah: status permintaan cabang ini. */
 function MintaModal({ userId, items, onClose }: { userId: string; items: PosCatalogItem[]; onClose: () => void }) {

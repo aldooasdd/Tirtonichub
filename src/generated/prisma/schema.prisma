@@ -2184,3 +2184,39 @@ model CctvKejadian {
 
   @@index([mulai])
 }
+
+// After sales pesanan website / lainnya (Shopee & Tokopedia diurus aplikasinya).
+// OS buat link (no nota + jenis) → pelanggan isi alasan + foto + nota + video → RETUR/CANCEL: sales POS terima barang
+// → Stock Room cek (OK/tolak) → OS selesaikan (tukar barang / dana kembali). CASHBACK langsung ke OS.
+// status: LINK | DIAJUKAN | DITERIMA | OK | DITOLAK | SELESAI | BATAL
+model AfterSales {
+  id         String    @id @default(cuid())
+  tok        String    @unique
+  jenis      String // RETUR | CANCEL | CASHBACK
+  status     String    @default("LINK")
+  notaNo     String
+  platform   String? // WEBSITE, BLIBLI, … / POS
+  branchId   String? // cabang penerima barang (penyiap pesanan); null = semua cabang
+  nama       String?
+  phone      String? // 62xxx, WA kabar otomatis
+  total      Int       @default(0)
+  alasan     String?
+  rekening   String? // dana kembali (cancel / cashback)
+  fotoKeys   String[]  @default([])
+  notaKey    String?
+  videoKey   String?
+  catatan    String? // catatan cek Stock Room / OS
+  nilai      Int? // dana dikembalikan
+  dibuatBy   String
+  diajukanAt DateTime?
+  diterimaAt DateTime?
+  diterimaBy String?
+  dicekAt    DateTime?
+  dicekBy    String?
+  selesaiAt  DateTime?
+  selesaiBy  String?
+  createdAt  DateTime  @default(now())
+
+  @@index([status])
+  @@index([notaNo])
+}

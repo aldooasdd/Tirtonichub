@@ -222,6 +222,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Cek Foto Packing", href: "/penjualan-online/packing", icon: PackageCheck },
         { label: "Pre-Order", href: "/penjualan-online/pre-order", icon: CalendarClock },
         { label: "Tukar Barang", href: "/penjualan-online/tukar-barang", icon: Repeat },
+        { label: "After Sales", href: "/penjualan-online/after-sales", icon: Undo2 },
         { label: "Inbox", href: "/channel/inbox", icon: MessageSquare },
       ],
     });
@@ -273,7 +274,7 @@ export function navForRole(role: RoleCode): NavGroup[] {
         { label: "Report Penjualan", href: "/stok/report-penjualan", icon: AlertCircle },
         { label: "Stok", href: "/stok", icon: Boxes },
         { label: "Produk Master", href: "/channel/produk", icon: Boxes },
-        ...(role === "STOCK_ROOM" ? [{ label: "Retur Kasir", href: "/cabang/kontrol-kasir", icon: Undo2 }] : []),
+        ...(role === "STOCK_ROOM" ? [{ label: "Retur Kasir", href: "/cabang/kontrol-kasir", icon: Undo2 }, { label: "After Sales", href: "/penjualan-online/after-sales", icon: Undo2 }] : []),
       ],
     });
   }
