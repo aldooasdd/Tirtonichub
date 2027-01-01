@@ -503,10 +503,10 @@ async function runProductDetails(shop: Shop, items: MpItem[]) {
 }
 
 /** Ubah stok/harga 1 produk di marketplace, lalu simpan di DB. Toko contoh: hanya DB. */
-export async function pushItem(id: string, change: { stock?: number; price?: number }) {
+export async function pushItem(id: string, change: { stock?: number; price?: number }, paksa = false) {
   const it = await prisma.marketplaceItem.findUnique({ where: { id } });
   if (!it || !isChannel(it.platform)) throw new Error("Produk tidak ditemukan.");
-  if (!bolehUbah(it.platform)) throw new Error(PRODUK_OFF_MSG);
+  if (!paksa && !bolehUbah(it.platform)) throw new Error(PRODUK_OFF_MSG);
   if (it.platform === "WEBSITE" && !WEB_HARGA && change.price != null) {
     if (change.stock == null) throw new Error("Harga Tirtonic.com belum ikut sinkron — ubah harga di admin tirtonic.com.");
     change = { stock: change.stock };

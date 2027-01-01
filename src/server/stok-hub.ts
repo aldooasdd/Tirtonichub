@@ -37,8 +37,8 @@ export async function ubahStok(sku: string, branchId: string, ch: { qty: number 
 }
 
 /** Total stok SKU (semua cabang) → tiap listing Shopee, Tokopedia & tirtonic.com yang SKU-nya sama.
- *  Listing multi-gudang: total ditaruh di gudang cabang yang stoknya paling banyak, gudang lain 0. */
-export async function dorongTotal(sku: string): Promise<Result[]> {
+ *  paksa = abaikan saklar tulis (pemulihan sekali jalan). Listing multi-gudang: total ditaruh di gudang cabang yang stoknya paling banyak, gudang lain 0. */
+export async function dorongTotal(sku: string, paksa = false): Promise<Result[]> {
   const { cocokSku } = await import("@/server/pos-catalog");
   const { writeStock } = await import("@/server/pos-stock");
   const { DEMO, pushItem } = await import("@/server/marketplace/sync");
@@ -51,7 +51,7 @@ export async function dorongTotal(sku: string): Promise<Result[]> {
   const items = await prisma.marketplaceItem.findMany({ where: { deletedAt: null, shopId: { not: DEMO }, platform: { in: ["SHOPEE", "TOKOPEDIA", "WEBSITE", "BLIBLI"] }, OR: cocokSku(sku) } });
   const out: Result[] = [];
   for (const it of items) {
-    if (!bolehUbah(it.platform) || (it.platform === "WEBSITE" && it.stock === UNLIMITED)) continue;
+    if ((!paksa && !bolehUbah(it.platform)) || (it.platform === "WEBSITE" && it.stock === UNLIMITED)) continue;
     const list = ((it.whStock as { id: string; stock: number }[] | null) ?? []).filter((w) => w.id);
     const r: Result = { sku, platform: it.platform, warehouse: "" };
     try {
@@ -65,7 +65,7 @@ export async function dorongTotal(sku: string): Promise<Result[]> {
         }
         const whStock = list.map((w) => ({ ...w, stock: w.id === utama.id ? total : 0 }));
         await prisma.marketplaceItem.update({ where: { id: it.id }, data: { whStock, stock: total } });
-      } else if (it.stock !== total) await pushItem(it.id, { stock: total });
+      } else if (it.stock !== total) await pushItem(it.id, { stock: total }, paksa);
       Object.assign(r, { before: it.stock, after: total });
     } catch (e) {
       r.error = e instanceof Error ? e.message : "gagal";

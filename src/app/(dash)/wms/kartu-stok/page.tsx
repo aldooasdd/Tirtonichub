@@ -24,6 +24,8 @@ export default async function KartuStokPage({ searchParams }: { searchParams: Pr
   const pas = cat?.items.find((i) => i.key === ql) ?? null;
   const mirip = !pas && cat ? cat.items.filter((i) => `${i.name} ${i.variant ?? ""} ${i.sku}`.toLowerCase().includes(ql)).slice(0, 30) : [];
   const sku = pas?.sku ?? (q && !mirip.length ? q : null);
+  // Stok Accurate hanya untuk dilihat — tidak mengubah stok Hub / marketplace.
+  const acc = sku ? await prisma.produkAccurate.findFirst({ where: { aktif: true, OR: [{ upc: { equals: sku, mode: "insensitive" } }, { no: { equals: sku, mode: "insensitive" } }] }, select: { stok: true, syncedAt: true } }) : null;
 
   const from = sp.from && ISO.test(sp.from) ? new Date(`${sp.from}T00:00:00+07:00`) : undefined;
   const to = sp.to && ISO.test(sp.to) ? new Date(`${sp.to}T23:59:59+07:00`) : undefined;
@@ -94,6 +96,15 @@ export default async function KartuStokPage({ searchParams }: { searchParams: Pr
             ))}
             {!pas.stocks.length && <span className="text-14 text-muted-foreground">Stok total {pas.stock}</span>}
           </div>
+          {acc && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-14">
+              <span className="text-12 text-muted-foreground">Stok Accurate ({wib(acc.syncedAt)})</span>
+              {Object.entries(acc.stok as Record<string, number>).map(([g, n]) => (
+                <div key={g} className="rounded-md border border-dashed px-3 py-2"><span className="text-muted-foreground">{g}</span> <b className="tabular-nums">{n}</b></div>
+              ))}
+              {!Object.keys(acc.stok as Record<string, number>).length && <span className="text-muted-foreground">0</span>}
+            </div>
+          )}
         </section>
       )}
 
