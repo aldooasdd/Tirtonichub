@@ -53,16 +53,16 @@ export async function barangAccurate(skus?: string[]) {
   const [rows, toko] = await Promise.all([
     prisma.produkAccurate.findMany({
       where: { aktif: true, id: { notIn: await idDihapus() }, ...(skus ? { OR: skus.flatMap((v) => [{ upc: same(v) }, { upc: null, no: same(v) }]) } : {}) },
-      select: { no: true, upc: true, name: true, harga: true, fotoKey: true, stok: true },
+      select: { id: true, no: true, upc: true, name: true, harga: true, fotoKey: true, stok: true },
     }),
     hargaToko().catch(() => null),
   ]);
-  const m = new Map<string, PosProduct & { img: string | null; stok: Record<string, number> }>();
+  const m = new Map<string, PosProduct & { img: string | null; stok: Record<string, number>; accId: number }>();
   for (const r of rows) {
     const sku = (r.upc ?? r.no).trim();
     if (!sku || m.has(sku.toLowerCase())) continue;
     const stok = (r.stok ?? {}) as Record<string, number>;
-    m.set(sku.toLowerCase(), { sku, name: r.name, price: toko?.harga[sku.toLowerCase()] || r.harga || 0, stock: Object.values(stok).reduce((n, x) => n + x, 0), sumber: "ACCURATE", img: r.fotoKey ? `/api/file?key=${encodeURIComponent(r.fotoKey)}` : null, stok });
+    m.set(sku.toLowerCase(), { sku, name: r.name, price: toko?.harga[sku.toLowerCase()] || r.harga || 0, stock: Object.values(stok).reduce((n, x) => n + x, 0), sumber: "ACCURATE", img: r.fotoKey ? `/api/file?key=${encodeURIComponent(r.fotoKey)}` : null, stok, accId: r.id });
   }
   return m;
 }
@@ -181,7 +181,8 @@ export async function katalogAccurate(branchId: string): Promise<PosCatalog> {
   ]);
   const toko = branches.map((b) => ({ id: b.id, label: b.name.split(/\s+/).pop() ?? b.name }));
   const list: PosCatalogItem[] = [];
-  for (const [key, a] of acc) {
+  // Produk terbaru paling atas: id item Accurate makin besar = makin baru dibuat. Jasa di akhir.
+  for (const [key, a] of [...acc].sort((x, y) => y[1].accId - x[1].accId)) {
     if (jasaDari(key)) continue;
     const h = hub?.get(key);
     const stocks = toko
@@ -190,6 +191,5 @@ export async function katalogAccurate(branchId: string): Promise<PosCatalog> {
     list.push({ sku: a.sku, name: a.name, price: a.price, sumber: "ACCURATE", key, stock: stocks.find((x) => x.mine)?.stock ?? 0, variant: null, img: a.img, stocks });
   }
   for (const j of JASA) list.push({ ...j, key: j.sku.toLowerCase(), variant: null, img: null, stocks: [] });
-  list.sort((x, y) => x.name.localeCompare(y.name));
   return { items: list, branchStock: true };
 }

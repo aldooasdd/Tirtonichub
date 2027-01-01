@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Keyboard, LogOut, Menu, Minus, Plus, Printer, ScanBarcode, Trash2, UserRound, X } from "lucide-react";
-import { pickSource, type BranchStock } from "@/lib/pos-source";
+import { pickSource, stokKurang, type BranchStock } from "@/lib/pos-source";
 import { AKUN_METODE, DEBIT_KASIR, KREDIT_KASIR, TRANSFER_KASIR } from "@/lib/rekening";
 import { ACE_RP, MIN_POIN, poinMaks, ALASAN_DISKON, IG_STRUK, SLOGAN_STRUK, WA_ADMIN, DISKON_BEBAS, DISKON_PILIHAN, KATEGORI, SARAN, alamatPendek, bagiSplit, linkRiwayat, fmtQty, hitung, kategori, langkahQty, nilaiBaris, type Promo } from "@/lib/pos-rules";
 import { keBase64, strukEscpos } from "@/lib/struk-escpos";
@@ -30,7 +30,7 @@ type StrukData = { label?: string; notaNo: string; soldAt: string; cashier: stri
 // EPC stiker UHF = hex 24–32 huruf; barcode lebih pendek.
 const isTag = (v: string) => /^[0-9A-F]{24,32}$/i.test(v);
 // Sumber stok dihitung ulang tiap qty berubah, kecuali kasir sudah memilih sendiri.
-const withSource = (l: Line): Line => (l.manual ? l : { ...l, ...pickSource(l.stocks, l.qty) });
+const withSource = (l: Line): Line => (l.manual ? l : { ...l, ...pickSource(l.stocks) });
 type Flash = { ok: boolean; title: string; sub: string } | null;
 
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
@@ -345,7 +345,7 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
     }
   }
 
-  const needPick = cart.some((l) => l.tie);
+  const needPick = cart.some((l) => l.tie || stokKurang(l) !== null); // stok hanya dari cabang sendiri
   const ready = cart.length > 0 && phone.replace(/\D/g, "").length >= 10 && !needPick && disc?.status !== "MENUNGGU";
   function toPay() {
     if (!ready) return;
@@ -377,8 +377,6 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
   // Qty dikurangi / dihapus → stiker RFID terakhir ikut keluar dari daftar.
   const setQty = (sku: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.sku !== sku) : c.map((l) => (l.sku === sku ? withSource({ ...l, qty, epcs: l.epcs.slice(0, Math.ceil(qty)) }) : l))));
   const setNote = (sku: string, note: string) => setCart((c) => c.map((l) => (l.sku === sku ? { ...l, note } : l)));
-  const setFrom = (sku: string, from: string) => setCart((c) => c.map((l) => (l.sku === sku ? { ...l, from, tie: null, manual: true } : l)));
-  const labelOf = (l: Line, id: string | null) => l.stocks.find((x) => x.branchId === id)?.label ?? "";
   const cartInput = () => ({
     cashierId: user!.id,
     items: cart.map((l) => ({ sku: l.sku, qty: l.qty, fromBranchId: l.from, epcs: l.epcs, note: l.note?.trim() || undefined })),
@@ -645,11 +643,6 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
                     <p className="text-12 text-muted-foreground">
                       {rp(l.price)}
                       {l.epcs.length > 0 && <span className="ml-1.5">· RFID {l.epcs.length}</span>}
-                      {l.from && (
-                        <span className={`ml-1.5 rounded-full px-2 py-0.5 ${l.stocks.find((x) => x.branchId === l.from)?.mine ? "bg-muted" : "bg-warning/15 text-warning"}`}>
-                          Stok {labelOf(l, l.from)}
-                        </span>
-                      )}
                     </p>
                   </div>
                   <div className="flex items-center rounded-md border">
@@ -665,15 +658,10 @@ export function PosApp({ branch, users, versi }: { branch: { id: string; name: s
                     aria-label={`Keterangan ${l.name}`}
                     className="h-8 w-full rounded-md border bg-background px-2.5 text-14"
                   />
-                  {l.tie && (
-                    <div className="flex w-full flex-wrap items-center gap-2 rounded-md bg-warning/10 px-3 py-2 text-12">
-                      <span className="text-warning">Stok cabang sendiri kurang, stok cabang lain sama. Ambil dari:</span>
-                      {l.tie.map((id) => (
-                        <button key={id} onClick={() => setFrom(l.sku, id)} className="rounded-full border border-warning bg-background px-3 py-1 font-semibold">
-                          {labelOf(l, id)} ({l.stocks.find((x) => x.branchId === id)?.stock})
-                        </button>
-                      ))}
-                    </div>
+                  {stokKurang(l) !== null && (
+                    <p className="w-full rounded-md bg-destructive/10 px-3 py-2 text-12 text-destructive">
+                      Stok {branch.name.replace(/^Tirtonic\s+/i, "")} tinggal {stokKurang(l)} — tidak bisa ambil dari cabang lain. Kurangi jumlah / hapus, atau minta barang ke gudang.
+                    </p>
                   )}
                   {saran && (
                     <div className="flex w-full items-center justify-between gap-2 rounded-md bg-primary/5 px-3 py-1.5 text-12">

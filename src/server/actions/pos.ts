@@ -317,12 +317,10 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
     if (p.method === "QRIS" && !(await prisma.posQris.updateMany({ where: { id: p.ref!, notaNo: null }, data: { notaNo } })).count)
       return gagal("QRIS ini sudah dipakai nota lain.");
 
-  const branchNames = new Map((await prisma.branch.findMany({ select: { id: true, name: true } })).map((b) => [b.id, b.name]));
   const items = k.lines.map((i) => {
-    const from = i.fromBranchId && branchNames.get(i.fromBranchId);
     const epcs = (i.epcs ?? []).map((e) => String(e).trim().toUpperCase()).filter(Boolean).slice(0, 200);
     const ket = i.note?.trim().slice(0, 200) || null; // keterangan per barang dari kasir
-    return { name: `${i.name.trim()} (${i.sku})`.slice(0, 200), sku: i.sku, qty: i.qty, price: i.price, total: nilaiBaris(i.price, i.qty), note: [ket, from ? `Stok dari ${from}` : ""].filter(Boolean).join(" · ") || null, ...(ket ? { ket } : {}), ...(epcs.length ? { epcs } : {}) };
+    return { name: `${i.name.trim()} (${i.sku})`.slice(0, 200), sku: i.sku, qty: i.qty, price: i.price, total: nilaiBaris(i.price, i.qty), note: ket, ...(ket ? { ket } : {}), ...(epcs.length ? { epcs } : {}) };
   });
   const potong = k.promo + k.diskon + k.poinRp;
   const discountNote = [
@@ -366,8 +364,8 @@ export async function posSave(input: PosSaleInput): Promise<PosSaleResult> {
   const role = cashier.roles[0]?.role.code;
   // Potong stok gudang marketplace di belakang (kasir tak menunggu API Tokopedia/Shopee).
   const stockLines = k.lines
-    .filter((i) => i.fromBranchId && branchNames.has(i.fromBranchId))
-    .map((i) => ({ sku: i.sku, qty: i.qty, fromBranchId: i.fromBranchId! }));
+    .filter((i) => i.fromBranchId) // stok hanya dari cabang kasir sendiri (klien tak bisa pilih cabang lain)
+    .map((i) => ({ sku: i.sku, qty: i.qty, fromBranchId: branch.id }));
   if (stockLines.length) void deductPosStock(stockLines, { notaNo, userId: cashier.id, role }).catch(() => {});
   // Stiker RFID barang yang terjual dilepas, supaya tidak terhitung stok lagi (ditulis lagi saat retur disetujui).
   let tagLepas = 0;
