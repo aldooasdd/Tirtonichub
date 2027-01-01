@@ -15,15 +15,19 @@ type Item = { name: string; qty: number; price: number; total: number; note: str
 
 export const hariIniWIB = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 
-/** Nota disetujui 1 hari WIB + tanda dicek Finance. tgl = "YYYY-MM-DD" (WIB), default hari ini. */
-export async function rekapNotas(tglRaw?: string): Promise<{ tgl: string; notas: NotaRow[] }> {
+/** Nota disetujui 1 hari WIB + tanda dicek Finance. tgl = "YYYY-MM-DD" (WIB), default hari ini.
+ *  nota (≥ 3 huruf) = cari no nota di semua tanggal (maks 50). */
+export async function rekapNotas(tglRaw?: string, notaRaw?: string): Promise<{ tgl: string; nota: string; notas: NotaRow[] }> {
+  const nota = (notaRaw ?? "").trim().slice(0, 40);
+  const cariNota = nota.length >= 3;
   const tgl = /^\d{4}-\d{2}-\d{2}$/.test(tglRaw ?? "") ? tglRaw! : hariIniWIB();
   const mulai = new Date(`${tgl}T00:00:00+07:00`);
   const sampai = new Date(mulai.getTime() + 86_400_000);
   const [reports, dicekMap] = await Promise.all([
     prisma.salesReport.findMany({
-      where: { approvedAt: { not: null }, soldAt: { gte: mulai, lt: sampai } },
+      where: { approvedAt: { not: null }, ...(cariNota ? { notaNo: { contains: nota, mode: "insensitive" as const } } : { soldAt: { gte: mulai, lt: sampai } }) },
       orderBy: { soldAt: "desc" },
+      ...(cariNota ? { take: 50 } : {}),
     }),
     bacaDicek(),
   ]);
@@ -78,5 +82,5 @@ export async function rekapNotas(tglRaw?: string): Promise<{ tgl: string; notas:
       },
     };
   });
-  return { tgl, notas };
+  return { tgl, nota: cariNota ? nota : "", notas };
 }
