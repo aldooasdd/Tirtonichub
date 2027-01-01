@@ -898,3 +898,30 @@ export async function posPermintaanCabang(): Promise<MintaPos[]> {
   const rows = await prisma.permintaanBarang.findMany({ where: { branchId: branch.id }, orderBy: { createdAt: "desc" }, take: 20 });
   return rows.map((r) => ({ id: r.id, nama: r.nama, qty: r.qty, alasan: r.alasan, pembeli: r.pembeli, status: r.status, createdAt: r.createdAt.toISOString() }));
 }
+
+/** After sales (retur/cancel) yang barangnya dikirim balik ke cabang ini (atau belum ada cabang penyiap). */
+export async function posAfterSales() {
+  const branch = await requireBranch();
+  const rows = await prisma.afterSales.findMany({
+    where: { status: "DIAJUKAN", jenis: { in: ["RETUR", "CANCEL"] }, OR: [{ branchId: branch.id }, { branchId: null }] },
+    orderBy: { diajukanAt: "asc" },
+    take: 50,
+    select: { id: true, jenis: true, notaNo: true, nama: true, alasan: true, diajukanAt: true },
+  });
+  return rows.map((r) => ({ ...r, diajukanAt: r.diajukanAt?.toISOString() ?? "" }));
+}
+
+/** Sales terima barang after sales → Stock Room dikabari untuk cek, customer dikabari barang sedang dicek. */
+export async function posAfterSalesTerima(cashierId: string, id: string): Promise<Res> {
+  const branch = await requireBranch();
+  const u = await pengguna(branch.id, cashierId);
+  if (!u) return { ok: false, message: "Pengguna kasir tidak valid." };
+  const r = await prisma.afterSales.findUnique({ where: { id } });
+  if (!r || r.status !== "DIAJUKAN" || (r.branchId && r.branchId !== branch.id)) return { ok: false, message: "Pengajuan tidak ada / sudah diterima." };
+  const x = await prisma.afterSales.update({ where: { id }, data: { status: "DITERIMA", branchId: branch.id, diterimaAt: new Date(), diterimaBy: u.id } });
+  const { kabarDiterima } = await import("@/server/after-sales");
+  await kabarDiterima(x, branch.name.replace(/^Tirtonic\s+/i, ""));
+  const { ip } = await clientMeta();
+  await logActivity({ userId: u.id, activeRole: "SALES", ip }, { action: "pos_after_sales_terima", entity: "AfterSales", entityId: id, after: { notaNo: r.notaNo } });
+  return { ok: true, message: `Barang ${r.notaNo} diterima. Stock Room & customer sudah dikabari.` };
+}

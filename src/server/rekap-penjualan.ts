@@ -2,6 +2,7 @@
 import { prisma } from "@/server/db";
 import type { NotaRow } from "@/components/sales/penjualan-table";
 import { bacaDicek } from "@/server/actions/sales";
+import { catatanFinance } from "@/server/after-sales";
 
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -37,6 +38,7 @@ export async function rekapNotas(tglRaw?: string): Promise<{ tgl: string; notas:
     const when = d.at ? new Date(d.at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
     return [who, when].filter(Boolean).join(" · ") || "Sudah dicek";
   };
+  const afterSales = await catatanFinance(reports.map((r) => r.notaNo).filter((n): n is string => !!n));
   // ponytail: "cash" ditandai bila ada metode bayar mengandung tunai/cash.
   const notas: NotaRow[] = reports.map((r) => {
     const items = (Array.isArray(r.items) ? r.items : []) as Item[];
@@ -57,6 +59,7 @@ export async function rekapNotas(tglRaw?: string): Promise<{ tgl: string; notas:
       metode: [...new Set(pays.map((p) => p.method?.trim()).filter(Boolean))].join(", "),
       dicek: dicek.has(r.id),
       dicekInfo: infoDicek(r.id),
+      afterSales: (r.notaNo && afterSales.get(r.notaNo)) || undefined,
       items: items.map((it) => {
         const jual = it.total ?? it.price * (it.qty || 1);
         return { name: it.name || "-", qty: it.qty || 1, jual, cash: isCash ? jual : 0 };

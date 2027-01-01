@@ -671,6 +671,11 @@ export type CctvMenit = $Result.DefaultSelection<Prisma.$CctvMenitPayload>
  * CCTV: kejadian "pegang HP ≥ 5 menit" (opsional duduk) per orang terlacak, + 3 screenshot. Dicek manual Benar/Bukan.
  */
 export type CctvKejadian = $Result.DefaultSelection<Prisma.$CctvKejadianPayload>
+/**
+ * Model AfterSales
+ * 
+ */
+export type AfterSales = $Result.DefaultSelection<Prisma.$AfterSalesPayload>
 
 /**
  * Enums
@@ -2206,6 +2211,16 @@ export class PrismaClient<
     * ```
     */
   get cctvKejadian(): Prisma.CctvKejadianDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.afterSales`: Exposes CRUD operations for the **AfterSales** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AfterSales
+    * const afterSales = await prisma.afterSales.findMany()
+    * ```
+    */
+  get afterSales(): Prisma.AfterSalesDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2775,7 +2790,8 @@ export namespace Prisma {
     PackingReport: 'PackingReport',
     ProdukAccurate: 'ProdukAccurate',
     CctvMenit: 'CctvMenit',
-    CctvKejadian: 'CctvKejadian'
+    CctvKejadian: 'CctvKejadian',
+    AfterSales: 'AfterSales'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2794,7 +2810,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "permintaanBarang" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate" | "cctvMenit" | "cctvKejadian"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "permintaanBarang" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate" | "cctvMenit" | "cctvKejadian" | "afterSales"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -12344,6 +12360,80 @@ export namespace Prisma {
           }
         }
       }
+      AfterSales: {
+        payload: Prisma.$AfterSalesPayload<ExtArgs>
+        fields: Prisma.AfterSalesFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AfterSalesFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AfterSalesFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>
+          }
+          findFirst: {
+            args: Prisma.AfterSalesFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AfterSalesFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>
+          }
+          findMany: {
+            args: Prisma.AfterSalesFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>[]
+          }
+          create: {
+            args: Prisma.AfterSalesCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>
+          }
+          createMany: {
+            args: Prisma.AfterSalesCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AfterSalesCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>[]
+          }
+          delete: {
+            args: Prisma.AfterSalesDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>
+          }
+          update: {
+            args: Prisma.AfterSalesUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>
+          }
+          deleteMany: {
+            args: Prisma.AfterSalesDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AfterSalesUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AfterSalesUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>[]
+          }
+          upsert: {
+            args: Prisma.AfterSalesUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AfterSalesPayload>
+          }
+          aggregate: {
+            args: Prisma.AfterSalesAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAfterSales>
+          }
+          groupBy: {
+            args: Prisma.AfterSalesGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AfterSalesGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AfterSalesCountArgs<ExtArgs>
+            result: $Utils.Optional<AfterSalesCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -12569,6 +12659,7 @@ export namespace Prisma {
     produkAccurate?: ProdukAccurateOmit
     cctvMenit?: CctvMenitOmit
     cctvKejadian?: CctvKejadianOmit
+    afterSales?: AfterSalesOmit
   }
 
   /* Types for Logging */
@@ -155847,6 +155938,1308 @@ export namespace Prisma {
 
 
   /**
+   * Model AfterSales
+   */
+
+  export type AggregateAfterSales = {
+    _count: AfterSalesCountAggregateOutputType | null
+    _avg: AfterSalesAvgAggregateOutputType | null
+    _sum: AfterSalesSumAggregateOutputType | null
+    _min: AfterSalesMinAggregateOutputType | null
+    _max: AfterSalesMaxAggregateOutputType | null
+  }
+
+  export type AfterSalesAvgAggregateOutputType = {
+    total: number | null
+    nilai: number | null
+  }
+
+  export type AfterSalesSumAggregateOutputType = {
+    total: number | null
+    nilai: number | null
+  }
+
+  export type AfterSalesMinAggregateOutputType = {
+    id: string | null
+    tok: string | null
+    jenis: string | null
+    status: string | null
+    notaNo: string | null
+    platform: string | null
+    branchId: string | null
+    nama: string | null
+    phone: string | null
+    total: number | null
+    alasan: string | null
+    rekening: string | null
+    notaKey: string | null
+    videoKey: string | null
+    catatan: string | null
+    nilai: number | null
+    dibuatBy: string | null
+    diajukanAt: Date | null
+    diterimaAt: Date | null
+    diterimaBy: string | null
+    dicekAt: Date | null
+    dicekBy: string | null
+    selesaiAt: Date | null
+    selesaiBy: string | null
+    createdAt: Date | null
+  }
+
+  export type AfterSalesMaxAggregateOutputType = {
+    id: string | null
+    tok: string | null
+    jenis: string | null
+    status: string | null
+    notaNo: string | null
+    platform: string | null
+    branchId: string | null
+    nama: string | null
+    phone: string | null
+    total: number | null
+    alasan: string | null
+    rekening: string | null
+    notaKey: string | null
+    videoKey: string | null
+    catatan: string | null
+    nilai: number | null
+    dibuatBy: string | null
+    diajukanAt: Date | null
+    diterimaAt: Date | null
+    diterimaBy: string | null
+    dicekAt: Date | null
+    dicekBy: string | null
+    selesaiAt: Date | null
+    selesaiBy: string | null
+    createdAt: Date | null
+  }
+
+  export type AfterSalesCountAggregateOutputType = {
+    id: number
+    tok: number
+    jenis: number
+    status: number
+    notaNo: number
+    platform: number
+    branchId: number
+    nama: number
+    phone: number
+    total: number
+    alasan: number
+    rekening: number
+    fotoKeys: number
+    notaKey: number
+    videoKey: number
+    catatan: number
+    nilai: number
+    dibuatBy: number
+    diajukanAt: number
+    diterimaAt: number
+    diterimaBy: number
+    dicekAt: number
+    dicekBy: number
+    selesaiAt: number
+    selesaiBy: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AfterSalesAvgAggregateInputType = {
+    total?: true
+    nilai?: true
+  }
+
+  export type AfterSalesSumAggregateInputType = {
+    total?: true
+    nilai?: true
+  }
+
+  export type AfterSalesMinAggregateInputType = {
+    id?: true
+    tok?: true
+    jenis?: true
+    status?: true
+    notaNo?: true
+    platform?: true
+    branchId?: true
+    nama?: true
+    phone?: true
+    total?: true
+    alasan?: true
+    rekening?: true
+    notaKey?: true
+    videoKey?: true
+    catatan?: true
+    nilai?: true
+    dibuatBy?: true
+    diajukanAt?: true
+    diterimaAt?: true
+    diterimaBy?: true
+    dicekAt?: true
+    dicekBy?: true
+    selesaiAt?: true
+    selesaiBy?: true
+    createdAt?: true
+  }
+
+  export type AfterSalesMaxAggregateInputType = {
+    id?: true
+    tok?: true
+    jenis?: true
+    status?: true
+    notaNo?: true
+    platform?: true
+    branchId?: true
+    nama?: true
+    phone?: true
+    total?: true
+    alasan?: true
+    rekening?: true
+    notaKey?: true
+    videoKey?: true
+    catatan?: true
+    nilai?: true
+    dibuatBy?: true
+    diajukanAt?: true
+    diterimaAt?: true
+    diterimaBy?: true
+    dicekAt?: true
+    dicekBy?: true
+    selesaiAt?: true
+    selesaiBy?: true
+    createdAt?: true
+  }
+
+  export type AfterSalesCountAggregateInputType = {
+    id?: true
+    tok?: true
+    jenis?: true
+    status?: true
+    notaNo?: true
+    platform?: true
+    branchId?: true
+    nama?: true
+    phone?: true
+    total?: true
+    alasan?: true
+    rekening?: true
+    fotoKeys?: true
+    notaKey?: true
+    videoKey?: true
+    catatan?: true
+    nilai?: true
+    dibuatBy?: true
+    diajukanAt?: true
+    diterimaAt?: true
+    diterimaBy?: true
+    dicekAt?: true
+    dicekBy?: true
+    selesaiAt?: true
+    selesaiBy?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AfterSalesAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfterSales to aggregate.
+     */
+    where?: AfterSalesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfterSales to fetch.
+     */
+    orderBy?: AfterSalesOrderByWithRelationInput | AfterSalesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AfterSalesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfterSales from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfterSales.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AfterSales
+    **/
+    _count?: true | AfterSalesCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AfterSalesAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AfterSalesSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AfterSalesMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AfterSalesMaxAggregateInputType
+  }
+
+  export type GetAfterSalesAggregateType<T extends AfterSalesAggregateArgs> = {
+        [P in keyof T & keyof AggregateAfterSales]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAfterSales[P]>
+      : GetScalarType<T[P], AggregateAfterSales[P]>
+  }
+
+
+
+
+  export type AfterSalesGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AfterSalesWhereInput
+    orderBy?: AfterSalesOrderByWithAggregationInput | AfterSalesOrderByWithAggregationInput[]
+    by: AfterSalesScalarFieldEnum[] | AfterSalesScalarFieldEnum
+    having?: AfterSalesScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AfterSalesCountAggregateInputType | true
+    _avg?: AfterSalesAvgAggregateInputType
+    _sum?: AfterSalesSumAggregateInputType
+    _min?: AfterSalesMinAggregateInputType
+    _max?: AfterSalesMaxAggregateInputType
+  }
+
+  export type AfterSalesGroupByOutputType = {
+    id: string
+    tok: string
+    jenis: string
+    status: string
+    notaNo: string
+    platform: string | null
+    branchId: string | null
+    nama: string | null
+    phone: string | null
+    total: number
+    alasan: string | null
+    rekening: string | null
+    fotoKeys: string[]
+    notaKey: string | null
+    videoKey: string | null
+    catatan: string | null
+    nilai: number | null
+    dibuatBy: string
+    diajukanAt: Date | null
+    diterimaAt: Date | null
+    diterimaBy: string | null
+    dicekAt: Date | null
+    dicekBy: string | null
+    selesaiAt: Date | null
+    selesaiBy: string | null
+    createdAt: Date
+    _count: AfterSalesCountAggregateOutputType | null
+    _avg: AfterSalesAvgAggregateOutputType | null
+    _sum: AfterSalesSumAggregateOutputType | null
+    _min: AfterSalesMinAggregateOutputType | null
+    _max: AfterSalesMaxAggregateOutputType | null
+  }
+
+  type GetAfterSalesGroupByPayload<T extends AfterSalesGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AfterSalesGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AfterSalesGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AfterSalesGroupByOutputType[P]>
+            : GetScalarType<T[P], AfterSalesGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AfterSalesSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tok?: boolean
+    jenis?: boolean
+    status?: boolean
+    notaNo?: boolean
+    platform?: boolean
+    branchId?: boolean
+    nama?: boolean
+    phone?: boolean
+    total?: boolean
+    alasan?: boolean
+    rekening?: boolean
+    fotoKeys?: boolean
+    notaKey?: boolean
+    videoKey?: boolean
+    catatan?: boolean
+    nilai?: boolean
+    dibuatBy?: boolean
+    diajukanAt?: boolean
+    diterimaAt?: boolean
+    diterimaBy?: boolean
+    dicekAt?: boolean
+    dicekBy?: boolean
+    selesaiAt?: boolean
+    selesaiBy?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["afterSales"]>
+
+  export type AfterSalesSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tok?: boolean
+    jenis?: boolean
+    status?: boolean
+    notaNo?: boolean
+    platform?: boolean
+    branchId?: boolean
+    nama?: boolean
+    phone?: boolean
+    total?: boolean
+    alasan?: boolean
+    rekening?: boolean
+    fotoKeys?: boolean
+    notaKey?: boolean
+    videoKey?: boolean
+    catatan?: boolean
+    nilai?: boolean
+    dibuatBy?: boolean
+    diajukanAt?: boolean
+    diterimaAt?: boolean
+    diterimaBy?: boolean
+    dicekAt?: boolean
+    dicekBy?: boolean
+    selesaiAt?: boolean
+    selesaiBy?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["afterSales"]>
+
+  export type AfterSalesSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tok?: boolean
+    jenis?: boolean
+    status?: boolean
+    notaNo?: boolean
+    platform?: boolean
+    branchId?: boolean
+    nama?: boolean
+    phone?: boolean
+    total?: boolean
+    alasan?: boolean
+    rekening?: boolean
+    fotoKeys?: boolean
+    notaKey?: boolean
+    videoKey?: boolean
+    catatan?: boolean
+    nilai?: boolean
+    dibuatBy?: boolean
+    diajukanAt?: boolean
+    diterimaAt?: boolean
+    diterimaBy?: boolean
+    dicekAt?: boolean
+    dicekBy?: boolean
+    selesaiAt?: boolean
+    selesaiBy?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["afterSales"]>
+
+  export type AfterSalesSelectScalar = {
+    id?: boolean
+    tok?: boolean
+    jenis?: boolean
+    status?: boolean
+    notaNo?: boolean
+    platform?: boolean
+    branchId?: boolean
+    nama?: boolean
+    phone?: boolean
+    total?: boolean
+    alasan?: boolean
+    rekening?: boolean
+    fotoKeys?: boolean
+    notaKey?: boolean
+    videoKey?: boolean
+    catatan?: boolean
+    nilai?: boolean
+    dibuatBy?: boolean
+    diajukanAt?: boolean
+    diterimaAt?: boolean
+    diterimaBy?: boolean
+    dicekAt?: boolean
+    dicekBy?: boolean
+    selesaiAt?: boolean
+    selesaiBy?: boolean
+    createdAt?: boolean
+  }
+
+  export type AfterSalesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tok" | "jenis" | "status" | "notaNo" | "platform" | "branchId" | "nama" | "phone" | "total" | "alasan" | "rekening" | "fotoKeys" | "notaKey" | "videoKey" | "catatan" | "nilai" | "dibuatBy" | "diajukanAt" | "diterimaAt" | "diterimaBy" | "dicekAt" | "dicekBy" | "selesaiAt" | "selesaiBy" | "createdAt", ExtArgs["result"]["afterSales"]>
+
+  export type $AfterSalesPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AfterSales"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      tok: string
+      jenis: string
+      status: string
+      notaNo: string
+      platform: string | null
+      branchId: string | null
+      nama: string | null
+      phone: string | null
+      total: number
+      alasan: string | null
+      rekening: string | null
+      fotoKeys: string[]
+      notaKey: string | null
+      videoKey: string | null
+      catatan: string | null
+      nilai: number | null
+      dibuatBy: string
+      diajukanAt: Date | null
+      diterimaAt: Date | null
+      diterimaBy: string | null
+      dicekAt: Date | null
+      dicekBy: string | null
+      selesaiAt: Date | null
+      selesaiBy: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["afterSales"]>
+    composites: {}
+  }
+
+  type AfterSalesGetPayload<S extends boolean | null | undefined | AfterSalesDefaultArgs> = $Result.GetResult<Prisma.$AfterSalesPayload, S>
+
+  type AfterSalesCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AfterSalesFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AfterSalesCountAggregateInputType | true
+    }
+
+  export interface AfterSalesDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AfterSales'], meta: { name: 'AfterSales' } }
+    /**
+     * Find zero or one AfterSales that matches the filter.
+     * @param {AfterSalesFindUniqueArgs} args - Arguments to find a AfterSales
+     * @example
+     * // Get one AfterSales
+     * const afterSales = await prisma.afterSales.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AfterSalesFindUniqueArgs>(args: SelectSubset<T, AfterSalesFindUniqueArgs<ExtArgs>>): Prisma__AfterSalesClient<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AfterSales that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AfterSalesFindUniqueOrThrowArgs} args - Arguments to find a AfterSales
+     * @example
+     * // Get one AfterSales
+     * const afterSales = await prisma.afterSales.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AfterSalesFindUniqueOrThrowArgs>(args: SelectSubset<T, AfterSalesFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AfterSalesClient<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfterSales that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfterSalesFindFirstArgs} args - Arguments to find a AfterSales
+     * @example
+     * // Get one AfterSales
+     * const afterSales = await prisma.afterSales.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AfterSalesFindFirstArgs>(args?: SelectSubset<T, AfterSalesFindFirstArgs<ExtArgs>>): Prisma__AfterSalesClient<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AfterSales that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfterSalesFindFirstOrThrowArgs} args - Arguments to find a AfterSales
+     * @example
+     * // Get one AfterSales
+     * const afterSales = await prisma.afterSales.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AfterSalesFindFirstOrThrowArgs>(args?: SelectSubset<T, AfterSalesFindFirstOrThrowArgs<ExtArgs>>): Prisma__AfterSalesClient<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AfterSales that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfterSalesFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AfterSales
+     * const afterSales = await prisma.afterSales.findMany()
+     * 
+     * // Get first 10 AfterSales
+     * const afterSales = await prisma.afterSales.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const afterSalesWithIdOnly = await prisma.afterSales.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AfterSalesFindManyArgs>(args?: SelectSubset<T, AfterSalesFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AfterSales.
+     * @param {AfterSalesCreateArgs} args - Arguments to create a AfterSales.
+     * @example
+     * // Create one AfterSales
+     * const AfterSales = await prisma.afterSales.create({
+     *   data: {
+     *     // ... data to create a AfterSales
+     *   }
+     * })
+     * 
+     */
+    create<T extends AfterSalesCreateArgs>(args: SelectSubset<T, AfterSalesCreateArgs<ExtArgs>>): Prisma__AfterSalesClient<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AfterSales.
+     * @param {AfterSalesCreateManyArgs} args - Arguments to create many AfterSales.
+     * @example
+     * // Create many AfterSales
+     * const afterSales = await prisma.afterSales.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AfterSalesCreateManyArgs>(args?: SelectSubset<T, AfterSalesCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AfterSales and returns the data saved in the database.
+     * @param {AfterSalesCreateManyAndReturnArgs} args - Arguments to create many AfterSales.
+     * @example
+     * // Create many AfterSales
+     * const afterSales = await prisma.afterSales.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AfterSales and only return the `id`
+     * const afterSalesWithIdOnly = await prisma.afterSales.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AfterSalesCreateManyAndReturnArgs>(args?: SelectSubset<T, AfterSalesCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AfterSales.
+     * @param {AfterSalesDeleteArgs} args - Arguments to delete one AfterSales.
+     * @example
+     * // Delete one AfterSales
+     * const AfterSales = await prisma.afterSales.delete({
+     *   where: {
+     *     // ... filter to delete one AfterSales
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AfterSalesDeleteArgs>(args: SelectSubset<T, AfterSalesDeleteArgs<ExtArgs>>): Prisma__AfterSalesClient<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AfterSales.
+     * @param {AfterSalesUpdateArgs} args - Arguments to update one AfterSales.
+     * @example
+     * // Update one AfterSales
+     * const afterSales = await prisma.afterSales.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AfterSalesUpdateArgs>(args: SelectSubset<T, AfterSalesUpdateArgs<ExtArgs>>): Prisma__AfterSalesClient<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AfterSales.
+     * @param {AfterSalesDeleteManyArgs} args - Arguments to filter AfterSales to delete.
+     * @example
+     * // Delete a few AfterSales
+     * const { count } = await prisma.afterSales.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AfterSalesDeleteManyArgs>(args?: SelectSubset<T, AfterSalesDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfterSales.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfterSalesUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AfterSales
+     * const afterSales = await prisma.afterSales.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AfterSalesUpdateManyArgs>(args: SelectSubset<T, AfterSalesUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AfterSales and returns the data updated in the database.
+     * @param {AfterSalesUpdateManyAndReturnArgs} args - Arguments to update many AfterSales.
+     * @example
+     * // Update many AfterSales
+     * const afterSales = await prisma.afterSales.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AfterSales and only return the `id`
+     * const afterSalesWithIdOnly = await prisma.afterSales.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AfterSalesUpdateManyAndReturnArgs>(args: SelectSubset<T, AfterSalesUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AfterSales.
+     * @param {AfterSalesUpsertArgs} args - Arguments to update or create a AfterSales.
+     * @example
+     * // Update or create a AfterSales
+     * const afterSales = await prisma.afterSales.upsert({
+     *   create: {
+     *     // ... data to create a AfterSales
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AfterSales we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AfterSalesUpsertArgs>(args: SelectSubset<T, AfterSalesUpsertArgs<ExtArgs>>): Prisma__AfterSalesClient<$Result.GetResult<Prisma.$AfterSalesPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AfterSales.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfterSalesCountArgs} args - Arguments to filter AfterSales to count.
+     * @example
+     * // Count the number of AfterSales
+     * const count = await prisma.afterSales.count({
+     *   where: {
+     *     // ... the filter for the AfterSales we want to count
+     *   }
+     * })
+    **/
+    count<T extends AfterSalesCountArgs>(
+      args?: Subset<T, AfterSalesCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AfterSalesCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AfterSales.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfterSalesAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AfterSalesAggregateArgs>(args: Subset<T, AfterSalesAggregateArgs>): Prisma.PrismaPromise<GetAfterSalesAggregateType<T>>
+
+    /**
+     * Group by AfterSales.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AfterSalesGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AfterSalesGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AfterSalesGroupByArgs['orderBy'] }
+        : { orderBy?: AfterSalesGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AfterSalesGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAfterSalesGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AfterSales model
+   */
+  readonly fields: AfterSalesFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AfterSales.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AfterSalesClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AfterSales model
+   */
+  interface AfterSalesFieldRefs {
+    readonly id: FieldRef<"AfterSales", 'String'>
+    readonly tok: FieldRef<"AfterSales", 'String'>
+    readonly jenis: FieldRef<"AfterSales", 'String'>
+    readonly status: FieldRef<"AfterSales", 'String'>
+    readonly notaNo: FieldRef<"AfterSales", 'String'>
+    readonly platform: FieldRef<"AfterSales", 'String'>
+    readonly branchId: FieldRef<"AfterSales", 'String'>
+    readonly nama: FieldRef<"AfterSales", 'String'>
+    readonly phone: FieldRef<"AfterSales", 'String'>
+    readonly total: FieldRef<"AfterSales", 'Int'>
+    readonly alasan: FieldRef<"AfterSales", 'String'>
+    readonly rekening: FieldRef<"AfterSales", 'String'>
+    readonly fotoKeys: FieldRef<"AfterSales", 'String[]'>
+    readonly notaKey: FieldRef<"AfterSales", 'String'>
+    readonly videoKey: FieldRef<"AfterSales", 'String'>
+    readonly catatan: FieldRef<"AfterSales", 'String'>
+    readonly nilai: FieldRef<"AfterSales", 'Int'>
+    readonly dibuatBy: FieldRef<"AfterSales", 'String'>
+    readonly diajukanAt: FieldRef<"AfterSales", 'DateTime'>
+    readonly diterimaAt: FieldRef<"AfterSales", 'DateTime'>
+    readonly diterimaBy: FieldRef<"AfterSales", 'String'>
+    readonly dicekAt: FieldRef<"AfterSales", 'DateTime'>
+    readonly dicekBy: FieldRef<"AfterSales", 'String'>
+    readonly selesaiAt: FieldRef<"AfterSales", 'DateTime'>
+    readonly selesaiBy: FieldRef<"AfterSales", 'String'>
+    readonly createdAt: FieldRef<"AfterSales", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AfterSales findUnique
+   */
+  export type AfterSalesFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * Filter, which AfterSales to fetch.
+     */
+    where: AfterSalesWhereUniqueInput
+  }
+
+  /**
+   * AfterSales findUniqueOrThrow
+   */
+  export type AfterSalesFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * Filter, which AfterSales to fetch.
+     */
+    where: AfterSalesWhereUniqueInput
+  }
+
+  /**
+   * AfterSales findFirst
+   */
+  export type AfterSalesFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * Filter, which AfterSales to fetch.
+     */
+    where?: AfterSalesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfterSales to fetch.
+     */
+    orderBy?: AfterSalesOrderByWithRelationInput | AfterSalesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfterSales.
+     */
+    cursor?: AfterSalesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfterSales from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfterSales.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfterSales.
+     */
+    distinct?: AfterSalesScalarFieldEnum | AfterSalesScalarFieldEnum[]
+  }
+
+  /**
+   * AfterSales findFirstOrThrow
+   */
+  export type AfterSalesFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * Filter, which AfterSales to fetch.
+     */
+    where?: AfterSalesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfterSales to fetch.
+     */
+    orderBy?: AfterSalesOrderByWithRelationInput | AfterSalesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AfterSales.
+     */
+    cursor?: AfterSalesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfterSales from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfterSales.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AfterSales.
+     */
+    distinct?: AfterSalesScalarFieldEnum | AfterSalesScalarFieldEnum[]
+  }
+
+  /**
+   * AfterSales findMany
+   */
+  export type AfterSalesFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * Filter, which AfterSales to fetch.
+     */
+    where?: AfterSalesWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AfterSales to fetch.
+     */
+    orderBy?: AfterSalesOrderByWithRelationInput | AfterSalesOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AfterSales.
+     */
+    cursor?: AfterSalesWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AfterSales from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AfterSales.
+     */
+    skip?: number
+    distinct?: AfterSalesScalarFieldEnum | AfterSalesScalarFieldEnum[]
+  }
+
+  /**
+   * AfterSales create
+   */
+  export type AfterSalesCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AfterSales.
+     */
+    data: XOR<AfterSalesCreateInput, AfterSalesUncheckedCreateInput>
+  }
+
+  /**
+   * AfterSales createMany
+   */
+  export type AfterSalesCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AfterSales.
+     */
+    data: AfterSalesCreateManyInput | AfterSalesCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AfterSales createManyAndReturn
+   */
+  export type AfterSalesCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * The data used to create many AfterSales.
+     */
+    data: AfterSalesCreateManyInput | AfterSalesCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AfterSales update
+   */
+  export type AfterSalesUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AfterSales.
+     */
+    data: XOR<AfterSalesUpdateInput, AfterSalesUncheckedUpdateInput>
+    /**
+     * Choose, which AfterSales to update.
+     */
+    where: AfterSalesWhereUniqueInput
+  }
+
+  /**
+   * AfterSales updateMany
+   */
+  export type AfterSalesUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AfterSales.
+     */
+    data: XOR<AfterSalesUpdateManyMutationInput, AfterSalesUncheckedUpdateManyInput>
+    /**
+     * Filter which AfterSales to update
+     */
+    where?: AfterSalesWhereInput
+    /**
+     * Limit how many AfterSales to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfterSales updateManyAndReturn
+   */
+  export type AfterSalesUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * The data used to update AfterSales.
+     */
+    data: XOR<AfterSalesUpdateManyMutationInput, AfterSalesUncheckedUpdateManyInput>
+    /**
+     * Filter which AfterSales to update
+     */
+    where?: AfterSalesWhereInput
+    /**
+     * Limit how many AfterSales to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfterSales upsert
+   */
+  export type AfterSalesUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AfterSales to update in case it exists.
+     */
+    where: AfterSalesWhereUniqueInput
+    /**
+     * In case the AfterSales found by the `where` argument doesn't exist, create a new AfterSales with this data.
+     */
+    create: XOR<AfterSalesCreateInput, AfterSalesUncheckedCreateInput>
+    /**
+     * In case the AfterSales was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AfterSalesUpdateInput, AfterSalesUncheckedUpdateInput>
+  }
+
+  /**
+   * AfterSales delete
+   */
+  export type AfterSalesDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+    /**
+     * Filter which AfterSales to delete.
+     */
+    where: AfterSalesWhereUniqueInput
+  }
+
+  /**
+   * AfterSales deleteMany
+   */
+  export type AfterSalesDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AfterSales to delete
+     */
+    where?: AfterSalesWhereInput
+    /**
+     * Limit how many AfterSales to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AfterSales without action
+   */
+  export type AfterSalesDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AfterSales
+     */
+    select?: AfterSalesSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AfterSales
+     */
+    omit?: AfterSalesOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -157830,6 +159223,38 @@ export namespace Prisma {
   };
 
   export type CctvKejadianScalarFieldEnum = (typeof CctvKejadianScalarFieldEnum)[keyof typeof CctvKejadianScalarFieldEnum]
+
+
+  export const AfterSalesScalarFieldEnum: {
+    id: 'id',
+    tok: 'tok',
+    jenis: 'jenis',
+    status: 'status',
+    notaNo: 'notaNo',
+    platform: 'platform',
+    branchId: 'branchId',
+    nama: 'nama',
+    phone: 'phone',
+    total: 'total',
+    alasan: 'alasan',
+    rekening: 'rekening',
+    fotoKeys: 'fotoKeys',
+    notaKey: 'notaKey',
+    videoKey: 'videoKey',
+    catatan: 'catatan',
+    nilai: 'nilai',
+    dibuatBy: 'dibuatBy',
+    diajukanAt: 'diajukanAt',
+    diterimaAt: 'diterimaAt',
+    diterimaBy: 'diterimaBy',
+    dicekAt: 'dicekAt',
+    dicekBy: 'dicekBy',
+    selesaiAt: 'selesaiAt',
+    selesaiBy: 'selesaiBy',
+    createdAt: 'createdAt'
+  };
+
+  export type AfterSalesScalarFieldEnum = (typeof AfterSalesScalarFieldEnum)[keyof typeof AfterSalesScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -168012,6 +169437,165 @@ export namespace Prisma {
     status?: StringNullableWithAggregatesFilter<"CctvKejadian"> | string | null
     dicekOleh?: StringNullableWithAggregatesFilter<"CctvKejadian"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"CctvKejadian"> | Date | string
+  }
+
+  export type AfterSalesWhereInput = {
+    AND?: AfterSalesWhereInput | AfterSalesWhereInput[]
+    OR?: AfterSalesWhereInput[]
+    NOT?: AfterSalesWhereInput | AfterSalesWhereInput[]
+    id?: StringFilter<"AfterSales"> | string
+    tok?: StringFilter<"AfterSales"> | string
+    jenis?: StringFilter<"AfterSales"> | string
+    status?: StringFilter<"AfterSales"> | string
+    notaNo?: StringFilter<"AfterSales"> | string
+    platform?: StringNullableFilter<"AfterSales"> | string | null
+    branchId?: StringNullableFilter<"AfterSales"> | string | null
+    nama?: StringNullableFilter<"AfterSales"> | string | null
+    phone?: StringNullableFilter<"AfterSales"> | string | null
+    total?: IntFilter<"AfterSales"> | number
+    alasan?: StringNullableFilter<"AfterSales"> | string | null
+    rekening?: StringNullableFilter<"AfterSales"> | string | null
+    fotoKeys?: StringNullableListFilter<"AfterSales">
+    notaKey?: StringNullableFilter<"AfterSales"> | string | null
+    videoKey?: StringNullableFilter<"AfterSales"> | string | null
+    catatan?: StringNullableFilter<"AfterSales"> | string | null
+    nilai?: IntNullableFilter<"AfterSales"> | number | null
+    dibuatBy?: StringFilter<"AfterSales"> | string
+    diajukanAt?: DateTimeNullableFilter<"AfterSales"> | Date | string | null
+    diterimaAt?: DateTimeNullableFilter<"AfterSales"> | Date | string | null
+    diterimaBy?: StringNullableFilter<"AfterSales"> | string | null
+    dicekAt?: DateTimeNullableFilter<"AfterSales"> | Date | string | null
+    dicekBy?: StringNullableFilter<"AfterSales"> | string | null
+    selesaiAt?: DateTimeNullableFilter<"AfterSales"> | Date | string | null
+    selesaiBy?: StringNullableFilter<"AfterSales"> | string | null
+    createdAt?: DateTimeFilter<"AfterSales"> | Date | string
+  }
+
+  export type AfterSalesOrderByWithRelationInput = {
+    id?: SortOrder
+    tok?: SortOrder
+    jenis?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrder
+    platform?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
+    nama?: SortOrderInput | SortOrder
+    phone?: SortOrderInput | SortOrder
+    total?: SortOrder
+    alasan?: SortOrderInput | SortOrder
+    rekening?: SortOrderInput | SortOrder
+    fotoKeys?: SortOrder
+    notaKey?: SortOrderInput | SortOrder
+    videoKey?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    nilai?: SortOrderInput | SortOrder
+    dibuatBy?: SortOrder
+    diajukanAt?: SortOrderInput | SortOrder
+    diterimaAt?: SortOrderInput | SortOrder
+    diterimaBy?: SortOrderInput | SortOrder
+    dicekAt?: SortOrderInput | SortOrder
+    dicekBy?: SortOrderInput | SortOrder
+    selesaiAt?: SortOrderInput | SortOrder
+    selesaiBy?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfterSalesWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    tok?: string
+    AND?: AfterSalesWhereInput | AfterSalesWhereInput[]
+    OR?: AfterSalesWhereInput[]
+    NOT?: AfterSalesWhereInput | AfterSalesWhereInput[]
+    jenis?: StringFilter<"AfterSales"> | string
+    status?: StringFilter<"AfterSales"> | string
+    notaNo?: StringFilter<"AfterSales"> | string
+    platform?: StringNullableFilter<"AfterSales"> | string | null
+    branchId?: StringNullableFilter<"AfterSales"> | string | null
+    nama?: StringNullableFilter<"AfterSales"> | string | null
+    phone?: StringNullableFilter<"AfterSales"> | string | null
+    total?: IntFilter<"AfterSales"> | number
+    alasan?: StringNullableFilter<"AfterSales"> | string | null
+    rekening?: StringNullableFilter<"AfterSales"> | string | null
+    fotoKeys?: StringNullableListFilter<"AfterSales">
+    notaKey?: StringNullableFilter<"AfterSales"> | string | null
+    videoKey?: StringNullableFilter<"AfterSales"> | string | null
+    catatan?: StringNullableFilter<"AfterSales"> | string | null
+    nilai?: IntNullableFilter<"AfterSales"> | number | null
+    dibuatBy?: StringFilter<"AfterSales"> | string
+    diajukanAt?: DateTimeNullableFilter<"AfterSales"> | Date | string | null
+    diterimaAt?: DateTimeNullableFilter<"AfterSales"> | Date | string | null
+    diterimaBy?: StringNullableFilter<"AfterSales"> | string | null
+    dicekAt?: DateTimeNullableFilter<"AfterSales"> | Date | string | null
+    dicekBy?: StringNullableFilter<"AfterSales"> | string | null
+    selesaiAt?: DateTimeNullableFilter<"AfterSales"> | Date | string | null
+    selesaiBy?: StringNullableFilter<"AfterSales"> | string | null
+    createdAt?: DateTimeFilter<"AfterSales"> | Date | string
+  }, "id" | "tok">
+
+  export type AfterSalesOrderByWithAggregationInput = {
+    id?: SortOrder
+    tok?: SortOrder
+    jenis?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrder
+    platform?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
+    nama?: SortOrderInput | SortOrder
+    phone?: SortOrderInput | SortOrder
+    total?: SortOrder
+    alasan?: SortOrderInput | SortOrder
+    rekening?: SortOrderInput | SortOrder
+    fotoKeys?: SortOrder
+    notaKey?: SortOrderInput | SortOrder
+    videoKey?: SortOrderInput | SortOrder
+    catatan?: SortOrderInput | SortOrder
+    nilai?: SortOrderInput | SortOrder
+    dibuatBy?: SortOrder
+    diajukanAt?: SortOrderInput | SortOrder
+    diterimaAt?: SortOrderInput | SortOrder
+    diterimaBy?: SortOrderInput | SortOrder
+    dicekAt?: SortOrderInput | SortOrder
+    dicekBy?: SortOrderInput | SortOrder
+    selesaiAt?: SortOrderInput | SortOrder
+    selesaiBy?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AfterSalesCountOrderByAggregateInput
+    _avg?: AfterSalesAvgOrderByAggregateInput
+    _max?: AfterSalesMaxOrderByAggregateInput
+    _min?: AfterSalesMinOrderByAggregateInput
+    _sum?: AfterSalesSumOrderByAggregateInput
+  }
+
+  export type AfterSalesScalarWhereWithAggregatesInput = {
+    AND?: AfterSalesScalarWhereWithAggregatesInput | AfterSalesScalarWhereWithAggregatesInput[]
+    OR?: AfterSalesScalarWhereWithAggregatesInput[]
+    NOT?: AfterSalesScalarWhereWithAggregatesInput | AfterSalesScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AfterSales"> | string
+    tok?: StringWithAggregatesFilter<"AfterSales"> | string
+    jenis?: StringWithAggregatesFilter<"AfterSales"> | string
+    status?: StringWithAggregatesFilter<"AfterSales"> | string
+    notaNo?: StringWithAggregatesFilter<"AfterSales"> | string
+    platform?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    branchId?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    nama?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    phone?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    total?: IntWithAggregatesFilter<"AfterSales"> | number
+    alasan?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    rekening?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    fotoKeys?: StringNullableListFilter<"AfterSales">
+    notaKey?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    videoKey?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    catatan?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    nilai?: IntNullableWithAggregatesFilter<"AfterSales"> | number | null
+    dibuatBy?: StringWithAggregatesFilter<"AfterSales"> | string
+    diajukanAt?: DateTimeNullableWithAggregatesFilter<"AfterSales"> | Date | string | null
+    diterimaAt?: DateTimeNullableWithAggregatesFilter<"AfterSales"> | Date | string | null
+    diterimaBy?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    dicekAt?: DateTimeNullableWithAggregatesFilter<"AfterSales"> | Date | string | null
+    dicekBy?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    selesaiAt?: DateTimeNullableWithAggregatesFilter<"AfterSales"> | Date | string | null
+    selesaiBy?: StringNullableWithAggregatesFilter<"AfterSales"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AfterSales"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -179256,6 +180840,209 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AfterSalesCreateInput = {
+    id?: string
+    tok: string
+    jenis: string
+    status?: string
+    notaNo: string
+    platform?: string | null
+    branchId?: string | null
+    nama?: string | null
+    phone?: string | null
+    total?: number
+    alasan?: string | null
+    rekening?: string | null
+    fotoKeys?: AfterSalesCreatefotoKeysInput | string[]
+    notaKey?: string | null
+    videoKey?: string | null
+    catatan?: string | null
+    nilai?: number | null
+    dibuatBy: string
+    diajukanAt?: Date | string | null
+    diterimaAt?: Date | string | null
+    diterimaBy?: string | null
+    dicekAt?: Date | string | null
+    dicekBy?: string | null
+    selesaiAt?: Date | string | null
+    selesaiBy?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AfterSalesUncheckedCreateInput = {
+    id?: string
+    tok: string
+    jenis: string
+    status?: string
+    notaNo: string
+    platform?: string | null
+    branchId?: string | null
+    nama?: string | null
+    phone?: string | null
+    total?: number
+    alasan?: string | null
+    rekening?: string | null
+    fotoKeys?: AfterSalesCreatefotoKeysInput | string[]
+    notaKey?: string | null
+    videoKey?: string | null
+    catatan?: string | null
+    nilai?: number | null
+    dibuatBy: string
+    diajukanAt?: Date | string | null
+    diterimaAt?: Date | string | null
+    diterimaBy?: string | null
+    dicekAt?: Date | string | null
+    dicekBy?: string | null
+    selesaiAt?: Date | string | null
+    selesaiBy?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AfterSalesUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tok?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notaNo?: StringFieldUpdateOperationsInput | string
+    platform?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    total?: IntFieldUpdateOperationsInput | number
+    alasan?: NullableStringFieldUpdateOperationsInput | string | null
+    rekening?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKeys?: AfterSalesUpdatefotoKeysInput | string[]
+    notaKey?: NullableStringFieldUpdateOperationsInput | string | null
+    videoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    nilai?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuatBy?: StringFieldUpdateOperationsInput | string
+    diajukanAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dicekAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dicekBy?: NullableStringFieldUpdateOperationsInput | string | null
+    selesaiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selesaiBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfterSalesUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tok?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notaNo?: StringFieldUpdateOperationsInput | string
+    platform?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    total?: IntFieldUpdateOperationsInput | number
+    alasan?: NullableStringFieldUpdateOperationsInput | string | null
+    rekening?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKeys?: AfterSalesUpdatefotoKeysInput | string[]
+    notaKey?: NullableStringFieldUpdateOperationsInput | string | null
+    videoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    nilai?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuatBy?: StringFieldUpdateOperationsInput | string
+    diajukanAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dicekAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dicekBy?: NullableStringFieldUpdateOperationsInput | string | null
+    selesaiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selesaiBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfterSalesCreateManyInput = {
+    id?: string
+    tok: string
+    jenis: string
+    status?: string
+    notaNo: string
+    platform?: string | null
+    branchId?: string | null
+    nama?: string | null
+    phone?: string | null
+    total?: number
+    alasan?: string | null
+    rekening?: string | null
+    fotoKeys?: AfterSalesCreatefotoKeysInput | string[]
+    notaKey?: string | null
+    videoKey?: string | null
+    catatan?: string | null
+    nilai?: number | null
+    dibuatBy: string
+    diajukanAt?: Date | string | null
+    diterimaAt?: Date | string | null
+    diterimaBy?: string | null
+    dicekAt?: Date | string | null
+    dicekBy?: string | null
+    selesaiAt?: Date | string | null
+    selesaiBy?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AfterSalesUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tok?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notaNo?: StringFieldUpdateOperationsInput | string
+    platform?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    total?: IntFieldUpdateOperationsInput | number
+    alasan?: NullableStringFieldUpdateOperationsInput | string | null
+    rekening?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKeys?: AfterSalesUpdatefotoKeysInput | string[]
+    notaKey?: NullableStringFieldUpdateOperationsInput | string | null
+    videoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    nilai?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuatBy?: StringFieldUpdateOperationsInput | string
+    diajukanAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dicekAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dicekBy?: NullableStringFieldUpdateOperationsInput | string | null
+    selesaiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selesaiBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AfterSalesUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tok?: StringFieldUpdateOperationsInput | string
+    jenis?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notaNo?: StringFieldUpdateOperationsInput | string
+    platform?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    nama?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    total?: IntFieldUpdateOperationsInput | number
+    alasan?: NullableStringFieldUpdateOperationsInput | string | null
+    rekening?: NullableStringFieldUpdateOperationsInput | string | null
+    fotoKeys?: AfterSalesUpdatefotoKeysInput | string[]
+    notaKey?: NullableStringFieldUpdateOperationsInput | string | null
+    videoKey?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    nilai?: NullableIntFieldUpdateOperationsInput | number | null
+    dibuatBy?: StringFieldUpdateOperationsInput | string
+    diajukanAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    diterimaBy?: NullableStringFieldUpdateOperationsInput | string | null
+    dicekAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dicekBy?: NullableStringFieldUpdateOperationsInput | string | null
+    selesaiAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selesaiBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -185709,6 +187496,101 @@ export namespace Prisma {
     detik?: SortOrder
   }
 
+  export type AfterSalesCountOrderByAggregateInput = {
+    id?: SortOrder
+    tok?: SortOrder
+    jenis?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrder
+    platform?: SortOrder
+    branchId?: SortOrder
+    nama?: SortOrder
+    phone?: SortOrder
+    total?: SortOrder
+    alasan?: SortOrder
+    rekening?: SortOrder
+    fotoKeys?: SortOrder
+    notaKey?: SortOrder
+    videoKey?: SortOrder
+    catatan?: SortOrder
+    nilai?: SortOrder
+    dibuatBy?: SortOrder
+    diajukanAt?: SortOrder
+    diterimaAt?: SortOrder
+    diterimaBy?: SortOrder
+    dicekAt?: SortOrder
+    dicekBy?: SortOrder
+    selesaiAt?: SortOrder
+    selesaiBy?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfterSalesAvgOrderByAggregateInput = {
+    total?: SortOrder
+    nilai?: SortOrder
+  }
+
+  export type AfterSalesMaxOrderByAggregateInput = {
+    id?: SortOrder
+    tok?: SortOrder
+    jenis?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrder
+    platform?: SortOrder
+    branchId?: SortOrder
+    nama?: SortOrder
+    phone?: SortOrder
+    total?: SortOrder
+    alasan?: SortOrder
+    rekening?: SortOrder
+    notaKey?: SortOrder
+    videoKey?: SortOrder
+    catatan?: SortOrder
+    nilai?: SortOrder
+    dibuatBy?: SortOrder
+    diajukanAt?: SortOrder
+    diterimaAt?: SortOrder
+    diterimaBy?: SortOrder
+    dicekAt?: SortOrder
+    dicekBy?: SortOrder
+    selesaiAt?: SortOrder
+    selesaiBy?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfterSalesMinOrderByAggregateInput = {
+    id?: SortOrder
+    tok?: SortOrder
+    jenis?: SortOrder
+    status?: SortOrder
+    notaNo?: SortOrder
+    platform?: SortOrder
+    branchId?: SortOrder
+    nama?: SortOrder
+    phone?: SortOrder
+    total?: SortOrder
+    alasan?: SortOrder
+    rekening?: SortOrder
+    notaKey?: SortOrder
+    videoKey?: SortOrder
+    catatan?: SortOrder
+    nilai?: SortOrder
+    dibuatBy?: SortOrder
+    diajukanAt?: SortOrder
+    diterimaAt?: SortOrder
+    diterimaBy?: SortOrder
+    dicekAt?: SortOrder
+    dicekBy?: SortOrder
+    selesaiAt?: SortOrder
+    selesaiBy?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AfterSalesSumOrderByAggregateInput = {
+    total?: SortOrder
+    nilai?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -188658,6 +190540,15 @@ export namespace Prisma {
   }
 
   export type CctvKejadianUpdatefotoKeysInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type AfterSalesCreatefotoKeysInput = {
+    set: string[]
+  }
+
+  export type AfterSalesUpdatefotoKeysInput = {
     set?: string[]
     push?: string | string[]
   }

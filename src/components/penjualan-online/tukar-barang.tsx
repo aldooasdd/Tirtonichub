@@ -7,8 +7,8 @@ type Nota = Extract<Awaited<ReturnType<typeof tukarCari>>, { ok: true }>;
 type Calon = Awaited<ReturnType<typeof tukarPengganti>>[number];
 const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
-export function TukarBarang() {
-  const [no, setNo] = useState("");
+export function TukarBarang({ awal = "" }: { awal?: string }) {
+  const [no, setNo] = useState(awal); // ?no= dari After Sales
   const [nota, setNota] = useState<Nota | null>(null);
   const [pilih, setPilih] = useState<Nota["lines"][number] | null>(null);
   const [q, setQ] = useState("");

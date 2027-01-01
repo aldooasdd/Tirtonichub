@@ -38,6 +38,7 @@ export type NotaRow = {
   metode?: string;
   dicek?: boolean;
   dicekInfo?: string;
+  afterSales?: string; // catatan After Sales (retur/cancel/cashback)
   items: NotaItem[];
   edit: NotaEdit;
 };
@@ -191,6 +192,7 @@ export function PenjualanTable({ notas, tgl, readOnly = false, basePath = "/fina
                     {" · "}
                     {n.photoKey ? <a href={`/api/file?key=${encodeURIComponent(n.photoKey)}`} target="_blank" rel="noopener" className="text-primary">Lihat nota</a> : n.saluran === "Online" ? `Otomatis dari pesanan ${n.edit.notaNo}` : n.metode || "Kasir POS"}
                   </p>
+                  {n.afterSales && <p className="text-12 font-medium text-amber-600">{n.afterSales}</p>}
                   {dicek[n.id] && <p className="text-11 text-success">✓ Dicek Finance{n.dicekInfo ? ` · ${n.dicekInfo}` : ""}</p>}
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
