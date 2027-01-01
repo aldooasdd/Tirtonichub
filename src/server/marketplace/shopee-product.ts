@@ -1,12 +1,12 @@
 // Produk Shopee: ulasan & balasan, statistik, pelanggaran, diagnosis konten, promo, naikkan produk,
 // arsip/hapus/ubah (yang mengubah Shopee tetap ikut saklar PRODUK_KE_MARKETPLACE).
 import { call } from "./shopee";
-import { PRODUK_KE_MARKETPLACE, PRODUK_OFF_MSG } from "@/lib/flags";
+import { PRODUK_KE_MARKETPLACE, PRODUK_OFF_MSG, TULIS_MARKETPLACE } from "@/lib/flags";
 
 type C = { token: string; shopId: string };
 const f = (v: unknown) => Number(v) || 0;
 const guard = () => {
-  if (!PRODUK_KE_MARKETPLACE) throw new Error(PRODUK_OFF_MSG);
+  if (!PRODUK_KE_MARKETPLACE || !TULIS_MARKETPLACE) throw new Error(PRODUK_OFF_MSG);
 };
 
 export type Review = {
