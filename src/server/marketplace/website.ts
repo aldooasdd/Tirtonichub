@@ -1,6 +1,7 @@
 // Tirtonic.com (web toko sendiri) sebagai toko ketiga di Tirtonic Channel.
 // Lewat API /api/hub di tirtonic.com; kunci = POINTS_API_SECRET (sama dengan integrasi Ace Points).
 import type { MpItem, MpOrder } from "./shopee";
+import type { InsightWeb } from "@/lib/media/artikel-insight";
 import type { Purchase } from "@/lib/ga4";
 
 const base = () => (process.env.TIRTONIC_WEB_URL || "https://www.tirtonic.com").replace(/\/$/, "");
@@ -267,3 +268,8 @@ export const webBuatChat = (chat: { nama: string; telepon: string; hubThread: st
 export const webSetujuiTransfer = (kode: string, metode: string) => hub<{ ok: boolean }>({ body: { action: "setujuiTransfer", kode, metode } });
 export const webTolakTransfer = (kode: string, alasan: string) => hub<{ ok: boolean }>({ body: { action: "tolakTransfer", kode, alasan } });
 export const webDelivered = (sn: string) => hub<{ ok: boolean }>({ body: { action: "delivered", sn } });
+
+/** Insight Artikel (Media): ringkasan pelacak artikel tirtonic.com `hari` terakhir. Bentuk data: src/lib/media/artikel-insight.ts. */
+export function websiteArtikelInsight(hari: number): Promise<InsightWeb> {
+  return hub<InsightWeb>({ query: { type: "artikel-insight", days: String(hari) } });
+}
