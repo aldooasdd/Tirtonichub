@@ -338,6 +338,11 @@ export type AutomationPolicy = $Result.DefaultSelection<Prisma.$AutomationPolicy
  */
 export type AutomationAudit = $Result.DefaultSelection<Prisma.$AutomationAuditPayload>
 /**
+ * Model CaptionDraft
+ * Tirtonic Caption Generator: riwayat draf caption Instagram (AI). Tidak pernah diposting otomatis.
+ */
+export type CaptionDraft = $Result.DefaultSelection<Prisma.$CaptionDraftPayload>
+/**
  * Model ScriptDoc
  * 
  */
@@ -1563,6 +1568,16 @@ export class PrismaClient<
   get automationAudit(): Prisma.AutomationAuditDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.captionDraft`: Exposes CRUD operations for the **CaptionDraft** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CaptionDrafts
+    * const captionDrafts = await prisma.captionDraft.findMany()
+    * ```
+    */
+  get captionDraft(): Prisma.CaptionDraftDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.scriptDoc`: Exposes CRUD operations for the **ScriptDoc** model.
     * Example usage:
     * ```ts
@@ -2726,6 +2741,7 @@ export namespace Prisma {
     AutomationDelivery: 'AutomationDelivery',
     AutomationPolicy: 'AutomationPolicy',
     AutomationAudit: 'AutomationAudit',
+    CaptionDraft: 'CaptionDraft',
     ScriptDoc: 'ScriptDoc',
     ScriptRevision: 'ScriptRevision',
     ScriptComment: 'ScriptComment',
@@ -2810,7 +2826,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "permintaanBarang" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate" | "cctvMenit" | "cctvKejadian" | "afterSales"
+      modelProps: "user" | "report" | "shift" | "cashout" | "salesReport" | "accurateCompare" | "role" | "userRole" | "session" | "branch" | "cashSession" | "workSchedule" | "userSchedule" | "holiday" | "attendance" | "request" | "notification" | "activityLog" | "chatRoom" | "chatMember" | "chatMessage" | "calendarEvent" | "rawProduct" | "ocrSample" | "cashDeposit" | "marketplaceShop" | "marketplaceOrder" | "marketplaceItem" | "marketplaceProduct" | "marketplacePayout" | "marketplaceTransfer" | "onlineRecon" | "mediaMember" | "mediaItem" | "mediaAsset" | "mediaTask" | "mediaSettings" | "mediaIdccReport" | "mediaBalanceLog" | "personalCalEvent" | "mediaPcal" | "studioDoc" | "studioPageUse" | "studioTombstone" | "pushSubscription" | "pushLog" | "katalogNotif" | "pushItemQueue" | "chatTemplate" | "posCampaign" | "skuCheck" | "demoPhoto" | "rfidTag" | "cprCounter" | "automationWorkflow" | "automationWorkflowVersion" | "automationEvent" | "automationInbox" | "automationRun" | "automationRunStep" | "automationTimer" | "automationDelivery" | "automationPolicy" | "automationAudit" | "captionDraft" | "scriptDoc" | "scriptRevision" | "scriptComment" | "scriptReview" | "draftProduk" | "inboxThread" | "inboxMessage" | "waNumber" | "inboxTemplate" | "inboxAuto" | "igPost" | "googleAdsAuth" | "inboxNote" | "iklanSetting" | "iklanSaran" | "inboxSelesai" | "chatAlert" | "stokGerak" | "stokCabang" | "transfer" | "transferItem" | "permintaanBarang" | "opname" | "opnameItem" | "packingCek" | "wmsDok" | "posApproval" | "posQris" | "posPromo" | "posShift" | "inboxKirim" | "fotoRil" | "aksesPeran" | "aksesUser" | "afiliator" | "afiliasiWithdraw" | "afiliatorSesi" | "afiliasiProduk" | "afiliasiPesanan" | "chatReferral" | "mpChatPesan" | "akAkun" | "akSetting" | "akJurnal" | "akJurnalBaris" | "akPemasok" | "akFaktur" | "akBayar" | "akAset" | "akHpp" | "statusPaket" | "statusItem" | "statusMateri" | "aset" | "asetPindah" | "counterMesin" | "gajiProfil" | "gajiPeriode" | "gajiSlip" | "kasbon" | "klaim" | "packingReport" | "produkAccurate" | "cctvMenit" | "cctvKejadian" | "afterSales"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -7547,6 +7563,80 @@ export namespace Prisma {
           count: {
             args: Prisma.AutomationAuditCountArgs<ExtArgs>
             result: $Utils.Optional<AutomationAuditCountAggregateOutputType> | number
+          }
+        }
+      }
+      CaptionDraft: {
+        payload: Prisma.$CaptionDraftPayload<ExtArgs>
+        fields: Prisma.CaptionDraftFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CaptionDraftFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CaptionDraftFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>
+          }
+          findFirst: {
+            args: Prisma.CaptionDraftFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CaptionDraftFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>
+          }
+          findMany: {
+            args: Prisma.CaptionDraftFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>[]
+          }
+          create: {
+            args: Prisma.CaptionDraftCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>
+          }
+          createMany: {
+            args: Prisma.CaptionDraftCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CaptionDraftCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>[]
+          }
+          delete: {
+            args: Prisma.CaptionDraftDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>
+          }
+          update: {
+            args: Prisma.CaptionDraftUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>
+          }
+          deleteMany: {
+            args: Prisma.CaptionDraftDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CaptionDraftUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CaptionDraftUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>[]
+          }
+          upsert: {
+            args: Prisma.CaptionDraftUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CaptionDraftPayload>
+          }
+          aggregate: {
+            args: Prisma.CaptionDraftAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCaptionDraft>
+          }
+          groupBy: {
+            args: Prisma.CaptionDraftGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CaptionDraftGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CaptionDraftCountArgs<ExtArgs>
+            result: $Utils.Optional<CaptionDraftCountAggregateOutputType> | number
           }
         }
       }
@@ -12594,6 +12684,7 @@ export namespace Prisma {
     automationDelivery?: AutomationDeliveryOmit
     automationPolicy?: AutomationPolicyOmit
     automationAudit?: AutomationAuditOmit
+    captionDraft?: CaptionDraftOmit
     scriptDoc?: ScriptDocOmit
     scriptRevision?: ScriptRevisionOmit
     scriptComment?: ScriptCommentOmit
@@ -85287,6 +85378,1157 @@ export namespace Prisma {
      * Omit specific fields from the AutomationAudit
      */
     omit?: AutomationAuditOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CaptionDraft
+   */
+
+  export type AggregateCaptionDraft = {
+    _count: CaptionDraftCountAggregateOutputType | null
+    _avg: CaptionDraftAvgAggregateOutputType | null
+    _sum: CaptionDraftSumAggregateOutputType | null
+    _min: CaptionDraftMinAggregateOutputType | null
+    _max: CaptionDraftMaxAggregateOutputType | null
+  }
+
+  export type CaptionDraftAvgAggregateOutputType = {
+    chars: number | null
+  }
+
+  export type CaptionDraftSumAggregateOutputType = {
+    chars: number | null
+  }
+
+  export type CaptionDraftMinAggregateOutputType = {
+    id: string | null
+    taskId: string | null
+    userId: string | null
+    auto: boolean | null
+    contentType: string | null
+    category: string | null
+    language: string | null
+    promptVersion: string | null
+    model: string | null
+    caption: string | null
+    chars: number | null
+    status: string | null
+    createdAt: Date | null
+  }
+
+  export type CaptionDraftMaxAggregateOutputType = {
+    id: string | null
+    taskId: string | null
+    userId: string | null
+    auto: boolean | null
+    contentType: string | null
+    category: string | null
+    language: string | null
+    promptVersion: string | null
+    model: string | null
+    caption: string | null
+    chars: number | null
+    status: string | null
+    createdAt: Date | null
+  }
+
+  export type CaptionDraftCountAggregateOutputType = {
+    id: number
+    taskId: number
+    userId: number
+    auto: number
+    input: number
+    contentType: number
+    category: number
+    language: number
+    promptVersion: number
+    model: number
+    caption: number
+    warnings: number
+    chars: number
+    status: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type CaptionDraftAvgAggregateInputType = {
+    chars?: true
+  }
+
+  export type CaptionDraftSumAggregateInputType = {
+    chars?: true
+  }
+
+  export type CaptionDraftMinAggregateInputType = {
+    id?: true
+    taskId?: true
+    userId?: true
+    auto?: true
+    contentType?: true
+    category?: true
+    language?: true
+    promptVersion?: true
+    model?: true
+    caption?: true
+    chars?: true
+    status?: true
+    createdAt?: true
+  }
+
+  export type CaptionDraftMaxAggregateInputType = {
+    id?: true
+    taskId?: true
+    userId?: true
+    auto?: true
+    contentType?: true
+    category?: true
+    language?: true
+    promptVersion?: true
+    model?: true
+    caption?: true
+    chars?: true
+    status?: true
+    createdAt?: true
+  }
+
+  export type CaptionDraftCountAggregateInputType = {
+    id?: true
+    taskId?: true
+    userId?: true
+    auto?: true
+    input?: true
+    contentType?: true
+    category?: true
+    language?: true
+    promptVersion?: true
+    model?: true
+    caption?: true
+    warnings?: true
+    chars?: true
+    status?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type CaptionDraftAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CaptionDraft to aggregate.
+     */
+    where?: CaptionDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CaptionDrafts to fetch.
+     */
+    orderBy?: CaptionDraftOrderByWithRelationInput | CaptionDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CaptionDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CaptionDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CaptionDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CaptionDrafts
+    **/
+    _count?: true | CaptionDraftCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CaptionDraftAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CaptionDraftSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CaptionDraftMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CaptionDraftMaxAggregateInputType
+  }
+
+  export type GetCaptionDraftAggregateType<T extends CaptionDraftAggregateArgs> = {
+        [P in keyof T & keyof AggregateCaptionDraft]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCaptionDraft[P]>
+      : GetScalarType<T[P], AggregateCaptionDraft[P]>
+  }
+
+
+
+
+  export type CaptionDraftGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CaptionDraftWhereInput
+    orderBy?: CaptionDraftOrderByWithAggregationInput | CaptionDraftOrderByWithAggregationInput[]
+    by: CaptionDraftScalarFieldEnum[] | CaptionDraftScalarFieldEnum
+    having?: CaptionDraftScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CaptionDraftCountAggregateInputType | true
+    _avg?: CaptionDraftAvgAggregateInputType
+    _sum?: CaptionDraftSumAggregateInputType
+    _min?: CaptionDraftMinAggregateInputType
+    _max?: CaptionDraftMaxAggregateInputType
+  }
+
+  export type CaptionDraftGroupByOutputType = {
+    id: string
+    taskId: string | null
+    userId: string | null
+    auto: boolean
+    input: JsonValue
+    contentType: string
+    category: string
+    language: string
+    promptVersion: string
+    model: string
+    caption: string
+    warnings: string[]
+    chars: number
+    status: string
+    createdAt: Date
+    _count: CaptionDraftCountAggregateOutputType | null
+    _avg: CaptionDraftAvgAggregateOutputType | null
+    _sum: CaptionDraftSumAggregateOutputType | null
+    _min: CaptionDraftMinAggregateOutputType | null
+    _max: CaptionDraftMaxAggregateOutputType | null
+  }
+
+  type GetCaptionDraftGroupByPayload<T extends CaptionDraftGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CaptionDraftGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CaptionDraftGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CaptionDraftGroupByOutputType[P]>
+            : GetScalarType<T[P], CaptionDraftGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CaptionDraftSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    userId?: boolean
+    auto?: boolean
+    input?: boolean
+    contentType?: boolean
+    category?: boolean
+    language?: boolean
+    promptVersion?: boolean
+    model?: boolean
+    caption?: boolean
+    warnings?: boolean
+    chars?: boolean
+    status?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["captionDraft"]>
+
+  export type CaptionDraftSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    userId?: boolean
+    auto?: boolean
+    input?: boolean
+    contentType?: boolean
+    category?: boolean
+    language?: boolean
+    promptVersion?: boolean
+    model?: boolean
+    caption?: boolean
+    warnings?: boolean
+    chars?: boolean
+    status?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["captionDraft"]>
+
+  export type CaptionDraftSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    userId?: boolean
+    auto?: boolean
+    input?: boolean
+    contentType?: boolean
+    category?: boolean
+    language?: boolean
+    promptVersion?: boolean
+    model?: boolean
+    caption?: boolean
+    warnings?: boolean
+    chars?: boolean
+    status?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["captionDraft"]>
+
+  export type CaptionDraftSelectScalar = {
+    id?: boolean
+    taskId?: boolean
+    userId?: boolean
+    auto?: boolean
+    input?: boolean
+    contentType?: boolean
+    category?: boolean
+    language?: boolean
+    promptVersion?: boolean
+    model?: boolean
+    caption?: boolean
+    warnings?: boolean
+    chars?: boolean
+    status?: boolean
+    createdAt?: boolean
+  }
+
+  export type CaptionDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskId" | "userId" | "auto" | "input" | "contentType" | "category" | "language" | "promptVersion" | "model" | "caption" | "warnings" | "chars" | "status" | "createdAt", ExtArgs["result"]["captionDraft"]>
+
+  export type $CaptionDraftPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CaptionDraft"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      taskId: string | null
+      userId: string | null
+      auto: boolean
+      input: Prisma.JsonValue
+      contentType: string
+      category: string
+      language: string
+      promptVersion: string
+      model: string
+      caption: string
+      warnings: string[]
+      chars: number
+      status: string
+      createdAt: Date
+    }, ExtArgs["result"]["captionDraft"]>
+    composites: {}
+  }
+
+  type CaptionDraftGetPayload<S extends boolean | null | undefined | CaptionDraftDefaultArgs> = $Result.GetResult<Prisma.$CaptionDraftPayload, S>
+
+  type CaptionDraftCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CaptionDraftFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CaptionDraftCountAggregateInputType | true
+    }
+
+  export interface CaptionDraftDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CaptionDraft'], meta: { name: 'CaptionDraft' } }
+    /**
+     * Find zero or one CaptionDraft that matches the filter.
+     * @param {CaptionDraftFindUniqueArgs} args - Arguments to find a CaptionDraft
+     * @example
+     * // Get one CaptionDraft
+     * const captionDraft = await prisma.captionDraft.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CaptionDraftFindUniqueArgs>(args: SelectSubset<T, CaptionDraftFindUniqueArgs<ExtArgs>>): Prisma__CaptionDraftClient<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CaptionDraft that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CaptionDraftFindUniqueOrThrowArgs} args - Arguments to find a CaptionDraft
+     * @example
+     * // Get one CaptionDraft
+     * const captionDraft = await prisma.captionDraft.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CaptionDraftFindUniqueOrThrowArgs>(args: SelectSubset<T, CaptionDraftFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CaptionDraftClient<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CaptionDraft that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CaptionDraftFindFirstArgs} args - Arguments to find a CaptionDraft
+     * @example
+     * // Get one CaptionDraft
+     * const captionDraft = await prisma.captionDraft.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CaptionDraftFindFirstArgs>(args?: SelectSubset<T, CaptionDraftFindFirstArgs<ExtArgs>>): Prisma__CaptionDraftClient<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CaptionDraft that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CaptionDraftFindFirstOrThrowArgs} args - Arguments to find a CaptionDraft
+     * @example
+     * // Get one CaptionDraft
+     * const captionDraft = await prisma.captionDraft.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CaptionDraftFindFirstOrThrowArgs>(args?: SelectSubset<T, CaptionDraftFindFirstOrThrowArgs<ExtArgs>>): Prisma__CaptionDraftClient<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CaptionDrafts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CaptionDraftFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CaptionDrafts
+     * const captionDrafts = await prisma.captionDraft.findMany()
+     * 
+     * // Get first 10 CaptionDrafts
+     * const captionDrafts = await prisma.captionDraft.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const captionDraftWithIdOnly = await prisma.captionDraft.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CaptionDraftFindManyArgs>(args?: SelectSubset<T, CaptionDraftFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CaptionDraft.
+     * @param {CaptionDraftCreateArgs} args - Arguments to create a CaptionDraft.
+     * @example
+     * // Create one CaptionDraft
+     * const CaptionDraft = await prisma.captionDraft.create({
+     *   data: {
+     *     // ... data to create a CaptionDraft
+     *   }
+     * })
+     * 
+     */
+    create<T extends CaptionDraftCreateArgs>(args: SelectSubset<T, CaptionDraftCreateArgs<ExtArgs>>): Prisma__CaptionDraftClient<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CaptionDrafts.
+     * @param {CaptionDraftCreateManyArgs} args - Arguments to create many CaptionDrafts.
+     * @example
+     * // Create many CaptionDrafts
+     * const captionDraft = await prisma.captionDraft.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CaptionDraftCreateManyArgs>(args?: SelectSubset<T, CaptionDraftCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CaptionDrafts and returns the data saved in the database.
+     * @param {CaptionDraftCreateManyAndReturnArgs} args - Arguments to create many CaptionDrafts.
+     * @example
+     * // Create many CaptionDrafts
+     * const captionDraft = await prisma.captionDraft.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CaptionDrafts and only return the `id`
+     * const captionDraftWithIdOnly = await prisma.captionDraft.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CaptionDraftCreateManyAndReturnArgs>(args?: SelectSubset<T, CaptionDraftCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CaptionDraft.
+     * @param {CaptionDraftDeleteArgs} args - Arguments to delete one CaptionDraft.
+     * @example
+     * // Delete one CaptionDraft
+     * const CaptionDraft = await prisma.captionDraft.delete({
+     *   where: {
+     *     // ... filter to delete one CaptionDraft
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CaptionDraftDeleteArgs>(args: SelectSubset<T, CaptionDraftDeleteArgs<ExtArgs>>): Prisma__CaptionDraftClient<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CaptionDraft.
+     * @param {CaptionDraftUpdateArgs} args - Arguments to update one CaptionDraft.
+     * @example
+     * // Update one CaptionDraft
+     * const captionDraft = await prisma.captionDraft.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CaptionDraftUpdateArgs>(args: SelectSubset<T, CaptionDraftUpdateArgs<ExtArgs>>): Prisma__CaptionDraftClient<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CaptionDrafts.
+     * @param {CaptionDraftDeleteManyArgs} args - Arguments to filter CaptionDrafts to delete.
+     * @example
+     * // Delete a few CaptionDrafts
+     * const { count } = await prisma.captionDraft.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CaptionDraftDeleteManyArgs>(args?: SelectSubset<T, CaptionDraftDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CaptionDrafts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CaptionDraftUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CaptionDrafts
+     * const captionDraft = await prisma.captionDraft.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CaptionDraftUpdateManyArgs>(args: SelectSubset<T, CaptionDraftUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CaptionDrafts and returns the data updated in the database.
+     * @param {CaptionDraftUpdateManyAndReturnArgs} args - Arguments to update many CaptionDrafts.
+     * @example
+     * // Update many CaptionDrafts
+     * const captionDraft = await prisma.captionDraft.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CaptionDrafts and only return the `id`
+     * const captionDraftWithIdOnly = await prisma.captionDraft.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CaptionDraftUpdateManyAndReturnArgs>(args: SelectSubset<T, CaptionDraftUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CaptionDraft.
+     * @param {CaptionDraftUpsertArgs} args - Arguments to update or create a CaptionDraft.
+     * @example
+     * // Update or create a CaptionDraft
+     * const captionDraft = await prisma.captionDraft.upsert({
+     *   create: {
+     *     // ... data to create a CaptionDraft
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CaptionDraft we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CaptionDraftUpsertArgs>(args: SelectSubset<T, CaptionDraftUpsertArgs<ExtArgs>>): Prisma__CaptionDraftClient<$Result.GetResult<Prisma.$CaptionDraftPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CaptionDrafts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CaptionDraftCountArgs} args - Arguments to filter CaptionDrafts to count.
+     * @example
+     * // Count the number of CaptionDrafts
+     * const count = await prisma.captionDraft.count({
+     *   where: {
+     *     // ... the filter for the CaptionDrafts we want to count
+     *   }
+     * })
+    **/
+    count<T extends CaptionDraftCountArgs>(
+      args?: Subset<T, CaptionDraftCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CaptionDraftCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CaptionDraft.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CaptionDraftAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CaptionDraftAggregateArgs>(args: Subset<T, CaptionDraftAggregateArgs>): Prisma.PrismaPromise<GetCaptionDraftAggregateType<T>>
+
+    /**
+     * Group by CaptionDraft.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CaptionDraftGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CaptionDraftGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CaptionDraftGroupByArgs['orderBy'] }
+        : { orderBy?: CaptionDraftGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CaptionDraftGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCaptionDraftGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CaptionDraft model
+   */
+  readonly fields: CaptionDraftFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CaptionDraft.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CaptionDraftClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CaptionDraft model
+   */
+  interface CaptionDraftFieldRefs {
+    readonly id: FieldRef<"CaptionDraft", 'String'>
+    readonly taskId: FieldRef<"CaptionDraft", 'String'>
+    readonly userId: FieldRef<"CaptionDraft", 'String'>
+    readonly auto: FieldRef<"CaptionDraft", 'Boolean'>
+    readonly input: FieldRef<"CaptionDraft", 'Json'>
+    readonly contentType: FieldRef<"CaptionDraft", 'String'>
+    readonly category: FieldRef<"CaptionDraft", 'String'>
+    readonly language: FieldRef<"CaptionDraft", 'String'>
+    readonly promptVersion: FieldRef<"CaptionDraft", 'String'>
+    readonly model: FieldRef<"CaptionDraft", 'String'>
+    readonly caption: FieldRef<"CaptionDraft", 'String'>
+    readonly warnings: FieldRef<"CaptionDraft", 'String[]'>
+    readonly chars: FieldRef<"CaptionDraft", 'Int'>
+    readonly status: FieldRef<"CaptionDraft", 'String'>
+    readonly createdAt: FieldRef<"CaptionDraft", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CaptionDraft findUnique
+   */
+  export type CaptionDraftFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which CaptionDraft to fetch.
+     */
+    where: CaptionDraftWhereUniqueInput
+  }
+
+  /**
+   * CaptionDraft findUniqueOrThrow
+   */
+  export type CaptionDraftFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which CaptionDraft to fetch.
+     */
+    where: CaptionDraftWhereUniqueInput
+  }
+
+  /**
+   * CaptionDraft findFirst
+   */
+  export type CaptionDraftFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which CaptionDraft to fetch.
+     */
+    where?: CaptionDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CaptionDrafts to fetch.
+     */
+    orderBy?: CaptionDraftOrderByWithRelationInput | CaptionDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CaptionDrafts.
+     */
+    cursor?: CaptionDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CaptionDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CaptionDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CaptionDrafts.
+     */
+    distinct?: CaptionDraftScalarFieldEnum | CaptionDraftScalarFieldEnum[]
+  }
+
+  /**
+   * CaptionDraft findFirstOrThrow
+   */
+  export type CaptionDraftFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which CaptionDraft to fetch.
+     */
+    where?: CaptionDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CaptionDrafts to fetch.
+     */
+    orderBy?: CaptionDraftOrderByWithRelationInput | CaptionDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CaptionDrafts.
+     */
+    cursor?: CaptionDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CaptionDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CaptionDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CaptionDrafts.
+     */
+    distinct?: CaptionDraftScalarFieldEnum | CaptionDraftScalarFieldEnum[]
+  }
+
+  /**
+   * CaptionDraft findMany
+   */
+  export type CaptionDraftFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which CaptionDrafts to fetch.
+     */
+    where?: CaptionDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CaptionDrafts to fetch.
+     */
+    orderBy?: CaptionDraftOrderByWithRelationInput | CaptionDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CaptionDrafts.
+     */
+    cursor?: CaptionDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CaptionDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CaptionDrafts.
+     */
+    skip?: number
+    distinct?: CaptionDraftScalarFieldEnum | CaptionDraftScalarFieldEnum[]
+  }
+
+  /**
+   * CaptionDraft create
+   */
+  export type CaptionDraftCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * The data needed to create a CaptionDraft.
+     */
+    data: XOR<CaptionDraftCreateInput, CaptionDraftUncheckedCreateInput>
+  }
+
+  /**
+   * CaptionDraft createMany
+   */
+  export type CaptionDraftCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CaptionDrafts.
+     */
+    data: CaptionDraftCreateManyInput | CaptionDraftCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CaptionDraft createManyAndReturn
+   */
+  export type CaptionDraftCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * The data used to create many CaptionDrafts.
+     */
+    data: CaptionDraftCreateManyInput | CaptionDraftCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CaptionDraft update
+   */
+  export type CaptionDraftUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * The data needed to update a CaptionDraft.
+     */
+    data: XOR<CaptionDraftUpdateInput, CaptionDraftUncheckedUpdateInput>
+    /**
+     * Choose, which CaptionDraft to update.
+     */
+    where: CaptionDraftWhereUniqueInput
+  }
+
+  /**
+   * CaptionDraft updateMany
+   */
+  export type CaptionDraftUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CaptionDrafts.
+     */
+    data: XOR<CaptionDraftUpdateManyMutationInput, CaptionDraftUncheckedUpdateManyInput>
+    /**
+     * Filter which CaptionDrafts to update
+     */
+    where?: CaptionDraftWhereInput
+    /**
+     * Limit how many CaptionDrafts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CaptionDraft updateManyAndReturn
+   */
+  export type CaptionDraftUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * The data used to update CaptionDrafts.
+     */
+    data: XOR<CaptionDraftUpdateManyMutationInput, CaptionDraftUncheckedUpdateManyInput>
+    /**
+     * Filter which CaptionDrafts to update
+     */
+    where?: CaptionDraftWhereInput
+    /**
+     * Limit how many CaptionDrafts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CaptionDraft upsert
+   */
+  export type CaptionDraftUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * The filter to search for the CaptionDraft to update in case it exists.
+     */
+    where: CaptionDraftWhereUniqueInput
+    /**
+     * In case the CaptionDraft found by the `where` argument doesn't exist, create a new CaptionDraft with this data.
+     */
+    create: XOR<CaptionDraftCreateInput, CaptionDraftUncheckedCreateInput>
+    /**
+     * In case the CaptionDraft was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CaptionDraftUpdateInput, CaptionDraftUncheckedUpdateInput>
+  }
+
+  /**
+   * CaptionDraft delete
+   */
+  export type CaptionDraftDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
+    /**
+     * Filter which CaptionDraft to delete.
+     */
+    where: CaptionDraftWhereUniqueInput
+  }
+
+  /**
+   * CaptionDraft deleteMany
+   */
+  export type CaptionDraftDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CaptionDrafts to delete
+     */
+    where?: CaptionDraftWhereInput
+    /**
+     * Limit how many CaptionDrafts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CaptionDraft without action
+   */
+  export type CaptionDraftDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CaptionDraft
+     */
+    select?: CaptionDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CaptionDraft
+     */
+    omit?: CaptionDraftOmit<ExtArgs> | null
   }
 
 
@@ -158260,6 +159502,27 @@ export namespace Prisma {
   export type AutomationAuditScalarFieldEnum = (typeof AutomationAuditScalarFieldEnum)[keyof typeof AutomationAuditScalarFieldEnum]
 
 
+  export const CaptionDraftScalarFieldEnum: {
+    id: 'id',
+    taskId: 'taskId',
+    userId: 'userId',
+    auto: 'auto',
+    input: 'input',
+    contentType: 'contentType',
+    category: 'category',
+    language: 'language',
+    promptVersion: 'promptVersion',
+    model: 'model',
+    caption: 'caption',
+    warnings: 'warnings',
+    chars: 'chars',
+    status: 'status',
+    createdAt: 'createdAt'
+  };
+
+  export type CaptionDraftScalarFieldEnum = (typeof CaptionDraftScalarFieldEnum)[keyof typeof CaptionDraftScalarFieldEnum]
+
+
   export const ScriptDocScalarFieldEnum: {
     id: 'id',
     taskId: 'taskId',
@@ -164647,6 +165910,110 @@ export namespace Prisma {
     outcome?: StringWithAggregatesFilter<"AutomationAudit"> | string
     correlationId?: StringWithAggregatesFilter<"AutomationAudit"> | string
     detail?: JsonNullableWithAggregatesFilter<"AutomationAudit">
+  }
+
+  export type CaptionDraftWhereInput = {
+    AND?: CaptionDraftWhereInput | CaptionDraftWhereInput[]
+    OR?: CaptionDraftWhereInput[]
+    NOT?: CaptionDraftWhereInput | CaptionDraftWhereInput[]
+    id?: StringFilter<"CaptionDraft"> | string
+    taskId?: StringNullableFilter<"CaptionDraft"> | string | null
+    userId?: StringNullableFilter<"CaptionDraft"> | string | null
+    auto?: BoolFilter<"CaptionDraft"> | boolean
+    input?: JsonFilter<"CaptionDraft">
+    contentType?: StringFilter<"CaptionDraft"> | string
+    category?: StringFilter<"CaptionDraft"> | string
+    language?: StringFilter<"CaptionDraft"> | string
+    promptVersion?: StringFilter<"CaptionDraft"> | string
+    model?: StringFilter<"CaptionDraft"> | string
+    caption?: StringFilter<"CaptionDraft"> | string
+    warnings?: StringNullableListFilter<"CaptionDraft">
+    chars?: IntFilter<"CaptionDraft"> | number
+    status?: StringFilter<"CaptionDraft"> | string
+    createdAt?: DateTimeFilter<"CaptionDraft"> | Date | string
+  }
+
+  export type CaptionDraftOrderByWithRelationInput = {
+    id?: SortOrder
+    taskId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    auto?: SortOrder
+    input?: SortOrder
+    contentType?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    promptVersion?: SortOrder
+    model?: SortOrder
+    caption?: SortOrder
+    warnings?: SortOrder
+    chars?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CaptionDraftWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CaptionDraftWhereInput | CaptionDraftWhereInput[]
+    OR?: CaptionDraftWhereInput[]
+    NOT?: CaptionDraftWhereInput | CaptionDraftWhereInput[]
+    taskId?: StringNullableFilter<"CaptionDraft"> | string | null
+    userId?: StringNullableFilter<"CaptionDraft"> | string | null
+    auto?: BoolFilter<"CaptionDraft"> | boolean
+    input?: JsonFilter<"CaptionDraft">
+    contentType?: StringFilter<"CaptionDraft"> | string
+    category?: StringFilter<"CaptionDraft"> | string
+    language?: StringFilter<"CaptionDraft"> | string
+    promptVersion?: StringFilter<"CaptionDraft"> | string
+    model?: StringFilter<"CaptionDraft"> | string
+    caption?: StringFilter<"CaptionDraft"> | string
+    warnings?: StringNullableListFilter<"CaptionDraft">
+    chars?: IntFilter<"CaptionDraft"> | number
+    status?: StringFilter<"CaptionDraft"> | string
+    createdAt?: DateTimeFilter<"CaptionDraft"> | Date | string
+  }, "id">
+
+  export type CaptionDraftOrderByWithAggregationInput = {
+    id?: SortOrder
+    taskId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    auto?: SortOrder
+    input?: SortOrder
+    contentType?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    promptVersion?: SortOrder
+    model?: SortOrder
+    caption?: SortOrder
+    warnings?: SortOrder
+    chars?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    _count?: CaptionDraftCountOrderByAggregateInput
+    _avg?: CaptionDraftAvgOrderByAggregateInput
+    _max?: CaptionDraftMaxOrderByAggregateInput
+    _min?: CaptionDraftMinOrderByAggregateInput
+    _sum?: CaptionDraftSumOrderByAggregateInput
+  }
+
+  export type CaptionDraftScalarWhereWithAggregatesInput = {
+    AND?: CaptionDraftScalarWhereWithAggregatesInput | CaptionDraftScalarWhereWithAggregatesInput[]
+    OR?: CaptionDraftScalarWhereWithAggregatesInput[]
+    NOT?: CaptionDraftScalarWhereWithAggregatesInput | CaptionDraftScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CaptionDraft"> | string
+    taskId?: StringNullableWithAggregatesFilter<"CaptionDraft"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"CaptionDraft"> | string | null
+    auto?: BoolWithAggregatesFilter<"CaptionDraft"> | boolean
+    input?: JsonWithAggregatesFilter<"CaptionDraft">
+    contentType?: StringWithAggregatesFilter<"CaptionDraft"> | string
+    category?: StringWithAggregatesFilter<"CaptionDraft"> | string
+    language?: StringWithAggregatesFilter<"CaptionDraft"> | string
+    promptVersion?: StringWithAggregatesFilter<"CaptionDraft"> | string
+    model?: StringWithAggregatesFilter<"CaptionDraft"> | string
+    caption?: StringWithAggregatesFilter<"CaptionDraft"> | string
+    warnings?: StringNullableListFilter<"CaptionDraft">
+    chars?: IntWithAggregatesFilter<"CaptionDraft"> | number
+    status?: StringWithAggregatesFilter<"CaptionDraft"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"CaptionDraft"> | Date | string
   }
 
   export type ScriptDocWhereInput = {
@@ -175421,6 +176788,132 @@ export namespace Prisma {
     detail?: NullableJsonNullValueInput | InputJsonValue
   }
 
+  export type CaptionDraftCreateInput = {
+    id?: string
+    taskId?: string | null
+    userId?: string | null
+    auto?: boolean
+    input: JsonNullValueInput | InputJsonValue
+    contentType: string
+    category: string
+    language: string
+    promptVersion: string
+    model: string
+    caption: string
+    warnings?: CaptionDraftCreatewarningsInput | string[]
+    chars?: number
+    status?: string
+    createdAt?: Date | string
+  }
+
+  export type CaptionDraftUncheckedCreateInput = {
+    id?: string
+    taskId?: string | null
+    userId?: string | null
+    auto?: boolean
+    input: JsonNullValueInput | InputJsonValue
+    contentType: string
+    category: string
+    language: string
+    promptVersion: string
+    model: string
+    caption: string
+    warnings?: CaptionDraftCreatewarningsInput | string[]
+    chars?: number
+    status?: string
+    createdAt?: Date | string
+  }
+
+  export type CaptionDraftUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    auto?: BoolFieldUpdateOperationsInput | boolean
+    input?: JsonNullValueInput | InputJsonValue
+    contentType?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    promptVersion?: StringFieldUpdateOperationsInput | string
+    model?: StringFieldUpdateOperationsInput | string
+    caption?: StringFieldUpdateOperationsInput | string
+    warnings?: CaptionDraftUpdatewarningsInput | string[]
+    chars?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CaptionDraftUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    auto?: BoolFieldUpdateOperationsInput | boolean
+    input?: JsonNullValueInput | InputJsonValue
+    contentType?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    promptVersion?: StringFieldUpdateOperationsInput | string
+    model?: StringFieldUpdateOperationsInput | string
+    caption?: StringFieldUpdateOperationsInput | string
+    warnings?: CaptionDraftUpdatewarningsInput | string[]
+    chars?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CaptionDraftCreateManyInput = {
+    id?: string
+    taskId?: string | null
+    userId?: string | null
+    auto?: boolean
+    input: JsonNullValueInput | InputJsonValue
+    contentType: string
+    category: string
+    language: string
+    promptVersion: string
+    model: string
+    caption: string
+    warnings?: CaptionDraftCreatewarningsInput | string[]
+    chars?: number
+    status?: string
+    createdAt?: Date | string
+  }
+
+  export type CaptionDraftUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    auto?: BoolFieldUpdateOperationsInput | boolean
+    input?: JsonNullValueInput | InputJsonValue
+    contentType?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    promptVersion?: StringFieldUpdateOperationsInput | string
+    model?: StringFieldUpdateOperationsInput | string
+    caption?: StringFieldUpdateOperationsInput | string
+    warnings?: CaptionDraftUpdatewarningsInput | string[]
+    chars?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CaptionDraftUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    auto?: BoolFieldUpdateOperationsInput | boolean
+    input?: JsonNullValueInput | InputJsonValue
+    contentType?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    language?: StringFieldUpdateOperationsInput | string
+    promptVersion?: StringFieldUpdateOperationsInput | string
+    model?: StringFieldUpdateOperationsInput | string
+    caption?: StringFieldUpdateOperationsInput | string
+    warnings?: CaptionDraftUpdatewarningsInput | string[]
+    chars?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ScriptDocCreateInput = {
     id?: string
     taskId: string
@@ -184654,6 +186147,64 @@ export namespace Prisma {
     correlationId?: SortOrder
   }
 
+  export type CaptionDraftCountOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    userId?: SortOrder
+    auto?: SortOrder
+    input?: SortOrder
+    contentType?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    promptVersion?: SortOrder
+    model?: SortOrder
+    caption?: SortOrder
+    warnings?: SortOrder
+    chars?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CaptionDraftAvgOrderByAggregateInput = {
+    chars?: SortOrder
+  }
+
+  export type CaptionDraftMaxOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    userId?: SortOrder
+    auto?: SortOrder
+    contentType?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    promptVersion?: SortOrder
+    model?: SortOrder
+    caption?: SortOrder
+    chars?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CaptionDraftMinOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    userId?: SortOrder
+    auto?: SortOrder
+    contentType?: SortOrder
+    category?: SortOrder
+    language?: SortOrder
+    promptVersion?: SortOrder
+    model?: SortOrder
+    caption?: SortOrder
+    chars?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CaptionDraftSumOrderByAggregateInput = {
+    chars?: SortOrder
+  }
+
   export type ScriptDocCountOrderByAggregateInput = {
     id?: SortOrder
     taskId?: SortOrder
@@ -189791,6 +191342,15 @@ export namespace Prisma {
     upsert?: AutomationRunUpsertWithoutStepsInput
     connect?: AutomationRunWhereUniqueInput
     update?: XOR<XOR<AutomationRunUpdateToOneWithWhereWithoutStepsInput, AutomationRunUpdateWithoutStepsInput>, AutomationRunUncheckedUpdateWithoutStepsInput>
+  }
+
+  export type CaptionDraftCreatewarningsInput = {
+    set: string[]
+  }
+
+  export type CaptionDraftUpdatewarningsInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type ScriptDocCreatewritersInput = {

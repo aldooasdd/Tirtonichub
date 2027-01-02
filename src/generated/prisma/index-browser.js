@@ -936,6 +936,24 @@ exports.Prisma.AutomationAuditScalarFieldEnum = {
   detail: 'detail'
 };
 
+exports.Prisma.CaptionDraftScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  userId: 'userId',
+  auto: 'auto',
+  input: 'input',
+  contentType: 'contentType',
+  category: 'category',
+  language: 'language',
+  promptVersion: 'promptVersion',
+  model: 'model',
+  caption: 'caption',
+  warnings: 'warnings',
+  chars: 'chars',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.ScriptDocScalarFieldEnum = {
   id: 'id',
   taskId: 'taskId',
@@ -1895,6 +1913,7 @@ exports.Prisma.ModelName = {
   AutomationDelivery: 'AutomationDelivery',
   AutomationPolicy: 'AutomationPolicy',
   AutomationAudit: 'AutomationAudit',
+  CaptionDraft: 'CaptionDraft',
   ScriptDoc: 'ScriptDoc',
   ScriptRevision: 'ScriptRevision',
   ScriptComment: 'ScriptComment',

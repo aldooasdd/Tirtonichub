@@ -1203,6 +1203,28 @@ model AutomationAudit {
 // ---------- Script Konten (22 Nov 2026) — tabel baru saja, tidak mengubah tabel lama ----------
 // Satu dokumen utama per kartu Video review / Video event yang punya Content ID (MediaTask.cprId).
 // taskId tanpa relasi FK supaya menghapus kartu tidak ikut menghapus script (tidak ada penghapusan otomatis).
+/// Tirtonic Caption Generator: riwayat draf caption Instagram (AI). Tidak pernah diposting otomatis.
+model CaptionDraft {
+  id            String   @id @default(cuid())
+  taskId        String? // kartu Studio (MediaTask.id); null = dibuat tanpa kartu
+  userId        String? // null = draf otomatis saat kartu masuk Ready
+  auto          Boolean  @default(false)
+  input         Json // input + kode + bahan yang dipakai
+  contentType   String // product_photo | product_video | review_video | event ('' bila gagal)
+  category      String
+  language      String
+  promptVersion String
+  model         String
+  caption       String // caption lengkap (body + footer resmi + hashtag)
+  warnings      String[] @default([])
+  chars         Int      @default(0)
+  status        String   @default("ok") // ok | need-source | need-choice | conflict | ai-fail | ai-off
+  createdAt     DateTime @default(now())
+
+  @@index([taskId, createdAt])
+  @@index([createdAt])
+}
+
 model ScriptDoc {
   id           String   @id @default(cuid())
   taskId       String   @unique
