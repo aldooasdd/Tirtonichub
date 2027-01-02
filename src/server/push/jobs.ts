@@ -81,13 +81,19 @@ export async function runItems(now = new Date()) {
 
 export async function pushTick(now = new Date()) {
   markTick();
-  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runKatalogMeta, runRekamChat, runAkuntansi, runStatusWa, runBotMalam]) {
+  for (const job of [runMorning, runItems, runKatalog, runEditNotif, runBerita, runAutomation, runInstagram, runKalender, runAutoLabel, runChatOrder, runAudiens, runKatalogMeta, runRekamChat, runAkuntansi, runStatusWa, runBotMalam, runCaption]) {
     try {
       await job(now);
     } catch (e) {
       console.error("[push]", job.name, e);
     }
   }
+}
+
+/** Draf caption Instagram otomatis untuk kartu yang masuk Ready (AI, tidak ditunggu). */
+async function runCaption(now: Date) {
+  const { runCaptionAuto } = await import("@/server/media/caption-auto");
+  await runCaptionAuto(now);
 }
 
 /** Bot malam: balas chat WA/IG/Messenger di jam jaga bot. Tidak ditunggu (ada jeda mengetik antar pesan). */
