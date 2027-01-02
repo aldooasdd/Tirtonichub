@@ -171,7 +171,7 @@ export async function buildCatalog(branchId: string | null, toko: Toko[] = [], o
 }
 
 /** Katalog kasir = HANYA Produk Accurate (user 26 Des 2026: listing marketplace bikin bingung) + jasa.
- *  SKU = barcode Accurate (atau Kode Barang), nama/harga/foto Accurate. Stok: stok Hub per cabang bila aktif, selain itu stok gudang Accurate. */
+ *  SKU = barcode Accurate (atau Kode Barang), nama/harga/foto Accurate. Stok: max(stok Hub cabang, stok gudang Accurate cabang). */
 export async function katalogAccurate(branchId: string): Promise<PosCatalog> {
   const { hubMulai, stokHub } = await import("@/server/stok-hub");
   const [acc, branches, hub] = await Promise.all([
@@ -186,7 +186,9 @@ export async function katalogAccurate(branchId: string): Promise<PosCatalog> {
     if (jasaDari(key)) continue;
     const h = hub?.get(key);
     const stocks = toko
-      .map((t) => ({ label: t.label, stock: h ? h.get(t.id) ?? 0 : Object.entries(a.stok).find(([g]) => g.toLowerCase().includes(t.label.toLowerCase()))?.[1] ?? 0, mine: t.id === branchId, branchId: t.id }))
+      // Stok kasir = yang terbesar antara stok Hub cabang dan stok gudang Accurate cabang (user 2 Jan 2027: "pos bisa ngambil stok dari wms").
+      // ponytail: Hub tak pernah minus, jadi jual dari stok Accurate aman; selisih dibereskan lewat opname.
+      .map((t) => ({ label: t.label, stock: Math.max(h?.get(t.id) ?? 0, Object.entries(a.stok).find(([g]) => g.toLowerCase().includes(t.label.toLowerCase()))?.[1] ?? 0), mine: t.id === branchId, branchId: t.id }))
       .sort((x, y) => Number(y.mine) - Number(x.mine) || x.label.localeCompare(y.label));
     list.push({ sku: a.sku, name: a.name, price: a.price, sumber: "ACCURATE", key, stock: stocks.find((x) => x.mine)?.stock ?? 0, variant: null, img: a.img, stocks });
   }
