@@ -107,3 +107,89 @@ export async function laporanArtikel(hari = 28): Promise<BarisArtikel[]> {
   cache = { at: Date.now(), hari, v };
   return v;
 }
+
+// ── Insight Artikel (Media): trafik per artikel dari GA4 sebagai riwayat, sebelum/selain pelacak tirtonic.com ──
+
+export type HitungGa4 = { label: string; n: number };
+export type DetailGa4 = { slug: string; views: number; users: number; bacaRata: number; sumber: HitungGa4[]; kota: HitungGa4[]; perangkat: HitungGa4[] };
+
+/** Nama asal GA4 (sessionSource) → label yang sama dengan pelacak tirtonic.com. */
+export function labelSumberGa4(src: string): string {
+  const s = src.toLowerCase().trim();
+  if (!s || s === "(direct)" || s === "(not set)") return "Langsung";
+  if (s.includes("tirtonic.com")) return "Internal";
+  if (s.includes("chatgpt") || s.includes("openai")) return "ChatGPT";
+  if (s.includes("perplexity")) return "Perplexity";
+  if (s.includes("gemini")) return "Gemini";
+  if (s.includes("copilot")) return "Copilot";
+  if (s.includes("claude")) return "Claude";
+  if (s === "google" || s.includes("google.")) return "Google";
+  if (/bing|yahoo|duckduckgo|yandex|ecosia|brave/.test(s)) return "Mesin pencari lain";
+  if (s === "ig" || s.includes("instagram")) return "Instagram";
+  if (s === "fb" || s.includes("facebook") || s === "meta") return "Facebook";
+  if (s === "wa" || s.includes("whatsapp") || s === "wa.me") return "WhatsApp";
+  if (s.includes("tiktok")) return "TikTok";
+  if (s.includes("youtube") || s === "youtu.be") return "YouTube";
+  if (s === "t.co" || s.includes("twitter") || s === "x.com") return "X (Twitter)";
+  return s.replace(/^www\./, "").slice(0, 40);
+}
+
+const urutGa4 = (m: Map<string, number>, max = 20): HitungGa4[] =>
+  [...m].map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n).slice(0, max);
+
+/** Gabung laporan GA4 per artikel: utama (views, users, detik engagement), asal, kota, perangkat. */
+export function gabungDetail(utama: Row[], sumber: Row[], kota: Row[], alat: Row[]): Map<string, DetailGa4> {
+  const out = new Map<string, DetailGa4 & { _dtk: number }>();
+  const pecah = new Map<string, { s: Map<string, number>; k: Map<string, number>; p: Map<string, number> }>();
+  const amb = (slug: string) => {
+    if (!out.has(slug)) { out.set(slug, { slug, views: 0, users: 0, bacaRata: 0, sumber: [], kota: [], perangkat: [], _dtk: 0 }); pecah.set(slug, { s: new Map(), k: new Map(), p: new Map() }); }
+    return { d: out.get(slug)!, m: pecah.get(slug)! };
+  };
+  const num = (r: Row, i: number) => Number(r.metricValues[i]?.value ?? 0);
+  for (const r of utama) {
+    const slug = slugArtikel(r.dimensionValues[0]?.value ?? "");
+    if (!slug) continue;
+    const { d } = amb(slug);
+    d.views += num(r, 0); d.users += num(r, 1); d._dtk += num(r, 2);
+  }
+  const isi = (rows: Row[], key: "s" | "k" | "p", label: (v: string) => string) => {
+    for (const r of rows) {
+      const slug = slugArtikel(r.dimensionValues[0]?.value ?? "");
+      if (!slug) continue;
+      const { m } = amb(slug);
+      const l = label(r.dimensionValues[1]?.value ?? "");
+      m[key].set(l, (m[key].get(l) ?? 0) + num(r, 0));
+    }
+  };
+  isi(sumber, "s", labelSumberGa4);
+  isi(kota, "k", (v) => (!v || v === "(not set)" ? "Tidak diketahui" : v));
+  isi(alat, "p", (v) => ({ mobile: "HP", desktop: "Desktop", tablet: "Tablet" })[v] ?? (v || "Lainnya"));
+  const hasil = new Map<string, DetailGa4>();
+  for (const [slug, d] of out) {
+    const m = pecah.get(slug)!;
+    const { _dtk, ...rest } = d;
+    hasil.set(slug, { ...rest, bacaRata: d.users ? Math.round(_dtk / d.users) : 0, sumber: urutGa4(m.s), kota: urutGa4(m.k, 30), perangkat: urutGa4(m.p) });
+  }
+  return hasil;
+}
+
+let cacheDetail: { at: number; hari: number; v: Map<string, DetailGa4> } | null = null;
+/** Trafik per artikel dari GA4 (`hari` terakhir): views, pengguna, rata-rata detik engagement, asal, kota, perangkat. */
+export async function detailArtikelGa4(hari = 30): Promise<Map<string, DetailGa4>> {
+  if (!ga4ReadSiap()) throw new Error("GA4 baca belum dikonfigurasi.");
+  if (cacheDetail && cacheDetail.hari === hari && Date.now() - cacheDetail.at < 10 * 60_000) return cacheDetail.v;
+  const property = process.env.GA4_PROPERTY_ID!;
+  const dateRanges = [{ startDate: `${hari}daysAgo`, endDate: "today" }];
+  const dimensionFilter = { filter: { fieldName: "pagePath", stringFilter: { matchType: "BEGINS_WITH", value: "/articles/" } } };
+  const rep = (dim2: string | null, metrics: string[]) =>
+    runReport(property, { dateRanges, dimensions: [{ name: "pagePath" }, ...(dim2 ? [{ name: dim2 }] : [])], metrics: metrics.map((name) => ({ name })), dimensionFilter, limit: 10000 });
+  const [utama, sumber, kota, alat] = await Promise.all([
+    rep(null, ["screenPageViews", "activeUsers", "userEngagementDuration"]),
+    rep("sessionSource", ["screenPageViews"]),
+    rep("city", ["screenPageViews"]),
+    rep("deviceCategory", ["screenPageViews"]),
+  ]);
+  const v = gabungDetail(utama, sumber, kota, alat);
+  cacheDetail = { at: Date.now(), hari, v };
+  return v;
+}
